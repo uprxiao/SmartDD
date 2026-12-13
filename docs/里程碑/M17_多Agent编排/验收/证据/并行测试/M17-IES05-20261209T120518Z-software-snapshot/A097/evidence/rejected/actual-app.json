@@ -1,0 +1,342 @@
+{
+  "scope": "two isolated plan checkpoints with real packaged App, background CDP renderer",
+  "caseId": "M17-A097",
+  "scenario": "rejected",
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "asarSha256": "bbcd66540e0ecb13c98ddbbc2d984e5725e5f27abbb2d3fa85f22c567dba3693",
+  "binarySha256": "80ae2a586300ba76ad801f62e266cc056ef2187227770d334acc77c084d8ec12",
+  "helperSha256": "33b8ae6adbbb937c0905da08f576ea0493b45a1a052fa879b6a8694b698a76a3",
+  "seedDbSha256": "d8e60c400cdcc89a56f9914be1bfda01e64a7c1b6d5ba82008cc845e2723572c",
+  "status": "observed-pass",
+  "steps": [
+    {
+      "name": "closed-backup-authority-before-ui",
+      "details": {
+        "scopes": {
+          "bot_plan_revisions": {
+            "count": 1,
+            "sha256": "97a37d859a9684dd3339f45cdddeb0f7400cab877352733a7308d13a34117165"
+          },
+          "bot_plan_heads": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "bot_launch_preparations": {
+            "count": 1,
+            "sha256": "fd07348a78af2686edebe41336e77db34728b7f6d1a015b16a3ca3e68350f9d3"
+          },
+          "bot_execution_attempts": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "agent_delegations": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "agent_tasks": {
+            "count": 1,
+            "sha256": "c34f0e5672ec721a3816d4a74c3cdd4afd81262403434614f9fc13058a5fa51d"
+          },
+          "agent_turns": {
+            "count": 1,
+            "sha256": "17ab304fdf207736ae5fea367b8b950663bf1d089ae46cf74abedb1b218764cf"
+          },
+          "capability_runs": {
+            "count": 1,
+            "sha256": "cb8755f4f8cd801b225800ba33cdec1b5a3e825e3b52e054b285d82cc0e86ff8"
+          },
+          "bot_team_execution_snapshots": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "bot_artifact_versions": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "runs": [],
+        "nodes": [],
+        "launch": [
+          {
+            "id": "368f5361-4d16-4b72-a197-9593cd98c2f0",
+            "work_id": "2b9354b8-0741-4d94-bcb0-ddd59f10cc10",
+            "client_request_id": "892c7e70-7590-4fa3-b76d-25e7f9fb42b1",
+            "state": "rejected",
+            "receipt_id": "78aefd72-653f-4394-9b47-6699673786cf",
+            "reject_reason": "preflight-blocked",
+            "work_run_id": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "real-packaged-app-owner",
+      "details": {
+        "identity": {
+          "pid": 52677,
+          "exe": "/private/tmp/willyou-a040-stale.3zuYesfa/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+          "userData": "/private/tmp/willyou-a097-plan-e.BAsTCthI/rejected/userData",
+          "home": "/private/tmp/willyou-a097-plan-e.BAsTCthI/rejected/home",
+          "cliHome": "/private/tmp/willyou-a097-plan-e.BAsTCthI/rejected/cli-home",
+          "windows": 1,
+          "url": "file:///private/tmp/willyou-a040-stale.3zuYesfa/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+          "packaged": true
+        },
+        "owner": {
+          "schema": 1,
+          "state": "running",
+          "pid": 52677,
+          "startedAt": "darwin-proc-v1:1796818093:222984"
+        },
+        "target": "8987E7FA08A47E2A063B41813EA56C60"
+      }
+    },
+    {
+      "name": "actual-rejected-plan-diagnostics-and-original-launch-refusal",
+      "details": {
+        "notices": [
+          "entries.0.stageId：阶段引用不存在",
+          "entries.0.dependsOn.1：前置引用不存在或跨任务组边界",
+          "entries.0：依赖存在环：one",
+          "entries.1.inputs.0：上游产出引用不存在",
+          "entries.2.inputs.2：输入需求版本/摘要不符",
+          "checks.0：实际复核者与规则绑定不符",
+          "checks.0.dimensions：冻结规则要求的判决维度不完整或被更改",
+          "checks.1.reviewer：复核合同必须读取指定产物的当前准确版本",
+          "checks.1：检查不是当前冻结且可能适用的规则",
+          "checks.2.target：复核目标产出不存在"
+        ],
+        "refusalText": "启动前核验\n拒绝\n原请求 892c7e70-7\n当前实际准入存在硬性受阻\n终结时实际诊断\n受阻\ngoal-and-plan\n期望行为 实际负责人当前已核计划\n实际结果 不是当前实际负责人已核的启动计划\n已核\nprofile-and-model\n期望行为 synthetic adapter\n实际结果 fixture proof only\n已核\nrequired-methods\n期望行为 synthetic adapter\n实际结果 fixture proof only\n已核\nauthorization\n期望行为 synthetic adapter\n实际结果 fixture proof only\n已核\nenforced-access\n期望行为 synthetic adapter\n实际结果 fixture proof only\n已核\nresources\n期望行为 synthetic adapter\n实际结果 fixture proof only\n已核\nindependent-review\n期望行为 synthetic adapter\n实际结果 fixture proof only\n已核\nhandoff\n期望行为 synthetic adapter\n实际结果 fixture proof only\n已核\nrole-continuity\n期望行为 synthetic adapter\n实际结果 fixture proof only\n已核\nbudget\n期望行为 synthetic adapter\n实际结果 fixture proof only\n原准备检查（历史，不代表当前已核）\n原终结回执 78aefd72-653 · preflight-blocked",
+        "exactOriginalReceipt": true,
+        "exactOriginalRequest": true,
+        "noStart": true,
+        "graphNodes": 0
+      }
+    },
+    {
+      "name": "actual-rejected-v1-history-original-id-and-source",
+      "details": {
+        "exactId": true,
+        "heading": "原计划 V1",
+        "notices": [
+          "missing-stage · entries.0.stageId：阶段引用不存在",
+          "missing-dependency · entries.0.dependsOn.1：前置引用不存在或跨任务组边界",
+          "dependency-cycle · entries.0：依赖存在环：one",
+          "input-output · entries.1.inputs.0：上游产出引用不存在",
+          "input-version · entries.2.inputs.2：输入需求版本/摘要不符",
+          "rule-reviewer · checks.0：实际复核者与规则绑定不符",
+          "rule-dimensions · checks.0.dimensions：冻结规则要求的判决维度不完整或被更改",
+          "check-input · checks.1.reviewer：复核合同必须读取指定产物的当前准确版本",
+          "rule-reference · checks.1：检查不是当前冻结且可能适用的规则",
+          "check-target · checks.2.target：复核目标产出不存在"
+        ],
+        "exactSource": true,
+        "readonlyPolicy": true,
+        "hasStartButton": false,
+        "options": [
+          {
+            "label": "查看计划 V1（只读）",
+            "text": "V1\nd7a2b95c-2c7b-46d8-9541-b98840753bc5\n拒绝"
+          }
+        ],
+        "detail": "原计划 V1\n拒绝\n原计划 ID：d7a2b95c-2c7b-46d8-9541-b98840753bc5 · 原基础版本：首次提交\n原需求：45c2585d-f0cd-46b3-8193-55249cad6807 · 原需求摘要：864b91b7c45bbf401d76dbc80cbf3c1f931b56f135fe29563904429b3973e49c\n原执行配置摘要：1e246d2c46a6a510962fefc1cd45fe93f41a25ff8f8c10f35114ca725efe436b\n原计划摘要：0c6bd60e41e66703da33d8da2323f2d0abf1fc856f0da0def7f91419dab9dff7\n原提交键：frozen-a097-invalid-input · 原 Task/Run/Turn：1b48de9c-f33b-48f0-af46-ca4478a97cc7 / 18725c20-2441-4e73-a87d-06bea741724a / a1ef05c5-b50b-48e6-8221-ef69cf62f051\n原拒绝诊断\nmissing-stage · entries.0.stageId：阶段引用不存在\nmissing-dependency · entries.0.dependsOn.1：前置引用不存在或跨任务组边界\ndependency-cycle · entries.0：依赖存在环：one\ninput-output · entries.1.inputs.0：上游产出引用不存在\ninput-version · entries.2.inputs.2：输入需求版本/摘要不符\nrule-reviewer · checks.0：实际复核者与规则绑定不符\nrule-dimensions · checks.0.dimensions：冻结规则要求的判决维度不完整或被更改\ncheck-input · checks.1.reviewer：复核合同必须读取指定产物的当前准确版本\nrule-reference · checks.1：检查不是当前冻结且可能适用的规则\ncheck-target · checks.2.target：复核目标产出不存在\n原计划依赖\n\n实际确认的工作\n\n实际工作\nDeliver actual governed result\nreview · 前置 one\nDeliver actual governed result\nafter · 前置 one, review\n原提交内容（只读）"
+      }
+    },
+    {
+      "name": "actual-v1-original-json",
+      "details": {
+        "contentSha256": "652066d94fdad8c5d602e6095f43b4ae55607709ad364fa69dbe46d2f0206384",
+        "characters": 6254,
+        "changed": false,
+        "editable": 0
+      }
+    },
+    {
+      "name": "actual-rejected-task-tab-has-no-dispatch",
+      "details": {
+        "empty": true,
+        "rows": 0
+      }
+    },
+    {
+      "name": "same-plan-diagnostics-original-receipts-and-no-dispatch",
+      "details": {
+        "scopes": {
+          "bot_plan_revisions": {
+            "count": 1,
+            "sha256": "97a37d859a9684dd3339f45cdddeb0f7400cab877352733a7308d13a34117165"
+          },
+          "bot_plan_heads": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "bot_launch_preparations": {
+            "count": 1,
+            "sha256": "fd07348a78af2686edebe41336e77db34728b7f6d1a015b16a3ca3e68350f9d3"
+          },
+          "bot_execution_attempts": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "agent_delegations": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "agent_tasks": {
+            "count": 1,
+            "sha256": "c34f0e5672ec721a3816d4a74c3cdd4afd81262403434614f9fc13058a5fa51d"
+          },
+          "agent_turns": {
+            "count": 1,
+            "sha256": "17ab304fdf207736ae5fea367b8b950663bf1d089ae46cf74abedb1b218764cf"
+          },
+          "capability_runs": {
+            "count": 1,
+            "sha256": "cb8755f4f8cd801b225800ba33cdec1b5a3e825e3b52e054b285d82cc0e86ff8"
+          },
+          "bot_team_execution_snapshots": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "bot_artifact_versions": {
+            "count": 0,
+            "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        },
+        "runs": [],
+        "nodes": [],
+        "launch": [
+          {
+            "id": "368f5361-4d16-4b72-a197-9593cd98c2f0",
+            "work_id": "2b9354b8-0741-4d94-bcb0-ddd59f10cc10",
+            "client_request_id": "892c7e70-7590-4fa3-b76d-25e7f9fb42b1",
+            "state": "rejected",
+            "receipt_id": "78aefd72-653f-4394-9b47-6699673786cf",
+            "reject_reason": "preflight-blocked",
+            "work_run_id": null
+          }
+        ]
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "point": {
+        "x": 191.3671875,
+        "y": 241
+      }
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": ".wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "Structured acceptance"
+      },
+      "point": {
+        "x": 437.5,
+        "y": 294
+      }
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "计划"
+      },
+      "point": {
+        "x": 616,
+        "y": 844.765625
+      }
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": ".wy-bot-work-pane button",
+        "text": "计划历史"
+      },
+      "point": {
+        "x": 963,
+        "y": 818.015625
+      }
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "section[aria-label=\"原计划修订历史\"] button[aria-label=\"查看计划 V1（只读）\"]"
+      },
+      "point": {
+        "x": 963,
+        "y": 801.640625
+      }
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "section[aria-label=\"原计划修订历史\"] details summary",
+        "text": "原提交内容（只读）"
+      },
+      "point": {
+        "x": 963,
+        "y": 821.703125
+      }
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "任务"
+      },
+      "point": {
+        "x": 673,
+        "y": 212.765625
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01-real-rejection-and-original-check.png",
+      "sha256": "21acc259515f029d409bf96d270cc13a155123e983dfb214ac09c9ba229197ff"
+    },
+    {
+      "file": "02-original-v1-opened-readonly.png",
+      "sha256": "e230ae06c691cffc0a833c8aba8d7a9ccb124ff20da6acfbd9b745d196ab3b2a"
+    },
+    {
+      "file": "03-rejected-plan-no-dispatch.png",
+      "sha256": "285d5fead8564c478dc764a635fe5200c26c8a5a3df585d95a40d9846cad6933"
+    }
+  ],
+  "at": "2026-12-09T12:08:13.132Z",
+  "owner": {
+    "schema": 1,
+    "state": "running",
+    "pid": 52677,
+    "startedAt": "darwin-proc-v1:1796818093:222984"
+  },
+  "focusEmulationRestored": true,
+  "exit": {
+    "pid": 52677,
+    "code": 0,
+    "signal": null
+  },
+  "physicalExit": {
+    "schema": 1,
+    "state": "stopped"
+  },
+  "rendererErrors": [],
+  "finalPhysicalExit": {
+    "schema": 1,
+    "state": "stopped"
+  },
+  "dbIntegrity": "ok",
+  "dbSidecars": [
+    false,
+    false
+  ],
+  "completedAt": "2026-12-09T12:08:19.521Z"
+}

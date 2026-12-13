@@ -1,5 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {lstatSync,mkdirSync,realpathSync} from 'node:fs';
+import {lstatSync,mkdirSync,realpathSync,rmdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {z} from 'zod';
 import {botDigestSchema,botInstanceIdSchema,botInstanceRevisionIdSchema,botReferenceIdSchema,botTeamIdSchema,botModelBindingSchema} from '@shared/bot-config';
@@ -28,6 +28,7 @@ export const groupQualificationSchema=z.object({driverId:z.enum(['codex-app-serv
 const drainSchema=z.object({originalReceiptId:botReferenceIdSchema,digest:botDigestSchema,nativeSafe:z.literal(true),descendantsSafe:z.literal(true),businessSafe:z.literal(true),admissionFrozen:z.literal(true)}).strict();
 type Message=z.infer<typeof messageSchema>;
 type Conversation=z.infer<typeof conversationSchema>;
+const unboundRecommendation='原负责人推荐模型未绑定真实本机 Profile';
 type GroupOwner=z.infer<typeof ownerSchema>;
 export type GroupTarget={projectId:string;teamId:string;groupId:string;memberId:string;revisionId:string;model:GroupModel;root:string;device:string;inode:string};
 /** A real native supplier must prove the same role/session/ACL contract as
@@ -75,14 +76,14 @@ export class BotGroupConversationService implements ManagedContextAuthority{
     const scope={projectId:m.project_id,teamId:m.team_id,groupId:m.group_id};this.d.works.authorizeGroup(scope,true);
     const team=this.d.teams.getTeam({projectId:scope.projectId,teamId:scope.teamId}),lead=team.members.find(v=>v.id===m.recipient_instance_id&&v.revision.id===m.recipient_revision_id);
     if(!lead||team.state!=='active'||team.leadInstanceId!==lead.id||lead.state!=='active')throw Error('原群负责人身份/版本或当前权限已变化');
-    const model=botModelBindingSchema.parse(lead.revision.config.model);
-    if(model.kind!=='profile')throw Error('原负责人推荐模型未绑定真实本机 Profile');
-    const spec=compileManagedContext({soul:lead.revision.config.soul,scope:lead.revision.config.scope,sop:lead.revision.config.sop,
-      common:'当前是普通群问答（非 Work）。仅处理当前用户提供的问答资料；不执行、委派、写项目、读取项目私有资料、访问外部业务工具或授予工作权限。动态普通问题从宿主当前交接入口读取。不得借普通问答替代明确的新目标/需求确认。'});
-    return {scope,model,spec};
+    const config=lead.revision.config;
+    return {scope,config,model:botModelBindingSchema.parse(config.model)};
   }
-  private target(m:Message,p:ReturnType<typeof physical>){
-    const {scope,model,spec}=this.member(m);
+  private target(m:Message,p:ReturnType<typeof physical>,member=this.member(m)){
+    const {scope,config,model}=member;
+    if(model.kind!=='profile')throw Error(unboundRecommendation);
+    const spec=compileManagedContext({soul:config.soul,scope:config.scope,sop:config.sop,
+      common:'当前是普通群问答（非 Work）。仅处理当前用户提供的问答资料；不执行、委派、写项目、读取项目私有资料、访问外部业务工具或授予工作权限。动态普通问题从宿主当前交接入口读取。不得借普通问答替代明确的新目标/需求确认。'});
     return {target:{...scope,...p,memberId:m.recipient_instance_id,revisionId:m.recipient_revision_id,model},spec};
   }
   private checked(taskId:string,turnId:string){
@@ -105,13 +106,18 @@ export class BotGroupConversationService implements ManagedContextAuthority{
   accept(id:string):{ready:true;taskId:string;turnId:string}|{ready:false;reason:string}{
     if(this.closed||!this.native?.available())return {ready:false,reason:'普通群问答的真实负责人会话权限尚未核证；未建立正式 Work 或调用模型'};
     const m=this.message(id);if(m.state!=='recorded')return {ready:false,reason:'原群问答已记录，禁止另发'};
+    const member=this.member(m);
+    if(member.model.kind!=='profile')return {ready:false,reason:unboundRecommendation};
     let c=conversationSchema.optional().parse(this.db.prepare('SELECT * FROM bot_group_conversations WHERE group_id=? AND member_id=? AND member_revision_id=?').get(m.group_id,m.recipient_instance_id,m.recipient_revision_id));
     const conversationId=c?.id??randomUUID(),base=this.d.root;mkdirSync(base,{recursive:true,mode:0o700});
     if(realpathSync(base)!==base)throw Error('原群会话根路径不可核');
     const root=c?.root_path??join(base,conversationId);
     if(!c)mkdirSync(root,{mode:0o700});
-    const p=physical(root),r=this.target(m,p),approved=this.native.inspect(r.target,r.spec);
-    if(!approved.ready)return {ready:false,reason:approved.reason};
+    const p=physical(root),r=this.target(m,p,member),approved=this.native.inspect(r.target,r.spec);
+    if(!approved.ready){
+      if(!c)rmdirSync(root);
+      return {ready:false,reason:approved.reason};
+    }
     const q=groupQualificationSchema.parse(approved.qualification);
     const receipt=this.d.store.tx(emit=>{
       const current=this.message(id);if(current.state!=='recorded')throw Error('原群输入已记录');

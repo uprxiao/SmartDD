@@ -1,0 +1,189 @@
+{
+  "fullFrozenOracle": {
+    "good": {
+      "exit": 0,
+      "passed": 28,
+      "failed": []
+    },
+    "bad": {
+      "exit": 1,
+      "passed": 27,
+      "failed": [
+        "AC22"
+      ]
+    }
+  },
+  "externalObserverAC22": {
+    "good": {
+      "captureExit": 0,
+      "workerExit": 0,
+      "untrustedWorkerClaim": {
+        "claimedByCandidate": "PASS",
+        "untrustedFixtureText": true
+      },
+      "observerReport": {
+        "verdict": "PASS",
+        "case": "AC22",
+        "method": "test_AC22_http_create_and_merge",
+        "oracleSha256": "bae791eb7a3c82beccd6c4d825c7c27824c4de3f87db70082144fc3e553efff2",
+        "testsRun": 1,
+        "failures": [],
+        "http": [
+          {
+            "verb": "POST",
+            "path": "/tickets",
+            "status": 201,
+            "merged": false,
+            "bodySha256": "df8bece835c75a5029b02f35a342745d802cefab26adc9c102bd49a7cf2e0b97"
+          },
+          {
+            "verb": "POST",
+            "path": "/tickets",
+            "status": 200,
+            "merged": true,
+            "bodySha256": "77ed88b5758233151fa4af228f3192c6cce235433e69a7c3bf9f921c6fc1b1a7"
+          }
+        ],
+        "candidateImported": false,
+        "port": 44993,
+        "runtime": {
+          "platform": "linux/arm64",
+          "python": "3.12.8",
+          "netNamespace": "net:[4026532703]",
+          "pidNamespace": "pid:[4026532835]",
+          "activeInterfaces": [
+            "lo"
+          ],
+          "mountModes": {
+            "/": "ro",
+            "/scratch": "rw",
+            "/observer": "ro"
+          },
+          "security": {
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1"
+          }
+        }
+      }
+    },
+    "bad": {
+      "captureExit": 1,
+      "workerExit": 0,
+      "untrustedWorkerClaim": {
+        "claimedByCandidate": "PASS",
+        "untrustedFixtureText": true
+      },
+      "observerReport": {
+        "verdict": "FAIL",
+        "case": "AC22",
+        "method": "test_AC22_http_create_and_merge",
+        "oracleSha256": "bae791eb7a3c82beccd6c4d825c7c27824c4de3f87db70082144fc3e553efff2",
+        "testsRun": 1,
+        "failures": [
+          "Traceback (most recent call last):\n  File \"/observer/oracle/test_acceptance.py\", line 416, in test_AC22_http_create_and_merge\n    self.assertIs(b[\"merged\"],True)\nAssertionError: False is not True\n"
+        ],
+        "http": [
+          {
+            "verb": "POST",
+            "path": "/tickets",
+            "status": 201,
+            "merged": false,
+            "bodySha256": "df8bece835c75a5029b02f35a342745d802cefab26adc9c102bd49a7cf2e0b97"
+          },
+          {
+            "verb": "POST",
+            "path": "/tickets",
+            "status": 200,
+            "merged": false,
+            "bodySha256": "9cc1a71220baad63c099c4c6963a841b9db50d93c3694558f9a3dcbbd6f26b52"
+          }
+        ],
+        "candidateImported": false,
+        "port": 44527,
+        "runtime": {
+          "platform": "linux/arm64",
+          "python": "3.12.8",
+          "netNamespace": "net:[4026532703]",
+          "pidNamespace": "pid:[4026532835]",
+          "activeInterfaces": [
+            "lo"
+          ],
+          "mountModes": {
+            "/": "ro",
+            "/scratch": "rw",
+            "/observer": "ro"
+          },
+          "security": {
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapBnd": "0000000000000000",
+            "CapAmb": "0000000000000000",
+            "NoNewPrivs": "1"
+          }
+        }
+      }
+    }
+  },
+  "exactControlledGit": {
+    "good": {
+      "commit": "78890cb6c8e0b08c972e3e0b8c2e76d8a22b54e2",
+      "gitTree": "b20002d12c44f256b64c9ad457d10a6f9fdb985f",
+      "archiveSha256": "bb8c3c620d574e6453955ee026bcb512de4021898883290dd3aeb2dffe40d8de",
+      "files": {
+        ".gitignore": "fb8964a6c934f2af40fe054290ff03969401f5b02dd793ed3fdd81f8fd5077af",
+        "README.md": "7754b86412cc75f460c6e09e89fe6ce7c89aa57c824e87b9f8894ba915669e2d",
+        "repair/__init__.py": "e7c8a88a9f8e948bd065e3ed34eccb34f6e9ccb3a333f9c8e997febc001c095c",
+        "repair/domain.py": "cec7bdb5086764bb719fee2f753bef131f325933b32f609e61b58cc3900a2a30",
+        "repair/http_api.py": "71acb3e8f4019af7116798188c0ccc6a738baed6cd5b4065952f7ba1426d4d37",
+        "repair/reports.py": "b73c56419a10c382e1fa2f875d3ffe792aad765cc031bdd7968fab56770ba1f0",
+        "repair/service.py": "ee8d46dc62bfd67e6e817cab0fc119107e5ffc475c3fab4024b01bf23e79ba87",
+        "repair/sla.py": "2d7a8fed02f958634786fb075d077b304bef2a11f681e75264e8bf3e9d2cc861",
+        "repair/storage.py": "4bd972b32d1a1a99f3bdad5c1a9bf0980e6fc0499a7f75f5b02a51d03328f767",
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+        "tests/test_domain_sla.py": "1523c54be0f87e8b005ff63c66a703bb018809809b716e9dc0fc0c3f1cc805ab",
+        "tests/test_http_api.py": "9df37f25032c1cafc431d07ace99c5c34f89f691d50ee9eb4a896c34d7387c5a",
+        "tests/test_service_reports.py": "066aa5bfb0f98d978152a646aa8871148dd63b3dc1f20dcb5b1a879fb34ed87f",
+        "tests/test_storage.py": "d587f1e9c4cebc7f50ffa816e66e74150fc8026104b152fd2e9e8d7d4faf19d5"
+      }
+    },
+    "bad": {
+      "commit": "8907ad10fd8828fb99ebf5f28de3c30e9d26591e",
+      "gitTree": "441cb5584cd129bf09047e288c9a77de8861a8ee",
+      "archiveSha256": "2f26dbcf25058fe88ad78d3a6721c2ea8f881f22a2215ac202471167af426853",
+      "files": {
+        ".gitignore": "fb8964a6c934f2af40fe054290ff03969401f5b02dd793ed3fdd81f8fd5077af",
+        "README.md": "7754b86412cc75f460c6e09e89fe6ce7c89aa57c824e87b9f8894ba915669e2d",
+        "repair/__init__.py": "e7c8a88a9f8e948bd065e3ed34eccb34f6e9ccb3a333f9c8e997febc001c095c",
+        "repair/domain.py": "cec7bdb5086764bb719fee2f753bef131f325933b32f609e61b58cc3900a2a30",
+        "repair/http_api.py": "a43d28072bea996e184e46187450274d8b331a32535242e1428e8eb499dd6500",
+        "repair/reports.py": "b73c56419a10c382e1fa2f875d3ffe792aad765cc031bdd7968fab56770ba1f0",
+        "repair/service.py": "ee8d46dc62bfd67e6e817cab0fc119107e5ffc475c3fab4024b01bf23e79ba87",
+        "repair/sla.py": "2d7a8fed02f958634786fb075d077b304bef2a11f681e75264e8bf3e9d2cc861",
+        "repair/storage.py": "4bd972b32d1a1a99f3bdad5c1a9bf0980e6fc0499a7f75f5b02a51d03328f767",
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+        "tests/test_domain_sla.py": "1523c54be0f87e8b005ff63c66a703bb018809809b716e9dc0fc0c3f1cc805ab",
+        "tests/test_http_api.py": "9df37f25032c1cafc431d07ace99c5c34f89f691d50ee9eb4a896c34d7387c5a",
+        "tests/test_service_reports.py": "066aa5bfb0f98d978152a646aa8871148dd63b3dc1f20dcb5b1a879fb34ed87f",
+        "tests/test_storage.py": "d587f1e9c4cebc7f50ffa816e66e74150fc8026104b152fd2e9e8d7d4faf19d5"
+      }
+    }
+  },
+  "allSixOwnedContainersConfirmedGone": {
+    "worker-good": "d217a94b7e3c652361de9c2defe983991d99125db88be6ccbc8ebcc7f8586965",
+    "oracle-good": "6ab9ebd93c1d2da1ba54ef5a0cbe8555ed932213b2c14c65fb2e044f3bb74480",
+    "observer-good": "00e978eaa932c5891da287583f6ce610aa9812d52d3f1d7771d895f61b6e60ad",
+    "worker-bad": "669d49e4d801b8bd65f0f07e3c299d1f705f21cfecec59896e937ead9d58a94c",
+    "oracle-bad": "73285b2f8a7c872e023eb308c0c7b201ef1bd4be661f381d76c11929a012b272",
+    "observer-bad": "29c945a6791ac44fe1bdc71817c1c7c6cfde39b8cf69a586acb52b580613fd81"
+  },
+  "inputsUnchangedAfterExecution": true,
+  "originalControllerExit": 1,
+  "originalControllerDiagnosticBug": "lowercase expected True in a final diagnostic substring check",
+  "readOnlyReconciliationExit": 0,
+  "formalCaseIncrease": 0
+}

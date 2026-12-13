@@ -1,0 +1,123 @@
+import {copyFileSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import Database from 'better-sqlite3';
+import {expect,it} from 'vitest';
+import {AgentStore} from '../agent/agent-store';
+import {ClaudeClientEstimateObserver,type ClaudeClientEstimate} from '../agent/claude-client-estimate';
+import {readClaudeEstimateForTurn} from '../agent/claude-client-estimate-ledger';
+import {BotBudgetService} from './budget-service';
+import {M14ManagedTurnBudget,originalM14TurnTerminal} from './m14-budget-authority';
+import {BotWorkService} from './work-service';
+
+const root=process.env.A065_FIXTURE!;
+const original=JSON.parse(readFileSync(join(root,'original-audit.json'),'utf8'));
+const output=process.env.A065_RESULT!;
+type BudgetOp=ReturnType<BotBudgetService['summary']>['operations'][number];
+
+function sdkFrame(o:ClaudeClientEstimate){
+ return {type:'result',session_id:o.nativeSessionId,uuid:o.nativeResultUuid,user_message_uuid:o.nativePromptUuid,
+  result_index:o.resultIndex,subtype:o.totals.subtype,num_turns:o.totals.numTurns,total_cost_usd:o.totals.totalCostUsd,is_error:o.totals.isError,
+  modelUsage:Object.fromEntries(o.totals.models.map(m=>[m.model,{inputTokens:m.inputTokens,outputTokens:m.outputTokens,
+   cacheReadInputTokens:m.cacheReadInputTokens,cacheCreationInputTokens:m.cacheCreationInputTokens,provider:m.provider,
+   canonicalModel:m.canonicalModel,costUSD:m.costUsd,costBasis:m.costBasis}]))};
+}
+const budgetRows=(db:Database.Database)=>db.prepare('SELECT * FROM bot_budget_operations ORDER BY created_at,rowid').all();
+const eventRows=(db:Database.Database,kind:string)=>db.prepare('SELECT * FROM bot_work_events WHERE kind=? ORDER BY seq').all(kind);
+function clone(label:string){
+ const staging=mkdtempSync(join(tmpdir(),'willyou-a065-'));
+ const file=join(staging,label+'.sqlite');
+ copyFileSync(join(root,'allowlisted.sqlite'),file);
+ const db=new Database(file,{fileMustExist:true});
+ // Only these independent accounting test tables/rows were transplanted.
+ // The exact DDL still refers to unshipped global tables, so constraint scope
+ // remains the original, independently checked read-only database.
+ db.pragma('foreign_keys=OFF');
+ const store=new AgentStore(db),works=new BotWorkService(db,join(staging,'unused-content'));
+ return {db,store,budget:new BotBudgetService(works,new M14ManagedTurnBudget(store)),
+   dispose(){db.close();rmSync(staging,{recursive:true,force:true});}};
+}
+function reobserve(f:ReturnType<typeof clone>,operations:BudgetOp[]){
+ const observer=new ClaudeClientEstimateObserver(true);
+ const records=operations.map(op=>{
+   const actual=originalM14TurnTerminal(f.store,op.input.taskId,op.input.turnId)!;
+   expect(actual.receiptId).toBe(op.usage?.originalReceiptId);
+   expect(actual.digest).toBe(op.usage?.originalDigest);
+   const observed=readClaudeEstimateForTurn(f.db,op.input.taskId,op.input.turnId,actual.turn.run_id!,actual.identity.eventSeq)!;
+   expect(observed.valid).toBe(true);expect(observed.conflicted).toBe(false);
+   const o=observed.payload.observation, frame=sdkFrame(o);
+   const replay=observer.observe(frame,o.nativeSessionId,o.nativePromptUuid);
+   expect(replay).toEqual({kind:'observed',receipt:o});
+   expect(observer.observe(frame,o.nativeSessionId,o.nativePromptUuid)).toEqual({kind:'duplicate'});
+   return {frame,o,actual,observed};
+ });
+ return {observer,records};
+}
+it('A065 production budget replays exact genuine Work/Attempt Claude meters once and retains conflicting candidate without rewriting the original',()=>{
+ const f=clone('controlled-replay'), record:Record<string,any>={};
+ try{
+   const before=f.budget.getForUser(original.originalScope), originalBudget=budgetRows(f.db), originalReceipts=eventRows(f.db,'budget-actual-receipt');
+   expect(before.operations).toHaveLength(3);expect(originalReceipts).toHaveLength(3);
+   expect(before.observedUsage).toEqual(original.observedUsage);
+   expect(before.usedManagedTurns).toBe(3);expect(before.unknownOperations).toBe(0);expect(before.conflictingOperations).toEqual([]);
+   expect(before.policy.policy.hardMoneyLimit).toBeNull();expect(before.policy.policy.estimateLimit).toBeNull();
+   const byAttempt=before.operations.filter(o=>o.workRunId===original.workRunId&&o.input.taskId===original.attempt.agent_task_id&&
+     (o.attemptId===original.attempt.id||o.attemptId===null&&o.input.turnId===original.attempt.agent_turn_id));
+   expect(byAttempt.map(o=>o.id)).toEqual(original.exactSharedAttemptOperations);
+   const {observer,records}=reobserve(f,before.operations);
+   for(const op of before.operations){
+     const id=op.usage!.originalReceiptId;
+     expect(f.budget.settle(op.id,id)).toEqual(op);
+     expect(f.budget.settle(op.id,id)).toEqual(op);
+   }
+   expect(()=>f.budget.settle(byAttempt[0].id,before.operations[0].usage!.originalReceiptId)).toThrow('原实际预算回合终结记录不可核');
+   expect(f.budget.getForUser(original.originalScope)).toEqual(before);
+   expect(eventRows(f.db,'budget-actual-receipt')).toEqual(originalReceipts);
+   expect(budgetRows(f.db)).toEqual(originalBudget);
+   record.duplicate={exactSdkReplay:records.length,unchangedBudgetRows:originalBudget.length,unchangedOriginalReceiptEvents:originalReceipts.length,sharedAttempt:byAttempt[0],usage:before.observedUsage};
+   const index=1, op=before.operations[index],{frame,o,actual}=records[index];
+   const competingFrame=structuredClone(frame);
+   competingFrame.modelUsage[o.totals.models[0].model].outputTokens += 27;
+   const competitor=observer.observe(competingFrame,o.nativeSessionId,o.nativePromptUuid);
+   expect(competitor.kind).toBe('conflict');
+   if(competitor.kind!=='conflict')throw Error('original SDK conflict not recognized');
+   expect(competitor.original).toEqual(o);
+   expect(f.store.recordClaudeEstimateConflict(op.input.taskId,actual.turn.run_id!,o,o.rawDigest)).toBe(false);
+   expect(f.store.recordClaudeEstimateConflict(op.input.taskId,actual.turn.run_id!,competitor.original,competitor.candidateRawDigest)).toBe(true);
+   expect(f.store.recordClaudeEstimateConflict(op.input.taskId,actual.turn.run_id!,competitor.original,competitor.candidateRawDigest)).toBe(false);
+   for(let repeat=0;repeat<2;repeat++)expect(()=>f.budget.settle(op.id,op.usage!.originalReceiptId)).toThrow('原计量回执异值冲突');
+   const after=f.budget.getForUser(original.originalScope);
+   expect(after.operations).toEqual(before.operations);
+   expect(after.conflictingOperations).toEqual([before.operations[1].id,before.operations[2].id]);
+   expect(after.usedManagedTurns).toBe(3);
+   expect(after.observedUsage).toEqual({trackedOperations:3,
+    clientEstimates:{totals:[{currency:'USD',knownMicros:1179922,knownOperations:1}],unknownOperations:2},
+    actualCharges:{totals:[],unknownOperations:3},tokens:{knownTokens:761360,knownOperations:1,unknownOperations:2}});
+   const nativeConflict=f.db.prepare("SELECT payload FROM agent_events WHERE event_type='turn.client-estimate-conflict'").all();
+   const budgetConflicts=eventRows(f.db,'budget-receipt-conflict');
+   expect(nativeConflict).toHaveLength(1);expect(budgetConflicts).toHaveLength(1);
+   expect(eventRows(f.db,'budget-actual-receipt')).toEqual(originalReceipts);
+   expect(budgetRows(f.db)).toEqual(originalBudget);
+   record.conflict={operation:op.id,rawCounterDelta:27,conflictingCandidateRawDigest:competitor.candidateRawDigest,
+     events:{nativeConflict,budgetConflicts},conflictingOperations:after.conflictingOperations,usage:after.observedUsage};
+ }catch(error){record.error=String(error);throw error;}
+ finally{writeFileSync(output+'.replay.json',JSON.stringify(record,null,2)+'\n');f.dispose();}
+});
+it('A065 missing SDK terminal observation leaves previous genuine values and historical amount unchanged, last view is unknown',()=>{
+ const f=clone('controlled-single-missing-receipt'), record:Record<string,any>={};
+ try{
+   const before=f.budget.getForUser(original.originalScope), originalBudget=budgetRows(f.db);
+   const [first,second,last]=before.operations;
+   const observation=last.usage!.clientEstimate!;
+   expect(f.db.prepare("DELETE FROM agent_events WHERE task_id=? AND seq=? AND event_type='turn.client-estimate-observed'").run(last.input.taskId,observation.eventSeq).changes).toBe(1);
+   const view=f.budget.getForUser(original.originalScope);
+   expect(view.operations).toEqual(before.operations);expect(view.operations.map(o=>o.id)).toEqual([first.id,second.id,last.id]);
+   expect(view.conflictingOperations).toEqual([last.id]);
+   expect(view.observedUsage).toEqual({trackedOperations:3,
+    clientEstimates:{totals:[{currency:'USD',knownMicros:3632559,knownOperations:2}],unknownOperations:1},
+    actualCharges:{totals:[],unknownOperations:3},tokens:{knownTokens:5609008,knownOperations:2,unknownOperations:1}});
+   expect(budgetRows(f.db)).toEqual(originalBudget);
+   record.missing={operation:last.id,removedSeq:observation.eventSeq,currentUsage:view.observedUsage,unknownOperations:view.unknownOperations};
+ }catch(error){record.error=String(error);throw error;}
+ finally{writeFileSync(output+'.missing.json',JSON.stringify(record,null,2)+'\n');f.dispose();}
+});

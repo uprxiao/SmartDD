@@ -424,7 +424,7 @@ export class AgentStore {
   }
 
   /** 本地接受：同一 clientInputId 只接受一次，重复提交返回原收据（幂等只保证宿主接受）。 */
-  acceptTurn(t: { taskId: string; clientInputId: string; text: string; sourceKind: 'user' | 'delegation' | 'notification' | 'system'; attachments?: unknown[]; goal?: QueuedGoal }): { turn: TurnRow; duplicate: boolean } {
+  acceptTurn(t: { taskId: string; clientInputId: string; text: string; sourceKind: 'user' | 'delegation' | 'notification' | 'system'; attachments?: unknown[]; goal?: QueuedGoal; managedContextCompaction?: true }): { turn: TurnRow; duplicate: boolean } {
     // 用户消息与其他条目同一正文合同：转义后超过内联上限也转 artifact，时间线能逐字读回（复核 V02）。
     return this.itemTx((written, _replaced, emit) => {
       const existing = this.sqlite.prepare('SELECT * FROM agent_turns WHERE task_id=? AND client_input_id=?').get(t.taskId, t.clientInputId) as TurnRow | undefined;
@@ -432,9 +432,12 @@ export class AgentStore {
       const turnId = randomUUID();
       if (Buffer.byteLength(t.text) > INPUT_TEXT_LIMIT) throw new Error(`输入超过 ${INPUT_TEXT_LIMIT / 1024} KB，请拆分或改用附件`);
       // 输入原文完整保存，派发读回的就是接受时的原文（不复用事件的 32 KiB 预览限额）。
+      if(t.managedContextCompaction&&(t.sourceKind!=='system'||t.goal||t.attachments?.length))
+        throw new DriverError('REJECTED','手动压缩须为宿主批准的独立原生操作');
       this.sqlite.prepare("INSERT INTO agent_turns(turn_id,task_id,client_input_id,input_ref,source_kind,status,accepted_at) VALUES(?,?,?,?,?,'accepted',?)")
-        .run(turnId, t.taskId, t.clientInputId, JSON.stringify({ text: t.text, ...(t.goal ? { goal: t.goal } : {}), ...(t.attachments?.length ? { attachments: t.attachments } : {}) }), t.sourceKind, now());
+        .run(turnId, t.taskId, t.clientInputId, JSON.stringify({ text: t.text, ...(t.goal ? { goal: t.goal } : {}), ...(t.attachments?.length ? { attachments: t.attachments } : {}), ...(t.managedContextCompaction?{managedContextCompaction:true}:{}) }), t.sourceKind, now());
       emit(t.taskId, 'turn.accepted', { turnId, clientInputId: t.clientInputId, sourceKind: t.sourceKind });
+      if(t.managedContextCompaction)return {turn:this.turn(turnId)!,duplicate:false};
       // 用户消息由宿主在本地接受时记录（可信出站来源），不取原生回显（技术方案 §4 user_message）。
       const { ordinal } = this.sqlite.prepare('SELECT COALESCE(MAX(ordinal),0)+1 AS ordinal FROM agent_items WHERE task_id=?').get(t.taskId) as { ordinal: number };
       const itemId = randomUUID();
@@ -443,6 +446,11 @@ export class AgentStore {
       emit(t.taskId, 'item.created', { type: 'user_message', ordinal, payload: { text: t.text, sourceKind: t.sourceKind } }, itemId, 1);
       return { turn: this.sqlite.prepare('SELECT * FROM agent_turns WHERE turn_id=?').get(turnId) as TurnRow, duplicate: false };
     });
+  }
+  isManagedContextCompaction(turn: Pick<TurnRow,'turn_id'|'source_kind'>){
+    return turn.source_kind==='system'&&this.sqlite.prepare(
+      "SELECT json_type(input_ref,'$.managedContextCompaction') FROM agent_turns WHERE turn_id=?"
+    ).pluck().get(turn.turn_id)==='true';
   }
   itemById(taskId: string, itemId: string) {
     const r = this.sqlite.prepare('SELECT item_id,type,revision,payload_ref FROM agent_items WHERE task_id=? AND item_id=?').get(taskId, itemId) as { item_id: string; type: string; revision: number; payload_ref: string } | undefined;
@@ -525,6 +533,28 @@ export class AgentStore {
   }
   turn(turnId: string) { return this.sqlite.prepare('SELECT * FROM agent_turns WHERE turn_id=?').get(turnId) as TurnRow | undefined; }
   turnByNative(runId: string, nativeTurnId: string) { return this.sqlite.prepare('SELECT * FROM agent_turns WHERE run_id=? AND native_turn_id=? ORDER BY started_at,rowid LIMIT 1').get(runId, nativeTurnId) as TurnRow | undefined; }
+  latestDispatchedTurnForBinding(taskId: string, bindingId: string) {
+    // A settled manual compaction records a native control turn. Cold
+    // recovery still uses the latest actual business input as its anchor.
+    return this.sqlite.prepare(`
+      SELECT t.native_turn_id, t.status FROM agent_turns t JOIN capability_runs r ON r.run_id = t.run_id
+      WHERE t.task_id = ? AND r.task_id = t.task_id AND r.binding_id = ?
+      AND NOT (
+        t.source_kind='system' AND json_type(t.input_ref,'$.managedContextCompaction') IS 'true'
+        AND t.status IN ('completed','failed','interrupted')
+        AND EXISTS (
+          SELECT 1 FROM agent_events e JOIN agent_bindings b ON b.binding_id=r.binding_id
+          WHERE e.task_id=t.task_id AND e.event_type='managed_context.manual_compaction'
+          AND json_extract(e.payload,'$.turnId')=t.turn_id AND json_extract(e.payload,'$.runId')=r.run_id
+          AND json_extract(e.payload,'$.bindingId')=b.binding_id AND json_extract(e.payload,'$.generation')=r.generation
+          AND json_extract(e.payload,'$.nativeThreadId')=b.native_id AND json_extract(e.payload,'$.nativeSessionId')=b.native_id
+          AND json_extract(e.payload,'$.nativeTurnId')=t.native_turn_id AND json_extract(e.payload,'$.outcome')=t.status
+          AND (t.status<>'completed' OR length(json_extract(e.payload,'$.nativeCompactionId'))>0)
+        )
+      )
+      ORDER BY r.generation DESC, t.rowid DESC LIMIT 1
+    `).get(taskId, bindingId) as Pick<TurnRow, 'native_turn_id' | 'status'> | undefined;
+  }
   dispatchTurn(turnId: string, runId: string,nativePromptUuid?:string,codexUsageChoice?:CodexUsageDispatch) {
     const turn = this.turn(turnId)!;
     this.tx(emit => {
@@ -1086,21 +1116,42 @@ export class AgentStore {
    */
   recoverOrphanRuns(currentInstanceId: string): { runId: string; taskId: string; pid: number | null; processStartedAt: string | null }[] {
     return this.tx(emit => {
-      const rows = this.sqlite.prepare("SELECT run_id,task_id,pid,process_started_at FROM capability_runs WHERE binding_id IS NOT NULL AND state IN ('preparing','active','stopping') AND COALESCE(owner_instance_id,'')<>?").all(currentInstanceId) as { run_id: string; task_id: string; pid: number | null; process_started_at: string | null }[];
+      // Database maintenance can recover the old owner's physical resources
+      // while the original Agent turn and its native requests are still open.
+      const rows = this.sqlite.prepare(`
+        SELECT r.run_id,r.task_id,r.pid,r.process_started_at,r.state,r.error_code
+        FROM capability_runs r
+        WHERE r.binding_id IS NOT NULL AND COALESCE(r.owner_instance_id,'')<>?
+          AND (r.state IN ('preparing','active','stopping') OR
+            (r.state IN ('orphaned','stopped') AND r.revocation_state='revoked' AND r.error_code='HOST_INTERRUPTED' AND (
+              EXISTS(SELECT 1 FROM agent_turns t WHERE t.run_id=r.run_id AND t.status IN ('dispatching','started')) OR
+              EXISTS(SELECT 1 FROM agent_requests q WHERE q.task_id=r.task_id AND q.class='native' AND q.status='pending'
+                AND json_extract(q.origin_json,'$.runId')=r.run_id) OR
+              EXISTS(SELECT 1 FROM agent_items i WHERE i.run_id=r.run_id AND i.terminal_state IS NULL
+                AND i.type IN ('subagent','command_execution') AND json_extract(i.payload_ref,'$.background')=1)
+            )))`).all(currentInstanceId) as {
+          run_id: string; task_id: string; pid: number | null; process_started_at: string | null; state: string; error_code: string | null;
+        }[];
       for (const r of rows) {
-        this.sqlite.prepare("UPDATE capability_runs SET state='orphaned',error_code='HOST_RESTARTED',ended_at=? WHERE run_id=?").run(now(), r.run_id);
+        const alreadyRecovered = r.state === 'orphaned' || r.state === 'stopped';
+        if (!alreadyRecovered) {
+          this.sqlite.prepare("UPDATE capability_runs SET state='orphaned',error_code='HOST_RESTARTED',ended_at=? WHERE run_id=?").run(now(), r.run_id);
+        }
         this.sqlite.prepare("UPDATE agent_requests SET status='retired',updated_at=? WHERE class='native' AND status='pending' AND json_extract(origin_json,'$.runId')=?").run(now(), r.run_id);
         for (const t of this.sqlite.prepare("SELECT turn_id FROM agent_turns WHERE run_id=? AND status IN ('dispatching','started')").all(r.run_id) as { turn_id: string }[]) {
           this.sqlite.prepare("UPDATE agent_turns SET status='unknown',ended_at=?,error_code='HOST_RESTARTED' WHERE turn_id=?").run(now(), t.turn_id);
           emit(r.task_id, 'turn.ended', { turnId: t.turn_id, status: 'unknown', errorCode: 'HOST_RESTARTED' });
         }
         this.settleBackgroundTools(emit, r.run_id);
-        emit(r.task_id, 'run.ended', { runId: r.run_id, state: 'orphaned', errorCode: 'HOST_RESTARTED' });
+        emit(r.task_id, 'run.ended', {
+          runId: r.run_id, state: alreadyRecovered ? r.state : 'orphaned', errorCode: alreadyRecovered ? r.error_code : 'HOST_RESTARTED',
+        });
       }
       // Repair historical turns whose foreground tools or assistant drafts
       // did not receive their native terminal event before the host stopped.
       this.settleTurnItems(emit);
-      return rows.map(r => ({ runId: r.run_id, taskId: r.task_id, pid: r.pid, processStartedAt: r.process_started_at }));
+      return rows.filter(r => r.state !== 'stopped')
+        .map(r => ({ runId: r.run_id, taskId: r.task_id, pid: r.pid, processStartedAt: r.process_started_at }));
     });
   }
   runsAwaitingRestartRecovery(currentInstanceId: string, taskId?: string) {

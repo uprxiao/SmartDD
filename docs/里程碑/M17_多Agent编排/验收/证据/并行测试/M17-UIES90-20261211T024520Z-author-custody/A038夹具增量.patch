@@ -1,0 +1,19 @@
+--- UIES84/原生派发夹具.ts
++++ UIES90/A038夹具
+@@ -575,7 +575,15 @@
+       expect(await executor?.drained).toBe(true);
+       const custody=readEvents('native-git-author-worker-closed').filter(r=>r.causation_id===downstream.id);
+       expect(custody).toHaveLength(1);
+-      expect(JSON.parse(custody[0].payload_json)).toMatchObject({kind:'drained'});
++      const attached=readEvents('native-git-author-worker-attached').filter(r=>r.causation_id===downstream.id);
++      expect(attached).toHaveLength(1);
++      const originalWorker=JSON.parse(attached[0].payload_json);
++      expect(originalWorker).toMatchObject({runId:handle.runId,bindingId:handle.bindingId,generation:handle.generation,
++        turnId:child.turnId,permitDigest:botCanonicalDigest(permit)});
++      expect(storedScope.author.policy.workerId).toBe(originalWorker.workerId);
++      expect(attached[0].seq).toBeLessThan(scopeEvents()[0].seq);
++      expect(scopeEvents()[0].seq).toBeLessThan(custody[0].seq);
++      expect(JSON.parse(custody[0].payload_json)).toMatchObject({kind:'drained',workerId:originalWorker.workerId,root:originalWorker.root});
+       const sessionId=events.find(e=>e.type==='session')?.nativeId;
+       expect(sessionId).toEqual(expect.any(String));
+       const peer=(native as unknown as {rpc:{call(method:string,params:Record<string,unknown>,timeout:number):Promise<{thread:{id:string;environments:{environmentId:string;cwd:string}[]}}>}}).rpc;

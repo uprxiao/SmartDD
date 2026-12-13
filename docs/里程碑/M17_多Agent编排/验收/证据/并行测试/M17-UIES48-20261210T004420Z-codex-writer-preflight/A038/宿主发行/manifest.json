@@ -1,0 +1,152 @@
+{
+  "case": [
+    "M17-A027",
+    "M17-A038",
+    "M17-A103"
+  ],
+  "scope": "Control protocol and host persistence integration. Production AgentRunService/driver/SQLite, FakeAppServer instead of CLI, held final full-catalog page, no formal Work/native/ACL claim.",
+  "firstStage": {
+    "classification": "Local pnpm tried packageManager bootstrap with a fresh HOME, registry DNS failure before Vitest. Documented and used the checked-in equivalent local test script.",
+    "ownedWrapperPidsStopped": [
+      68163,
+      68166
+    ]
+  },
+  "firstRed": {
+    "pass": 2,
+    "fail": 1,
+    "exit": 1,
+    "stableObservation": {
+      "case": "stable-catalog-post-issuance",
+      "outcome": "rejected",
+      "error": {
+        "name": "ReferenceError",
+        "message": "subscriptionPreparation is not defined"
+      },
+      "beforeNativeCalls": 1,
+      "beforeNativeObserved": [
+        "initialize",
+        "initialized",
+        "config/read",
+        "config/read",
+        "thread/start",
+        "mcpServerStatus/list",
+        "config/read",
+        "mcpServerStatus/list",
+        "mcpServerStatus/list"
+      ],
+      "after": [
+        "initialize",
+        "initialized",
+        "config/read",
+        "config/read",
+        "thread/start",
+        "mcpServerStatus/list",
+        "config/read",
+        "mcpServerStatus/list",
+        "mcpServerStatus/list",
+        "turn/start"
+      ],
+      "turn": {
+        "status": "started",
+        "nativeId": "native-writer-turn"
+      }
+    }
+  },
+  "final": {
+    "pass": 3,
+    "fail": 0,
+    "exit": 0,
+    "observed": [
+      {
+        "case": "changed-catalog-pre-issuance",
+        "status": "starting",
+        "outcome": "rejected",
+        "error": {
+          "code": "REJECTED",
+          "message": "Codex 原专用目录在观察期间发生状态变化；不进入原生回合"
+        },
+        "beforeNativeCalls": 0,
+        "nativeTurnStarts": 0,
+        "accountReads": 0,
+        "sqliteTurnStatus": "accepted",
+        "exactOriginalTurnRowEqual": true
+      },
+      {
+        "case": "changed-catalog-pre-issuance",
+        "status": "failed",
+        "outcome": "rejected",
+        "error": {
+          "code": "REJECTED",
+          "message": "Codex 原专用目录在观察期间发生状态变化；不进入原生回合"
+        },
+        "beforeNativeCalls": 0,
+        "nativeTurnStarts": 0,
+        "accountReads": 0,
+        "sqliteTurnStatus": "accepted",
+        "exactOriginalTurnRowEqual": true
+      },
+      {
+        "case": "stable-catalog-post-issuance",
+        "outcome": "resolved",
+        "error": null,
+        "beforeNativeCalls": 1,
+        "beforeNativeObserved": [
+          "initialize",
+          "initialized",
+          "config/read",
+          "config/read",
+          "thread/start",
+          "mcpServerStatus/list",
+          "config/read",
+          "mcpServerStatus/list",
+          "mcpServerStatus/list"
+        ],
+        "after": [
+          "initialize",
+          "initialized",
+          "config/read",
+          "config/read",
+          "thread/start",
+          "mcpServerStatus/list",
+          "config/read",
+          "mcpServerStatus/list",
+          "mcpServerStatus/list",
+          "turn/start"
+        ],
+        "turn": {
+          "status": "started",
+          "nativeId": "native-writer-turn"
+        }
+      }
+    ],
+    "changedProductionFile": "2d0d1853d114fdd709bb7346578ee440051679f465b61484f4ab37102ed6d08e  src/main/core/agent/agent-run-service.ts"
+  },
+  "cleanup": {
+    "privateSqliteInMemoryClosedByFixture": true,
+    "openLogHolders": 0,
+    "fixtureRootsRemaining": 0,
+    "realUI": false,
+    "realCodex": false,
+    "providerRequests": 0
+  },
+  "files": {
+    "agent-run-service.a027-writer-catalog.private.test.ts": "450340c18578f1ce9cd3a4bf55b6545671c55a8cbc79b0f7229f9f02452a8c80",
+    "run.sh": "76653461e50b776b93673ccce4b3ded2f4b50b1d4d0d1033d88af6b175173b13",
+    "HANDOFF.md": "d33fee611f2b22899be1e833431b34836a5acb99ed03518c14e613ef8a9cdb8f",
+    "evidence/first-red.fixture.ts": "ea781d27cd43a85f5382e77dfac84c5e6c98d2ec751b31ecbb2364b919749293",
+    "evidence/first-red-overlay.sha256": "468baec2d236ff12b9191ea715f902e671aebcebcf4d30aa238172003225bed9",
+    "evidence/frozen-overlay.sha256": "7c34b91a02ab9e19209e367e4b42d568db163072c37fd4473908c8d19a93bda8",
+    "evidence/vitest.log": "4237eead923738dec4a5c3db11f838dc915d07b76ff448c037cc0b3c320c4bc9",
+    "evidence/vitest.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "evidence/vitest-direct.log": "ca397d823ddb62d8e815e7d364b22138d5c14fa09559e373e0fd6c7278c10e2b",
+    "evidence/vitest-direct.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "evidence/vitest-first-red.json": "3323e714064e543f9be6357b45b681ff81e040dacc10c5e652f703d137d457d5",
+    "evidence/vitest-diagnostic.log": "f84a418f7bf5515046bc55aacc040aab24f86705abbdf225ae778cb7f5c93fa5",
+    "evidence/vitest-diagnostic.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "evidence/vitest-diagnostic.json": "05965b0c0e3a62b3bfefcaad3784058124e8215aa72f3915224325c786c4906f",
+    "evidence/vitest-final.log": "52f8e62bcd9574270c8788459b6d285efd88d6c90685868786bd5f46474d5689",
+    "evidence/vitest-final.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evidence/vitest-final.json": "8dd9a14b517c38fcd3b710d00337a8446a1166ed2675bdf5635d6b1aed15592f"
+  }
+}

@@ -1,0 +1,168 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -45,7 +45,7 @@
+ import {M14GitArtifactAuthority} from './m14-git-artifact-authority';
+ import {BotNativeGitRegistration} from './native-git-registration';
+ import {hasUnclosedNativeGitWorker} from '../agent/managed-work-boundary';
+-import {exactWorkspaceDirectory} from '../agent/registered-workspace-cleanup';
++import {exactWorkspaceDirectory,observeRegisteredGitCheckout} from '../agent/registered-workspace-cleanup';
+ import {projectNativeGitAuthorPolicy} from './native-git-author-policy';
+ import {fixedCandidateCommand,nativeCommandExecutableDigest,nativeGitAuthorExecutable} from './native-git-author-command';
+ import {codexManagedMcpCatalogVersion} from '../agent/codex-managed-mcp-catalog';
+@@ -3305,7 +3305,28 @@
+     expect(()=>f.reserve('after')).toThrow('前置');
+ 
+     const integrated=f.reserve('integrate'),integrator=f.childFor(integrated.id,f.reviewer);
+-    const workBranch='willyou-integration-'+f.runId,receiver=worktree(integrator.taskId,workBranch);
++    const producerHome=join(f.root,'m14-integration-producer');
++    mkdirSync(producerHome,{mode:0o700});
++    const producerGit=new GitWorkspaces({store:f.store,home:producerHome,command:runWorkspaceCommand});
++    const producer=await producerGit.create({
++      parentTaskId:lead.taskId,childTaskId:integrator.taskId,cwd:f.dir,title:'Exact Work integration',
++      projectId:'project',projectName:'Exact F2 integration fixture',expectedBranch:'main',
++      baseCommit:originalBase,expectedRoot:f.dir,managedSource:{directoryId:'dir',...exactWorkspaceDirectory(f.dir)},
++    });
++    if(!producer)throw Error('Production Git worktree setup did not return the registered integration producer');
++    const receiver={root:producer.workspace.path,id:producer.workspace.workspace_id,branch:producer.workspace.branch};
++    const workBranch=receiver.branch;
++    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(producer.cwd,integrator.taskId);
++    const producerReceipts=f.db.prepare(`SELECT state,task_id,target_ref,head_before,result_json
++      FROM agent_intents WHERE action='worktree_add' AND json_extract(result_json,'$.workspaceId')=?`).all(receiver.id) as
++      {state:string;task_id:string;target_ref:string;head_before:string;result_json:string}[];
++    expect(producerReceipts).toHaveLength(1);
++    expect(producerReceipts[0]).toMatchObject({state:'done',task_id:lead.taskId,target_ref:receiver.root,head_before:originalBase});
++    const producerReceipt=JSON.parse(producerReceipts[0].result_json);
++    expect(producerReceipt).toMatchObject({
++      workspaceId:receiver.id,childTaskId:integrator.taskId,branch:workBranch,
++      physicalCheckout:observeRegisteredGitCheckout(producer.workspace),
++    });
+     const integrationTarget=f.plans.hostNode(f.runId,'integrate').node.contract.task.integration;
+     expect(integrationTarget?.sources).toEqual([{node:{itemId:'one'},outputKey:'out'}]);
+     const submitOld=()=>service.submit(f.source(integrator),{
+@@ -3392,7 +3413,7 @@
+ 
+     let actual:ReturnType<typeof dispatched>|undefined;
+     let actualError:string|null=null;
+-    try{actual=dispatched();}catch(error){actualError=error instanceof Error?error.message:String(error);}
++    try{actual=dispatched();}catch(error){actualError=error instanceof Error?(error.stack??error.message):String(error);}
+     const physical={registeredHead:git(f.dir,'rev-parse','HEAD'),registeredIndex:indexDigest(),
+       dedicatedRef:'refs/heads/'+workBranch,dedicatedHead:git(f.dir,'rev-parse','refs/heads/'+workBranch),originalBase,originalIndex};
+     if(mode==='dedicated-work-ref'){
+@@ -3409,7 +3430,12 @@
+     writeFileSync(join(evidenceRoot,mode+'.json'),JSON.stringify({
+       mode,workId:f.work.id,workRunId:f.runId,caseIds:['M17-A021','M17-A038'],physical,
+       first:{artifact:source.ref,sha:firstSha,reviewReceiptId:acceptedReview.id,verdict:acceptedReview.verdict},
+-      integration:{artifact:currentIntegration.ref,attemptId:integrated.id,sha:releasedSha,gate:'PASS',actualEffectBy:'isolated fixture Git fast-forward'},
++      integrationSelectionRow:f.db.prepare(`SELECT a.id AS artifact_id,a.work_run_id AS artifact_run,a.current_version_id,
++        v.id AS version_id,v.digest,v.artifact_type,v.attempt_id,e.state,e.work_run_id AS attempt_run FROM bot_artifact_versions v
++        LEFT JOIN bot_artifacts a ON a.id=v.artifact_id LEFT JOIN bot_execution_attempts e ON e.id=v.attempt_id WHERE v.id=?`)
++        .get(currentIntegration.ref.versionId),
++      integration:{artifact:currentIntegration.ref,attemptId:integrated.id,sha:releasedSha,gate:'PASS',actualEffectBy:'isolated fixture Git fast-forward',
++        producerCreation:{state:producerReceipts[0].state,base:producerReceipts[0].head_before,physicalCheckout:producerReceipt.physicalCheckout}},
+       after:{attempt:downstream.id,currentState:f.attempts.row(downstream.id).state,actualError,issuedBase:actual?.gitBase??null,
+         newDispatchIntents:intents(),newTasks:f.count('agent_tasks')-childCount},
+       legacyShape:{currentM14PlainSourceError,currentNativeAuthorBaseError},dirtyRegistered:dirty,
+@@ -3420,6 +3446,18 @@
+     expect(actual?.gitBase?.commitSha).toBe(releasedSha);
+     expect(intents()).toBe(1);
+     const base=actual!.gitBase!,original=f.attempts.row(downstream.id);
++    if(mode==='dedicated-work-ref'){
++      const {assertManagedGitBase}=await import('../agent/managed-work-boundary');
++      expect(base.integration).toBeDefined();
++      expect(()=>assertManagedGitBase(f.db,'project',{...base,integration:{...base.integration!,workRunId:randomUUID()}}))
++        .toThrow('当前专属 Git 集成成果');
++      currentArtifact.run(null,currentIntegration.ref.artifactId);
++      try{
++        expect(()=>assertManagedGitBase(f.db,'project',base)).toThrow('当前专属 Git 集成成果');
++      }finally{currentArtifact.run(currentIntegration.ref.versionId,currentIntegration.ref.artifactId);}
++      expect(registered()).toEqual(dirty);
++    }
++
+     const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},
+       host:{instanceId:'isolated-git-test',pid:process.pid,startedAt:null}});
+     // This controls only the caller's prior native identity. Both the new
+@@ -3475,6 +3513,74 @@
+       expect(()=>guard.admission({...admission,workRunId:randomUUID()})).toThrow('准入身份不符');
+       const ready=guard.admission(admission);
+       expect(ready).toMatch(/^[a-f0-9]{64}$/);
++      let consumerReceiptGuardChecked=false;
++      let registeredAdvanceChecked=false;
++      let recoveryGuardChecked=false;
++      if(mode==='dedicated-work-ref'){
++        const wrongChild=f.store.createTask({projectId:'project',dirId:null,cwd:f.dir,parentTaskId:lead.taskId,
++          title:'Independent task without accepted integration input',
++          selection:{driverId:'codex-app-server',profileId:'profile',model:'sample',tier:'ask'}});
++        const registrations=()=>({
++          workspaces:f.db.prepare('SELECT count(*) FROM agent_workspaces').pluck().get(),
++          worktreeIntents:f.db.prepare("SELECT count(*) FROM agent_intents WHERE action='worktree_add'").pluck().get(),
++        });
++        const before=registrations();
++        const exactPreparation={
++          parentTaskId:lead.taskId,childTaskId:child,cwd:f.dir,title:'Exact downstream worktree',
++          projectId:'project',projectName:'Real Git cross M14 fixture',expectedBranch:'main',
++          baseCommit:base.commitSha,expectedRoot:base.repoRoot,managedSource:base.source,managedIntegration:base.integration,
++        };
++        await expect(isolatedGit.create({...exactPreparation,parentTaskId:reviewer.taskId})).rejects.toThrow();
++        await expect(isolatedGit.create({...exactPreparation,childTaskId:wrongChild})).rejects.toThrow();
++        expect(registrations()).toEqual(before);
++        expect(isolatedGit.workspace(wrongChild)).toBeUndefined();
++        expect(isolatedGit.workspace(child)).toEqual(workspace);
++        expect(addCommands).toBe(1);
++        expect(registered()).toEqual(dirty);
++        expect(guard.admission(admission)).toBe(ready);
++        consumerReceiptGuardChecked=true;
++        const oldHead=dirty.head;
++        const advanced=git(f.dir,'commit-tree',git(f.dir,'rev-parse',oldHead+'^{tree}'),'-p',oldHead,'-m','independent registered branch advance');
++        git(f.dir,'update-ref','refs/heads/main',advanced,oldHead);
++        try{
++          expect(registered()).toEqual({...dirty,head:advanced});
++          expect(guard.admission(admission)).toBe(ready);
++          expect(()=>guard.assertAuthorBase(after,f.dir,frozenOriginal,releasedSha)).not.toThrow();
++          registeredAdvanceChecked=true;
++        }finally{git(f.dir,'update-ref','refs/heads/main',oldHead,advanced);}
++        expect(registered()).toEqual(dirty);
++
++        const worktreeIntent=f.db.prepare("SELECT * FROM agent_intents WHERE action='worktree_add' AND json_extract(result_json,'$.workspaceId')=?")
++          .get(workspace.workspace_id) as {intent_id:string;state:string;result_json:string;updated_at:string};
++        const nativeIntent=f.db.prepare("SELECT id,payload_json FROM bot_work_events WHERE kind='native-dispatch-intent' AND causation_id=?")
++          .get(after.id) as {id:string;payload_json:string};
++        const corrupted=JSON.parse(nativeIntent.payload_json);
++        corrupted.gitBase.integration.versionId=randomUUID();
++        const workspaceState=f.db.prepare('UPDATE agent_workspaces SET state=? WHERE workspace_id=?');
++        const restoreIntent=f.db.prepare('UPDATE agent_intents SET state=?,result_json=?,updated_at=? WHERE intent_id=?');
++        const nativePayload=f.db.prepare('UPDATE bot_work_events SET payload_json=? WHERE id=?');
++        const recovering=new GitWorkspaces({store:f.store,home:fixtureHome,recoverySafe:async()=>true});
++        workspaceState.run('preparing',workspace.workspace_id);
++        restoreIntent.run('intended',worktreeIntent.result_json,worktreeIntent.updated_at,worktreeIntent.intent_id);
++        try{
++          nativePayload.run(JSON.stringify(corrupted),nativeIntent.id);
++          await recovering.recoverIntents();
++          expect(recovering.workspace(child)?.state).toBe('preparing');
++          expect(f.db.prepare('SELECT state FROM agent_intents WHERE intent_id=?').pluck().get(worktreeIntent.intent_id)).toBe('needs_review');
++          nativePayload.run(nativeIntent.payload_json,nativeIntent.id);
++          restoreIntent.run('intended',worktreeIntent.result_json,worktreeIntent.updated_at,worktreeIntent.intent_id);
++          await recovering.recoverIntents();
++          expect(recovering.workspace(child)?.state).toBe('ready');
++          expect(f.db.prepare('SELECT state FROM agent_intents WHERE intent_id=?').pluck().get(worktreeIntent.intent_id)).toBe('done');
++          expect(git(workspace.path,'rev-parse','HEAD')).toBe(releasedSha);
++          expect(registered()).toEqual(dirty);
++          recoveryGuardChecked=true;
++        }finally{
++          nativePayload.run(nativeIntent.payload_json,nativeIntent.id);
++          restoreIntent.run(worktreeIntent.state,worktreeIntent.result_json,worktreeIntent.updated_at,worktreeIntent.intent_id);
++          workspaceState.run('ready',workspace.workspace_id);
++        }
++      }
+       const physicalOriginal=workspace.path+'-held-physical';
+       renameSync(workspace.path,physicalOriginal);mkdirSync(workspace.path,{mode:0o700});
+       try{expect(()=>guard.admission(admission)).toThrow();expect(intents()).toBe(1);}
+@@ -3486,7 +3592,8 @@
+       expect(nativeLaunches).toBe(0);expect(otherCommands).toBe(0);
+       writeFileSync(join(evidenceRoot,mode+'-m14.json'),JSON.stringify({receipt:m14Receipt,worktree:workspace.path,
+         baseCommit:workspace.base_commit,worktreeAddCommands:addCommands,nativeLaunches,registered:registered(),
+-        currentGateProof:ready,staleArtifactRefused:true,wrongWorkRefused:true,physicalReplacementRefused:true,revokedActorRefused:true},null,2)+'\n',{mode:0o600});
++        currentGateProof:ready,staleArtifactRefused:true,wrongWorkRefused:true,physicalReplacementRefused:true,revokedActorRefused:true,
++        consumerReceiptGuardChecked,registeredAdvanceChecked,recoveryGuardChecked},null,2)+'\n',{mode:0o600});
+     }finally{await m14.close();}
+   },30000);
+   it('A043: frozen deferral cannot hide own/predecessor/unowned or ambiguous missing files, skipped local review, or incomplete/nonindependent integration criteria',()=>{

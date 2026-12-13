@@ -1,18 +1,20 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { describeManagedTransport, managedContextSpecSchema } from '../managed-context';
 // Codex 程序化驱动：本机 codex app-server（stdio JSON-RPC）。每轮在 turn/start 显式下发档位参数，
 // 恢复线程也重新下发，不依赖创建时默认值（技术方案 T1.5 §7.2，V08／V09）。
 import { spawn, type ChildProcess } from 'node:child_process';
 import { isAbsolute, relative, sep } from 'node:path';
-import { CODEX_TIERS, codexSupportsTurnPermissions, type CodexTierParams } from '../permissions';
-import { DriverError, Emitter, requireElicitationCancellation, type AgentDriver, type DriverEvent, type DriverInstance, type DriverOpenOptions, type DriverRequestKind, type TurnInput, type DriverModel,type DriverExecutable,type ManagedSubscriptionTurnChoice,type ManagedSubscriptionTurnPreparation } from '../driver';
+import { CODEX_TIERS, codexPermissionProfileReceiptVersion, codexSupportsTurnPermissions, type CodexTierParams } from '../permissions';
+import { DriverError, Emitter, requireElicitationCancellation, type AgentDriver, type DriverEvent, type DriverInstance, type DriverOpenOptions, type DriverRequestKind, type TurnInput, type DriverModel,type DriverExecutable,type ManagedSubscriptionTurnChoice,type ManagedSubscriptionTurnPreparation,type NativeGitAuthorExecutor } from '../driver';
+import type { ManagedManualCompactionReceipt } from '../driver';
 import { JsonlRpcPeer } from '../jsonl-rpc';
 import { redact } from '../../connections/redact';
 import { catalogAccount, CodexCatalogReader, type CatalogObserver } from './codex-catalog';
 import { assertCodexNoProjectSkills,confirmCodexSkillDiscovery,supportsCodexSkillOnlyDiscovery,type CodexSkillDiscoveryExpectation,type CodexSkillDiscoveryReceipt } from '../codex-skill-discovery';
 import {codexUsageVersion} from '../codex-thread-usage';
 import {codexHostOnlyAppsDisabledConfig,codexManagedMcpExpectation,observeCodexManagedMcpCatalog,type CodexManagedMcpExpectation} from '../codex-managed-mcp-catalog';
-import {boundCodexAccount,codexAccountIdentityChanged,codexSubscriptionBindingSchema,readCodexSubscriptionAccount,type CodexSubscriptionBinding,type LiveCodexSubscriptionCatalog} from '../codex-subscription-binding';
+import {approvedCodexWriterBridgeEnvironment,assertCodexWriterMergedConfig,assertCodexWriterThread,codexManagedWriterPolicy,type CodexManagedWriterOptions} from '../codex-managed-writer-policy';
+import {boundCodexAccount,codexAccountIdentityChanged,codexSubscriptionBindingSchema,codexSubscriptionBindingVersion,readCodexSubscriptionAccount,type CodexSubscriptionBinding,type CodexSubscriptionFailureReason,type LiveCodexSubscriptionCatalog} from '../codex-subscription-binding';
 
 const SANDBOX_MODE: Record<CodexTierParams['sandboxPolicy']['type'], string> = { workspaceWrite: 'workspace-write', dangerFullAccess: 'danger-full-access' };
 const REQUEST_KIND: Record<string, DriverRequestKind> = {
@@ -26,12 +28,30 @@ const REQUEST_KIND: Record<string, DriverRequestKind> = {
 };
 // 宿主不代办的服务端请求：明确拒绝，不让原生侧一直挂起（认证刷新、动态工具等不属于本期）。
 const REFUSED = new Set(['account/chatgptAuthTokens/refresh', 'attestation/generate', 'item/tool/call']);
+const writerApprovalFailure='Codex 作者出现未获准的原生审批请求，原运行权限已失效';
+const codexManualCompactionTimeoutMs=90_000;
+const codexManualCompactionReceiptGraceMs=10_000;
+export const codexManualCompactionMaxMs=codexManualCompactionTimeoutMs+codexManualCompactionReceiptGraceMs;
 
 export interface CodexSpawn { (command: string, args: string[], options: { cwd: string; env: Record<string, string> }): ChildProcess }
 // The native catalogue may refresh before initialize; use the same WillYou client for both paths.
 const clientInfo = { name: 'willyou', version: '1' };
 const codexEnv = (env: Record<string, string>) => ({ ...env, CODEX_INTERNAL_ORIGINATOR_OVERRIDE: clientInfo.name });
-type PreparedSubscriptionTurn={choice:ManagedSubscriptionTurnChoice;threadId:string;revision:number;mcpRevision?:number};
+type WriterExecutor={id:string;lease:NativeGitAuthorExecutor};
+type PreparedManagedTurn={choice:ManagedSubscriptionTurnChoice;threadId:string;revision?:number;mcpRevision?:number;executor?:WriterExecutor};
+type ActiveCodexTurn={
+  nativeTurnId:string;clientInputId:string;requestAcknowledged:boolean;interrupted:boolean;
+  interrupt?:Promise<void>;finalizedMessages:Set<string>;
+};
+type CodexThreadOpenReply = {
+  thread: { id: string; environments?: unknown };
+  model?: string;
+  reasoningEffort?: string | null;
+  cwd?: unknown;
+  approvalPolicy?: unknown;
+  sandbox?: { type?: unknown; networkAccess?: unknown } | null;
+  activePermissionProfile?: { id?: unknown } | null;
+};
 
 /** Query an account's model capabilities without creating a native thread or sending input. */
 async function preview(executable: string, cwd: string, env: Record<string, string>, extraArgs: string[], observer: CatalogObserver, signal: AbortSignal|undefined, strictSubscription=false) {
@@ -55,7 +75,7 @@ async function preview(executable: string, cwd: string, env: Record<string, stri
     await peer.call('initialize', { clientInfo, capabilities: { experimentalApi: true } });
     peer.notify('initialized');
     if(strictSubscription){
-      const first=await readCodexSubscriptionAccount(peer),revision=accountRevision;
+      const first=await readCodexSubscriptionAccount(peer,'open'),revision=accountRevision;
       if(!first)throw new DriverError('REJECTED','原订阅账号身份或路由尚未核证');
       const result=await catalog.read(undefined,{attempts:1,strict:true});
       const last=await readCodexSubscriptionAccount(peer);
@@ -110,14 +130,7 @@ export class CodexAppServerInstance implements DriverInstance {
   private hasTurnEffort = false;
   private observedUsageProtocol = false;
   private observesManagedCompaction = false;
-  private activeTurn: {
-    nativeTurnId: string;
-    clientInputId: string;
-    requestAcknowledged: boolean;
-    interrupted: boolean;
-    interrupt?: Promise<void>;
-    finalizedMessages: Set<string>;
-  } | null = null;
+  private activeTurn:ActiveCodexTurn|null=null;
   private pendingInputId = '';
   private stopPending = false;
   private readonly startedTurns = new Set<string>();
@@ -132,6 +145,7 @@ export class CodexAppServerInstance implements DriverInstance {
   private secrets: string[] = [];
   private nativeSkillDiscoveryContext?:{expected:CodexSkillDiscoveryExpectation;excludeProject:boolean};
   private managedMcpExpectation?:CodexManagedMcpExpectation;
+  private hostOnlyReader=false;
   private managedMcpCatalog?:{threadId:string;catalogDigest:string};
   private managedMcpChecking=false;
   private managedMcpObservationRevision=0;
@@ -140,8 +154,19 @@ export class CodexAppServerInstance implements DriverInstance {
   private subscriptionRevision=0;
   private subscriptionConfirmed=false;
   private subscriptionInvalid=false;
-  private subscriptionPreparing=false;
-  private subscriptionPrepared?:PreparedSubscriptionTurn;
+  private boundManagedModel=false;
+  private managedSelectionFailure?:string;
+  private preparingTurn=false;
+  private manualCompactionUnconfirmed=false;
+  private manualCompactionRequestPending=false;
+  private readonly manualCompactionTurns = new Set<string>();
+  private preparedTurn?:PreparedManagedTurn;
+  private writer?:{policy:CodexManagedWriterOptions;server:NonNullable<DriverOpenOptions['mcpServers']>[string]};
+  private writerApprovalInvalid=false;
+  private writerExecutor?:WriterExecutor;
+  private issuedWriterEnvironment?:string;
+  private readonly writerDrains=new Set<Promise<unknown>>();
+  private readonly usedWriterEndpoints=new Set<string>();
 
   constructor(private readonly spawnFn: CodexSpawn = (c, a, o) => spawn(c, a, { ...o, detached: process.platform !== 'win32', stdio: ['pipe', 'pipe', 'pipe'] }), private readonly closeGraceMs = 5000) {}
 
@@ -158,18 +183,29 @@ export class CodexAppServerInstance implements DriverInstance {
         throw new DriverError('REJECTED','原受管订阅目标及真实执行器绑定不符');
       this.subscription={binding,executable:{...o.executable}};
     }
-    this.managedMcpExpectation=codexManagedMcpExpectation(o);
+    const writer=o.nativeGitAuthor&&codexManagedWriterPolicy(o);
+    const expectation=codexManagedMcpExpectation(o,!!writer);
+    if(writer){
+      if(!expectation)throw new DriverError('REJECTED','Codex 作者缺少专用原生工具目录');
+      const approved=o.mcpServers![expectation.serverName];
+      if(!approvedCodexWriterBridgeEnvironment(approved.env))throw new DriverError('REJECTED','Codex 作者工具不得继承其他作用域环境注入');
+      this.writer={policy:writer,server:{command:approved.command,args:[...approved.args],env:approved.env&&{...approved.env}}};
+    }
+    this.managedMcpExpectation=expectation;
+    this.hostOnlyReader=!!expectation&&!writer;
     this.modelCache = this.subscription?undefined:o.modelCache;
     this.secrets = Object.entries(o.env).filter(([name]) => /KEY|TOKEN|PASSWORD|SECRET/.test(name)).map(([,value]) => value).filter(Boolean);
     this.cwd = o.cwd; this.readOnly = o.readOnly === true;
     this.observedUsageProtocol=o.executable.version===codexUsageVersion;
     this.observesManagedCompaction=!!managedContext&&o.executable.version==='0.173.0';
+    this.boundManagedModel=!!managedContext&&!!o.model&&o.executable.version===codexSubscriptionBindingVersion;
     this.turnCliPermissions = !this.readOnly && codexSupportsTurnPermissions(o.executable.version) ? o.codexCliPermissions : undefined;
     o.assertStarting?.();
     const extraArgs = [...(o.extraArgs ?? [])];
     const projectContext = o.projectContextMcp;
     if (projectContext) extraArgs.push('-c', `mcp_servers.${projectContext.name}={command=${JSON.stringify(projectContext.command)},args=${JSON.stringify(projectContext.args)},default_tools_approval_mode="approve",startup_timeout_sec=3,required=false}`);
-    if (this.readOnly) extraArgs.push('-c', 'features.hooks=false', '-c', 'features.plugins=false', '-c', 'features.remote_plugin=false');
+    if (this.readOnly||writer) extraArgs.push('-c', 'features.hooks=false', '-c', 'features.plugins=false', '-c', 'features.remote_plugin=false');
+    if(writer||this.hostOnlyReader)extraArgs.push('-c','features.shell_snapshot=false','-c','allow_login_shell=false','-c','web_search="disabled"');
     // This final explicit override also protects direct managed launches
     // after a host integration appends its own local MCP registration.
     if(managedContext)extraArgs.push('-c',codexHostOnlyAppsDisabledConfig);
@@ -180,12 +216,17 @@ export class CodexAppServerInstance implements DriverInstance {
     spawnError.catch(() => {});
     child.once('exit', (code, signal) => {
       this.exited = true;
+      this.releaseWriterExecutor();
       this.rpc?.close(new DriverError('EXITED', `Codex 已退出（${code ?? signal}）${this.stderrTail ? `：${this.stderrTail.trim()}` : ''}`));
       const turn = this.activeTurn;
       if (turn) {
         this.activeTurn = null;
-        this.emitter.emit({type:'turn.completed',nativeTurnId:turn.nativeTurnId,status:turn.interrupted?'interrupted':'failed',
-          ...(turn.interrupted?{}:{error:'app-server 退出'})});
+        const error=this.managedSelectionFailure;
+        // The managed Work may have issued effects before transport loss.
+        // A process exit without a native terminal does not settle them.
+        const unknown = !!managedContext || !!error;
+        this.emitter.emit({type:'turn.completed',nativeTurnId:turn.nativeTurnId,status:unknown?'unknown':turn.interrupted?'interrupted':'failed',
+          ...(unknown||!turn.interrupted?{error:error??'app-server 退出'}:{})});
       }
       this.emitter.emit({ type: 'exit', code, signal });
     });
@@ -247,7 +288,7 @@ export class CodexAppServerInstance implements DriverInstance {
         : { sandbox: this.readOnly ? 'read-only' : SANDBOX_MODE[tier.sandboxPolicy.type] };
       const developerInstructions = await instructions;
       if(managedContext&&!developerInstructions)throw new DriverError('REJECTED','无法核对原 developer 指令，受管角色不能回退历史');
-      const common = { cwd: o.cwd, approvalPolicy: this.readOnly ? 'never' : tier.approvalPolicy, approvalsReviewer: tier.approvalsReviewer, ...sandbox,
+      const common = { cwd: o.cwd, ...this.turnApproval(tier), ...sandbox,
         ...(developerInstructions ? { developerInstructions } : {}) };
       // Ordinary M14 still learns the native default on first open. A
       // managed role must apply the explicit frozen model/effort at the
@@ -263,16 +304,42 @@ export class CodexAppServerInstance implements DriverInstance {
       if(this.subscription){
         await this.verifySubscriptionAccount(true);o.assertStarting?.();this.assertSubscriptionCurrent();
       }
+      if(writer){
+        await this.verifyWriterConfig();
+        o.assertStarting?.();
+        if(this.subscription)this.assertSubscriptionCurrent();
+      }
       const r = o.resumeNativeId
-        ? await this.rpc!.call<{ thread: { id: string }; model?: string; reasoningEffort?: string | null }>('thread/resume', { threadId: o.resumeNativeId, excludeTurns: true, ...common, ...(o.model ? { model: o.model } : {}),...managedChoice })
-        : await this.rpc!.call<{ thread: { id: string }; model?: string; reasoningEffort?: string | null }>('thread/start', { ...common,...managedChoice,...(managedContext&&o.model?{allowProviderModelFallback:false}:{}) });
+        ? await this.rpc!.call<CodexThreadOpenReply>('thread/resume', { threadId: o.resumeNativeId, excludeTurns: true, ...common, ...(o.model ? { model: o.model } : {}),...managedChoice })
+        : await this.rpc!.call<CodexThreadOpenReply>('thread/start', { ...common,...managedChoice,...(writer||this.hostOnlyReader?{environments:[]}:{}),...(managedContext&&o.model?{allowProviderModelFallback:false}:{}) });
       o.assertStarting?.();
       if (!r?.thread?.id) throw new DriverError('PROTOCOL', 'thread 响应缺少 id');
-      if(managedContext&&o.resumeNativeId&&r.thread.id!==o.resumeNativeId)throw new DriverError('PROTOCOL','受管角色恢复返回其他原生会话');
+      const namedPermissions = o.executable.version === codexPermissionProfileReceiptVersion ? sandbox.permissions : undefined;
+      if ((managedContext || namedPermissions) && o.resumeNativeId && r.thread.id !== o.resumeNativeId)
+        throw new DriverError('PROTOCOL', '恢复返回其他原生会话，无法核对原权限');
+      if (o.managedResumeTurnId) {
+        if (!managedContext || !o.resumeNativeId) throw new DriverError('REJECTED', '缺少原受管会话，不能核对原生历史');
+        await this.verifyManagedResumeTurn(r.thread.id, o.managedResumeTurnId);
+        o.assertStarting?.();
+      }
       if(this.subscription)this.assertSubscriptionCurrent();
       if(managedContext&&o.model&&(r.model!==o.model||(exactEffort&&r.reasoningEffort!==exactEffort)))
         throw new DriverError('REJECTED','Codex 未确认原受管模型或推理档位；不能进入普通默认配置');
+      if (namedPermissions && r.activePermissionProfile?.id !== namedPermissions)
+        throw new DriverError('REJECTED', 'Codex 未确认原具名权限配置');
+      if (writer){writer.assertConfigFile();assertCodexWriterThread(r,writer);}
+      else if (this.managedMcpExpectation && (r.cwd !== o.cwd || r.approvalPolicy !== 'never' ||
+        r.sandbox?.type !== 'readOnly' || r.sandbox.networkAccess !== false))
+        throw new DriverError('REJECTED', 'Codex 未确认原受管只读权限、审批模式或工作目录');
       this.threadId = r.thread.id;
+      if(writer||this.hostOnlyReader){
+        if(o.resumeNativeId){
+          await this.clearExecutionEnvironments();
+          await this.verifyHostOnlyEnvironments(r.thread.id);
+        }
+        else if(!Array.isArray(r.thread.environments)||r.thread.environments.length)
+          throw new DriverError('REJECTED','Codex 原宿主专用执行环境未清空');
+      }
       if(this.managedMcpExpectation){
         const seen=await this.requireManagedMcpCatalog(r.thread.id,this.managedMcpExpectation,true,o.assertStarting);
         if(seen.observationRevision!==this.managedMcpObservationRevision)throw new DriverError('REJECTED','Codex 原专用目录观察已失效');
@@ -293,10 +360,13 @@ export class CodexAppServerInstance implements DriverInstance {
       }
       const projectContextMcpReady = projectContext && await this.checkProjectContext(r.thread.id, projectContext.name);
       o.assertStarting?.();
+      this.assertManagedNativeCurrent();
       if(this.subscription)this.assertSubscriptionCurrent();
+      this.assertWriterApprovalCurrent();
       this.emitter.emit({ type: 'session', nativeId: r.thread.id });
       // Skill 目录：协议探测失败只让 $Skill 菜单为空，不影响会话。
-      void this.rpc!.call<{ data?: { skills?: { name: string; description?: string; enabled?: boolean }[] }[] }>('skills/list', { cwds: [o.cwd] }, 15_000)
+      if(writer||this.hostOnlyReader)this.emitter.emit({type:'catalog',commands:['compact'],skills:[]});
+      else void this.rpc!.call<{ data?: { skills?: { name: string; description?: string; enabled?: boolean }[] }[] }>('skills/list', { cwds: [o.cwd] }, 15_000)
         .then(s => this.emitter.emit({ type: 'catalog', commands: ['goal', 'compact', 'review'], skills: (s?.data ?? []).flatMap(e => e.skills ?? []).filter(k => k.enabled !== false).map(k => ({ name: k.name, description: k.description })) }))
         .catch(() => this.emitter.emit({ type: 'catalog', commands: ['goal', 'compact', 'review'], skills: [] }));
       // 恢复的线程带着上次的模型覆盖，不能当默认；需要时再经 defaultModel() 从配置与模型目录读取。
@@ -314,6 +384,128 @@ export class CodexAppServerInstance implements DriverInstance {
     } finally {
       o.startupSignal?.removeEventListener('abort', abort);
     }
+  }
+
+  private turnApproval(tier:CodexTierParams){
+    return {approvalPolicy:this.readOnly||this.writer?'never':tier.approvalPolicy,approvalsReviewer:this.writer?'user':tier.approvalsReviewer};
+  }
+
+  private assertWriterApprovalCurrent(){
+    if(this.writerApprovalInvalid)throw new DriverError('REJECTED',writerApprovalFailure);
+  }
+
+  private async verifyManagedResumeTurn(threadId: string, nativeTurnId: string) {
+    const failure = () => new DriverError('REJECTED', '无法核对原受管 Codex 回合的原生历史');
+    const deadline = performance.now() + 5000;
+    const seen = new Set<string>();
+    let cursor: string | undefined;
+    do {
+      const remaining = Math.ceil(deadline - performance.now());
+      if (remaining <= 0) throw failure();
+      type HistoryPage = { data?: { id?: string; items?: { type?: string; content?: unknown }[] }[]; nextCursor?: unknown };
+      const page = await this.rpc!.call<HistoryPage>('thread/turns/list', {
+        threadId, cursor, limit: 16, sortDirection: 'desc', itemsView: 'summary',
+      }, remaining).catch(() => { throw failure(); });
+      if (!Array.isArray(page?.data)) throw failure();
+      const turn = page.data.find(candidate => candidate?.id === nativeTurnId);
+      if (turn) {
+        if (Array.isArray(turn.items) && turn.items.some(item =>
+          item?.type === 'userMessage' && Array.isArray(item.content) && item.content.length > 0)) return;
+        throw failure();
+      }
+      if (typeof page.nextCursor !== 'string' || !page.nextCursor || seen.has(page.nextCursor)) throw failure();
+      cursor = page.nextCursor;
+      seen.add(cursor);
+    } while (cursor);
+  }
+
+  private async clearExecutionEnvironments(){
+    await this.rpc!.call('thread/settings/update',{threadId:this.threadId,environments:[]},5000);
+  }
+
+  private async readExecutionEnvironments(threadId:string):Promise<unknown[]>{
+    const actual=await this.rpc!.call<Pick<CodexThreadOpenReply,'thread'>>('thread/read',{threadId,includeTurns:false},5000);
+    if(this.exited||this.threadId!==threadId||actual?.thread?.id!==threadId||
+      !Array.isArray(actual.thread.environments))
+      throw new DriverError('REJECTED','Codex 原宿主专用执行环境未清空');
+    return actual.thread.environments;
+  }
+
+  private async verifyHostOnlyEnvironments(threadId:string){
+    if((await this.readExecutionEnvironments(threadId)).length)
+      throw new DriverError('REJECTED','Codex 原宿主专用执行环境未清空');
+  }
+
+  private async restoreWriterHostOnlyEnvironments(threadId:string){
+    const environments=await this.readExecutionEnvironments(threadId);
+    if(!environments.length){this.issuedWriterEnvironment=undefined;return;}
+    // Codex retains a turn's selected environment after the host revokes its worker.
+    // Clear only that exact selection. Any other environment is a scope change.
+    const [retired]=environments as ({environmentId?:unknown;cwd?:unknown}|null)[];
+    if(this.stopPending||this.writerExecutor||environments.length!==1||!this.issuedWriterEnvironment||
+      retired?.environmentId!==this.issuedWriterEnvironment||retired.cwd!==this.cwd)
+      throw new DriverError('REJECTED','Codex 原宿主专用执行环境未清空');
+    await this.clearExecutionEnvironments();
+    await this.verifyHostOnlyEnvironments(threadId);
+    this.issuedWriterEnvironment=undefined;
+  }
+
+  private releaseWriterExecutor(executor=this.writerExecutor){
+    if(!executor||executor!==this.writerExecutor)return;
+    this.writerExecutor=undefined;
+    try{
+      executor.lease.revoke();
+      if(executor.lease.drained){
+        const drain:Promise<unknown>=executor.lease.drained.catch(()=>false);
+        this.writerDrains.add(drain);
+        void drain.then(()=>this.writerDrains.delete(drain));
+      }
+    }
+    catch{
+      this.writerApprovalInvalid=true;
+      this.emitter.emit({type:'unusable',reason:'未能确认原作者执行器撤权'});
+    }
+  }
+
+  private async registerWriterExecutor(acquire:()=>Promise<NativeGitAuthorExecutor>){
+    const lease=await acquire();
+    const executor={id:'wy-author-'+randomUUID(),lease};
+    this.writerExecutor=executor;
+    try{
+      const {url,token}=lease;
+      const endpointUrl=/^ws:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/?$/.exec(url);
+      if(!endpointUrl||Number(endpointUrl[1])>65535||!/^[A-Za-z0-9_-]{32,256}$/.test(token))
+        throw new DriverError('REJECTED','原作者执行器地址或凭据不符');
+      const endpoint=createHash('sha256').update(token).digest('hex');
+      if(this.usedWriterEndpoints.has(endpoint))throw new DriverError('REJECTED','原作者执行器凭据已经使用');
+      if(this.stopPending||this.exited)throw new DriverError('STATE','原作者执行器准备期间已停止');
+      this.assertWriterApprovalCurrent();
+      lease.assertCurrent();
+      this.usedWriterEndpoints.add(endpoint);
+      this.secrets.push(token);
+      try{await this.rpc!.call('environment/add',{environmentId:executor.id,execServerUrl:url,authBearerToken:token},5000);}
+      catch{throw new DriverError('REJECTED','原作者执行器未获原生注册确认');}
+      if(this.writerExecutor!==executor||this.stopPending||this.exited)throw new DriverError('STATE','原作者执行器注册期间已停止');
+      lease.assertCurrent();
+      return executor;
+    }catch(error){
+      this.releaseWriterExecutor(executor);
+      throw error;
+    }
+  }
+
+  private async verifyWriterConfig(){
+    const writer=this.writer,expected=this.managedMcpExpectation,peer=this.rpc;
+    if(!writer)return;
+    this.assertWriterApprovalCurrent();
+    if(!expected||!peer||this.exited)throw new DriverError('STATE','Codex 作者会话不可核');
+    const original=this.threadId;
+    writer.policy.assertConfigFile();
+    const actual=await peer.call<unknown>('config/read',{cwd:this.cwd,includeLayers:false},5000);
+    this.assertWriterApprovalCurrent();
+    if(this.exited||this.rpc!==peer||this.threadId!==original)throw new DriverError('STATE','Codex 作者会话已变化');
+    writer.policy.assertConfigFile();
+    assertCodexWriterMergedConfig(actual,writer.policy,expected,writer.server);
   }
 
   private async requireManagedMcpCatalog(threadId:string,expected:CodexManagedMcpExpectation,waitForStartup:boolean,assertCurrent?:()=>void){
@@ -416,7 +608,7 @@ export class CodexAppServerInstance implements DriverInstance {
     return result.models;
   }
   async injectHistory(text: string) {
-    if(this.subscription)throw new DriverError('REJECTED','受管订阅会话仅接受原宿主当前交接');
+    if(this.subscription||this.writer||this.hostOnlyReader)throw new DriverError('REJECTED','受管会话仅接受原宿主当前交接');
     if (!this.rpc || !this.threadId || this.activeTurn) throw new DriverError('STATE', '历史交接需要空闲会话');
     await this.rpc.call('thread/inject_items', { threadId: this.threadId, items: [{ type: 'message', role: 'user', content: [{ type: 'input_text', text }] }] });
   }
@@ -438,15 +630,16 @@ export class CodexAppServerInstance implements DriverInstance {
     const bound=this.subscription,peer=this.rpc;
     if(!bound||!peer||this.subscriptionInvalid||this.exited)throw new DriverError('REJECTED','原实际订阅账号已不可核');
     if(!initial)this.assertSubscriptionCurrent();
-    const firstRevision=this.subscriptionRevision;let revision=firstRevision;
-    let reason:'account-unverified'|'account-mismatch'|'account-revision-changed'|'native-ended'|'account-read-failed'='account-read-failed';
+    const phase=initial?'open':'before-issue';
+    let revision=this.subscriptionRevision;
+    let reason:CodexSubscriptionFailureReason='account-read-failed';
     const validate=(account:string|undefined)=>{
       if(!account){reason='account-unverified';throw Error('unverified account');}
       if(boundCodexAccount(account,bound.executable)!==bound.binding.accountDigest){reason='account-mismatch';throw Error('different account');}
       if(this.subscriptionInvalid||this.exited){reason='native-ended';throw Error('invalid native owner');}
     };
     try{
-      const account=await readCodexSubscriptionAccount(peer);
+      const account=await readCodexSubscriptionAccount(peer,initial?'open':'current');
       validate(account);
       if(initial){
         // Routing may still publish its initial account notification during
@@ -457,13 +650,24 @@ export class CodexAppServerInstance implements DriverInstance {
         validate(await readCodexSubscriptionAccount(peer));
       }
       if(revision!==this.subscriptionRevision){reason='account-revision-changed';throw Error('account changed');}
-    }catch{
+    }catch(error){
+      const sameOwner=peer===this.rpc&&bound===this.subscription&&!this.subscriptionInvalid&&
+        !this.exited&&revision===this.subscriptionRevision;
       this.subscriptionInvalid=true;
-      this.emitter.emit({type:'native',name:'host/codex-subscription-binding',payload:{schema:1,phase:initial?'open':'before-issue',matched:false,reason}});
+      if(reason==='account-read-failed'&&error instanceof DriverError){
+        if(error.code==='TIMEOUT')reason='account-read-timeout';
+        if(error.code==='EXITED')reason='native-ended';
+      }
+      this.emitter.emit({type:'codex-subscription-check',observation:{phase,matched:false,reason}});
+      // A startup timeout is a pre-thread failure. M14 independently checks
+      // that nothing was issued and the original attempt has drained before
+      // considering its one bounded retry. Never retry a turn here.
+      if(initial&&sameOwner&&reason==='account-read-timeout')
+        throw new DriverError('TIMEOUT','订阅账号身份、路由核对超时，未启动原生会话');
       throw new DriverError('REJECTED','原实际订阅账号身份、路由或当前绑定不可核；不会改用其他账号');
     }
     this.subscriptionConfirmed=true;
-    this.emitter.emit({type:'native',name:'host/codex-subscription-binding',payload:{schema:1,phase:initial?'open':'before-issue',matched:true,initialObservationHadIdentityNotification:initial&&firstRevision!==revision}});
+    this.emitter.emit({type:'codex-subscription-check',observation:{phase,matched:true}});
     return revision;
   }
   private assertSubscriptionChoice(input:ManagedSubscriptionTurnChoice){
@@ -471,35 +675,78 @@ export class CodexAppServerInstance implements DriverInstance {
     if(!b||!input.clientInputId||input.model!==b.model||(input.effort??null)!==b.requestedEffort||input.tier!=='ask')
       throw new DriverError('REJECTED','原受管回合模型、档位或输入身份已变化');
   }
-  private assertPreparedSubscription(choice:ManagedSubscriptionTurnChoice){
-    this.assertSubscriptionChoice(choice);const p=this.subscriptionPrepared;
-    if(this.stopPending||this.activeTurn||this.pendingInputId||this.subscriptionPreparing||!p||p.threadId!==this.threadId||p.choice.clientInputId!==choice.clientInputId)
-      throw new DriverError('STATE','原订阅回合未完成当前发行前核验或已停止');
-    this.assertSubscriptionCurrent(p.revision);
+  private assertManagedTurnChoice(input:ManagedSubscriptionTurnChoice){
+    this.assertWriterApprovalCurrent();
+    if(this.subscription)this.assertSubscriptionChoice(input);
+    const policy=this.writer?.policy;
+    if(policy&&(!input.clientInputId||input.model!==policy.choice.model||(input.effort??null)!==policy.choice.effort||input.tier!=='ask'))
+      throw new DriverError('REJECTED','原 Codex 作者回合模型、档位或输入身份已变化');
+  }
+
+  private assertPreparedTurn(choice:ManagedSubscriptionTurnChoice){
+    this.assertManagedTurnChoice(choice);const p=this.preparedTurn;
+    if(this.stopPending||this.exited||this.activeTurn||this.pendingInputId||this.preparingTurn||!p||p.threadId!==this.threadId||p.choice.clientInputId!==choice.clientInputId)
+      throw new DriverError('STATE','原受管回合未完成当前发行前核验或已停止');
+    if(this.subscription)this.assertSubscriptionCurrent(p.revision);
     if(p.mcpRevision!==undefined&&p.mcpRevision!==this.managedMcpObservationRevision)
       throw new DriverError('REJECTED','原专用工具目录观察已失效');
+    this.writer?.policy.assertConfigFile();
+    if(this.writer){
+      if(!p.executor||this.writerExecutor!==p.executor)throw new DriverError('STATE','原作者执行器权限已失效');
+      p.executor.lease.assertCurrent();
+    }
   }
-  /** Real account observation belongs before the host's durable issue/budget
-   * gate. The exact input gets a single-use preparation; notifications and
-   * cancellation invalidate it even after the host gate has awaited. */
+
   async prepareManagedSubscriptionTurn(input:ManagedSubscriptionTurnChoice):Promise<ManagedSubscriptionTurnPreparation>{
-    this.assertSubscriptionChoice(input);this.assertSubscriptionCurrent();
-    if(!this.threadId||this.activeTurn||this.pendingInputId||this.subscriptionPreparing||this.managedMcpChecking)
-      throw new DriverError('STATE','原订阅会话尚未空闲');
-    this.subscriptionPrepared=undefined;this.stopPending=false;this.subscriptionPreparing=true;
+    if(!this.subscription||this.writer)throw new DriverError('REJECTED','原会话未提供当前订阅发行前核验');
+    return this.prepareManagedTurn(input);
+  }
+
+  async prepareNativeGitAuthorTurn(input:ManagedSubscriptionTurnChoice,acquire:()=>Promise<NativeGitAuthorExecutor>):Promise<ManagedSubscriptionTurnPreparation>{
+    if(!this.writer)throw new DriverError('REJECTED','原会话未提供 Codex 作者发行前核验');
+    return this.prepareManagedTurn(input,acquire);
+  }
+
+  needsNativeGitAuthorColdResume(){
+    return !!this.writer&&!!this.issuedWriterEnvironment;
+  }
+
+  /** Bind current native observations to one input before the durable host
+   * gate. Account, tool and file changes can invalidate the same preparation. */
+  private async prepareManagedTurn(input:ManagedSubscriptionTurnChoice,acquire?:()=>Promise<NativeGitAuthorExecutor>):Promise<ManagedSubscriptionTurnPreparation>{
+    this.assertManagedNativeCurrent();
+    this.assertManagedTurnChoice(input);
+    if(this.subscription)this.assertSubscriptionCurrent();
+    if(!this.threadId||this.exited||this.activeTurn||this.pendingInputId||this.preparingTurn||this.managedMcpChecking)
+      throw new DriverError('STATE','原受管会话尚未空闲');
+    this.releaseWriterExecutor();
+    this.preparedTurn=undefined;this.stopPending=false;this.preparingTurn=true;
     const threadId=this.threadId;
-    let prepared:PreparedSubscriptionTurn;
+    const choice={clientInputId:input.clientInputId,model:input.model,effort:input.effort,tier:input.tier};
+    const initialMcpRevision=this.managedMcpObservationRevision;
+    let prepared:PreparedManagedTurn;
     try{
-      const revision=await this.verifySubscriptionAccount();
+      if(this.writer)await this.verifyWriterConfig();
+      const revision=this.subscription?await this.verifySubscriptionAccount():undefined;
+      if(this.writer&&initialMcpRevision!==this.managedMcpObservationRevision)
+        throw new DriverError('REJECTED','Codex 作者核验期间专用工具目录已变化');
       const mcpRevision=await this.verifyMcpForNewTurn(false);
-      this.assertSubscriptionCurrent(revision);
-      if(this.stopPending||this.activeTurn||this.pendingInputId||this.threadId!==threadId)throw new DriverError('STATE','原订阅核验期间已停止或回合变化');
-      prepared={choice:{clientInputId:input.clientInputId,model:input.model,effort:input.effort,tier:input.tier},threadId,revision,mcpRevision};this.subscriptionPrepared=prepared;
-    }finally{this.subscriptionPreparing=false;}
+      if(this.writer&&!acquire)throw new DriverError('REJECTED','缺原独立作者执行器');
+      const executor=acquire?await this.registerWriterExecutor(acquire):undefined;
+      if(this.subscription)this.assertSubscriptionCurrent(revision);
+      if(this.stopPending||this.exited||this.activeTurn||this.pendingInputId||this.threadId!==threadId)throw new DriverError('STATE','原核验期间已停止或回合变化');
+      this.writer?.policy.assertConfigFile();
+      prepared={choice,threadId,revision,mcpRevision,executor};this.preparedTurn=prepared;
+    }catch(error){this.releaseWriterExecutor();throw error;}
+    finally{this.preparingTurn=false;}
     return {assertCurrent:()=>{
-      if(this.subscriptionPrepared!==prepared)throw new DriverError('STATE','原订阅核验已消费或失效');
-      this.assertPreparedSubscription(input);
-    },discard:()=>{if(this.subscriptionPrepared===prepared)this.subscriptionPrepared=undefined;}};
+      if(this.preparedTurn!==prepared)throw new DriverError('STATE','原发行前核验已消费或失效');
+      this.assertPreparedTurn(choice);
+    },discard:()=>{
+      if(this.preparedTurn!==prepared)return;
+      this.preparedTurn=undefined;
+      this.releaseWriterExecutor(prepared.executor);
+    }};
   }
 
   private async verifyMcpForNewTurn(resetStop:boolean){
@@ -510,7 +757,9 @@ export class CodexAppServerInstance implements DriverInstance {
     this.managedMcpChecking=true;
     let observedRevision:number|undefined;
     try{
+      if(this.writer)await this.restoreWriterHostOnlyEnvironments(original.threadId);
       const seen=await this.requireManagedMcpCatalog(original.threadId,this.managedMcpExpectation,false);
+      if(this.writer||this.hostOnlyReader)await this.verifyHostOnlyEnvironments(original.threadId);
       if(this.stopPending)throw new DriverError('STATE','Codex 原专用目录核验期间已停止；不发行新回合');
       if(seen.catalogDigest!==original.catalogDigest||seen.observationRevision!==this.managedMcpObservationRevision||this.activeTurn||this.threadId!==original.threadId)throw new DriverError('REJECTED','Codex 原专用工具目录已变化；不进入新回合');
       observedRevision=seen.observationRevision;
@@ -522,9 +771,15 @@ export class CodexAppServerInstance implements DriverInstance {
   }
   async startTurn(input: TurnInput) {
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
+    this.assertManagedNativeCurrent();
+    if(this.observesManagedCompaction&&this.preparingTurn)throw new DriverError('STATE','原手动压缩或回合核验尚未完成');
     if (this.activeTurn) throw new DriverError('STATE', '上一轮尚未结束');
-    if(this.subscription){this.assertPreparedSubscription(input);this.subscriptionPrepared=undefined;}
+    if(this.writer&&(input.goal||input.images?.length))throw new DriverError('REJECTED','Codex 作者须使用原获准输入，不接受附件或原生目标旁路');
+    if(this.hostOnlyReader&&(input.goal||input.images?.length))throw new DriverError('REJECTED','Codex 宿主专用会话须通过宿主资料入口读取附件，不接受原生目标');
+    const executor=this.preparedTurn?.executor;
+    if(this.subscription||this.writer){this.assertPreparedTurn(input);this.preparedTurn=undefined;}
     else if(this.managedMcpExpectation)await this.verifyMcpForNewTurn(true);
+    this.assertManagedNativeCurrent();
     const tier = CODEX_TIERS[input.tier];
     const sandbox = this.turnCliPermissions && input.tier !== 'full'
       ? { permissions: this.turnCliPermissions }
@@ -537,25 +792,52 @@ export class CodexAppServerInstance implements DriverInstance {
       : undefined;
     this.stopPending = false;
     this.pendingInputId = input.clientInputId;
-    const r = await this.rpc.call<{ turn: { id: string } }>('turn/start', {
-      threadId: this.threadId, cwd: this.cwd,
-      input: [{ type: 'text', text: input.text, text_elements: [] }, ...(input.images ?? []).map(i => ({ type: 'localImage', path: i.path }))],
-      clientUserMessageId: input.clientInputId,
-      approvalPolicy: this.readOnly ? 'never' : tier.approvalPolicy, approvalsReviewer: tier.approvalsReviewer, ...sandbox,
-      ...(input.model ? { model: input.model } : {}),
-      ...(actualEffort ? { effort: actualEffort } : {}),
-      ...(clearEffort ? { collaborationMode: clearEffort } : {}),
-    });
-    const nativeTurnId = r?.turn?.id;
-    if (!nativeTurnId) throw new DriverError('PROTOCOL', 'turn/start 响应缺少 turn.id');
-    if (actualEffort || clearEffort) this.hasTurnEffort = !!actualEffort;
-    this.markStarted(nativeTurnId, input.clientInputId,this.threadId,true);
-    this.pendingInputId = '';
-    return { nativeTurnId };
+    const threadId=this.threadId;
+    let nativeAccepted=false;
+    try{
+      if(executor)this.issuedWriterEnvironment=executor.id;
+      const r = await this.rpc.call<{ turn: { id: string } }>('turn/start', {
+        threadId, cwd: this.cwd,
+        input: [{ type: 'text', text: input.text, text_elements: [] }, ...(input.images ?? []).map(i => ({ type: 'localImage', path: i.path }))],
+        clientUserMessageId: input.clientInputId,
+        ...this.turnApproval(tier), ...sandbox,
+        ...(executor?{environments:[{environmentId:executor.id,cwd:this.cwd}]}:this.hostOnlyReader?{environments:[]}:{}),
+        ...(input.model ? { model: input.model } : {}),
+        ...(actualEffort ? { effort: actualEffort } : {}),
+        ...(clearEffort ? { collaborationMode: clearEffort } : {}),
+      });
+      nativeAccepted=true;
+      const nativeTurnId = r?.turn?.id;
+      if (!nativeTurnId) throw new DriverError('PROTOCOL', 'turn/start 响应缺少 turn.id');
+      if(executor&&this.activeTurn&&(this.activeTurn as ActiveCodexTurn).nativeTurnId!==nativeTurnId)
+        throw new DriverError('PROTOCOL','原作者回合通知与发行应答不一致');
+      if (actualEffort || clearEffort) this.hasTurnEffort = !!actualEffort;
+      this.markStarted(nativeTurnId, input.clientInputId,threadId,true);
+      this.pendingInputId = '';
+      if(this.managedSelectionFailure)throw new DriverError('PROTOCOL',this.managedSelectionFailure);
+      if(this.writerApprovalInvalid)throw new DriverError('PROTOCOL',writerApprovalFailure);
+      // The native notification handler may have updated the active turn
+      // while the RPC was pending.
+      if(executor&&(this.activeTurn as ActiveCodexTurn|null)?.nativeTurnId===nativeTurnId){
+        if(this.writerExecutor!==executor||(this.activeTurn as unknown as ActiveCodexTurn).interrupted)
+          throw new DriverError('PROTOCOL','原作者回合已发行，但执行器权限已撤销');
+        this.writer?.policy.assertConfigFile();
+        executor.lease.assertCurrent();
+        executor.lease.activate({threadId,turnId:nativeTurnId});
+      }
+      return { nativeTurnId };
+    }catch(error){
+      if(!executor)throw error;
+      this.pendingInputId='';
+      this.releaseWriterExecutor(executor);
+      if(this.activeTurn&&!(this.activeTurn as ActiveCodexTurn).interrupted)void this.sendInterrupt((this.activeTurn as ActiveCodexTurn).nativeTurnId);
+      if(error instanceof DriverError&&error.code==='REJECTED'&&!nativeAccepted&&!this.activeTurn)throw error;
+      throw new DriverError('PROTOCOL',this.writerApprovalInvalid?writerApprovalFailure:'原作者回合已发送，独立执行器状态待核实');
+    }
   }
 
   async setTurnTier(current: TurnInput['tier'], next: TurnInput['tier']) {
-    if(this.subscription)return false;
+    if(this.subscription||this.writer)return false;
     const turn = this.activeTurn;
     if (!turn || turn.interrupted || !this.rpc || !this.threadId || this.readOnly || current === 'full' || next === 'full') return false;
     const result = await this.rpc.call<{ status: string }>('turn/settings/update', {
@@ -576,11 +858,21 @@ export class CodexAppServerInstance implements DriverInstance {
     this.activeTurn = { nativeTurnId, clientInputId, requestAcknowledged:acknowledged,interrupted: false, finalizedMessages: new Set() };
     const stopPending = this.stopPending;
     this.stopPending = false;
-    this.emitter.emit({ type: 'turn.started', nativeTurnId, clientInputId,
+    if(!this.manualCompactionTurns.has(nativeTurnId))this.emitter.emit({ type: 'turn.started', nativeTurnId, clientInputId,
       ...(this.observedUsageProtocol&&confirmedThread&&confirmedThread===this.threadId&&clientInputId?
         {codexUsageStart:{nativeThreadId:confirmedThread,clientInputId}}:{}) });
     // 发送即停止：原生开始信号到达后立即中断（技术方案 §3）。
     if (stopPending) void this.sendInterrupt(nativeTurnId);
+  }
+
+  private invalidateManagedSelection(reason:string){
+    if(this.managedSelectionFailure)return;
+    this.managedSelectionFailure=reason;
+    this.preparedTurn=undefined;
+    this.stopPending=true;
+    this.releaseWriterExecutor();
+    if(this.activeTurn)void this.sendInterrupt(this.activeTurn.nativeTurnId);
+    this.emitter.emit({type:'unusable',reason});
   }
 
   private onNotification(method: string, params: unknown) {
@@ -590,13 +882,18 @@ export class CodexAppServerInstance implements DriverInstance {
       if(codexAccountIdentityChanged(method)){
         this.subscriptionRevision++;
         if(this.subscriptionConfirmed&&!this.subscriptionInvalid){
-          this.subscriptionInvalid=true;this.subscriptionPrepared=undefined;
-          this.emitter.emit({type:'unusable',reason:'实际原订阅账号状态已变化；停止原运行并重新核证'});
+          this.subscriptionInvalid=true;
+          this.invalidateManagedSelection('实际原订阅账号状态已变化，须重新核证');
         }
       }
       return;
     }
     const p = (params ?? {}) as Record<string, any>;
+    if(method==='model/rerouted'&&this.boundManagedModel&&this.threadId&&
+      (typeof p.threadId!=='string'||!p.threadId||p.threadId===this.threadId)){
+      this.invalidateManagedSelection('原受管 Codex 模型已重新路由，当前结果待核');
+      return;
+    }
     if(method==='mcpServer/startupStatus/updated'&&this.managedMcpExpectation&&this.threadId&&
       (p.threadId===this.threadId||p.threadId==null&&p.name===this.managedMcpExpectation.serverName)){
       // A ready notification alone is not catalogue proof. Only the exact
@@ -640,7 +937,24 @@ export class CodexAppServerInstance implements DriverInstance {
         }
       }
     }
+    if(this.writer&&method==='turn/completed'&&p.threadId===this.threadId&&typeof p.turn?.id==='string'&&
+      (this.activeTurn?.nativeTurnId===p.turn.id||!this.activeTurn&&this.pendingInputId&&!this.startedTurns.has(p.turn.id)))
+      this.releaseWriterExecutor();
     this.emitter.emit({ type: 'native', name: method, payload: params });
+    const id=method==='turn/started'||method==='turn/completed'?p.turn?.id:p.turnId;
+    if(p.threadId===this.threadId&&typeof id==='string'&&this.manualCompactionTurns.has(id)){
+      // Keep interruption bound to the native operation without admitting a
+      // business turn or projecting the compaction as its business output.
+      if(method==='turn/started'){
+        this.markStarted(id,'',this.threadId);
+        return;
+      }
+      if(method.startsWith('item/'))return;
+      if(method==='turn/completed'){
+        if(this.activeTurn?.nativeTurnId===id)this.activeTurn=null;
+        return;
+      }
+    }
     switch (method) {
       case 'turn/started': {
         const id = p.turn?.id;
@@ -649,6 +963,7 @@ export class CodexAppServerInstance implements DriverInstance {
         break;
       }
       case 'item/agentMessage/delta': {
+        if(this.writerApprovalInvalid)break;
         const turn = this.activeTurn;
         // A delayed preview must not reopen a finished item or appear in a later turn.
         if (turn && p.turnId === turn.nativeTurnId && typeof p.itemId === 'string' && typeof p.delta === 'string'
@@ -658,12 +973,14 @@ export class CodexAppServerInstance implements DriverInstance {
         break;
       }
       case 'item/completed': {
+        if(this.writerApprovalInvalid)break;
         const item = p.item;
         if (!item || typeof item.id !== 'string') break;
         const turn = this.activeTurn;
         if (turn && p.turnId === turn.nativeTurnId && item.type === 'agentMessage') turn.finalizedMessages.add(item.id);
         this.emitter.emit({ type: 'item.completed', nativeItemId: item.id, itemType: String(item.type ?? 'unknown'), payload: item,
-          ...(item.type === 'agentMessage' && typeof p.turnId === 'string' ? { nativeTurnId: p.turnId } : {}) });
+          ...((item.type === 'agentMessage' || item.type === 'commandExecution') && typeof p.turnId === 'string' ? { nativeTurnId: p.turnId } : {}),
+          ...(item.type === 'commandExecution' && typeof p.threadId === 'string' ? { nativeThreadId: p.threadId } : {}) });
         break;
       }
       case 'serverRequest/resolved': {
@@ -683,13 +1000,15 @@ export class CodexAppServerInstance implements DriverInstance {
       case 'turn/completed': {
         const id = p.turn?.id; const status = p.turn?.status;
         if (typeof id !== 'string') break;
-        const mapped = status === 'completed' ? 'completed' : status === 'interrupted' ? 'interrupted' : 'failed';
         const active=this.activeTurn;
+        if(this.writerApprovalInvalid&&active?.nativeTurnId!==id)break;
+        const mapped = this.managedSelectionFailure ? 'unknown' : status === 'interrupted' ? 'interrupted' : status === 'completed'&&!this.writerApprovalInvalid ? 'completed' : 'failed';
         const codexUsageTerminal=this.observedUsageProtocol&&mapped==='completed'&&p.threadId===this.threadId&&this.threadId&&
           active?.nativeTurnId===id&&active.clientInputId&&active.requestAcknowledged&&!active.interrupted?
           {nativeThreadId:this.threadId,clientInputId:active.clientInputId}:undefined;
         if (this.activeTurn?.nativeTurnId === id) this.activeTurn = null;
-        this.emitter.emit({ type: 'turn.completed', nativeTurnId: id, status: mapped, ...(mapped === 'failed' ? { error: p.turn?.error ? JSON.stringify(p.turn.error).slice(0, 2000) : String(status) } : {}),
+        this.emitter.emit({ type: 'turn.completed', nativeTurnId: id, status: mapped, ...(mapped === 'unknown' ? {error:this.managedSelectionFailure} : mapped === 'failed' ? { error: this.writerApprovalInvalid?writerApprovalFailure:
+          p.turn?.error ? JSON.stringify(p.turn.error).slice(0, 2000) : String(status) } : {}),
           ...(codexUsageTerminal?{codexUsageTerminal}:{}) });
         break;
       }
@@ -697,6 +1016,31 @@ export class CodexAppServerInstance implements DriverInstance {
   }
 
   private onRequest(id: string | number, method: string, params: unknown) {
+    if(this.manualCompactionRequestPending){
+      this.rpc?.replyError(id,-32001,'原生手动压缩不接受其他操作或输入请求');
+      this.invalidateManagedSelection('原生手动压缩发出了未经核准的操作或输入请求');
+      return;
+    }
+    if(this.writer){
+      const kind=Object.hasOwn(REQUEST_KIND,method)?REQUEST_KIND[method]:undefined;
+      const lostPolicy=!this.writerApprovalInvalid&&(kind==='command_approval'||kind==='file_approval'||kind==='permission_approval');
+      if(lostPolicy){
+        // The dedicated writer was opened with approvalPolicy never. Any
+        // approval callback means we can no longer trust this carrier.
+        this.writerApprovalInvalid=true;
+        this.managedMcpObservationRevision++;
+        this.managedMcpHardRevision++;
+        this.preparedTurn=undefined;
+        this.stopPending=true;
+        this.releaseWriterExecutor();
+      }
+      this.rpc?.replyError(id,-32001,'受管作者不得变更权限或请求原宿主代办原生操作');
+      if(lostPolicy){
+        if(this.activeTurn)void this.sendInterrupt(this.activeTurn.nativeTurnId);
+        this.emitter.emit({type:'unusable',reason:writerApprovalFailure});
+      }
+      return;
+    }
     if(this.subscription&&method.startsWith('account/')){
       this.rpc?.replyError(id,-32601,'受管订阅会话不处理账号或凭据变更');return;
     }
@@ -725,7 +1069,7 @@ export class CodexAppServerInstance implements DriverInstance {
   }
 
   async steer(input: TurnInput) {
-    if(this.subscription)throw new DriverError('REJECTED','受管订阅会话不能绕过原宿主回合准入');
+    if(this.subscription||this.writer||this.hostOnlyReader)throw new DriverError('REJECTED','受管会话不能绕过原宿主回合准入');
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
     const t = this.activeTurn;
     if (!t) throw new DriverError('STATE', '当前没有进行中的回合');
@@ -735,25 +1079,129 @@ export class CodexAppServerInstance implements DriverInstance {
     this.emitter.emit({ type: 'steer.accepted', clientInputId: input.clientInputId, nativeTurnId: t.nativeTurnId });
   }
 
+  private assertManagedNativeCurrent(){
+    if(this.managedSelectionFailure)throw new DriverError('REJECTED',this.managedSelectionFailure);
+    if(this.manualCompactionUnconfirmed)throw new DriverError('STATE','原手动压缩结果不可核，请重新建立原会话');
+  }
+
+  private async completeManagedManualCompaction(peer:JsonlRpcPeer,threadId:string):Promise<ManagedManualCompactionReceipt>{
+    let turnId:string|undefined,itemId:string|undefined,itemCompleted=false;
+    let finish!:(status:'completed'|'interrupted'|'failed'|'unknown')=>void;
+    const terminal=new Promise<'completed'|'interrupted'|'failed'|'unknown'>(resolve=>{finish=resolve;});
+    const stopObserving=this.on(event=>{
+      if(event.type==='exit'||event.type==='unusable'){finish('unknown');return;}
+      if(event.type!=='native')return;
+      const native=event.payload as {threadId?:unknown;turnId?:unknown;turn?:{id?:unknown;status?:unknown};item?:{type?:unknown;id?:unknown}}|undefined;
+      if(native?.threadId!==threadId)return;
+      if(event.name==='turn/started'){
+        const candidate=native.turn?.id;
+        if(typeof candidate!=='string'||!candidate||candidate.length>512){finish('unknown');return;}
+        if(this.startedTurns.has(candidate))return;
+        if(turnId&&turnId!==candidate){finish('unknown');return;}
+        turnId=candidate;
+        this.manualCompactionTurns.add(candidate);
+      }
+      if(!turnId)return;
+      if((event.name==='item/started'||event.name==='item/completed')&&native.turnId===turnId&&native.item?.type==='contextCompaction'){
+        const candidate=native.item.id;
+        if(typeof candidate!=='string'||!candidate||candidate.length>512||itemId&&itemId!==candidate){finish('unknown');return;}
+        if(event.name==='item/started')itemId=candidate;
+        else if(itemId===candidate)itemCompleted=true;
+      }
+      if(event.name==='turn/completed'&&native.turn?.id===turnId){
+        const status=native.turn.status;
+        if(status==='interrupted'||status==='failed')finish(status);
+        else finish(status==='completed'&&itemCompleted?'completed':'unknown');
+      }
+    });
+    let receiptGrace:ReturnType<typeof setTimeout>|undefined;
+    const timeout=setTimeout(()=>{
+      if(!turnId){finish('unknown');return;}
+      // The exact native turn can finish at the operation deadline while its
+      // completion notifications are still crossing the local transport.
+      receiptGrace=setTimeout(()=>finish('unknown'),codexManualCompactionReceiptGraceMs);
+      receiptGrace.unref();
+    },codexManualCompactionTimeoutMs);
+    timeout.unref();
+    let status:'completed'|'interrupted'|'failed'|'unknown';
+    this.manualCompactionRequestPending=true;
+    try{
+      const result=await Promise.all([terminal,peer.call('thread/compact/start',{threadId})]);
+      status=result[0];
+    }catch(error){
+      if(error instanceof DriverError&&error.nativeCode!==undefined&&!turnId)throw error;
+      status='unknown';
+    }finally{this.manualCompactionRequestPending=false;clearTimeout(timeout);clearTimeout(receiptGrace);stopObserving();}
+    if(this.managedSelectionFailure)throw new DriverError('PROTOCOL',this.managedSelectionFailure);
+    if(status==='unknown'||!turnId||status==='completed'&&!itemId){
+      this.manualCompactionUnconfirmed=true;
+      const reason='原手动压缩未取得可核对的原生终态';
+      this.emitter.emit({type:'unusable',reason});
+      throw new DriverError('PROTOCOL','原手动压缩结果不可核');
+    }
+    if(status==='completed'&&itemId)return {outcome:status,nativeThreadId:threadId,nativeTurnId:turnId,nativeCompactionId:itemId};
+    if(status==='failed'||status==='interrupted')return {outcome:status,nativeThreadId:threadId,nativeTurnId:turnId};
+    throw new DriverError('PROTOCOL','原手动压缩结果不可核');
+  }
+
+  async compactManagedContext(beforeIssue:()=>void){
+    if(!this.rpc||!this.threadId)throw new DriverError('STATE','会话尚未打开');
+    if(!this.subscription&&!this.writer&&!this.observesManagedCompaction)
+      throw new DriverError('REJECTED','当前会话没有已核原生管理模式');
+    this.assertManagedNativeCurrent();
+    this.assertWriterApprovalCurrent();
+    if(this.activeTurn||this.pendingInputId||this.preparingTurn||this.preparedTurn||this.managedMcpChecking)
+      throw new DriverError('STATE','原受管会话尚未空闲');
+    this.stopPending=false;
+    this.preparingTurn=true;
+    const thread=this.threadId;
+    try{
+      const observation=this.managedMcpObservationRevision;
+      if(this.writer)await this.verifyWriterConfig();
+      const revision=this.subscription?await this.verifySubscriptionAccount():undefined;
+      if(this.writer&&observation!==this.managedMcpObservationRevision)
+        throw new DriverError('REJECTED','Codex 作者核验期间专用工具目录已变化');
+      await this.verifyMcpForNewTurn(false);
+      if(this.subscription)this.assertSubscriptionCurrent(revision);
+      this.writer?.policy.assertConfigFile();
+      if(this.writer||this.hostOnlyReader){
+        await this.clearExecutionEnvironments();
+        await this.verifyHostOnlyEnvironments(thread);
+      }
+      this.assertManagedNativeCurrent();
+      this.assertWriterApprovalCurrent();
+      if(this.subscription)this.assertSubscriptionCurrent(revision);
+      if(this.stopPending||this.exited||this.activeTurn||this.pendingInputId||this.threadId!==thread)
+        throw new DriverError('STATE','原手动压缩已停止或会话变化');
+      beforeIssue();
+      const receipt=await this.completeManagedManualCompaction(this.rpc,thread);
+      this.assertManagedNativeCurrent();
+      if(this.subscription)this.assertSubscriptionCurrent(revision);
+      this.assertWriterApprovalCurrent();
+      if(receipt.outcome==='completed'){
+        const {nativeThreadId,nativeTurnId,nativeCompactionId}=receipt;
+        this.emitter.emit({type:'native',name:'host/codex-managed-manual-compaction',payload:{
+          schema:1,nativeThreadId,nativeTurnId,nativeCompactionId,
+        }});
+      }
+      return receipt;
+    }finally{this.preparingTurn=false;}
+  }
+
   async command(name: 'compact' | 'review') {
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
-    if(this.subscription){
-      if(name!=='compact')throw new DriverError('REJECTED','受管订阅会话不发行普通原生审核');
-      if(this.activeTurn||this.pendingInputId||this.subscriptionPreparing||this.subscriptionPrepared)throw new DriverError('STATE','原订阅会话尚未空闲');
-      this.stopPending=false;this.subscriptionPreparing=true;const thread=this.threadId;
-      try{
-        const revision=await this.verifySubscriptionAccount();await this.verifyMcpForNewTurn(false);
-        this.assertSubscriptionCurrent(revision);
-        if(this.stopPending||this.activeTurn||this.pendingInputId||this.threadId!==thread)throw new DriverError('STATE','原订阅手动压缩已停止或会话变化');
-        await this.rpc.call('thread/compact/start',{threadId:thread});return;
-      }finally{this.subscriptionPreparing=false;}
+    if(this.subscription||this.writer||this.observesManagedCompaction){
+      if(name!=='compact')throw new DriverError('REJECTED','受管会话不发行普通原生审核');
+      const receipt=await this.compactManagedContext(()=>{});
+      if(receipt.outcome!=='completed')throw new DriverError('STATE','原手动压缩已结束，未成功完成');
+      return;
     }
     if (name === 'compact') await this.rpc.call('thread/compact/start', { threadId: this.threadId });
     else await this.rpc.call('review/start', { threadId: this.threadId, target: { type: 'uncommittedChanges' } });
   }
 
   async configureFutureModel(model: string, effort?: string) {
-    if(this.subscription)throw new DriverError('REJECTED','受管订阅目标只能由原宿主冻结选择');
+    if(this.subscription||this.writer||this.hostOnlyReader)throw new DriverError('REJECTED','受管目标只能由原宿主冻结选择');
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
     try {
       await this.rpc.call('thread/settings/update', { threadId: this.threadId, model,
@@ -765,7 +1213,7 @@ export class CodexAppServerInstance implements DriverInstance {
     }
   }
   async goal(op: { kind: 'set'; objective: string } | { kind: 'pause' } | { kind: 'resume' } | { kind: 'clear' }) {
-    if(this.subscription)throw new DriverError('REJECTED','受管订阅会话不自行配置原生目标续跑');
+    if(this.subscription||this.writer||this.hostOnlyReader)throw new DriverError('REJECTED','受管会话不自行配置原生目标续跑');
     if (!this.rpc || !this.threadId) throw new DriverError('STATE', '会话尚未打开');
     if (op.kind === 'clear') { await this.rpc.call('thread/goal/clear', { threadId: this.threadId, origin: 'user' }); return; }
     const params = op.kind === 'set' ? { objective: op.objective, status: 'active' } : { status: op.kind === 'pause' ? 'paused' : 'active' };
@@ -786,6 +1234,7 @@ export class CodexAppServerInstance implements DriverInstance {
     const turn = this.activeTurn;
     if (turn?.nativeTurnId !== nativeTurnId || !this.rpc) return;
     if (turn.interrupt) return turn.interrupt;
+    this.releaseWriterExecutor();
     turn.interrupted = true;
     // 原生开始和宿主派发完成可能同时处理同一次停止，直到回合结束都共用原请求。
     turn.interrupt = this.rpc.call<void>('turn/interrupt', { threadId: this.threadId, turnId: nativeTurnId }, 15_000)
@@ -799,11 +1248,20 @@ export class CodexAppServerInstance implements DriverInstance {
   async interrupt() {
     if (this.activeTurn) return this.sendInterrupt(this.activeTurn.nativeTurnId);
     this.stopPending = true;
+    this.releaseWriterExecutor();
   }
 
   /** 关闭以真实退出为准（复核 CR04）：结束输入后等待；超时依次 SIGTERM、SIGKILL，仍未退出则返回而不冒充已退出（不发 exit）。 */
   async close() {
-    if(this.subscription){this.subscriptionInvalid=true;this.subscriptionPrepared=undefined;}
+    if(this.subscription)this.subscriptionInvalid=true;
+    if(this.writer)this.stopPending=true;
+    this.preparedTurn=undefined;
+    this.releaseWriterExecutor();
+    try { await this.closeNativeServer(); }
+    finally { await Promise.all(this.writerDrains); }
+  }
+
+  private async closeNativeServer() {
     const child = this.child;
     if (!child || this.exited) return;
     child.stdin?.end();

@@ -1,0 +1,54 @@
+[1211/112954.487317:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-f2-production-bind.yidMpPrG/source[39m
+
+[1211/112954.628241:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ [31m×[39m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22mvalid-original-f2.json[32m 69[2mms[22m[39m
+[31m   → A system error occurred: uv_uptime returned EPERM (operation not permitted)[39m
+ [31m×[39m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-missing-AC28.json[32m 44[2mms[22m[39m
+[31m   → A system error occurred: uv_uptime returned EPERM (operation not permitted)[39m
+ [31m×[39m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-missing-approval-criterion.json[32m 45[2mms[22m[39m
+[31m   → A system error occurred: uv_uptime returned EPERM (operation not permitted)[39m
+ [31m×[39m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-runs-once.json[32m 46[2mms[22m[39m
+[31m   → A system error occurred: uv_uptime returned EPERM (operation not permitted)[39m
+ [31m×[39m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-raw-ref.json[32m 47[2mms[22m[39m
+[31m   → A system error occurred: uv_uptime returned EPERM (operation not permitted)[39m
+ [31m×[39m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-role.json[32m 50[2mms[22m[39m
+[31m   → A system error occurred: uv_uptime returned EPERM (operation not permitted)[39m
+ [31m×[39m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-target.json[32m 50[2mms[22m[39m
+[31m   → A system error occurred: uv_uptime returned EPERM (operation not permitted)[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 7 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22mvalid-original-f2.json
+[41m[1m FAIL [22m[49m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-missing-AC28.json
+[41m[1m FAIL [22m[49m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-missing-approval-criterion.json
+[41m[1m FAIL [22m[49m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-runs-once.json
+[41m[1m FAIL [22m[49m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-raw-ref.json
+[41m[1m FAIL [22m[49m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-role.json
+[41m[1m FAIL [22m[49m src/main/core/bots/f2-production-bind.private.test.ts[2m > [22mactual UIES92 Work re-confirmed with one exact F2 manifest[2m > [22minvalid-qa-target.json
+[31m[1mSystemError[22m: A system error occurred: uv_uptime returned EPERM (operation not permitted)[39m
+[36m [2m❯[22m BotLaunchClock.monotonic src/main/core/bots/launch-clock.ts:[2m17:58[22m[39m
+    [90m 15|[39m [35mexport[39m [35mclass[39m [33mBotLaunchClock[39m {
+    [90m 16|[39m   constructor(private readonly db:Database.Database,private readonly w…
+    [90m 17|[39m     private readonly monotonic:()=>number=()=>Math.floor(uptime()*1000…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 18|[39m   [34msample[39m()[33m:[39m[33mLaunchClockSample[39m {
+    [90m 19|[39m     [35mif[39m([33m![39m[35mthis[39m[33m.[39mdb[33m.[39minTransaction)[35mthrow[39m [35mnew[39m [33mError[39m([32m'启动时间须在原请求事务内核验'[39m)[33m;[39m
+[90m [2m❯[22m BotLaunchClock.sample src/main/core/bots/launch-clock.ts:[2m22:38[22m[39m
+[90m [2m❯[22m sqliteTransaction.<anonymous> src/main/core/bots/work-service.ts:[2m306:79[22m[39m
+[90m [2m❯[22m sqliteTransaction ../../willyou-writer-cold.H2MDIKMu/build-source/node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/lib/methods/transaction.js:[2m65:24[22m[39m
+[90m [2m❯[22m BotWorkService.reviseRequirement src/main/core/bots/work-service.ts:[2m309:10[22m[39m
+[90m [2m❯[22m src/main/core/bots/f2-production-bind.private.test.ts:[2m51:30[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'ERR_SYSTEM_ERROR', info: { errno: -1, code: 'EPERM', message: 'operation not permitted', syscall: 'uv_uptime' }, errno: -1, syscall: 'uv_uptime' }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[90m (7)[39m
+[2m   Start at [22m 11:29:54
+[2m   Duration [22m 618ms[2m (transform 135ms, setup 0ms, import 190ms, tests 351ms, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-f2-production-bind.yidMpPrG/evidence/vitest.json

@@ -1,19 +1,28 @@
 import { realpathSync } from 'node:fs';
 import { z } from 'zod';
 import { botDigestSchema,botReferenceIdSchema } from '@shared/bot-config';
+import { botPlanTaskSchema,botPlanTicketSchema } from '@shared/bot-plan';
 import { botAdmissionProofSchema,botAdmissionDrainSchema,botAdmissionRequestSchema,type BotAdmissionRequest,type BotAdmissionProof,type BotAdmissionDrain } from '@shared/bot-admission';
 import type { AgentStore } from '../agent/agent-store';
 import { DirectoryQueue,directoryIdentity,overlappingIdentity } from '../agent/directory-queue';
 import type { AdmissionResourceAuthority } from './admission-service';
 import { botCanonicalDigest } from './content-store';
 import { isProjectTextCandidateRegistration } from '../agent/host-artifact-workspace';
+import { hasUnclosedNativeGitWorker } from '../agent/managed-work-boundary';
+import { exactWorkspaceDirectory,workspacePathWithin } from '../agent/registered-workspace-cleanup';
 import type { BotProjectTextCandidateProofs } from './project-text-candidate-proofs';
 const policyProofSchema=z.object({
   id:botReferenceIdSchema,digest:botDigestSchema,kind:botAdmissionProofSchema.shape.kind,
   // Exact physical root evidence from the runtime's verified ACL supplier.
   allowedIdentity:z.string().nullable(),immutableInputs:z.boolean(),
-}).strict();
+  privateCwd:z.string().min(1).optional(),
+}).strict().refine(p=>p.privateCwd===undefined||p.kind==='private-documents');
 type Observed={projectId:string;cwd:string;projectRoots:string[];worktree:{workspaceId:string;path:string;repoRoot:string}|null};
+const workspaceRowSchema=z.object({workspace_id:botReferenceIdSchema,path:z.string(),repo_root:z.string(),state:z.string(),child_task_id:z.string().nullable()});
+type ManagedCheckoutOwner={checkout:string|null;attemptId:string;memberId:string;attemptState:string;attemptSettledAt:number|null;
+  attemptTurnId:string|null;turnId:string;turnStatus:string;turnEndedAt:string|null;childCwd:string;repoRoot:string|null;
+  claimState:string|null;
+  terminalId:string|null;claimRequest:string|null;claimIntentDigest:string|null;claimProof:string|null;claimProofDigest:string|null};
 export interface NativeResourcePolicy {
   inspect(input:BotAdmissionRequest,observed:Observed):{ready:true;proof:z.infer<typeof policyProofSchema>}|{ready:false;reason:string};
   drain(input:BotAdmissionRequest,proof:BotAdmissionProof,runId:string|null,receiptId:string):BotAdmissionDrain;
@@ -27,14 +36,100 @@ type ManualDirectory={taskId:string;projectId:string|null;initialCwd:string;curr
 export class M14BotResourceAuthority implements AdmissionResourceAuthority {
   constructor(private readonly store:AgentStore,private readonly queue:DirectoryQueue,private readonly policy:NativeResourcePolicy,
     private readonly terminals:()=>readonly ManualDirectory[]=()=>[],private readonly gitInputs?:(input:BotAdmissionRequest)=>string|null,
-    private readonly candidateProofs?:BotProjectTextCandidateProofs){}
+    private readonly candidateProofs?:BotProjectTextCandidateProofs,
+    private readonly retainedWorkspace?:(attemptId:string)=>string){}
   private get db(){return this.store.sqlite;}
+  // Neither integration nor authorized supplementation arms a new writer. Require its sealed node,
+  // the original M14 worktree creation and the matching physical admission.
+  private hostOnlyCheckout(owner:ManagedCheckoutOwner,workspace:z.infer<typeof workspaceRowSchema>){
+    const matches=this.db.prepare(`SELECT n.contract_json AS contract,n.contract_digest AS digest,a.reason,
+        json_extract(i.result_json,'$.physicalCheckout.checkout') AS checkout
+      FROM bot_execution_attempts a
+      JOIN bot_plan_nodes n ON n.work_run_id=a.work_run_id AND n.plan_revision_id=a.plan_revision_id
+        AND n.node_key=a.node_key AND n.instance_id=a.member_id AND n.contract_digest=a.contract_digest
+      JOIN agent_workspaces w ON w.task_id=a.source_task_id AND w.child_task_id=a.agent_task_id AND w.workspace_id=?
+      JOIN agent_intents i ON i.action='worktree_add' AND i.state='done' AND i.task_id=w.task_id
+        AND i.target_ref=w.path AND i.head_before=w.base_commit AND json_extract(i.result_json,'$.workspaceId')=w.workspace_id
+        AND json_extract(i.result_json,'$.childTaskId')=w.child_task_id
+      JOIN bot_admissions c ON c.attempt_id=a.id AND c.task_id=w.child_task_id AND c.turn_id=?
+        AND (c.state='claimed' OR (c.state='released' AND c.released_at IS NOT NULL AND c.run_id=a.agent_run_id))
+      WHERE a.id=? AND (json_type(n.contract_json,'$.task.integration')='object' OR a.reason='missing-output-supplement') LIMIT 2`)
+      .all(workspace.workspace_id,owner.turnId,owner.attemptId) as {contract:string;digest:string;checkout:string|null;reason:string}[];
+    if(matches.length!==1)return null;
+    const row=matches[0],contract=JSON.parse(row.contract);
+    const task=z.union([botPlanTaskSchema,botPlanTicketSchema]).parse(contract.task);
+    const supplement=row.reason==='missing-output-supplement';
+    if(supplement?(!!task.integration||this.retainedWorkspace?.(owner.attemptId)!==workspace.workspace_id):!task.integration)return null;
+    if(task.ownerInstanceId!==owner.memberId||task.access.workspace!=='isolated-worktree'||
+      task.access.mode!=='write'||botCanonicalDigest(contract)!==row.digest)return null;
+    return row.checkout;
+  }
+  private separateManagedCheckout(input:BotAdmissionRequest,workspace:z.infer<typeof workspaceRowSchema>,cwd:string){
+    const child=workspace.child_task_id;
+    if(!input.workRunId||input.attemptId||!child||child===input.taskId)return false;
+    const found=this.db.prepare(`SELECT json_extract(prep.payload_json,'$.checkout') AS checkout,
+        a.id AS attemptId,a.member_id AS memberId,a.state AS attemptState,a.settled_at AS attemptSettledAt,a.agent_turn_id AS attemptTurnId,
+        t.turn_id AS turnId,t.status AS turnStatus,t.ended_at AS turnEndedAt,childTask.cwd AS childCwd,
+        json_extract(d.target_json,'$.repoRoot') AS repoRoot,terminal.id AS terminalId,
+        claim.state AS claimState,claim.request_json AS claimRequest,claim.intent_digest AS claimIntentDigest,
+        claim.resource_proof_json AS claimProof,claim.resource_proof_digest AS claimProofDigest
+      FROM bot_execution_attempts a
+      JOIN bot_work_actor_bindings lead ON lead.id=a.source_actor_id AND lead.task_id=a.source_task_id
+        AND lead.work_id=a.work_id AND lead.work_run_id=a.work_run_id AND lead.phase='accepted' AND lead.node_key IS NULL AND lead.instance_id=?
+      JOIN agent_delegations d ON d.delegation_id=a.delegation_id AND d.parent_task_id=a.source_task_id
+        AND d.child_task_id=a.agent_task_id AND json_extract(d.target_json,'$.managed')=1
+        AND json_extract(d.target_json,'$.strategy')='git'
+      JOIN agent_delegation_attempts da ON da.attempt_id=a.agent_attempt_id AND da.delegation_id=d.delegation_id
+      JOIN agent_turns t ON t.turn_id=da.child_turn_id AND t.task_id=a.agent_task_id
+        AND (a.agent_turn_id IS NULL OR a.agent_turn_id=t.turn_id) AND (a.agent_run_id IS NULL OR a.agent_run_id=t.run_id)
+      JOIN tasks childTask ON childTask.id=t.task_id
+      LEFT JOIN bot_work_events prep ON prep.work_run_id=a.work_run_id AND prep.causation_id=a.id
+        AND prep.kind='native-git-registration-prepared' AND prep.authority='host'
+        AND json_extract(prep.payload_json,'$.workspaceId')=? AND json_extract(prep.payload_json,'$.turnId')=t.turn_id
+      LEFT JOIN bot_work_events terminal ON terminal.work_run_id=a.work_run_id AND terminal.causation_id=a.id
+        AND terminal.kind='native-terminal-verified' AND terminal.authority='host'
+        AND json_extract(terminal.payload_json,'$.attemptState')=a.state
+        AND json_extract(terminal.payload_json,'$.actualTurn.run_id')=a.agent_run_id
+        AND json_extract(terminal.payload_json,'$.actualTurn.turn_id')=a.agent_turn_id
+        AND json_extract(terminal.payload_json,'$.actualTurn.status')=t.status
+      LEFT JOIN bot_admissions claim ON claim.work_id=a.work_id AND claim.work_run_id=a.work_run_id AND claim.task_id=t.task_id
+        AND claim.turn_id=t.turn_id AND claim.member_id=a.member_id AND claim.state IN ('claimed','released')
+      WHERE a.work_id=? AND a.work_run_id=? AND a.source_task_id=? AND a.agent_task_id=?
+        AND a.ordinal=(SELECT MAX(newer.ordinal) FROM bot_execution_attempts newer
+          WHERE newer.work_run_id=a.work_run_id AND newer.node_key=a.node_key AND newer.agent_task_id=a.agent_task_id)
+      LIMIT 2`).all(input.memberId,workspace.workspace_id,input.workId,input.workRunId,input.taskId,child) as ManagedCheckoutOwner[];
+    if(found.length!==1)return false;
+    const owner=found[0];
+    const hostOnly=owner.checkout===null;
+    const original=owner.checkout??this.hostOnlyCheckout(owner,workspace);
+    if(typeof original!=='string')return false;
+    const checkout=z.object({path:z.string(),device:z.string(),inode:z.string()}).strict().parse(JSON.parse(original));
+    const actual=exactWorkspaceDirectory(workspace.path);
+    if(checkout.path!==actual.path||checkout.device!==actual.device||checkout.inode!==actual.inode||workspacePathWithin(actual.path,cwd))return false;
+    const active=owner.attemptSettledAt===null&&owner.turnEndedAt===null&&['dispatched','active'].includes(owner.attemptState)&&
+      ['accepted','dispatching','started'].includes(owner.turnStatus);
+    if(active||hostOnly){
+      if(owner.claimState!==(active?'claimed':'released')||!owner.claimRequest||!owner.claimProof)return false;
+      if(owner.childCwd!==actual.path||owner.repoRoot!==workspace.repo_root||workspacePathWithin(cwd,actual.path))return false;
+      const request=botAdmissionRequestSchema.parse(JSON.parse(owner.claimRequest));
+      const proof=botAdmissionProofSchema.parse(JSON.parse(owner.claimProof));
+      const matches=request.attemptId===owner.attemptId&&request.memberId===owner.memberId&&request.workId===input.workId&&request.workRunId===input.workRunId&&
+        request.taskId===child&&request.turnId===owner.turnId&&botCanonicalDigest(request)===owner.claimIntentDigest&&
+        proof.kind==='isolated-worktree'&&proof.actualQueueId===null&&proof.resourceIdentity===directoryIdentity(actual.path,[actual.path]).identity&&
+        botCanonicalDigest(proof)===owner.claimProofDigest;
+      if(!matches||active)return matches;
+    }
+    return owner.attemptSettledAt!==null&&owner.turnEndedAt!==null&&owner.attemptTurnId===owner.turnId&&!!owner.terminalId&&
+      ['completed','failed','cancelled'].includes(owner.attemptState)&&!hasUnclosedNativeGitWorker(this.db,{taskId:child})&&
+      !this.db.prepare('SELECT 1 FROM capability_runs WHERE task_id=? AND ended_at IS NULL').get(child)&&
+      !this.db.prepare("SELECT 1 FROM bot_admissions WHERE task_id=? AND state IN ('claimed','unknown')").get(child);
+  }
   private observed(input:BotAdmissionRequest):Observed{
     const task=z.object({project_id:botReferenceIdSchema,cwd:z.string().min(1)}).parse(this.db.prepare('SELECT project_id,cwd FROM tasks WHERE id=?').get(input.taskId));
     if(!this.db.prepare('SELECT 1 FROM projects WHERE id=? AND archived_at IS NULL').get(task.project_id))throw new Error('项目真实权限已关闭');
     const projectRoots=z.array(z.string()).parse(this.db.prepare('SELECT path FROM project_dirs WHERE project_id=?').pluck().all(task.project_id));
-    const cwd=realpathSync(task.cwd),rows=z.array(z.object({workspace_id:botReferenceIdSchema,path:z.string(),repo_root:z.string(),state:z.string()})).parse(this.db.prepare(
-      "SELECT workspace_id,path,repo_root,state FROM agent_workspaces WHERE (task_id=? OR child_task_id=?) AND kind='git_worktree' AND state<>'archived' ORDER BY rowid DESC").all(input.taskId,input.taskId));
+    const cwd=realpathSync(task.cwd),rows=z.array(workspaceRowSchema).parse(this.db.prepare(
+      "SELECT workspace_id,path,repo_root,state,child_task_id FROM agent_workspaces WHERE (task_id=? OR child_task_id=?) AND kind='git_worktree' AND state<>'archived' ORDER BY rowid DESC").all(input.taskId,input.taskId));
     let worktree:Observed['worktree']=null;
     for(const w of rows){
       const raw={workspaceId:w.workspace_id,path:w.path,repoRoot:w.repo_root};
@@ -45,7 +140,10 @@ export class M14BotResourceAuthority implements AdmissionResourceAuthority {
         // cleanup; it is not the current native execution workspace.
         continue;
       }
-      if(w.state==='ready'&&!worktree)worktree={workspaceId:w.workspace_id,path:realpathSync(w.path),repoRoot:realpathSync(w.repo_root)};
+      // A managed author or integrator may hold a separate checkout during execution
+      // or retain it after drain. Neither makes it the lead's private cwd.
+      if(w.state==='ready'&&!worktree&&!this.separateManagedCheckout(input,w,cwd))
+        worktree={workspaceId:w.workspace_id,path:realpathSync(w.path),repoRoot:realpathSync(w.repo_root)};
     }
     return {projectId:task.project_id,cwd,projectRoots,worktree};
   }
@@ -92,7 +190,8 @@ export class M14BotResourceAuthority implements AdmissionResourceAuthority {
       let identity:string|null=null,queueId:string|null=null;
       if(actual.kind==='private-documents'||actual.kind==='proven-read'){
         if(!actual.immutableInputs)return {ready:false,reason:'native-read-version-or-isolation-unverified'};
-        const root=directoryIdentity(observed.cwd,[observed.cwd]).identity;
+        const cwd=actual.privateCwd??observed.cwd;
+        const root=directoryIdentity(cwd,[cwd]).identity;
         if(actual.allowedIdentity!==root)return {ready:false,reason:'actual-native-private-root-drift'};
         if(actual.kind==='proven-read')identity=root;
       }else{

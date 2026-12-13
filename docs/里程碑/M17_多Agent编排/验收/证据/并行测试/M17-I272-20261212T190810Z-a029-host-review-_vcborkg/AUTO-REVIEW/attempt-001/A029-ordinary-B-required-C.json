@@ -1,0 +1,213 @@
+{
+  "fixtureRoot": "/private/tmp/willyou-a029-host-review._vcborkg/final/tmp/case-3eCWzB/userData",
+  "scope": "actual frozen production services/SQLite/files; controlled driver; no external/native supplier/UI",
+  "workId": "095d46a1-8e29-4ced-9f1f-edb18844b6d6",
+  "sourceLead": "ce11b8e0-f442-46b8-9044-c8922f8faade",
+  "configuredB": "c38354b3-2711-43e9-b2ec-cc42b6082bd3",
+  "configuredC": "256bbe83-0a74-4908-8808-4f71e116368d",
+  "actualBReview": {
+    "kind": "required",
+    "reviewerInstanceId": "256bbe83-0a74-4908-8808-4f71e116368d"
+  },
+  "plan": {
+    "id": "3803e578-8880-4b6f-9509-a22ae613a9ec",
+    "workId": "095d46a1-8e29-4ced-9f1f-edb18844b6d6",
+    "ordinal": 1,
+    "state": "rejected",
+    "document": {
+      "requirement": {
+        "revisionId": "886b0aaa-50ce-4370-812c-4c718bc4ef7d",
+        "digest": "6c4c2e52efc5b57fa9bef3641df25ee16afb7134aeb90086cb5ff5558fa48576"
+      },
+      "stages": [
+        {
+          "id": "phase",
+          "title": "Document work only"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "one",
+          "ownerInstanceId": "c38354b3-2711-43e9-b2ec-cc42b6082bd3",
+          "roleKey": "reviewer",
+          "goal": "Construct the requested private document",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "886b0aaa-50ce-4370-812c-4c718bc4ef7d",
+              "digest": "6c4c2e52efc5b57fa9bef3641df25ee16afb7134aeb90086cb5ff5558fa48576"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "Exact count 17",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        }
+      ],
+      "checks": [],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "Fixture governed document",
+      "revisionReason": null,
+      "baseRevisionId": null
+    },
+    "original": {
+      "requirement": {
+        "revisionId": "886b0aaa-50ce-4370-812c-4c718bc4ef7d",
+        "digest": "6c4c2e52efc5b57fa9bef3641df25ee16afb7134aeb90086cb5ff5558fa48576"
+      },
+      "stages": [
+        {
+          "id": "phase",
+          "title": "Document work only"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "id": "one",
+          "stageId": "phase",
+          "ownerInstanceId": "c38354b3-2711-43e9-b2ec-cc42b6082bd3",
+          "roleKey": "reviewer",
+          "goal": "Construct the requested private document",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "886b0aaa-50ce-4370-812c-4c718bc4ef7d",
+              "digest": "6c4c2e52efc5b57fa9bef3641df25ee16afb7134aeb90086cb5ff5558fa48576"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "Exact count 17",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        }
+      ],
+      "checks": [],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "Fixture governed document",
+      "baseRevisionId": null,
+      "revisionReason": null
+    },
+    "diagnostics": [
+      {
+        "code": "member-review-required",
+        "path": "entries.0.outputs.out",
+        "message": "缺成员配置要求的独立复核"
+      }
+    ],
+    "digest": "af1a83eda3c29f629c3fa9dac18efb3441fac648af141018ff2a500a46b49b49",
+    "requirementRevisionId": "886b0aaa-50ce-4370-812c-4c718bc4ef7d",
+    "requirementDigest": "6c4c2e52efc5b57fa9bef3641df25ee16afb7134aeb90086cb5ff5558fa48576",
+    "configDigest": "59cc341d58da2eecf01aa1da02f4ecfec8005703399cb5a413f362821d31d478",
+    "baseRevisionId": null,
+    "source": {
+      "actorBindingId": "8868b624-93f1-4153-a9bc-a4f498cff31d",
+      "taskId": "ce11b8e0-f442-46b8-9044-c8922f8faade",
+      "runId": "3188a5ed-1990-4d34-af83-992665e3fbf7",
+      "turnId": "87630f94-3e32-448d-8f3a-0d3de11bff4b",
+      "clientRequestId": "74ccd2ac-e00a-494b-bdbb-fbdb31a4098b"
+    },
+    "createdAt": 1797103145035,
+    "sealedAt": null,
+    "workRunId": null
+  },
+  "counts": {
+    "workRuns": 0,
+    "attempts": 0,
+    "delegations": 0
+  },
+  "physicalProvider": false,
+  "actualSupplierRequests": 0
+}

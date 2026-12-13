@@ -59,9 +59,9 @@ export interface BotPreflightAuthority {
   inspect(context:BotPreflightContext):BotPreflightProof;
   // Transfer ownership/seal the real PlanRevision and register actual admission
   // intent in this SAME SQLite transaction. No raw side effects before commit.
-  accept(context:BotPreflightContext,runId:string,snapshotId:string):void;
+  accept(context:BotPreflightContext,runId:string,snapshotId:string,acceptedProof:BotPreflightProof):void;
 }
-const unavailableChecks=(message:string):BotLaunchCheck[]=>botLaunchCheckKeys.map(key=>({key,state:'blocked',expected:'由宿主核验实际运行与授权事实',actual:message,evidence:[]}));
+const unavailableChecks=(message:string):BotLaunchCheck[]=>botLaunchCheckKeys.map(key=>({key,state:'blocked',expected:'由宿主核验实际运行与授权事实',actual:message.slice(0,4000),evidence:[]}));
 const pathProof=(raw:string)=>{
   const path=realpathSync(raw),st=statSync(path,{bigint:true});
   if(!st.isDirectory())throw new Error('已登记工作目录不可用');
@@ -187,7 +187,8 @@ export class BotLaunchService {
       const registered=work.directory?pathProof(work.directory.path):null;
       directory={registeredId:work.directory?.id??null,registered,actual:work.originalTask?pathProof(work.originalTask.cwd):registered};
       rules=rulesProof(configuration.project.rulesPath);
-      if(!configuration.team.leadInstanceId||configuration.team.blockingDiagnostics.length)throw new Error('团队负责人或独立复核关系不可用');
+      if(!configuration.team.leadInstanceId||configuration.team.blockingDiagnostics.length)
+        throw new Error(configuration.team.blockingDiagnostics.join('；')||'当前负责人不可用');
       for(const role of d.selectedRoles){
         const member=configuration.team.members.find(m=>m.id===role.instanceId);
         if(!member||member.state!=='active'||!member.revision.config.roleKeys.includes(role.roleKey))throw new Error('显式角色选择不属于当前可用成员');
@@ -319,7 +320,7 @@ export class BotLaunchService {
       const acceptedSnapshot={...frozen,proof:actual.candidate.proof};
       this.db.prepare('INSERT INTO bot_team_execution_snapshots(id,work_run_id,team_id,execution_digest,snapshot_json,digest,created_at) VALUES(?,?,?,?,?,?,?)')
         .run(snapshotId,runId,original.teamId,current.expected_config_digest,JSON.stringify(acceptedSnapshot),botCanonicalDigest(acceptedSnapshot),acceptTime.time);
-      this.authority.accept(actual.context,runId,snapshotId);
+      this.authority.accept(actual.context,runId,snapshotId,acceptedSnapshot.proof);
       const updated=this.db.prepare("UPDATE bot_launch_preparations SET state='accepted',receipt_id=?,settled_at=?,work_run_id=? WHERE id=? AND state='prepared'").run(receiptId,acceptTime.time,runId,row.id);
       const work=this.db.prepare("UPDATE bot_works SET state='accepted' WHERE id=? AND state='confirmed' AND current_revision_id=? AND confirmation_id=?").run(row.work_id,original.requirementRevisionId,original.confirmationId);
       if(updated.changes!==1||work.changes!==1)throw new Error('启动受理版本冲突');

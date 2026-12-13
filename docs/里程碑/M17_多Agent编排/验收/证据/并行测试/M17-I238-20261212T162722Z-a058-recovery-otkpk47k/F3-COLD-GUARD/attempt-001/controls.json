@@ -1,0 +1,109 @@
+{
+  "scope": "Offline synthetic interface, actual sealed receipts, and in-memory SQLite schema compile",
+  "flowCases": [
+    {
+      "mode": "fresh",
+      "inputs": [
+        [
+          "Y",
+          "运行启动预检"
+        ],
+        [
+          "Z",
+          "由负责人准备计划"
+        ],
+        [
+          "Z",
+          "运行启动预检"
+        ]
+      ],
+      "opened": 1,
+      "runQueueReached": true,
+      "observedStop": "offline-native-after-prepare-boundary"
+    },
+    {
+      "mode": "prepared",
+      "inputs": [
+        [
+          "Z",
+          "由负责人准备计划"
+        ],
+        [
+          "Z",
+          "运行启动预检"
+        ]
+      ],
+      "opened": 1,
+      "runQueueReached": true,
+      "observedStop": "offline-native-after-prepare-boundary"
+    },
+    {
+      "mode": "expired",
+      "inputs": [],
+      "opened": 1,
+      "runQueueReached": false,
+      "observedStop": "Original preflight has expired"
+    },
+    {
+      "mode": "unknown",
+      "inputs": [],
+      "opened": 1,
+      "runQueueReached": false,
+      "observedStop": "Original F3 Y planning needs its retained terminal receipt reviewed"
+    },
+    {
+      "mode": "wrong-owner",
+      "inputs": [],
+      "opened": 0,
+      "runQueueReached": false,
+      "observedStop": "This is the still-running I235 owner attachment"
+    },
+    {
+      "mode": "cold-prepared",
+      "inputs": [
+        [
+          "Z",
+          "由负责人准备计划"
+        ],
+        [
+          "Z",
+          "运行启动预检"
+        ]
+      ],
+      "opened": 1,
+      "runQueueReached": true,
+      "observedStop": "offline-native-after-prepare-boundary"
+    },
+    {
+      "mode": "cold-queued",
+      "inputs": [],
+      "opened": 1,
+      "runQueueReached": false,
+      "observedStop": "Expected values to be strictly equal:"
+    },
+    {
+      "mode": "cold-wrong-native",
+      "inputs": [],
+      "opened": 1,
+      "runQueueReached": false,
+      "observedStop": "Expected values to be strictly equal:"
+    }
+  ],
+  "phaseWaits": [
+    {
+      "label": "original fixture pending queue admission",
+      "ms": 480000
+    },
+    {
+      "label": "original fixture actually active preparation",
+      "ms": 290000
+    }
+  ],
+  "invalidPlanningStates": 8,
+  "invalidIdentityCases": 8,
+  "invalidColdProofCases": 12,
+  "invalidLaunchCases": 9,
+  "readOnlyQueriesCompiled": 10,
+  "originalQueueSourceUnchanged": true,
+  "realAppStarted": false
+}

@@ -1,0 +1,238 @@
+{
+  "caseId": "M17-A102",
+  "status": "partial",
+  "frozenBeforePackageAsar": "9110ce44da878b870da75b305b5b25dfe96210933efe0f9d6666cd3ca4845e72",
+  "sourceChanges": {
+    "src/main/core/bots/quality-service.ts": "a5ea0033b2d44f22d5e75dcb947c1e0231ed6db167debd27a0e2e6ac6d99e622",
+    "src/main/core/bots/plan-service.test.ts": "91167f8fb0e8c491f1024e6468f185e5bf6db3193722b512328e99bca0ed2acf"
+  },
+  "regression": {
+    "controlledHostBefore": {
+      "numPassedTests": 5,
+      "numFailedTests": 1,
+      "numPendingTests": 195,
+      "failures": [
+        "A102 private current original ON reviewer holds the revised true ordinary Bug until a fresh review"
+      ],
+      "summarySha256": "49268c67700c343343757324f3038f98c67042dc078623573d16bbb7fb2c6dd8"
+    },
+    "controlledHostAfter": {
+      "numPassedTests": 6,
+      "numFailedTests": 0,
+      "numPendingTests": 195,
+      "summarySha256": "7203835f4d4ae95645900a0c2da1d2120c4d7162bc31f3b625433a3a0b602090"
+    },
+    "formalSourceBefore": {
+      "numPassedTests": 2,
+      "numFailedTests": 1,
+      "numPendingTests": 144,
+      "failures": [
+        "A102: an original ordinary Bug review FAIL still needs the same reviewer on the next repair"
+      ],
+      "summarySha256": "e60b7427ee57721e3ee4fef9e2c4f67347a30b5a7761333df56f2fbb034cd51c"
+    },
+    "formalSourceAfter": {
+      "numPassedTests": 3,
+      "numFailedTests": 0,
+      "numPendingTests": 144,
+      "summarySha256": "fffeef18295937ffc60483a08811bddd7543f31f01b9357d8f13343cede0a2ce"
+    },
+    "typecheckNodeExit": 0,
+    "broader": {
+      "numPassedTests": 189,
+      "numFailedTests": 0,
+      "numPendingTests": 11,
+      "summarySha256": "67b262790b59c1aea33a4df537a270ae6d294fa6bbd8e680b9157400180a1ec7"
+    },
+    "supersededSharedDependencyRunSha256": "1c2cd0490e4ddd374aa3f2b1425d9c27719ce8cb8b4499d86fccc3b679406122"
+  },
+  "beforeFix": {
+    "gates": [
+      {
+        "key": "bug:423b8854-481c-43c9-987b-586dd613e3a8",
+        "status": "NOT_REQUIRED",
+        "reason": "冻结规则与实际事实不适用"
+      },
+      {
+        "key": "rule:9a3c6598-6efb-5be7-be50-6f0232079d2b:check",
+        "status": "NOT_EXECUTED",
+        "reason": "当前目标缺独立检查原收据"
+      },
+      {
+        "key": "rule:a733dd6c-729c-5dae-ac58-da4ba2f6abad:check",
+        "status": "BLOCKED",
+        "reason": "当前真实事实触发的冻结必要检查未在计划合同中"
+      },
+      {
+        "key": "ordinary-bug-policy",
+        "status": "NOT_REQUIRED",
+        "reason": "原独立 FAIL 收据 808154ce-da04-4dc1-aa09-539b25c610cf 后的候选返工不能走普通 Bug 豁免；仍须当前必要复核"
+      }
+    ],
+    "independentQAReservations": 0,
+    "deliveryReady": false,
+    "retainedClosedSQLiteSha256": "5f9759c82bf474e2d6f8771008ab1d4fd6be7d63c0f8a10914f2633db47ecf06"
+  },
+  "afterFix": {
+    "gatesBeforeSuccessorReview": [
+      {
+        "key": "bug:877facb2-fe15-48c2-820f-9b94367f1c3d",
+        "status": "NOT_EXECUTED",
+        "reason": "当前目标缺独立检查原收据"
+      },
+      {
+        "key": "rule:9a3c6598-6efb-5be7-be50-6f0232079d2b:check",
+        "status": "NOT_EXECUTED",
+        "reason": "当前目标缺独立检查原收据"
+      },
+      {
+        "key": "rule:a733dd6c-729c-5dae-ac58-da4ba2f6abad:check",
+        "status": "NOT_REQUIRED",
+        "reason": "当前普通 Bug 四事实支持该冻结条件检查不适用"
+      },
+      {
+        "key": "ordinary-bug-policy",
+        "status": "BLOCKED",
+        "reason": "普通 Bug 开启独立实现审时必须有当前真实合资格 PASS"
+      }
+    ],
+    "originalReview": {
+      "id": "7dd7fbf8-a834-477c-b735-38e2cda505e2",
+      "target": {
+        "artifactId": "77b5bc1b-e9ed-4084-8210-389a2702485f",
+        "versionId": "9f810560-d6d2-41cd-a8f9-b092e92b9c16",
+        "ordinal": 1,
+        "digest": "8131584de277ba8feb2b2b9de5395fbbbdaea10c7826a4d640a4be30dcf8775f"
+      },
+      "reviewerInstanceId": "877facb2-fe15-48c2-820f-9b94367f1c3d"
+    },
+    "git": [
+      "7f09524988ac5f612f54f4ad36e702e9091df0e1",
+      "45978f88e6185106125423fe4e3d1a1d9202999f",
+      "79fbcdd086179cafb96f2c34834b29122276065d"
+    ],
+    "currentTarget": {
+      "artifactId": "77b5bc1b-e9ed-4084-8210-389a2702485f",
+      "versionId": "a8d91f2b-869e-4105-a0aa-e7d3572ade15",
+      "ordinal": 2,
+      "digest": "c3163eaccb05ff1473832a15eec01b3e107febb87c197eb6d64db68eb7158335"
+    },
+    "originalAuthorTaskKept": true,
+    "review": {
+      "id": "11770ea3-a0b2-48c0-9988-d41c13c1e0a7",
+      "taskId": "30c613f3-8089-4f08-8f5f-a724c5b2a6a1",
+      "targetVersionId": "a8d91f2b-869e-4105-a0aa-e7d3572ade15",
+      "verdict": "PASS",
+      "dimensions": [
+        {
+          "name": "技术/工程",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "9023c651-c40b-4e21-ac92-81703eece8ac"
+          ],
+          "findings": []
+        },
+        {
+          "name": "业务/规格",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "9023c651-c40b-4e21-ac92-81703eece8ac"
+          ],
+          "findings": []
+        }
+      ]
+    },
+    "independentQa": {
+      "receipt": "ea0cb592-f28c-4194-9d79-d6ba05566826",
+      "targetVersionId": "a8d91f2b-869e-4105-a0aa-e7d3572ade15",
+      "taskId": "7727808b-d692-4bd4-b4c5-3cee01faa9aa",
+      "exitCode": 0
+    },
+    "delivery": {
+      "leadTaskId": "53c95d9e-62d3-4234-8e8a-7870043707f5",
+      "leadBindingId": "57cea92c-901a-4ab1-908b-9638052a055b",
+      "exactOwnerRunId": "b1ca31b2-ba58-42d9-bed0-cb4ab540ba1e",
+      "exactOwnerTurnId": "e6773d14-4f2e-487a-b458-4db525907598",
+      "request": {
+        "receiptId": "a67b048a-5683-4681-929a-c2cad872c35d",
+        "state": "awaiting-original-drain"
+      },
+      "proof": {
+        "receiptId": "a67b048a-5683-4681-929a-c2cad872c35d",
+        "digest": "6bf57d51a0fbe1e8ae09e4c1748267601ea38334fa8e59cc728f73fcdd918fd8"
+      },
+      "terminal": "m14-turn-terminal:e6773d14-4f2e-487a-b458-4db525907598:18",
+      "releasedAdmission": "ab9b613a-a3c3-43a1-ac40-a5573124b4af",
+      "delivered": {
+        "state": "delivered",
+        "endedAt": 1796652000000
+      },
+      "rows": [
+        {
+          "id": "a67b048a-5683-4681-929a-c2cad872c35d",
+          "kind": "work-delivery-requested",
+          "seq": 84
+        },
+        {
+          "id": "dd6b67ca-54bc-4488-9175-bdf5a5627d83",
+          "kind": "work-delivery-verified",
+          "seq": 87
+        }
+      ]
+    },
+    "retainedClosedSQLiteSha256": "8046fed13de58920b7291768284fbc8950670aba3cd88e3eef0e0d2f4bc6ffd0",
+    "controlledBoundary": "actual product service, local Git and Node with controlled actor and drain source, no GUI or provider"
+  },
+  "coldReplayFixture": {
+    "readonlyPreflightSha256": "f728f8a0f4db1d20f6ac8fd8f65ea7d60eb03a070ebeda8e622467cd30740646",
+    "seedSha256": "fd0a84b050054c468ecf0734b92475675654d80dd8e4f18e7f2babafd7ed10ad",
+    "retainedAssets": 7
+  },
+  "packaged": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "branch": "feature/0.1.8",
+    "asarSha256": "2dbad5e0fa8539a4d0aa3a0c0a3fc11667c85d61f476d67196e28e689873efb7",
+    "executableSha256": "8a21fcd910ce3dd538bb0ff95a26b16bb4bf99ff4b0e90845281a517df02bacd",
+    "priorAsar": "9110ce44da878b870da75b305b5b25dfe96210933efe0f9d6666cd3ca4845e72",
+    "applicationFiles": 8248,
+    "changed": [
+      "node_modules/node-pty/build/Release/spawn-helper",
+      "node_modules/node-pty/build/Release/pty.node",
+      "node_modules/node-pty/bin/darwin-arm64-146/node-pty.node",
+      "out/main/index.js"
+    ],
+    "mainSha256": "6248cc36a473813f87c255dc4c7fa606b207e241c3f57563a913b5cc56b94dbb",
+    "native": {
+      "native/willyou-process-identity": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5",
+      "agent-browser/arm64/agent-browser": "2617656af41aa8776998f4a180f8e5c77fdb56bbd39be088505f10f88a4976e1"
+    },
+    "sourceSnapshot": {
+      "src/main/core/bots/quality-service.ts": "a5ea0033b2d44f22d5e75dcb947c1e0231ed6db167debd27a0e2e6ac6d99e622",
+      "src/main/core/bots/plan-service.test.ts": "91167f8fb0e8c491f1024e6468f185e5bf6db3193722b512328e99bca0ed2acf"
+    },
+    "evidenceSha256": "15d2d2e34ee98462f6e2bf6a0810cb38df9b523df995bd4a20acb7750f98a507",
+    "desktopReplay": {
+      "status": "observed-pass",
+      "completedAt": "2026-12-11T06:49:07.071Z",
+      "stepNames": [
+        "before-app-exact-reviews-and-unique-delivery",
+        "real-packaged-app-owner",
+        "packaged-app-displays-verified-original-delivery",
+        "packaged-app-displays-exact-v2-without-exempting-review",
+        "packaged-app-retains-exact-v2-review-result",
+        "same-two-reviews-and-original-delivery"
+      ],
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "dbIntegrity": "ok",
+      "dbSidecars": [
+        false,
+        false
+      ],
+      "effectiveV2Gate": "BLOCKED",
+      "originalDeliveryVisible": true
+    }
+  }
+}

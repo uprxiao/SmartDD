@@ -1,0 +1,41 @@
+[1213/070346.449948:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-mentions-handoff-guard.3m9e3878/source
+
+----------------------------------------·x·-·-------------------------------------------------------------------------------------------------------------------------------------------------------------·-----------------------------------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority) > A026: literal @ annotations stay data and only the original authorized dispatcher issues the structured handoff
+AssertionError: expected [ …(8) ] to deeply equal [ …(8) ]
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  [
+-   "404985a76540628e6c93ec8c56f8af692e8705551b21b82423387a0f28be5c0e",
++   "a1a875533cc2961f86f50e3b04b893a8bdcc624a6784d6d837394b92dbebe289",
+    "43b7c12bb25a974b93697d2c70e30bdaacde6f47e7e8c5761745e4c175a90f4f",
+    "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "0b8a095ed11ae8f2fb7848ff887aa8d0c8981418eb62be5b4108a36ad4a9974f",
+    "e735876ef29e810a904d817ce941935c3a6ea35ba6818b05cf712ef26f98b58d",
+
+ ❯ src/main/core/bots/plan-service.test.ts:1165:38
+    1163|     expect(f.repo.exact(f.runId,art.ref).markdown).toContain(annotatio…
+    1164|     expect(renderBotDocument(annotation)).toContain(annotation);
+    1165|     expect(snapshot(dispatchTables)).toEqual(beforeArtifact);
+       |                                      ^
+    1166|     const guarded=[...dispatchTables,'bot_plan_revisions','bot_plan_he…
+    1167|     const group=f.db.prepare('SELECT count(*) FROM bot_group_messages'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 4 passed | 233 skipped (238)
+   Start at  07:03:46
+   Duration  4.98s (transform 817ms, setup 0ms, import 1.19s, tests 3.71s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-mentions-handoff-guard.3m9e3878/vitest-final.json

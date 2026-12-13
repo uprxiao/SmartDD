@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { botWorkIdSchema,botWorkRunIdSchema,botPrepareIdSchema,botLaunchReceiptIdSchema, type BotWorkId,type BotWorkRunId,type BotLaunchRejectReason,type BotLaunchCheck } from '@shared/bot-work';
 import type { LaunchClockSample } from './launch-clock';
 
+export const directDocumentCompletionKey='bot-direct-document-completed:';
+
 export function workEvent(db:Database.Database,workId:BotWorkId,workRunId:BotWorkRunId|null,kind:string,
   authority:'local-user'|'host',causationId:string,payload:unknown,time:number){
   if(!db.inTransaction)throw new Error('Work 事件须与状态变更同事务提交');

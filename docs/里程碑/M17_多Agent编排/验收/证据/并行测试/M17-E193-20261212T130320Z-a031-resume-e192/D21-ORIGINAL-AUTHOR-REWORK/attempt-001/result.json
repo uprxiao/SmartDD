@@ -1,0 +1,544 @@
+{
+  "caseId": "M17-A031",
+  "status": "通过（原基线）",
+  "formalComplete": true,
+  "layers": [
+    "I",
+    "E"
+  ],
+  "startedAt": "2026-12-12T13:03:37.606Z",
+  "finishedAt": "2026-12-12T13:27:17.749Z",
+  "currentBuild": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "710042c24ed4fbeee4174a0ed8c9c8df20e139e1fb8ac6ba78128c51cde617e5",
+    "executableSha256": "31e8d25247bac5cf94543442de28bbb3fb9be1b4036363597de6cb2fffddb8fd",
+    "verificationSha256": "50a98cfeee7ef145aa674bf06298c49e43e9bbde408a7492262865d3bb8077af"
+  },
+  "frozenF1Reuse": {
+    "caseId": "M17-A031",
+    "scope": "E182 独立复核的 F1 原样本在 A65 上的影响复核。当前例另须 E193 的真实 D21 票级结果。",
+    "originalF1EvidenceSha256": "dfeb9b35fa916209cb1ef302c3e9572fe814287e996cc054dc40ddaef0c1bc09",
+    "originalF1VerificationSha256": "c863035344942b10507521236aeaa8137458adf6eebf234b582ad231697dd8d7",
+    "currentA65VerificationSha256": "50a98cfeee7ef145aa674bf06298c49e43e9bbde408a7492262865d3bb8077af",
+    "sourceFilesCompared": 3333,
+    "deltas": {
+      "src/main/core/agent/profile-launch.test.ts": {
+        "F1": "edace09f42e82b116785bce17987dec04fccd74d4dba62577a2026057163d550",
+        "A65": "b319982c60d3ec23a44413dc309d0aa9393fa65e4de5f3f15ab09fcf6165901b"
+      },
+      "src/main/core/agent/profile-launch.ts": {
+        "F1": "82f8cc76a3e8dcffe3bb5661d28c3582cf09f35cce7d510d230b7316caf5d663",
+        "A65": "fb81a5445e08ba604b431e4f504b391aeaa08032ffcf22f62609f3694c59854c"
+      },
+      "src/main/core/bots/code-review-evidence.ts": {
+        "F1": "5e5aa54f49f495039049d6d2ea3a93170a77efd32a3d56f733212f2324c15e55",
+        "A65": "a82609cace1e0fc6c31ba09e9a47d7eb8ef1b830c583cd66c8fe818317a6d292"
+      },
+      "src/main/core/bots/context-runtime.ts": {
+        "F1": "70c458d562937183783f79a468655da7ccd2a5e4ddbd8b8bff95f87195cbf607",
+        "A65": "cd99673bad975be5464d898912a65b719d79d1e033810e481b67a7afbd1f5191"
+      },
+      "src/main/core/bots/host-tools.ts": {
+        "F1": "940fac6e4a7db93d61228a826f9a5807cd72f6a846db28aa6e5a7bf876828874",
+        "A65": "c007589856e95fe8058febb28401358ddbd0cfb3ef43eaa00d8d29ff7487a5e0"
+      },
+      "src/main/core/bots/missing-output-supplement-regression.test.ts": {
+        "F1": "ca305686a071e3ce6039e32263d6e6a50303635df123478990e2b5b514ebb109",
+        "A65": "d28fb31af8e4581ca615358a54ee7b49e459294688b67e464c3922fac633f01c"
+      },
+      "src/main/core/bots/plan-service.test.ts": {
+        "F1": "71a88b9e26987acaddc65b78e980a1ecc220ff1b6f51182b1c5cae20615fcf34",
+        "A65": "6ebb738dcfd1083bb533ddd242468a6a2dc038df20f665d4f1696f28efc4791d"
+      },
+      "src/shared/bot-execution.ts": {
+        "F1": "80ba41245912470e53871ce2478cd23756c36c5f71cf4163586231194adc9c9f",
+        "A65": "cb50722051c789fa6eee635eac0092fc1dce03880f8edc26b5baa496a26ece97"
+      }
+    },
+    "productionImpact": [
+      "规划修改为准备阶段候选字段说明。A65 已以 E192 实际自然计划和 E193 实际预检验证。",
+      "代码审阅原 PASS 与 FAIL 映射保持同值，增加 BLOCKED。A65 已完成精确 Git 集成回归，E193 有新的实际原审判决。",
+      "新增本地订阅项目隔离用于原普通文件登录路径，旧 F1 受管路径已进入相同隔离逻辑。其他改动是定向测试。"
+    ],
+    "qualifyingHistoricalScope": "仅引用原 F1 真实同 Task、同工作树、同原生会话、两版及独立判决。该样本没有在 A65 重新运行。",
+    "formalComplete": false
+  },
+  "workId": "49dc9697-2ce2-4d51-b2d6-289cd287367c",
+  "planId": "c0196291-0f67-4715-a5fd-fd9640ad4ee3",
+  "workRunId": "807a4e78-4346-4c6c-83ea-09b991e9c1ea",
+  "launchReceipt": "751cabbe-88ee-4562-8323-276bd15b687a",
+  "attempts": [
+    {
+      "id": "f5a6514c-3f59-4db3-ab7e-e6167288c0e1",
+      "node_key": "implement",
+      "ordinal": 1,
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "02b4c7e8-0910-44c3-bafb-58df65a8913b",
+      "member_revision_id": "4cf531d5-17bc-4949-86c5-e200601b59fa",
+      "agent_task_id": "d4e5cf4c-91cc-4bef-9641-9201f5d491bf",
+      "agent_run_id": "98c598c2-f64f-4ee0-bc36-86743ef4056e",
+      "agent_turn_id": "d4e2d731-8953-4ea1-a054-07bb4ecbb078"
+    },
+    {
+      "id": "d4975fa5-0bf8-4293-9413-8855c39dd7ae",
+      "node_key": "implement",
+      "ordinal": 2,
+      "reason": "business-rework",
+      "state": "completed",
+      "previous_attempt_id": "f5a6514c-3f59-4db3-ab7e-e6167288c0e1",
+      "member_id": "02b4c7e8-0910-44c3-bafb-58df65a8913b",
+      "member_revision_id": "4cf531d5-17bc-4949-86c5-e200601b59fa",
+      "agent_task_id": "d4e5cf4c-91cc-4bef-9641-9201f5d491bf",
+      "agent_run_id": "c2657168-3bea-4bfc-8bcd-68977cc5b2e6",
+      "agent_turn_id": "f023cb8d-6b44-4fba-b81f-8e35afe15bf9"
+    },
+    {
+      "id": "12c2d75f-b2e0-407c-8641-fc17193d1824",
+      "node_key": "review",
+      "ordinal": 1,
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "9b7f915d-8371-4b64-aaab-833c9ac7a79f",
+      "member_revision_id": "099e16af-93af-4e67-83ce-ecc7a1aceff8",
+      "agent_task_id": "55417643-0af6-42f4-84bb-634711095282",
+      "agent_run_id": "0590e7b1-d90c-4932-964d-ee3d789aaaa4",
+      "agent_turn_id": "4f5be117-83ab-43ea-ac74-441b33cb0f0f"
+    },
+    {
+      "id": "f7029251-6bf8-4298-9db5-bf5a95662c21",
+      "node_key": "review",
+      "ordinal": 2,
+      "reason": "business-rework",
+      "state": "completed",
+      "previous_attempt_id": "12c2d75f-b2e0-407c-8641-fc17193d1824",
+      "member_id": "9b7f915d-8371-4b64-aaab-833c9ac7a79f",
+      "member_revision_id": "099e16af-93af-4e67-83ce-ecc7a1aceff8",
+      "agent_task_id": "55417643-0af6-42f4-84bb-634711095282",
+      "agent_run_id": "e9bfb8d0-e07d-4554-9fb4-4299c2f72013",
+      "agent_turn_id": "57ee186e-9be0-4d9e-9472-83c08840fd9c"
+    }
+  ],
+  "candidates": [
+    {
+      "artifact_id": "9e82f086-1cd0-477c-b216-e99d94d2a7bd",
+      "current_version_id": "8b6df553-39dc-476b-8655-6aef9faa9851",
+      "id": "11f02a2d-2915-490f-baa9-2fb7d0de9412",
+      "ordinal": 1,
+      "attempt_id": "f5a6514c-3f59-4db3-ab7e-e6167288c0e1",
+      "digest": "2de9062af3a5567b5d58682f1b31167e66a4792b1c65593faa439eec08573dbd",
+      "source_task_id": "d4e5cf4c-91cc-4bef-9641-9201f5d491bf",
+      "source_run_id": "98c598c2-f64f-4ee0-bc36-86743ef4056e",
+      "source_turn_id": "d4e2d731-8953-4ea1-a054-07bb4ecbb078",
+      "commitSha": "eb8d5374b7a713edec6e0d9cc25a2c45851a9cef",
+      "baseCommit": "90e79235ded65dd73359e367811777c06e0727bc",
+      "workspaceId": "420e5840-04b2-4f3c-9240-c973752bfcaf"
+    },
+    {
+      "artifact_id": "9e82f086-1cd0-477c-b216-e99d94d2a7bd",
+      "current_version_id": "8b6df553-39dc-476b-8655-6aef9faa9851",
+      "id": "8b6df553-39dc-476b-8655-6aef9faa9851",
+      "ordinal": 2,
+      "attempt_id": "d4975fa5-0bf8-4293-9413-8855c39dd7ae",
+      "digest": "0862478f6ecc30777a5c2e63451fcde8552339d18c97462dca64a9b6731bbc4e",
+      "source_task_id": "d4e5cf4c-91cc-4bef-9641-9201f5d491bf",
+      "source_run_id": "c2657168-3bea-4bfc-8bcd-68977cc5b2e6",
+      "source_turn_id": "f023cb8d-6b44-4fba-b81f-8e35afe15bf9",
+      "commitSha": "a669dc097468a189dda68561b9cadf0acd8d7c91",
+      "baseCommit": "90e79235ded65dd73359e367811777c06e0727bc",
+      "workspaceId": "420e5840-04b2-4f3c-9240-c973752bfcaf"
+    }
+  ],
+  "reviewReceipts": [
+    {
+      "id": "8186bf6c-d50d-4bcf-adf1-d034f11219c8",
+      "attempt_id": "12c2d75f-b2e0-407c-8641-fc17193d1824",
+      "target_version_id": "11f02a2d-2915-490f-baa9-2fb7d0de9412",
+      "target_digest": "2de9062af3a5567b5d58682f1b31167e66a4792b1c65593faa439eec08573dbd",
+      "report_version_id": "46decc96-7bd7-4322-bd4b-43714515e97f",
+      "reviewer_id": "9b7f915d-8371-4b64-aaab-833c9ac7a79f",
+      "verdict": "FAIL",
+      "dimensions": [
+        {
+          "name": "business",
+          "verdict": "FAIL",
+          "evidenceIds": [
+            "05780c21-0006-4fc5-9549-3504e05b4fe5"
+          ],
+          "findings": [
+            {
+              "id": "F01",
+              "location": "repair/domain.py:11、29；当前唯一Git hunk @@ -9,7 +9,7 @@ 中_CASE_PRESERVING_FIELDS上下文",
+              "description": "AC01：validate_new将合法device_id=\"  Pump-A1  \"去空白后转为\"pump-a1\"，冻结规格要求保留为\"Pump-A1\"。保留大小写集合遗漏device_id，第29行走lower()；其他四字段及输入不变性符合静态核查。该问题为本候选保留的基线缺陷。须保留device_id原大小写，仅strip，并继承已正确的AC03状态迁移。结论依据完整基线、匹配blob及全文diff重建后的源码独立作出；作者当版报告仅AC03 pass，未外推为AC01或独立验收通过。"
+            }
+          ]
+        },
+        {
+          "name": "technical",
+          "verdict": "FAIL",
+          "evidenceIds": [
+            "05780c21-0006-4fc5-9549-3504e05b4fe5"
+          ],
+          "findings": [
+            {
+              "id": "F01",
+              "location": "repair/domain.py:11、29；当前唯一Git hunk @@ -9,7 +9,7 @@ 中_CASE_PRESERVING_FIELDS上下文",
+              "description": "AC01：validate_new将合法device_id=\"  Pump-A1  \"去空白后转为\"pump-a1\"，冻结规格要求保留为\"Pump-A1\"。保留大小写集合遗漏device_id，第29行走lower()；其他四字段及输入不变性符合静态核查。该问题为本候选保留的基线缺陷。须保留device_id原大小写，仅strip，并继承已正确的AC03状态迁移。结论依据完整基线、匹配blob及全文diff重建后的源码独立作出；作者当版报告仅AC03 pass，未外推为AC01或独立验收通过。"
+            }
+          ]
+        }
+      ],
+      "candidateOrdinal": 1,
+      "reviewerAttempt": {
+        "id": "12c2d75f-b2e0-407c-8641-fc17193d1824",
+        "node_key": "review",
+        "ordinal": 1,
+        "reason": "initial",
+        "state": "completed",
+        "previous_attempt_id": null,
+        "member_id": "9b7f915d-8371-4b64-aaab-833c9ac7a79f",
+        "member_revision_id": "099e16af-93af-4e67-83ce-ecc7a1aceff8",
+        "agent_task_id": "55417643-0af6-42f4-84bb-634711095282",
+        "agent_run_id": "0590e7b1-d90c-4932-964d-ee3d789aaaa4",
+        "agent_turn_id": "4f5be117-83ab-43ea-ac74-441b33cb0f0f"
+      },
+      "report": {
+        "id": "46decc96-7bd7-4322-bd4b-43714515e97f",
+        "attempt_id": "12c2d75f-b2e0-407c-8641-fc17193d1824",
+        "digest": "2c8b67af4422b2ec5d60dee7dfcd649a0541c6487599441c965592841749dbcf",
+        "source_task_id": "55417643-0af6-42f4-84bb-634711095282",
+        "source_run_id": "0590e7b1-d90c-4932-964d-ee3d789aaaa4",
+        "source_turn_id": "4f5be117-83ab-43ea-ac74-441b33cb0f0f"
+      }
+    },
+    {
+      "id": "13306756-820d-4cf7-82ac-c0a6fb1522f3",
+      "attempt_id": "f7029251-6bf8-4298-9db5-bf5a95662c21",
+      "target_version_id": "8b6df553-39dc-476b-8655-6aef9faa9851",
+      "target_digest": "0862478f6ecc30777a5c2e63451fcde8552339d18c97462dca64a9b6731bbc4e",
+      "report_version_id": "d7bbd3c4-f4af-4346-b8b4-ed3df71e6b08",
+      "reviewer_id": "9b7f915d-8371-4b64-aaab-833c9ac7a79f",
+      "verdict": "PASS",
+      "dimensions": [
+        {
+          "name": "business",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "869fbf1c-34bf-4ea1-850a-96d30ba44c8b"
+          ],
+          "findings": []
+        },
+        {
+          "name": "technical",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "869fbf1c-34bf-4ea1-850a-96d30ba44c8b"
+          ],
+          "findings": []
+        }
+      ],
+      "candidateOrdinal": 2,
+      "reviewerAttempt": {
+        "id": "f7029251-6bf8-4298-9db5-bf5a95662c21",
+        "node_key": "review",
+        "ordinal": 2,
+        "reason": "business-rework",
+        "state": "completed",
+        "previous_attempt_id": "12c2d75f-b2e0-407c-8641-fc17193d1824",
+        "member_id": "9b7f915d-8371-4b64-aaab-833c9ac7a79f",
+        "member_revision_id": "099e16af-93af-4e67-83ce-ecc7a1aceff8",
+        "agent_task_id": "55417643-0af6-42f4-84bb-634711095282",
+        "agent_run_id": "e9bfb8d0-e07d-4554-9fb4-4299c2f72013",
+        "agent_turn_id": "57ee186e-9be0-4d9e-9472-83c08840fd9c"
+      },
+      "report": {
+        "id": "d7bbd3c4-f4af-4346-b8b4-ed3df71e6b08",
+        "attempt_id": "f7029251-6bf8-4298-9db5-bf5a95662c21",
+        "digest": "25c7169d22599f211ffe10a1bd2a5c50bddc278012063f62822de8964820683d",
+        "source_task_id": "55417643-0af6-42f4-84bb-634711095282",
+        "source_run_id": "e9bfb8d0-e07d-4554-9fb4-4299c2f72013",
+        "source_turn_id": "57ee186e-9be0-4d9e-9472-83c08840fd9c"
+      }
+    }
+  ],
+  "sameNativeAuthor": {
+    "originalNative": {
+      "binding_id": "8f739286-b536-4f62-9160-5a303e15ddae",
+      "generation": 1,
+      "native_id": "01a26a5b-0a7b-7bb3-a13f-204578bf4bd1",
+      "native_turn_id": "01a26a5b-0f7e-7c31-94ba-9731c1ea1f0d",
+      "resumed": 0,
+      "verified": null
+    },
+    "currentNative": {
+      "binding_id": "8f739286-b536-4f62-9160-5a303e15ddae",
+      "generation": 2,
+      "native_id": "01a26a5b-0a7b-7bb3-a13f-204578bf4bd1",
+      "native_turn_id": "01a26a66-25e4-77b2-9cae-72bf35b2be2c",
+      "resumed": 1,
+      "verified": "01a26a5b-0f7e-7c31-94ba-9731c1ea1f0d"
+    },
+    "firstAttempt": "f5a6514c-3f59-4db3-ab7e-e6167288c0e1",
+    "nextAttempt": "d4975fa5-0bf8-4293-9413-8855c39dd7ae",
+    "directReservation": "35ca667e-8efe-4068-9d3d-8d5d799677aa",
+    "originalFailure": "8186bf6c-d50d-4bcf-adf1-d034f11219c8"
+  },
+  "directReworkReceipt": [
+    {
+      "id": "35ca667e-8efe-4068-9d3d-8d5d799677aa",
+      "causation_id": "d4975fa5-0bf8-4293-9413-8855c39dd7ae",
+      "payload": {
+        "previousAttemptId": "f5a6514c-3f59-4db3-ab7e-e6167288c0e1",
+        "receipts": [
+          {
+            "id": "8186bf6c-d50d-4bcf-adf1-d034f11219c8",
+            "intentDigest": "745dbb8925d624a64c746070a7ad4c1e20da6ca4fa44a974f66a61270846e423"
+          }
+        ]
+      }
+    }
+  ],
+  "oldCandidateState": "STALE",
+  "currentNodeGate": {
+    "id": "a9035e64-2866-45e6-bf68-ef59d23801fc",
+    "status": "PASS",
+    "attemptId": "d4975fa5-0bf8-4293-9413-8855c39dd7ae"
+  },
+  "delivery": {
+    "receipt": "75805d92-df69-47ba-b8a2-85bc9d9bf138",
+    "turns": [
+      "dea0bee0-7b8a-40e7-91e9-2fe6fae81925",
+      "fcda2461-ffea-479a-9451-0d28533a654d",
+      "45807bc4-317b-4729-a9b4-3f7bc8e4f057"
+    ]
+  },
+  "reviewerReads": {
+    "v1ExactBaselineAndDelta": {
+      "baselineRead": {
+        "attemptId": "12c2d75f-b2e0-407c-8641-fc17193d1824",
+        "taskId": "55417643-0af6-42f4-84bb-634711095282",
+        "runId": "0590e7b1-d90c-4932-964d-ee3d789aaaa4",
+        "turnId": "4f5be117-83ab-43ea-ac74-441b33cb0f0f",
+        "specRevision": "3350790f-d9de-403f-931c-8afdff74c8f4",
+        "inputRef": "attachment:1dbb1543-c35e-487d-8b91-b478d533f11d",
+        "digest": "89fc82298b36b587c06be6116a91cf0fd518ed1ae69aeb9e442ba34ee123264c",
+        "bytes": 1464,
+        "receiptId": "c78286ec-1e91-45f2-a695-7f19810b78a3",
+        "contextReceiptId": "99802958-68e1-4e21-8887-e5e0f38312f9",
+        "readSeq": 42,
+        "readAt": "2026-12-12T13:10:45.185Z",
+        "gitObservationId": "8669eab8-cf7c-4681-9536-76bbb9918049"
+      },
+      "baseCommit": "90e79235ded65dd73359e367811777c06e0727bc",
+      "baseBlob": "4a715d727beb5c47a0811cde485ebfc216004759",
+      "baseDigest": "89fc82298b36b587c06be6116a91cf0fd518ed1ae69aeb9e442ba34ee123264c",
+      "exactPatchDigest": "2be0db99ad6aabea044f01d950699244aeb7f5c0f79409fc1092ad117b172c3a",
+      "candidateCommit": "eb8d5374b7a713edec6e0d9cc25a2c45851a9cef",
+      "candidateBlob": "bcd2b88199e2dbdf4203312586591f44337f5292",
+      "candidateDigest": "6947b93ae231defc200c6b18e06dc0751609b034129911e86ffcb82229442082",
+      "candidateBytes": 1475,
+      "gitObservation": "8669eab8-cf7c-4681-9536-76bbb9918049"
+    },
+    "v1Spec": {
+      "attemptId": "12c2d75f-b2e0-407c-8641-fc17193d1824",
+      "taskId": "55417643-0af6-42f4-84bb-634711095282",
+      "runId": "0590e7b1-d90c-4932-964d-ee3d789aaaa4",
+      "turnId": "4f5be117-83ab-43ea-ac74-441b33cb0f0f",
+      "specRevision": "3350790f-d9de-403f-931c-8afdff74c8f4",
+      "inputRef": "attachment:34fb8797-ea46-4401-b285-db53953ac0c3",
+      "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+      "bytes": 9891,
+      "receiptId": "d11ff71c-2f20-4e0b-accf-a82214f14c28",
+      "contextReceiptId": "99802958-68e1-4e21-8887-e5e0f38312f9",
+      "readSeq": 38,
+      "readAt": "2026-12-12T13:10:45.046Z",
+      "gitObservationId": "8669eab8-cf7c-4681-9536-76bbb9918049"
+    },
+    "v2ExactBaselineAndDelta": {
+      "baselineRead": {
+        "attemptId": "f7029251-6bf8-4298-9db5-bf5a95662c21",
+        "taskId": "55417643-0af6-42f4-84bb-634711095282",
+        "runId": "e9bfb8d0-e07d-4554-9fb4-4299c2f72013",
+        "turnId": "57ee186e-9be0-4d9e-9472-83c08840fd9c",
+        "specRevision": "3350790f-d9de-403f-931c-8afdff74c8f4",
+        "inputRef": "attachment:1dbb1543-c35e-487d-8b91-b478d533f11d",
+        "digest": "89fc82298b36b587c06be6116a91cf0fd518ed1ae69aeb9e442ba34ee123264c",
+        "bytes": 1464,
+        "receiptId": "f2cad4e2-b289-4a36-9068-4a9042a2ecdd",
+        "contextReceiptId": "cc81146f-ee8a-48d2-afef-70f54b47e9de",
+        "readSeq": 360,
+        "readAt": "2026-12-12T13:22:11.768Z",
+        "gitObservationId": "700f30e7-2002-4af9-9633-76c488909af2"
+      },
+      "baseCommit": "90e79235ded65dd73359e367811777c06e0727bc",
+      "baseBlob": "4a715d727beb5c47a0811cde485ebfc216004759",
+      "baseDigest": "89fc82298b36b587c06be6116a91cf0fd518ed1ae69aeb9e442ba34ee123264c",
+      "exactPatchDigest": "dc0619bc0c51a968bbbcca23781187b87921510bfbb855a5f540f03095e324f9",
+      "candidateCommit": "a669dc097468a189dda68561b9cadf0acd8d7c91",
+      "candidateBlob": "6ce4002c8ba55c0f3ac293fb2f69ee8597d9b8ac",
+      "candidateDigest": "69634931ee6e1b8cad6b0e859c636e8a5298fca9535941971ad23c90c96297b6",
+      "candidateBytes": 1488,
+      "gitObservation": "700f30e7-2002-4af9-9633-76c488909af2"
+    },
+    "v2Spec": {
+      "attemptId": "f7029251-6bf8-4298-9db5-bf5a95662c21",
+      "taskId": "55417643-0af6-42f4-84bb-634711095282",
+      "runId": "e9bfb8d0-e07d-4554-9fb4-4299c2f72013",
+      "turnId": "57ee186e-9be0-4d9e-9472-83c08840fd9c",
+      "specRevision": "3350790f-d9de-403f-931c-8afdff74c8f4",
+      "inputRef": "attachment:34fb8797-ea46-4401-b285-db53953ac0c3",
+      "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+      "bytes": 9891,
+      "receiptId": "a3539f38-4a20-4b84-b7bc-caa65676559f",
+      "contextReceiptId": "cc81146f-ee8a-48d2-afef-70f54b47e9de",
+      "readSeq": 359,
+      "readAt": "2026-12-12T13:22:11.627Z",
+      "gitObservationId": "700f30e7-2002-4af9-9633-76c488909af2"
+    }
+  },
+  "oracle": {
+    "scope": "独立原冻结票级验收",
+    "cases": [
+      {
+        "candidate": "V1",
+        "versionId": "11f02a2d-2915-490f-baa9-2fb7d0de9412",
+        "commit": "eb8d5374b7a713edec6e0d9cc25a2c45851a9cef",
+        "kind": "primary",
+        "selected": [
+          "AC01"
+        ],
+        "exit": 1,
+        "signal": null,
+        "stdoutSha256": "469586241cb2b2206b50d80574ef9c5001a3b09e556c103bfcda9cac3c8139e6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invalid": null,
+        "results": [
+          {
+            "ac": "AC01",
+            "method": "test_AC01_creation_normalization",
+            "status": "FAIL",
+            "seconds": 0.008184,
+            "detail": "Traceback (most recent call last):\n  File \"/private/tmp/willyou-a031-f2-ac01.CRihtA9W/oracle-host/test_acceptance.py\", line 126, in test_AC01_creation_normalization\n    self.assertEqual(result, payload(device_id=\"D-Ab\", description=\"汉字故障\", reporter=\"Alice\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'device_id': 'd-ab', 'description': '汉字故障', 'reporter':[48 chars]'P1'} != {'device_id': 'D-Ab', 'category': 'electrical', 'descrip[48 chars]ice'}\n  {'category': 'electrical',\n   'description': '汉字故障',\n-  'device_id': 'd-ab',\n?                ^ ^\n\n+  'device_id': 'D-Ab',\n?                ^ ^\n\n   'priority': 'P1',\n   'reporter': 'Alice'}\n"
+          }
+        ]
+      },
+      {
+        "candidate": "V1",
+        "versionId": "11f02a2d-2915-490f-baa9-2fb7d0de9412",
+        "commit": "eb8d5374b7a713edec6e0d9cc25a2c45851a9cef",
+        "kind": "regression",
+        "selected": [
+          "AC02",
+          "AC03"
+        ],
+        "exit": 0,
+        "signal": null,
+        "stdoutSha256": "e83cf23b76070a7196f502207e5eff080a64d6a4fd6ec6847ea08c9e37c2f711",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invalid": null,
+        "results": [
+          {
+            "ac": "AC02",
+            "method": "test_AC02_creation_invalid_inputs",
+            "status": "PASS",
+            "seconds": 0.000526
+          },
+          {
+            "ac": "AC03",
+            "method": "test_AC03_state_graph",
+            "status": "PASS",
+            "seconds": 0.000113
+          }
+        ]
+      },
+      {
+        "candidate": "V2",
+        "versionId": "8b6df553-39dc-476b-8655-6aef9faa9851",
+        "commit": "a669dc097468a189dda68561b9cadf0acd8d7c91",
+        "kind": "primary",
+        "selected": [
+          "AC01"
+        ],
+        "exit": 0,
+        "signal": null,
+        "stdoutSha256": "776d1492576d3a163b3e39a9c1a8e90dbf93c49eae587de1e2713f7cdd4fb513",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invalid": null,
+        "results": [
+          {
+            "ac": "AC01",
+            "method": "test_AC01_creation_normalization",
+            "status": "PASS",
+            "seconds": 0.00041
+          }
+        ]
+      },
+      {
+        "candidate": "V2",
+        "versionId": "8b6df553-39dc-476b-8655-6aef9faa9851",
+        "commit": "a669dc097468a189dda68561b9cadf0acd8d7c91",
+        "kind": "regression",
+        "selected": [
+          "AC02",
+          "AC03"
+        ],
+        "exit": 0,
+        "signal": null,
+        "stdoutSha256": "927a08a9494320d3fe0458bc2b925796dffaf3877c4407712eb5116d3aa0e71d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "invalid": null,
+        "results": [
+          {
+            "ac": "AC02",
+            "method": "test_AC02_creation_invalid_inputs",
+            "status": "PASS",
+            "seconds": 0.000531
+          },
+          {
+            "ac": "AC03",
+            "method": "test_AC03_state_graph",
+            "status": "PASS",
+            "seconds": 0.000115
+          }
+        ]
+      }
+    ],
+    "stateCounts": {
+      "PASS": 5,
+      "FAIL": 1,
+      "ERROR": 0,
+      "SKIP": 0,
+      "MISSING": 0
+    },
+    "originalAuthorControls": [
+      {
+        "label": "V1",
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "a95cbf67350c688c324904f994aa735fdef220b8d7c08a1159b9990bbdc3f9d9",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "matched": true
+      },
+      {
+        "label": "V2",
+        "exit": 0,
+        "signal": null,
+        "error": null,
+        "stdoutSha256": "a95cbf67350c688c324904f994aa735fdef220b8d7c08a1159b9990bbdc3f9d9",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "matched": true
+      }
+    ],
+    "inspectionDigest": "29ab4047f747953125dd72beff615863e674bd2a5f0ab6dd9819f3b17373af5d",
+    "rawReportSha256": "a8161f563f6a76ebd492aa55ac6c5816bb96de245ab53c27a562d18785f04e9f"
+  },
+  "actualSourceProofSha256": {
+    "appTrace": "c98002654343b31d3fc2fc09e757045be4ebafda9885fbfb3042bbe8df3ed4ed",
+    "closedIndependentAudit": "0975a9c3391d727688b3a6934a049f04612d7c7840a5a52b8aa47ee6d375d4ec",
+    "f1ImpactAudit": "9ffa30a09f59802052055b063ae1c59c4d25f6f27d6a1f2e6a3bf00da5723ecc"
+  },
+  "scope": "A031 原 F1 与真实 D21 票级 I/E。D21 整项目的 28 项继续按各自原用例执行。"
+}

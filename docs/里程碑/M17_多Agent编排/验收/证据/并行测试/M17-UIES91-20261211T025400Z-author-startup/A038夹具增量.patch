@@ -1,0 +1,80 @@
+--- UIES90/A038夹具
++++ UIES91/A038夹具
+@@ -4,2 +4,4 @@
+-import { pathToFileURL } from 'node:url';
+-import { parse,stringify } from 'smol-toml';
++import {resolveProfileLaunch,type ProfileLaunchInput} from '../agent/profile-launch';
++import {materializeAgentPlan} from '../ai/agent-launch-files';
++import {materializeCodexWriterConfiguration} from '../agent/codex-writer-launch-files';
++import {codexHostOnlyBridgeConfig,codexHostOnlyBridgeEnvironment} from '../agent/codex-managed-mcp-catalog';
+@@ -12,2 +14 @@
+-import { fixedCandidateCommand,nativeGitAuthorExecutable } from './native-git-author-command';
+-import { projectNativeGitAuthorPolicy } from './native-git-author-policy';
++import { nativeGitAuthorExecutable } from './native-git-author-command';
+@@ -452,5 +453,2 @@
+-    const physicalSession=join(f.root,'physical-codex');
+-    for(const d of [physicalSession,join(physicalSession,'home'),join(physicalSession,'state'),join(physicalSession,'tmp')])mkdirSync(d,{mode:0o700});
+-    const stateRoot=join(physicalSession,'state');
+-    const env={RUST_LOG:'warn,codex_core::mcp_connection_manager=debug,codex_app_server=debug',PATH:'/usr/bin:/bin',HOME:join(physicalSession,'home'),CODEX_HOME:stateRoot,TMPDIR:join(physicalSession,'tmp'),
+-      LANG:'C.UTF-8',HTTP_PROXY:'http://127.0.0.1:1',HTTPS_PROXY:'http://127.0.0.1:1',ALL_PROXY:'http://127.0.0.1:1',NO_PROXY:'127.0.0.1,localhost'};
++    const physicalSession=join(f.root,'physical-codex'),userData=join(physicalSession,'app-data');
++    for(const d of [physicalSession,userData])mkdirSync(d,{mode:0o700});
+@@ -459,10 +456,0 @@
+-    const physical=projectNativeGitAuthorPolicy({
+-      workspaceId:pre.workspaceId,checkout:pre.checkout.path,writerGit:dirname(pre.objects.path),sharedGit:pre.sharedGit.path,
+-      readRoots:pre.readRoots,writeRoots:pre.writeRoots,receiptDigest:pre.receiptDigest,
+-      commandDigest:fixedCandidateCommand({
+-        platform:process.platform,arch:process.arch,version:executable.version,codexExecutableDigest:executableDigest,
+-        gitExecutable:nativeGitAuthorExecutable.path,writerGit:dirname(pre.objects.path),checkout:pre.checkout.path,sourceHead:pre.sourceHead,privateWorkdir:true,
+-      }).expected.commandDigest,
+-    });
+-    const fixed=fixedCandidateCommand({platform:process.platform,arch:process.arch,version:executable.version,codexExecutableDigest:executableDigest,
+-      gitExecutable:nativeGitAuthorExecutable.path,writerGit:dirname(pre.objects.path),checkout:pre.checkout.path,sourceHead:pre.sourceHead,privateWorkdir:true});
+@@ -470,9 +458,21 @@
+-    const {isolatedCodexProviderConfig}=await import(pathToFileURL(join(reportRoot,'responses-base.mjs')).href);
+-    const config=parse(isolatedCodexProviderConfig('http://127.0.0.1:'+address.port+'/v1',{...choice,mode:'control'}));
+-    Object.assign(config,parse(physical.toml));
+-    config.mcp_servers={hostfixture:{command:python,args:bridgeArgs,enabled:true,required:true,default_tools_approval_mode:'approve',startup_timeout_sec:30,tool_timeout_sec:10}};
+-    const configText=stringify(config);
+-    writeFileSync(join(stateRoot,'config.toml'),configText,{flag:'wx',mode:0o600});
+-    writeFileSync(join(stateRoot,'environments.toml'),physical.environmentsToml,{flag:'wx',mode:0o600});
+-    permit={receiptDigest:pre.receiptDigest,commandDigest:fixed.expected.commandDigest,
+-      codex:{profile:physical.profile,filesystem:physical.filesystem,configSha256:createHash('sha256').update(configText).digest('hex')}};
++    const policy=registration.projectLaunch(pre,actualDriver);
++    permit=policy.permit;
++    const provider={id:'private-local-control',name:'Loopback control',preset:null,authType:'bearer' as const,hasKey:true,
++      endpoints:{responses:'http://127.0.0.1:'+address.port+'/v1'},identityRevision:1,recommended:{},refreshedAt:null,
++      models:[{id:choice.model,name:choice.model,contextWindow:18000,offline:false,availability:{codex:'available' as const,claude:'unavailable' as const,antigravity:'unavailable' as const}}]};
++    const profileInput:ProfileLaunchInput={
++      config:{id:'profile',name:'Offline author',toolId:'fixture-tool',kind:'codex',source:'provider',providerId:provider.id,models:[choice.model],defaultModel:choice.model,
++        homeVisible:true,isDefault:false,loggedOut:false,nameCustomized:false,order:0,available:true,legacyReason:null},
++      tool:{id:'fixture-tool',kind:'codex',executable:executable.path,installed:true,login:'none',version:executable.version},
++      provider,key:'loopback-only-fixture-key',cwd:tree.root,userData,runId:randomUUID(),governed:true,model:choice.model,codexAuthor:policy,
++      baseEnv:{HOME:join(reportRoot,'home'),PATH:'/usr/bin:/bin',LANG:'C.UTF-8',HTTP_PROXY:'http://127.0.0.1:1',HTTPS_PROXY:'http://127.0.0.1:1',
++        ALL_PROXY:'http://127.0.0.1:1',NO_PROXY:'127.0.0.1,localhost'},
++    };
++    const projected=resolveProfileLaunch(profileInput),{stateRoot,env}=projected;
++    materializeAgentPlan(projected.plan,userData,tree.root);
++    const verifyConfiguration=materializeCodexWriterConfiguration(userData,stateRoot,policy);
++    const files=['config.toml','environments.toml'].map(file=>join(stateRoot,file));
++    const configBefore=files.map(file=>createHash('sha256').update(readFileSync(file)).digest('hex'));
++    expect(configBefore[0]).toBe(permit.codex!.configSha256);
++    expect(projected.extraArgs.filter(arg=>arg.startsWith('model_catalog_json='))).toHaveLength(1);
++    expect(existsSync(join(stateRoot,'auth.json'))).toBe(false);
+@@ -485 +485 @@
+-      if(request.socket.remoteAddress!=='127.0.0.1'||request.method!=='POST'||request.url!=='/v1/responses'||request.headers.authorization)
++      if(request.socket.remoteAddress!=='127.0.0.1'||request.method!=='POST'||request.url!=='/v1/responses'||request.headers.authorization!=='Bearer loopback-only-fixture-key')
+@@ -515 +515 @@
+-        compatibility:{source:'provider',privateSynthetic:true},...choice,managedEffort:choice.effort};
++        compatibility:projected.compatibility,extraArgs:projected.extraArgs,assertCurrent:verifyConfiguration,...choice,managedEffort:choice.effort};
+@@ -528 +528,2 @@
+-        }},integrate:async()=>({codexCliPermissions:physical.profile,mcpServers:{hostfixture:{command:python,args:bridgeArgs}}})} satisfies import('../agent/agent-run-service').OpenRunInput;
++        }},integrate:async()=>({codexCliPermissions:policy.permit.codex.profile,
++        extraArgs:['-c',codexHostOnlyBridgeConfig('hostfixture',python,bridgeArgs)],mcpServers:{hostfixture:{command:python,args:bridgeArgs,env:codexHostOnlyBridgeEnvironment}}})} satisfies import('../agent/agent-run-service').OpenRunInput;
+@@ -614 +615 @@
+-          compatibility:launch.compatibility,model:choice.model,integrate:launch.integrate})});
++          compatibility:launch.compatibility,model:choice.model,extraArgs:launch.extraArgs,assertCurrent:verifyConfiguration,integrate:launch.integrate})});
+@@ -667,0 +669,3 @@
++      verifyConfiguration();
++      expect(files.map(file=>createHash('sha256').update(readFileSync(file)).digest('hex'))).toEqual(configBefore);
++      expect(existsSync(join(stateRoot,'auth.json'))).toBe(false);

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+round=/private/tmp/willyou-author-receipt.AMo8dDaf
+inputs=$(cat "$round/a038-root.txt")
+app="$round/package/mac-arm64/WillYou.app"
+cd "$round/source"
+env -i PATH=/opt/homebrew/bin:/usr/bin:/bin HOME="$inputs/home" TMPDIR="$inputs/tmp" LANG=en_US.UTF-8 WILLYOU_TEST_CACHE_DIR="$inputs/cache" WILLYOU_A038_AUTHOR_ISSUE_ROOT="$inputs" WY_AUTHOR_NATIVE_HELPER="$app/Contents/Resources/native/willyou-process-identity" ELECTRON_RUN_AS_NODE=1 "$app/Contents/MacOS/WillYou" node_modules/vitest/vitest.mjs run src/main/core/bots/a038-pinned-worker-round.test.ts -t 'A038 physical Codex successor' --maxWorkers=1 --reporter=json --outputFile="$inputs/vitest.json" > "$inputs/vitest.log" 2>&1

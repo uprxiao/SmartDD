@@ -38,6 +38,29 @@ describe.skipIf(process.platform !== 'darwin')('kernel process identity and actu
     expect(new MacProcessIdentityReader(join(build,'not-present')).states([own,live])).toEqual(['unknown','unknown']);
     expect(reader.states(Array.from({length:70},()=>own))).toEqual(Array.from({length:70},()=> 'running'));
   });
+  it('observes a child in a different process group under only the original live owner',async()=>{
+    const root=spawn(process.execPath,['-e',`
+      const {spawn}=require('node:child_process');
+      const child=spawn('/bin/sleep',['5'],{detached:true,stdio:'ignore'});
+      child.once('spawn',()=>process.stdout.write(String(child.pid)+'\\n'));
+      process.stdin.on('end',()=>child.kill('SIGTERM'));
+      process.stdin.resume();
+      child.once('exit',()=>process.exit(0));
+    `],{env:{...process.env,ELECTRON_RUN_AS_NODE:'1'},detached:true,stdio:['pipe','pipe','ignore']});
+    children.add(root);root.once('exit',()=>children.delete(root));
+    const exited=once(root,'exit');
+    try{
+      const [line]=await once(root.stdout,'data'),childPid=Number(String(line).trim());
+      const identity=reader.read(root.pid!)!,descendant=reader.read(childPid)!;
+      expect(reader.ownedGroup(identity)?.processes).toEqual([identity]);
+      expect(reader.ownedTree(identity)).toEqual([descendant]);
+      expect(reader.ownedTree({...identity,startedAt:'darwin-proc-v1:1:1'})).toBeNull();
+      root.stdin.end();
+      await expect(exited).resolves.toEqual([0,null]);
+      expect(reader.state(descendant)).toBe('stopped');
+      expect(reader.ownedTree(identity)).toBeNull();
+    }finally{root.stdin.end();await exited;}
+  });
   it('returns only known held SQLite file identities and rejects a different birth or executable',()=>{
     const path=join(build,'state_5.sqlite'),other=join(build,'unrelated-public.txt');
     writeFileSync(path,'public metadata fixture');writeFileSync(other,'excluded public fixture');

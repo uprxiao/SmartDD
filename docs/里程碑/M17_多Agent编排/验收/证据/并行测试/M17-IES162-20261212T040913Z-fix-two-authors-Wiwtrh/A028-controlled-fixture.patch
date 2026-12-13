@@ -1,0 +1,116 @@
+--- /private/tmp/willyou-a028-git-missing-i.qmjdPJqO/plan-service-original.ts	2026-12-12 12:11:34
++++ /private/tmp/willyou-a028-git-missing-i.qmjdPJqO/source/src/main/core/bots/plan-service.test.ts	2026-12-12 12:13:01
+@@ -943,11 +943,11 @@
+   f.db.prepare("UPDATE bot_work_runs SET state='running' WHERE id=?").run(runId);
+   const content=new BotContentStore(f.db,join(f.root,'work-content'),()=>timestamp);
+   const repo=new BotArtifactRepository(f.db,content,f.plans);
+-  const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,lifecycle:undefined as M14AttemptLifecycleAuthority|undefined};
++  const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,supplement:undefined as ((row:ReturnType<BotAttemptService["row"]>,reason:string)=>boolean)|undefined,lifecycle:undefined as M14AttemptLifecycleAuthority|undefined};
+   const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,repo,{
+     authorizeDispatch:()=>authority.dispatch,authorizeAction:()=>authority.actions,verifyTerminal:(attempt,turn)=>authority.lifecycle?authority.lifecycle.terminal(attempt,turn):authority.drain&&['completed','failed','canceled','interrupted'].includes(turn.status),
+     verifyNeverIssuedTerminal:(attempt,turn)=>authority.lifecycle?.neverIssuedTerminal(attempt,turn)===true,
+-    authorizeReattempt:(old,reason)=>authority.lifecycle?(authority.lifecycle.authorizeSafeTransientRetry(old,reason)||authority.lifecycle.authorizeBusinessRework(old,reason)):authority.reattempt,
++    authorizeReattempt:(old,reason)=>reason==='missing-output-supplement'&&authority.supplement?authority.supplement(old,reason):authority.lifecycle?(authority.lifecycle.authorizeSafeTransientRetry(old,reason)||authority.lifecycle.authorizeBusinessRework(old,reason)):authority.reattempt,
+     verifyReattemptReceipt:(old,next,actual)=>authority.lifecycle?authority.lifecycle.verifyReattempt(old,next,actual):old.delegation_id===actual.delegationId&&old.agent_task_id===actual.childTaskId&&next.previous_attempt_id===old.id,
+   },()=>timestamp,f.store);
+   const artifacts=new BotArtifactService(attempts,repo,undefined,()=>timestamp);
+@@ -2377,7 +2377,7 @@
+     expect([scopes(),issues()]).toEqual([1,1]);
+     expect(git(f.dir,'rev-parse','HEAD')).toBe(head);expect(git(worktree.cwd,'rev-parse','HEAD')).toBe(head);
+   },30000);
+-  it.each(['normal','before-ref','after-ref','stale-index','replacement-checkout'] as const)('A027/A061 registers the same native Git candidate across %s',async(cut)=>{
++  it.each(['after-ref'] as ('normal'|'before-ref'|'after-ref'|'stale-index'|'replacement-checkout')[])('A028 missing structure for an original physically registered Git candidate (%s)',async(cut)=>{
+     const f=executionFixture({withReview:false,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
+     const env={...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('GIT_'))),
+       GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0',
+@@ -2476,6 +2476,90 @@
+     expect(events('intent')).toBe(1);expect(events('done')).toBe(cut==='normal'||cut==='after-ref'?1:0);
+     expect(git(f.dir,'rev-parse','HEAD')).toBe(base);
+     expect(readFileSync(join(f.dir,'restricted.md'),'utf8')).toBe('fixture outside the grant\n');
++    // Preserve the genuine after-ref state from the existing Git registration fixture.
++    expect(cut).toBe('after-ref');
++    expect(git(tree,'rev-parse','HEAD')).toBe(head);
++    expect(git(tree,'rev-parse','HEAD^')).toBe(base);
++    expect(git(tree,'status','--porcelain','--untracked-files=all')).toBe('');
++    expect(events('done')).toBe(1);
++    expect(artifacts()).toBe(0);
++    const settled=f.attempts.settleTerminal(attempt.id);
++    expect(settled).toMatchObject({state:'completed',actual:{taskId:child.taskId,runId:child.runId,turnId:child.turnId}});
++    expect(f.quality.refreshNode(f.runId,'one').status).toBe('BLOCKED');
++    const tail='Done, {"outputKey":"out","passed":true}; synthetic unauthoritative tail only.';
++    f.store.addHostItem(f.actor.taskId,null,'notification',{sourceKind:'child_result',delegationId:child.delegationId,childTaskId:child.taskId,attemptId:child.agentAttemptId,status:'completed',summary:tail});
++    f.db.prepare('UPDATE agent_delegations SET result_revision=1 WHERE delegation_id=?').run(child.delegationId);
++    f.db.prepare('UPDATE agent_delegation_attempts SET notified_at=? WHERE attempt_id=?').run('2026-12-07T05:12:00.000Z',child.agentAttemptId);
++    const key={taskId:child.taskId,attemptId:child.agentAttemptId,resultRevision:1};
++    f.resultState.state='received';
++    f.resultState.complete=true;
++    const received=f.results.observe(attempt.id,key);
++    const terminal=m14TerminalResultConsumer(f.attempts.row(attempt.id),received.proof);
++    expect(terminal?.kind).toBe('attempt-terminal');
++    expect(f.results.consume(f.runId,key,terminal!)).toMatchObject({state:'consumed',retainedVerified:true,consumer:{verified:true}});
++    f.quality.attachMissingOutputResults(f.results);
++
++    // The existing Git fixture has a synthetic native executor and launch
++    // proofs. Isolate those prerequisites from the production reattempt
++    // predicate; independently assert the member and Work/plan from SQLite.
++    const original=f.attempts.row(attempt.id),frozen=f.actors.snapshot(f.runId,original.work_id);
++    const registered=f.plans.hostNode(f.runId,original.node_key);
++    expect(frozen.team.allMemberBindings.find(m=>m.id===original.member_id)).toMatchObject({revisionId:original.member_revision_id,state:'active'});
++    expect(registered.node.row.contract_digest).toBe(original.contract_digest);
++    expect(registered.node.contract.task.access.workspace).toBe('isolated-worktree');
++    expect(registered.node.contract.task.outputs.map(output=>output.template.kind)).toEqual(['implementation']);
++    const neverOpenWorkspace=vi.fn(()=>{throw Error('Private document workspace cannot be used by an original Git attempt');});
++    const native=new NativeDocumentWorkRuntime({store:f.store,works:f.works,plans:f.plans,teams:f.teams,actors:f.actors,attempts:f.attempts,
++      privateWorkspaces:{current:neverOpenWorkspace}} as unknown as ConstructorParameters<typeof NativeDocumentWorkRuntime>[0]);
++    const nativeFixture=native as unknown as {grant:(runId:string,workId:string)=>unknown;currentPlan:(runId:string,workId:string,grant:unknown)=>unknown};
++    const marker=Object.freeze({provenance:'controlled original grant from existing fixture'});
++    const grant=vi.spyOn(nativeFixture,'grant').mockImplementation((runId,workId)=>{
++      expect([runId,workId]).toEqual([f.runId,original.work_id]);return {grant:marker};
++    });
++    const checkedPlan=vi.spyOn(nativeFixture,'currentPlan').mockImplementation((runId,workId,expected)=>{
++      expect([runId,workId,expected]).toEqual([f.runId,original.work_id,marker]);return {frozen};
++    });
++    f.authority.supplement=(row,reason)=>native.context.reattempt!(row,reason);
++    const offer=f.quality.missingOutputSupplements(f.runId);
++    expect(offer).toEqual([expect.objectContaining({previousAttemptId:attempt.id,taskId:child.taskId,resultReceiptId:received.id,missingOutputKeys:['out']})]);
++    const counts=()=>Object.fromEntries(['agent_tasks','agent_delegations','agent_delegation_attempts','agent_turns','capability_runs','bot_execution_attempts','bot_work_decisions','bot_artifacts','bot_artifact_versions','bot_actual_results'].map(table=>[table,f.db.prepare('SELECT count(*) FROM '+table).pluck().get()]));
++    const countEvents=()=>f.db.prepare("SELECT kind,count(*) AS count FROM bot_work_events WHERE work_run_id=? GROUP BY kind ORDER BY kind").all(f.runId);
++    const repo=()=>({sourceHead:git(f.dir,'rev-parse','HEAD'),head:git(tree,'rev-parse','HEAD'),parent:git(tree,'rev-parse','HEAD^'),tree:git(tree,'rev-parse','HEAD^{tree}'),
++      refs:git(tree,'show-ref'),commits:git(tree,'rev-list','--all'),objects:git(tree,'count-objects','-v'),status:git(tree,'status','--porcelain','--untracked-files=all'),
++      content:createHash('sha256').update(readFileSync(join(tree,'note.md'))).digest('hex'),unrelated:createHash('sha256').update(readFileSync(join(f.dir,'restricted.md'))).digest('hex')});
++    const before={counts:counts(),events:countEvents(),git:repo(),version:registered.run.version,attempt:f.attempts.row(attempt.id)};
++    const control=new BotWorkControl(f.works,f.plans,{} as BotAdmissionService,f.quality,{
++      canContinue:()=>({ready:true,proof:{receiptId:'controlled-safely-drained-original',digest:'c'.repeat(64)}}),verifyCancellation:()=>null,verifyDelivery:()=>null});
++    const decision={projectId:registered.run.project_id,teamId:registered.run.team_id,workId:original.work_id,workRunId:f.runId,clientRequestId:'isolated-a028-exact-old-candidate',
++      expectedVersion:registered.run.version,action:'missing-output-supplement',missingAttemptId:attempt.id,reason:'Only account for the already present exact original Git candidate.'};
++    let denial:string|null=null,authorization:ReturnType<BotWorkControl['decide']>|null=null;
++    try{authorization=control.decide(decision);}catch(error){denial=error instanceof Error?error.message:String(error);}
++    expect(grant).toHaveBeenCalled();
++    expect(checkedPlan).toHaveBeenCalled();
++    expect(neverOpenWorkspace).not.toHaveBeenCalled();
++    const stateNow=f.plans.hostNode(f.runId,original.node_key);
++    const after={counts:counts(),events:countEvents(),git:repo(),version:stateNow.run.version,attempt:f.attempts.row(attempt.id)};
++    if(denial)expect(after).toEqual(before);
++    const snapshot={caseId:'M17-A028',layer:'local I',closedGitRegistration:events('done'),structuredArtifacts:artifacts(),candidate:{head,base,workspaceId,operationRef},
++      priorRead:{state:'consumed',resultReceiptId:received.id},decision,offer,denial,authorization,unchanged:botCanonicalDigest(before)===botCanonicalDigest(after),before,after,
++      controlled:['existing native command item/qualification','original grant/runtime observations','result transport completeness and authorization','no desktop app or model'],
++      skippedOriginalPath:'after-ref partial publication checkpoint; never-submitted-tool case may still have only a private writer object'};
++    const output=process.env.WILLYOU_A028_I_EVIDENCE;
++    if(!output)throw Error('The private evidence path was not provided');
++    writeFileSync(output,JSON.stringify(snapshot,null,2)+'\n',{mode:0o600,flag:'wx'});
++    if(process.env.WILLYOU_A028_EXPECT_AUTHORIZED==='1'){
++      expect(denial,'Original registered Git candidate should be eligible for bounded supplemental registration').toBeNull();
++      expect(offer[0]?.state).toBe('awaiting-user');
++      expect(authorization).toMatchObject({action:'missing-output-supplement',workRunId:f.runId,version:before.version+1});
++      expect(after.counts).toEqual({...before.counts,bot_work_decisions:Number(before.counts.bot_work_decisions)+1});
++      expect(after.git).toEqual(before.git);
++      expect(after.attempt).toEqual(before.attempt);
++    }else{
++      expect(offer[0]?.state).toBe('blocked');
++      expect(authorization).toBeNull();
++      expect(denial).toBe('原终态、缺成果、已消费完整原结果或当前权限不可核');
++    }
++
+   },30000);
+   it.each(['merge','cherry-pick'] as const)('A039/A061: actual clean-looking unfinished Git %s cannot seal a candidate',(operation)=>{
+     const f=executionFixture({withReview:false,gitFlow:true}),a=f.reserve('one'),child=f.childFor(a.id,f.author),tree=join(f.root,'candidate-operation');

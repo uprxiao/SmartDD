@@ -1,0 +1,35 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-a005-effort-compat.wxpayCGf
+
+ ❯ src/main/core/agent/drivers/claude-original-format.private.test.ts (1 test | 1 failed) 17ms
+   × forwards the captured fresh managed generation past the nested effort validation error, preserving the actual instruction and authorization envelope 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/drivers/claude-original-format.private.test.ts > forwards the captured fresh managed generation past the nested effort validation error, preserving the actual instruction and authorization envelope
+AssertionError: {"error":{"message":"messages.1.output_config: Extra inputs are not permitted"}}
+
+400 !== 200
+
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ src/main/core/agent/drivers/claude-original-format.private.test.ts:48:12
+     46|     const response=await send(captured);
+     47|     const body=await response.text();
+     48|     assert.equal(response.status,200,body);
+       |            ^
+     49|     assert.match(body,/message_stop/);
+     50|     assert.deepEqual(forwarded,[{path:'/v1/messages?beta=true',body:{.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  05:00:12
+   Duration  109ms (transform 19ms, setup 0ms, import 30ms, tests 17ms, environment 0ms)

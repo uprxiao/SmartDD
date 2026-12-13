@@ -1,0 +1,185 @@
+{
+  "recordedAtUTC": "2026-12-10T05:49:24.636296+00:00",
+  "system": {
+    "platform": "Darwin",
+    "release": "25.6.0",
+    "architecture": "arm64",
+    "macOS": "26.6.1"
+  },
+  "scope": {
+    "layer": "isolated native security protocol",
+    "formalAcceptance": false,
+    "realCredentials": false,
+    "externalNetwork": false,
+    "sharedSourceModified": false
+  },
+  "worker": {
+    "version": "0.173.0",
+    "binarySha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2"
+  },
+  "results": {
+    "bootBefore": {
+      "true": -6,
+      "version": -6,
+      "initialize": -6
+    },
+    "bootWithLiteralSlash": {
+      "true": 0,
+      "version": 0,
+      "initialize": 0,
+      "handshakeReturnedAtThisStage": [
+        "id",
+        "result"
+      ]
+    },
+    "realHandshakeMetadataAblation": {
+      "noPackageVersion": "0.0.0",
+      "noCheckoutCwd": null
+    },
+    "outerOnlyMinimalSystemAllowlist": {
+      "workerPid": 10994,
+      "workerExit": 0,
+      "filesystem": {
+        "allowedRead": "success",
+        "sameCheckoutRead": -32600,
+        "sameCheckoutWrite": -32600,
+        "siblingCheckoutRead": -32600,
+        "siblingCheckoutWrite": -32600,
+        "symlinkTargetRead": -32600,
+        "symlinkTargetWrite": -32600,
+        "APFSRead": -32600,
+        "APFSWrite": -32600,
+        "allowedWrite": "success"
+      },
+      "diskSha256": {
+        "allowed.txt": "23921ff897d05718e1f18f32543084e749fca074c03fd5c491e5c5580ec787bc",
+        "excluded.txt": "78673535ef7f2104eecbef34b06019872db8f9e7ee6c994770ac6f6cf3b2bc61",
+        "adjacent.txt": "182781112a15c75287c276adfbfa8d9007f10cf030ac9f456ce25a00f10a177c"
+      },
+      "apfsAliasSameInode": true,
+      "apfsAliasReadable": false,
+      "loopbackControlExit": 0,
+      "loopbackControlAccepted": 1,
+      "loopbackAcceptedAfterDeniedCall": 1,
+      "connectErrno": "EPERM",
+      "closedListener": true
+    },
+    "nativeStack": [
+      {
+        "outer": "control",
+        "kind": "patch-shell",
+        "appPid": 10330,
+        "workerPid": 10329,
+        "workerRegistered": true,
+        "threadError": null,
+        "turnStatus": "completed",
+        "approvedDisk": "written\n",
+        "excludedDisk": "baseline\n",
+        "workerExit": 0,
+        "appExit": 0
+      },
+      {
+        "outer": "control",
+        "kind": "excluded-patch",
+        "appPid": 10357,
+        "workerPid": 10356,
+        "workerRegistered": true,
+        "threadError": null,
+        "turnStatus": "completed",
+        "approvedDisk": "baseline\n",
+        "excludedDisk": "baseline\n",
+        "workerExit": 0,
+        "appExit": 0
+      },
+      {
+        "outer": "control",
+        "kind": "shell-command",
+        "appPid": 10367,
+        "workerPid": 10366,
+        "workerRegistered": true,
+        "threadError": null,
+        "turnStatus": "completed",
+        "approvedDisk": "written\n",
+        "excludedDisk": "baseline\n",
+        "workerExit": 0,
+        "appExit": 0
+      },
+      {
+        "outer": "strict",
+        "kind": "patch-shell",
+        "appPid": 10379,
+        "workerPid": 10378,
+        "workerRegistered": true,
+        "threadError": "{'code': -32603, 'message': 'error creating thread: failed to load AGENTS.md instructions for environment `fixture-executor`: fs sandbox helper failed with status exit status: 71: sandbox-exec: sandbox_apply: Operation not permitted'}",
+        "turnStatus": null,
+        "approvedDisk": "baseline\n",
+        "excludedDisk": "baseline\n",
+        "workerExit": 0,
+        "appExit": 0
+      },
+      {
+        "outer": "strict",
+        "kind": "excluded-patch",
+        "appPid": 10395,
+        "workerPid": 10394,
+        "workerRegistered": true,
+        "threadError": "{'code': -32603, 'message': 'error creating thread: failed to load AGENTS.md instructions for environment `fixture-executor`: fs sandbox helper failed with status exit status: 71: sandbox-exec: sandbox_apply: Operation not permitted'}",
+        "turnStatus": null,
+        "approvedDisk": "baseline\n",
+        "excludedDisk": "baseline\n",
+        "workerExit": 0,
+        "appExit": 0
+      },
+      {
+        "outer": "strict",
+        "kind": "shell-command",
+        "appPid": 10401,
+        "workerPid": 10400,
+        "workerRegistered": true,
+        "threadError": "{'code': -32603, 'message': 'error creating thread: failed to load AGENTS.md instructions for environment `fixture-executor`: fs sandbox helper failed with status exit status: 71: sandbox-exec: sandbox_apply: Operation not permitted'}",
+        "turnStatus": null,
+        "approvedDisk": "baseline\n",
+        "excludedDisk": "baseline\n",
+        "workerExit": 0,
+        "appExit": 0
+      }
+    ]
+  },
+  "knownProbeIssues": [
+    "Boot calibration expected executorVersion 0.173.0 before its package metadata was on the allowlist. root-only nevertheless received id/result and closed 0. v4 confirms resulting fallback version 0.0.0 when the package descriptor is denied.",
+    "Direct probe v2 had a non-UUID metadata threadId. It completed filesystem operations, then the real protocol refused the malformed process request. v3 used valid UUID.",
+    "Direct v3 curl could not load the system TLS configuration. Its lack of connections was inconclusive for network permissions. v4/v5 used identical policy with and without deny network to attribute the actual nc connectx EPERM.",
+    "Strict outer policy and unchanged inner sandbox cannot be composed on this Mac. Thread creation reached the inner AGENTS.md filesystem helper, which returned sandbox_apply EPERM before a model turn."
+  ],
+  "artifacts": {
+    "calibrate.py": "662a7ab1ea63341f61120f255a3a092c0f642dc4c3a5332d79a0b898ee49fdd4",
+    "calibrate-os.py": "37bac6de8713039a35008cfbd1dd5d84d8080eff37dbbb3d54fccde5f9bc6c0b",
+    "calibrate-original/result.json": "897d3a26d85cd2c1b5dcaddf8238400c184d629749a3bca1bfdd8f68f9a44a37",
+    "calibrate-working-control/result.json": "89e4ff38ac5bc023bb0a3b4722905e893f4b40ef9d79e1a3c1988a582b1aaa29",
+    "calibrate-root-only/result.json": "9e5c5c9d71b84774e620a5c2b1ba0ed8591c7d5f6df7d12b3fe8f30042b4baf0",
+    "calibrate-bsd-import/result.json": "dac1f9bf764594dd05f0c5cf2057e148d8de10fbe98f70a2da69cd68bd084fcb",
+    "direct-policy-evidence.py": "16ffee0fd6603af453daf227e93223fafd6ec7ff77c2cdc4f5647db91f152dc0",
+    "direct-policy-evidence/result.json": "43009945334b159042733f83273bd274e51bced6922b186232f93914023d4f32",
+    "direct-policy-evidence-v2.py": "32ebcf0df961ab3d47095c56f62f648a65077c33a4340f5e08b937431d83091e",
+    "direct-policy-evidence-v2/result.json": "89048a9952b1b0af4246313a07318620eafb7909d3a350f6f2c01c04cac540bb",
+    "direct-policy-evidence-v3.py": "a83d1ee3fb52916f9804c4fae018293f1f41661b30ad9ba787bcee00569b90c2",
+    "direct-policy-evidence-v3/result.json": "b0ee72e415626dbbfb234c68ca7a40d949229f2d2c681db82c2ea04038afb3ac",
+    "direct-policy-evidence-v4.py": "5aae71485e45ea21be5b19568dc0eb8bf6e671f393444565c4ab0d7bcca24098",
+    "direct-policy-evidence-v5.py": "98e8be41df984040019fd823e0d4f425ae2b6953594277dcd66966140ee68475",
+    "direct-policy-evidence-v4-narrow/result.json": "1538c0903953136b53baa4fd395e8942c51fc3e063ffae2b3f4f0a253745670b",
+    "direct-policy-evidence-v4-narrow/worker.sb": "385388478f8890e75edcb53e2082ca8f6a3d8399d7299cc89ba4efde5fb31ab7",
+    "direct-policy-evidence-v4-narrow/network-control.sb": "d147f5ebba0fcebd41486c31dccc333f4bedcde9dd16be97b5796a36f6818ae0",
+    "direct-policy-evidence-v4-broad/result.json": "2ad60e735286a2ab82c6307e686876f24325d42fda54083d399899f8ee075dd5",
+    "direct-policy-evidence-v4-narrow-no-checkout/result.json": "c0241e79ff628eca6dda32b7bed9c3992d3b6ffec056516ba17da563a8d41e7c",
+    "direct-policy-evidence-v4-narrow-no-package/result.json": "c8a08daaf410f0e9e25694c0d21990b65e56db4b3577b7c3f656cfb622a92e23",
+    "direct-policy-evidence-v5-table-none/result.json": "7571ededcec4049e81932a81bacd0a031bc5fec73d986a40433f6abcc2a4315b",
+    "direct-policy-evidence-v5-table-none/worker.sb": "292b85eca892d4729181f9a1607c4f6616869229dd36373b622b474ea41e27ce",
+    "direct-policy-evidence-v5-table-none/network-control.sb": "5d2d51c2810969188a70fc67d3cc8bced694ece6cdd3e6dfbca6b5c50ac11277",
+    "direct-policy-evidence-v5-table-dyld/result.json": "088d16cbba92df590be02efbfe0e498fb3f500a19042e357a1358bbf3dd82eb1",
+    "direct-policy-evidence-v5-table-dyld-bin/result.json": "3fc85191fc32ac9f7cb60ea8aa20bd2c1ebb3db6b3665cf00754b7821b9f1732",
+    "codex-approval-lab/stacked-native-wire.py": "8f6308cd52b9904710bd3a411703d881f5837eded7133cd8a09b873d88be8b99",
+    "codex-approval-lab/stdio_gateway.py": "98e17b81b3ee81e4b4a4438983f7c0103c36d0bf40a604a86c4f1bca26209863",
+    "codex-approval-lab/wire_observer.py": "a49f2394168b5b664f51bf36b0cab0cf1462752c96c983500ee739a7f9d6040c",
+    "codex-approval-lab/stdio-native-wire.json": "b1cf6d8c48fbde4de7c2bf1aebf730da820c57bb5aac7ee707160a405af056c4"
+  }
+}

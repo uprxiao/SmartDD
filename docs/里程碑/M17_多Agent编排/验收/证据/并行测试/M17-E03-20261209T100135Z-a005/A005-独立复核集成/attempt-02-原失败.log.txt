@@ -1,0 +1,58 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-m17-unit-sqbckqok/config-source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a005-i-8TRpOF/vitest.json src/main/core/bots/a005-frozen-review.private.test.ts
+
+[1209/180052.006936:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-m17-unit-sqbckqok/config-source
+
+[1209/180052.125985:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a005-frozen-review.private.test.ts (2 tests | 2 failed) 959ms
+     × related actual team rule evaluated by Plan/Quality/Work/SQLite 492ms
+     × unrelated actual team rule evaluated by Plan/Quality/Work/SQLite 466ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a005-frozen-review.private.test.ts > A005 R22 frozen independent review versus unrelated rule > related actual team rule evaluated by Plan/Quality/Work/SQLite
+AssertionError: expected [ 'rule-reviewer' ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
++ [
+    "rule-reviewer",
+-   "independent-review",
+-   "review-document-independent",
+  ]
+
+ ❯ executionFixture src/main/core/bots/a005-frozen-review.private.test.ts:224:53
+
+ ❯ src/main/core/bots/a005-frozen-review.private.test.ts:346:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/main/core/bots/a005-frozen-review.private.test.ts > A005 R22 frozen independent review versus unrelated rule > unrelated actual team rule evaluated by Plan/Quality/Work/SQLite
+AssertionError: expected '65d022da-e946-4cb9-8500-f78f2a1fa627' to be 'ab79dd05-e0a5-4f6d-994b-71d36426699b' // Object.is equality
+
+Expected: "ab79dd05-e0a5-4f6d-994b-71d36426699b"
+Received: "65d022da-e946-4cb9-8500-f78f2a1fa627"
+
+ ❯ src/main/core/bots/a005-frozen-review.private.test.ts:354:34
+    352|       when:[{kind:'artifact-type',value:trace.related?'document':'unre…
+    353|       checks:[expect.objectContaining({memberId:f.reviewer.id,kind:'re…
+    354|     expect(node.row.instance_id).toBe(f.leader.id);
+       |                                  ^
+    355|     expect(hostRun.nodes).toHaveLength(trace.related?2:1);
+    356|     expect(hostRun.plan.document?.checks).toHaveLength(trace.related?1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  18:00:52
+   Duration  1.58s (transform 438ms, setup 0ms, import 558ms, tests 959ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a005-i-8TRpOF/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

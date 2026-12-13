@@ -1,0 +1,217 @@
+{
+  "build": {
+    "before": "e49bff7e437727d39e640b1a392471af7d30bd29841d557acc2f0d2511f02df9",
+    "after": "9110ce44da878b870da75b305b5b25dfe96210933efe0f9d6666cd3ca4845e72",
+    "changes": [
+      "out/main/index.js"
+    ],
+    "fileCount": 747,
+    "sourceMatches": true,
+    "native": {
+      "native/willyou-process-identity": {
+        "before": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5",
+        "after": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5"
+      },
+      "capability-bundles/runtimes/adc15d5422904ec27ee9216e702e8a05139f7a49085aca2774b29d6249ad7625/mcp-bridge.cjs": {
+        "before": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+        "after": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9"
+      },
+      "agent-browser/arm64/agent-browser": {
+        "before": "539c3947bed5f1d58001f73fd2c9f868d3adb91d4bc2f6ede407b01d8f0381ea",
+        "after": "66effe1fa89040a03c36d22720fc4907137ec5aed510e4cd984b70df652a3393"
+      }
+    },
+    "browserBuildInputsMatch": true,
+    "productionSource": {
+      "src/main/core/bots/project-snapshot-inputs.ts": "6ca83947e35ef2117360fc7c35e0525e904b577bcc69b21f79d902c9badadba3",
+      "src/main/core/bots/project-snapshot-inputs.test.ts": "952ddf5f7e2ca714f0a51901e399d425cf312b72f6c1dfbc26e19b7bdccc24a7"
+    },
+    "executableSha256": "1d8d5e27c26854dd66be67fa89d57dd3afd7a1f5aff22dab99cf897047d3d03d"
+  },
+  "typecheck": {
+    "exit": 0,
+    "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "redActualBuild": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "e49bff7e437727d39e640b1a392471af7d30bd29841d557acc2f0d2511f02df9",
+    "executableSha256": "6a16c70c28d03ff876d3a2bd2b5bb0d3c5add8f3077267832213b61d817d47f6",
+    "verificationSha256": "ca77d68068d49b453652007a7d83ba81c5ba194a16031562a60c6f45ca812b84"
+  },
+  "redActualOutcome": {
+    "error": "safe real owner delivery timed out; preserving original key without resending.",
+    "phase": "role-artifact",
+    "oldWorkCleanup": {
+      "id": {
+        "schema": 1,
+        "state": "running",
+        "pid": 5454,
+        "startedAt": "darwin-proc-v1:1796968677:622660"
+      },
+      "action": "SIGKILL of drained isolated App after normal quit and TERM both timed out",
+      "stateAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "cancelledOriginalPreserved": true,
+      "dbSha256": "9886e1b1a708d2824464b05b4257098b2b1955876e5f106ea9ddb47954d74862",
+      "activeRuns": 0,
+      "activeAdmissions": 0
+    },
+    "originalReceipt": {
+      "workId": "27d2836c-e448-4401-a8c3-c6019d99ff6f",
+      "runId": "9ec3d6fd-4d10-4e88-814f-2316a7a7800a",
+      "requestId": "49b50d99-2b2b-4a2c-b5f3-cbca85734eef",
+      "prepareId": "9fd46e79-e9da-475b-a707-4326c9da15e3",
+      "receiptId": "d43a6643-b152-4e38-971c-44ffbe4f0a39",
+      "snapshotId": "edcd7ffc-ce24-4e1b-b548-9d3e8bd66ba4"
+    }
+  },
+  "counts": {
+    "beforeLsTree": 56,
+    "afterLsTree": 2,
+    "afterCatFile": 2
+  },
+  "tests": {
+    "red-process-count": {
+      "sha256": "831bf8959eca23d9f2d139fe5045895b14e283e587c5b379b51ad0ad73d2664a",
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "reads a multi-file approved snapshot in place and validates reused blob bytes per path",
+          "status": "failed",
+          "durationMs": 3680.175333,
+          "failure": "AssertionError: expected [ …(56) ] to have a length of 2 but got 56"
+        }
+      ]
+    },
+    "green-process-count": {
+      "sha256": "d3a17b0325ab69664e7bf7ef6292c7b2ca1a9bf1b88e963114ff8e09b6c45a37",
+      "passed": 5,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "freezes the exact committed ordinary file by node; new HEAD and uncommitted work do not substitute the original bytes",
+          "status": "passed",
+          "durationMs": 573.644417,
+          "failure": null
+        },
+        {
+          "name": "reads a multi-file approved snapshot in place and validates reused blob bytes per path",
+          "status": "passed",
+          "durationMs": 707.8426249999999,
+          "failure": null
+        },
+        {
+          "name": "fails closed for untracked/secret/traversal/root/directory/symlink/binary and replaced physical root, without adding permissions",
+          "status": "passed",
+          "durationMs": 818.658291,
+          "failure": null
+        },
+        {
+          "name": "rejects a read-only grant, unapproved path, changed original digest, duplicate path and cancelled authority before any actual write",
+          "status": "passed",
+          "durationMs": 767.3932080000001,
+          "failure": null
+        },
+        {
+          "name": "blocks unsupported checkout attributes and nonordinary committed trees before a candidate mutation",
+          "status": "passed",
+          "durationMs": 844.1842499999999,
+          "failure": null
+        }
+      ]
+    },
+    "baseline-ready": {
+      "sha256": "47d5b42a650107df133b5d925dacb5f6cd351a6739e34f1490457bea633e7642",
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "freezes the exact committed ordinary file by node; new HEAD and uncommitted work do not substitute the original bytes",
+          "status": "passed",
+          "durationMs": 944.8317499999999,
+          "failure": null
+        },
+        {
+          "name": "reads a multi-file approved snapshot in place and validates reused blob bytes per path",
+          "status": "passed",
+          "durationMs": 2990.309625,
+          "failure": null
+        },
+        {
+          "name": "fails closed for untracked/secret/traversal/root/directory/symlink/binary and replaced physical root, without adding permissions",
+          "status": "passed",
+          "durationMs": 884.1104169999999,
+          "failure": null
+        }
+      ]
+    },
+    "batched": {
+      "sha256": "7068133266aed4add38989e64670feca739a2c986ec30103bdf623375f82b135",
+      "passed": 5,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "freezes the exact committed ordinary file by node; new HEAD and uncommitted work do not substitute the original bytes",
+          "status": "passed",
+          "durationMs": 590.182958,
+          "failure": null
+        },
+        {
+          "name": "reads a multi-file approved snapshot in place and validates reused blob bytes per path",
+          "status": "passed",
+          "durationMs": 429.4253329999999,
+          "failure": null
+        },
+        {
+          "name": "fails closed for untracked/secret/traversal/root/directory/symlink/binary and replaced physical root, without adding permissions",
+          "status": "passed",
+          "durationMs": 845.5917919999999,
+          "failure": null
+        },
+        {
+          "name": "rejects a read-only grant, unapproved path, changed original digest, duplicate path and cancelled authority before any actual write",
+          "status": "passed",
+          "durationMs": 853.083958,
+          "failure": null
+        },
+        {
+          "name": "blocks unsupported checkout attributes and nonordinary committed trees before a candidate mutation",
+          "status": "passed",
+          "durationMs": 875.688916,
+          "failure": null
+        }
+      ]
+    },
+    "history-integration": {
+      "sha256": "c705c668e0ae084d04910cdc804fe3155881fee30b60e693deff5d06178f2ad8",
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "B028/B029: exact M14 command/file/tool metadata and history search across real scoped pagination, not another turn",
+          "status": "passed",
+          "durationMs": 611.486167,
+          "failure": null
+        },
+        {
+          "name": "A006: confirmed running scope change preserves original receipt and versions, retires stale prior plan, and requires safe same-author rework (synthetic native proof only)",
+          "status": "passed",
+          "durationMs": 633.7652499999999,
+          "failure": null
+        }
+      ]
+    },
+    "host-regression": {
+      "passed": 178,
+      "failed": 0,
+      "sha256": "220de5c22bbaa8fa93942859e911dd6fa240f13663bd33ee77e2c2af64d8e76b",
+      "suiteNames": [
+        "plan-service.test.ts",
+        "work-launch.test.ts"
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "round": "M17-UI351-20261212T221507Z-target-freshness-p7i8kdw4",
+  "baseline": {
+    "name": "A76",
+    "sourceInputsSha256": "ca23525e4f3153d4b0c6b109ad8a702edf34b3826c1dc77b220c997dec89b0a3",
+    "packageVerificationSha256": "79b3d51dfe88da820eec883bd5f8454e3bf31534f05cb7885df4af0fdc6e7741",
+    "unchangedProductionServiceSha256": "33f23416849e7082fe5897ae3b9a3ba8ecbd41db4ea2f07a45ca25d9c64baf76"
+  },
+  "mainRun": {
+    "path": "run-suite.d1hquAQb/vitest.json",
+    "processExit": 1,
+    "passed": 3,
+    "failed": 1,
+    "skipped": 13,
+    "tests": [
+      {
+        "title": "rechecks a persisted Codex qualification on cold open without creating or rerunning a qualification request",
+        "status": "passed"
+      },
+      {
+        "title": "pre-renews an unexpired exact target once and preserves its proof across a four-second read",
+        "status": "failed"
+      },
+      {
+        "title": "does not renew a fresh qualified target or grant the near-expiry identity to another target",
+        "status": "passed"
+      },
+      {
+        "title": "cannot renew an original qualification invalidated by the existing runtime identity gate",
+        "status": "passed"
+      }
+    ]
+  },
+  "controlsOnly": {
+    "path": "run-controls.gqTkUHNG/vitest.json",
+    "processExit": 0,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 14,
+    "tests": [
+      {
+        "title": "rechecks a persisted Codex qualification on cold open without creating or rerunning a qualification request",
+        "status": "passed"
+      },
+      {
+        "title": "does not renew a fresh qualified target or grant the near-expiry identity to another target",
+        "status": "passed"
+      },
+      {
+        "title": "cannot renew an original qualification invalidated by the existing runtime identity gate",
+        "status": "passed"
+      }
+    ]
+  },
+  "firstRunPreserved": {
+    "path": "run-suite.EJ2UwTU0/vitest.json",
+    "processExit": 1,
+    "passed": 3,
+    "failed": 1,
+    "skipped": 13,
+    "tests": [
+      {
+        "title": "rechecks a persisted Codex qualification on cold open without creating or rerunning a qualification request",
+        "status": "passed"
+      },
+      {
+        "title": "pre-renews an unexpired exact target once and preserves its proof across a four-second read",
+        "status": "failed"
+      },
+      {
+        "title": "does not renew a fresh qualified target or grant the near-expiry identity to another target",
+        "status": "passed"
+      },
+      {
+        "title": "cannot renew an original qualification invalidated by the existing runtime identity gate",
+        "status": "passed"
+      }
+    ]
+  },
+  "red": "同一目标证明仍有效且观察余 3000ms，refreshOriginalSubscription 没有发起预续核，返回 undefined。",
+  "controls": "fresh 不续，异档不得使用原身份，已由正常能力门失效的原凭据不得恢复，原冷开按同键续核路径保留。",
+  "expectedAfterFix": "临期同键只续一次且同在途请求，更新外层观察的假时钟后，4 秒后仍保持原 SQLite 资格证明和原键。",
+  "boundary": "真实宿主资格服务和内存 SQLite。Codex、订阅观察、时间和临期信号均受控；A76 Electron 仅用本地 Node CLI ABI。不计任何正式 App 或模型验收。",
+  "patchDryRunExit": 0
+}

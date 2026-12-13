@@ -1,0 +1,52 @@
+✖ blocked synchronous inspection preserves the original error and bounds release (1.936166ms)
+✖ blocked async inspection still clears the original promise and bounds release (0.478209ms)
+✔ successful synchronous inspection uses the normal release budget and surfaces its errors (0.285084ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.671625
+
+✖ failing tests:
+
+test at ../../../../../private/tmp/willyou-main-inspection-cleanup.NXNOBwih/replay.mjs:34:1
+✖ blocked synchronous inspection preserves the original error and bounds release (1.936166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  25000 !== 1000
+
+      at TestContext.<anonymous> (file:///private/tmp/willyou-main-inspection-cleanup.NXNOBwih/replay.mjs:39:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 25000,
+    expected: 1000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../private/tmp/willyou-main-inspection-cleanup.NXNOBwih/replay.mjs:43:1
+✖ blocked async inspection still clears the original promise and bounds release (0.478209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      1000,
+  +   25000
+  -   1000
+    ]
+
+      at TestContext.<anonymous> (file:///private/tmp/willyou-main-inspection-cleanup.NXNOBwih/replay.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1000, 25000 ],
+    expected: [ 1000, 1000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

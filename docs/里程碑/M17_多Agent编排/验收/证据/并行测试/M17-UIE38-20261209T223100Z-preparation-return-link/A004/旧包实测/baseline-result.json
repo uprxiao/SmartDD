@@ -1,0 +1,350 @@
+{
+  "case": "M17-A004",
+  "coverage": "real current original history ↔ exact dormant preparation Work with an independently seeded actor binding",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "3b41576f1c4a326678e2688a817cb12d57ef8993b38b2e804e8218373bb31df7",
+    "executableSha256": "ee8230801ac0e0bc5b0cb5e1661f7e748e8c1398e4bea94aba2fdcd33cfcdec3",
+    "verificationSha256": "b9fd458007e5d44c0e94c7635d42f1eebe862adcde0e96b99879a68aba39b43c"
+  },
+  "root": "/private/tmp/willyou-a004-prep-link.3HbDOD4s",
+  "mode": "--execute",
+  "startedAt": "2026-12-09T22:32:00.646Z",
+  "input": [
+    {
+      "pid": 87186,
+      "selector": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "x": 105,
+      "y": 21
+    },
+    {
+      "pid": 87186,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-agent-task\"][data-task-id=\"44bd5eb0-d86e-4839-b737-41c82e163f72\"]"
+      },
+      "x": 157,
+      "y": 336
+    },
+    {
+      "pid": 87186,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"8e1be9cc-c1b4-4310-b4d7-3c466aaa60f9\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 211.5,
+      "y": 241
+    },
+    {
+      "pid": 87186,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A004 当前原任务准备 Work"
+      },
+      "x": 437.5,
+      "y": 359
+    },
+    {
+      "pid": 87186,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-pane button",
+        "text": "查看原准备任务"
+      },
+      "x": 806,
+      "y": 828.984375
+    },
+    {
+      "pid": 87186,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-agent-task\"][data-task-id=\"81470469-35d3-4b2b-ad69-b88e1913f4b9\"]"
+      },
+      "x": 157,
+      "y": 305
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-original-readonly-no-return-link",
+      "sha256": "9e2110a4bc5bbaa0bbfcb75ad86f4bf82c3f915feba41e5c4ecb2d1cc74806d1"
+    },
+    {
+      "name": "02-after-via-group-only",
+      "sha256": "9ecfbcfabde22153edcef8ca416fe53466151fa185c32b93059333b25b567cab"
+    }
+  ],
+  "steps": [
+    {
+      "name": "Old package reproduces original Task readonly with null team field and absent button while same Work retains reverse route",
+      "payload": {
+        "task": {
+          "view": {
+            "title": "A004 原普通任务 T",
+            "hasOriginal": true,
+            "foreign": false,
+            "composerEditable": false,
+            "hasTeamRoute": false
+          },
+          "facts": {
+            "taskId": "44bd5eb0-d86e-4839-b737-41c82e163f72",
+            "team": null,
+            "cwd": "/private/tmp/willyou-a004-prep-link.3HbDOD4s/project",
+            "item": {
+              "itemId": "42458aee-0fc9-45f2-8a69-6d13bf65f5c9",
+              "turnId": "f748f33c-89cb-4852-a3fc-5f2ced023111",
+              "runId": null,
+              "type": "user_message",
+              "ordinal": 1,
+              "revision": 1,
+              "payload": {
+                "text": "A004 原 T 用户输入：保留一份只属于原任务的书架说明。",
+                "sourceKind": "user"
+              },
+              "terminal": "completed",
+              "createdAt": "2026-12-09T22:30:24.705Z",
+              "updatedAt": "2026-12-09T22:30:24.705Z"
+            },
+            "turn": {
+              "turn_id": "f748f33c-89cb-4852-a3fc-5f2ced023111",
+              "client_input_id": "88d22a17-b55a-4429-b6a1-bc3c7fb79b96",
+              "status": "completed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-09T22:30:24.700Z",
+              "started_at": null,
+              "ended_at": "2026-12-09T22:30:24.706Z",
+              "error_code": null,
+              "run_id": null,
+              "source_kind": "user"
+            }
+          }
+        },
+        "viaSidebar": {
+          "actual": {
+            "title": "A004 当前原任务准备 Work",
+            "identity": true,
+            "decoy": false,
+            "newDraft": false
+          },
+          "work": {
+            "id": "90a694fe-1ebf-4e46-a13c-9c9e70831730",
+            "projectId": "8e1be9cc-c1b4-4310-b4d7-3c466aaa60f9",
+            "teamId": "6d95b80e-f2c8-4e75-b12a-f7d95234f525",
+            "origin": {
+              "kind": "task",
+              "taskId": "44bd5eb0-d86e-4839-b737-41c82e163f72"
+            },
+            "directoryId": "b53a3fb4-79be-4a00-9b50-7dfff5ec225a",
+            "state": "draft",
+            "createdAt": 1796855424764,
+            "requirement": {
+              "id": "ec752497-6f90-47db-88be-2e6c92865d36",
+              "number": 1,
+              "savedAt": 1796855424764,
+              "digest": "93bb94263112bca02105a934bce4803037487124effd7c097c6935f854e920b2",
+              "title": "A004 当前原任务准备 Work",
+              "markdown": "只整理原 T 用户书架说明，保留原任务身份与原目录。",
+              "workTypeId": null,
+              "acceptanceCriteria": [],
+              "content": {
+                "id": "c2527199-ca16-4b88-a3ad-da47d672353c",
+                "digest": "ed2957c69ea6e80b3ceed833a4ef966e74fcedecc72a68e4fc376ac0f4b7accc",
+                "bytes": 72
+              },
+              "attachments": []
+            },
+            "confirmation": null,
+            "run": null
+          },
+          "prep": {
+            "state": "blocked",
+            "checks": [
+              {
+                "key": "work",
+                "state": "verified",
+                "detail": "原 Work 仍为准备态"
+              },
+              {
+                "key": "lead",
+                "state": "verified",
+                "detail": "当前真实负责人已选定"
+              },
+              {
+                "key": "profile",
+                "state": "verified",
+                "detail": "有明确本机 Profile 目标；实际值另核"
+              },
+              {
+                "key": "methods",
+                "state": "verified",
+                "detail": "未发现缺失配置引用，仍须真实方法准入"
+              },
+              {
+                "key": "directory",
+                "state": "verified",
+                "detail": "原登记目录实际可见"
+              },
+              {
+                "key": "role-and-access",
+                "state": "blocked",
+                "detail": "原供应商目标 offering 未确认可用：a004-unverified-offering；实际原生自动压缩保续/ACL/角色及方法证明尚未安装，不能发行原生请求"
+              }
+            ],
+            "taskId": "44bd5eb0-d86e-4839-b737-41c82e163f72",
+            "originalTurn": null
+          }
+        },
+        "reverse": {
+          "view": {
+            "title": "A004 原普通任务 T",
+            "hasOriginal": true,
+            "foreign": false,
+            "composerEditable": false,
+            "hasTeamRoute": false
+          },
+          "facts": {
+            "taskId": "44bd5eb0-d86e-4839-b737-41c82e163f72",
+            "team": null,
+            "cwd": "/private/tmp/willyou-a004-prep-link.3HbDOD4s/project",
+            "item": {
+              "itemId": "42458aee-0fc9-45f2-8a69-6d13bf65f5c9",
+              "turnId": "f748f33c-89cb-4852-a3fc-5f2ced023111",
+              "runId": null,
+              "type": "user_message",
+              "ordinal": 1,
+              "revision": 1,
+              "payload": {
+                "text": "A004 原 T 用户输入：保留一份只属于原任务的书架说明。",
+                "sourceKind": "user"
+              },
+              "terminal": "completed",
+              "createdAt": "2026-12-09T22:30:24.705Z",
+              "updatedAt": "2026-12-09T22:30:24.705Z"
+            },
+            "turn": {
+              "turn_id": "f748f33c-89cb-4852-a3fc-5f2ced023111",
+              "client_input_id": "88d22a17-b55a-4429-b6a1-bc3c7fb79b96",
+              "status": "completed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-09T22:30:24.700Z",
+              "started_at": null,
+              "ended_at": "2026-12-09T22:30:24.706Z",
+              "error_code": null,
+              "run_id": null,
+              "source_kind": "user"
+            }
+          }
+        },
+        "foreign": {
+          "view": {
+            "title": "A004 另一普通任务 O",
+            "hasOriginal": true,
+            "foreign": false,
+            "composerEditable": true,
+            "hasTeamRoute": false
+          },
+          "facts": {
+            "taskId": "81470469-35d3-4b2b-ad69-b88e1913f4b9",
+            "team": null,
+            "cwd": "/private/tmp/willyou-a004-prep-link.3HbDOD4s/project",
+            "item": {
+              "itemId": "c420f6f4-7562-4839-95f1-03b6b2b1ff0d",
+              "turnId": "8518c0c4-be71-4cf5-b956-b371750fbcc5",
+              "runId": null,
+              "type": "user_message",
+              "ordinal": 1,
+              "revision": 1,
+              "payload": {
+                "text": "A004 原 O 用户输入：独立工作对照，不属于原 T。",
+                "sourceKind": "user"
+              },
+              "terminal": "completed",
+              "createdAt": "2026-12-09T22:30:24.721Z",
+              "updatedAt": "2026-12-09T22:30:24.721Z"
+            },
+            "turn": {
+              "turn_id": "8518c0c4-be71-4cf5-b956-b371750fbcc5",
+              "client_input_id": "1eed655e-d47d-49b6-ab27-dfbc2cdf13c9",
+              "status": "completed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-09T22:30:24.721Z",
+              "started_at": null,
+              "ended_at": "2026-12-09T22:30:24.725Z",
+              "error_code": null,
+              "run_id": null,
+              "source_kind": "user"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "name": "actual-preparation-route-in-isolated-real-app",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 87186,
+        "startedAt": "darwin-proc-v1:1796855520:777068"
+      },
+      "port": 54725,
+      "target": "F468775A1545FE31DB5C70578BA6A4F9",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 94559312
+      },
+      "launch": {
+        "pid": 87186,
+        "exe": "/private/tmp/M17-UI36-20261209T220035Z-67b549-method-version-author-evidence/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a004-prep-link.3HbDOD4s/home",
+        "cli": "/private/tmp/willyou-a004-prep-link.3HbDOD4s/cli",
+        "userData": "/private/tmp/willyou-a004-prep-link.3HbDOD4s/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/M17-UI36-20261209T220035Z-67b549-method-version-author-evidence/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=54725"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 87186,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    }
+  ],
+  "status": "reproduced-preparation-return-link-absence",
+  "finishedAt": "2026-12-09T22:32:32.192Z"
+}

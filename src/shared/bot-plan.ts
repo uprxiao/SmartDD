@@ -101,14 +101,17 @@ export const botPlanSubmissionSchema=z.object({
 export const botPlanActorSchema=z.object({
   taskId:botReferenceIdSchema,runId:botReferenceIdSchema,turnId:botReferenceIdSchema,
 }).strict();
-export const botPlanDiagnosticSchema=z.object({code:key,path:z.string().max(4000),message:z.string().max(8000)}).strict();
+export {botPlanDiagnosticSchema,type BotPlanDiagnostic} from './bot-work';
 export const botPlanStateSchema=z.enum(['rejected','validated','sealed','superseded']);
 export const botPlanItemStateSchema=z.enum(['pending','claimed','in-flight','unknown','waiting-gate','complete','blocked','failed','cancelled']);
 export const botPlanScopeSchema=z.object({projectId:botReferenceIdSchema,teamId:botTeamIdSchema,workId:botWorkIdSchema}).strict();
 export const botPlanRunScopeSchema=botPlanScopeSchema.extend({workRunId:botWorkRunIdSchema}).strict();
 export type BotPlanDocument=z.infer<typeof botPlanDocumentSchema>;
+export function botPlanDeferredFinalTests(document:BotPlanDocument){
+  return document.entries.flatMap(entry=>entry.kind==='task'?[entry]:entry.tickets)
+    .flatMap(task=>task.validation.flatMap(validation=>validation.defer?[validation.defer.final]:[]));
+}
 export type BotPlanTask=z.infer<typeof botPlanTaskSchema>;
 export type BotPlanTicket=z.infer<typeof botPlanTicketSchema>;
 export type BotPlanQualityCheck=z.infer<typeof botPlanQualityCheckSchema>;
-export type BotPlanDiagnostic=z.infer<typeof botPlanDiagnosticSchema>;
 export type BotPlanActor=z.infer<typeof botPlanActorSchema>;

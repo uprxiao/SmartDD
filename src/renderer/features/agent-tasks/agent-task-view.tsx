@@ -1089,6 +1089,7 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
   const [relations, setRelations] = useState<Relations | null>(null);
   const [parentRelations, setParentRelations] = useState<Relations | null>(null);
   const [nativeProcess, setNativeProcess] = useState<TimelineItem | null>(null);
+  const [compactingRun, setCompactingRun] = useState<string | null>(null);
   const nativeProcessWidth = useRef<number | null>(null);
   const [childRequests, setChildRequests] = useState<TimelineRequest[]>([]);
   const [childRequestsMore, setChildRequestsMore] = useState(0);
@@ -1900,6 +1901,18 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
     : composerAction === 'queue' ? '加入队列' : '发送';
   const canEscapeStop = working && !composerStopping && !requests.length && !snap.requestsTotal
     && !confirmFull && !diagnosticsOpen;
+  const compactionRun = snap.run?.runId;
+  const compacting = !!compactionRun && compactingRun === compactionRun;
+  const compactManagedContext = async () => {
+    if(!compactionRun||compacting||!snap.canCompactManagedContext)return;
+    setCompactingRun(compactionRun);
+    try{
+      const result=await rpc.botControls.compactContext({taskId,runId:compactionRun,requestId:crypto.randomUUID()});
+      if(result.status==='completed')toast.success('上下文已压缩');
+      else toast.warning('原生压缩未完成');
+    }catch(error){toast.error(rpcErrorMessage(error));}
+    finally{setCompactingRun(current=>current===compactionRun?null:current);}
+  };
   const taskHeader = <header className="agent-task-head" aria-label="当前任务">
     {titlebarTarget && snap.projectId && <TaskProjectBreadcrumb projectId={snap.projectId} />}
     <h1 title={snap.title}>{snap.title}</h1>
@@ -1910,6 +1923,8 @@ export const AgentTaskView=observer(function AgentTaskView({ taskId, titlebarTar
     {lineageToggle}
     {readOnly ? <>
       <button type="button" className="agent-head-btn" title="运行诊断" aria-label="运行诊断" onClick={()=>setDiagnosticsOpen(true)}><List size={15}/></button>
+      {managed&&(snap.canCompactManagedContext||compacting)&&<button type="button" className="agent-head-btn"
+        disabled={compacting} onClick={()=>void compactManagedContext()}>{compacting?'正在压缩上下文…':'压缩上下文'}</button>}
       {managed&&snap.projectId&&snap.workSourceTeamId&&<button type="button" className="agent-head-btn agent-work-source-btn" aria-label="查看团队工作" title="查看团队工作" onClick={()=>navigation.openBotGroup(snap.projectId!,snap.workSourceTeamId!,taskId)}><MessageCircle size={15} aria-hidden/><span className="agent-head-label">查看团队工作</span></button>}
       {archived&&!managed&&<button type="button" className="agent-head-btn" onClick={()=>void restore()}>恢复</button>}
       {!panelControlsInTitlebar && <button type="button" className="agent-head-btn" title={panelOpen ? panelTitle : '打开差异面板'} aria-pressed={panelOpen} onClick={()=>{

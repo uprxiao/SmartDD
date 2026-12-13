@@ -5,16 +5,19 @@ import {attachBrowserLoginRequests} from './business-browser-login';
 import {taskApplicationScope} from './task-application-scope';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runBundledMigrations } from '../../db/migrations';
+import { recoverCapabilityRuns } from '../applications/run-recovery';
+import { ResourceStore } from '../applications/resource-store';
 import { AgentStore } from './agent-store';
 import { AgentRunService } from './agent-run-service';
 import {compileManagedContext,describeManagedTransport,type ManagedContextCapability} from './managed-context';
 import {observeManagedNativeLaunch} from './managed-launch';
+import type {ManagedNativeGitPreparation} from './managed-work-boundary';
 import {sha256} from './agent-store';
 import { AgentTaskService, type LaunchResolver } from './agent-task-service';
 import { DriverError, Emitter, type AgentDriver, type DriverInstance, type DriverModel, type DriverOpenOptions, type TurnInput } from './driver';
 import type { DriverId } from './capabilities';
 import { until } from './test-doubles';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { providerModelOptions } from '@shared/agent-model-choice';
@@ -46,11 +49,13 @@ class Inst implements DriverInstance {
   async command(n: string) { this.commands.push(n); }
   async goal(op: any) { this.goals.push(op); if (op.kind === 'set') this.emit({ type: 'goal', objective: op.objective, status: 'active' }); if (op.kind === 'pause') this.emit({ type: 'goal', objective: null, status: 'paused' }); if (op.kind === 'clear') this.emit({ type: 'goal', objective: null, status: 'cleared' }); }
   noExitOnClose = false; opened?: DriverOpenOptions;
+  needsNativeGitAuthorColdResume?: () => boolean;
+  prepareNativeGitAuthorTurn?: DriverInstance['prepareNativeGitAuthorTurn'];
   async close() { if (!this.noExitOnClose) this.emit({ type: 'exit', code: 0, signal: null }); }
 }
 const dbs: Database.Database[] = [];
 afterEach(() => dbs.splice(0).forEach(d => d.close()));
-function setup(opts: { publishesGoal?: boolean; distinctNativeIds?: boolean; failOpen?: boolean; userData?: string; version?: string; openGate?: Promise<void>; modelCatalog?: Inst['modelCatalog']; nativeSelection?: Inst['nativeSelection']; launchModel?: string; nativeDefault?: string; lazyDefault?: string; artifactDir?: string; modelsWithoutImageInput?: ReadonlySet<string>; profileModelSettings?: ConstructorParameters<typeof AgentTaskService>[0]['profileModelSettings'] } = {}) {
+function setup(opts: { publishesGoal?: boolean; distinctNativeIds?: boolean; failOpen?: boolean; userData?: string; version?: string; openGate?: Promise<void>; modelCatalog?: Inst['modelCatalog']; nativeSelection?: Inst['nativeSelection']; launchModel?: string; nativeDefault?: string; lazyDefault?: string; artifactDir?: string; modelsWithoutImageInput?: ReadonlySet<string>; profileModelSettings?: ConstructorParameters<typeof AgentTaskService>[0]['profileModelSettings']; resolveLaunch?:LaunchResolver } = {}) {
   const db = new Database(':memory:'); dbs.push(db); db.pragma('foreign_keys=ON'); runBundledMigrations(db);
   const store = new AgentStore(db, { artifactDir: opts.artifactDir });
   const insts: Inst[] = [];
@@ -59,7 +64,7 @@ function setup(opts: { publishesGoal?: boolean; distinctNativeIds?: boolean; fai
   const launches: Parameters<LaunchResolver>[0][] = [];
   const driverFor = (profileId: string): DriverId => profileId === 'cc' ? 'claude-sdk' : profileId === 'gemini' ? 'antigravity-acp' : 'codex-app-server';
   const resolveLaunch: LaunchResolver = async (i) => { launches.push(i); if (opts.openGate) await opts.openGate; if (opts.failOpen) throw new Error('找不到 codex'); return { driverId: driverFor(i.profileId), executable: { path: '/x', version: opts.version ?? (i.profileId === 'cc' ? '2.1.326' : i.profileId === 'gemini' ? '1.5.14' : '0.169.0') }, env: {}, stateRoot: '/s', compatibility: {}, extraArgs: [], modelsWithoutImageInput: opts.modelsWithoutImageInput, ...(opts.launchModel ? { model: opts.launchModel } : {}) }; };
-  const svc = new AgentTaskService({ store, runs, resolveLaunch, profileDriver: driverFor, userData: opts.userData, profileModelSettings: opts.profileModelSettings });
+  const svc = new AgentTaskService({ store, runs, resolveLaunch:opts.resolveLaunch??resolveLaunch, profileDriver: driverFor, userData: opts.userData, profileModelSettings: opts.profileModelSettings });
   return { db, store, runs, svc, insts, launches, resolveLaunch };
 }
 const id = (n: number) => `client-input-${n}`;
@@ -1706,6 +1711,43 @@ describe('复核 0018 回归', () => {
 });
 
 describe('宿主重启恢复', () => {
+  it.each(['orphaned', 'stopped'] as const)('先恢复应用资源为 %s 后仍结算原 Agent 回合且不动排队输入', async (recoveredState) => {
+    const { db, store, svc, insts } = setup();
+    const root = mkdtempSync(join(tmpdir(), 'wy-agent-restart-'));
+    try {
+      const { taskId } = svc.create({ projectId: null, dirId: null, cwd: root, title: 'Interrupted run', profileId: 'cx', tier: 'ask' });
+      await svc.submit(taskId, { clientInputId: id(1), text: 'Original issued input', expectedSelectionRevision: 1 });
+      await until(() => insts[0]?.turns.length === 1);
+      await svc.submit(taskId, { clientInputId: id(2), text: 'Original queued input', expectedSelectionRevision: 1 });
+      insts[0].emit({ type: 'request', requestKey: 'old-approval', kind: 'command_approval', payload: {} });
+      await until(() => store.pendingRequests(taskId).length === 1);
+      const old = db.prepare('SELECT run_id FROM capability_runs').get() as { run_id: string };
+      const queued = store.queuedTurns(taskId);
+      db.prepare("UPDATE capability_runs SET owner_started_at='darwin-proc-v1:1:1' WHERE run_id=?").run(old.run_id);
+      if (recoveredState === 'stopped') {
+        db.prepare(`INSERT INTO capability_run_processes
+          (process_id,run_id,kind,launch_key,state,pid,process_started_at,attached_at,ended_at)
+          VALUES (?,?,'cli',?,'exited',9,'darwin-proc-v1:9:1','2026-12-09','2026-12-09')`)
+          .run(randomUUID(), old.run_id, randomUUID());
+      }
+      const stopped = { read: () => null, state: () => 'stopped' as const };
+      expect(await recoverCapabilityRuns(new ResourceStore(db, root), stopped)).toEqual([{ runId: old.run_id, state: recoveredState }]);
+      const physicalRun = store.run(old.run_id);
+      store.recoverOrphanRuns('new-host');
+      expect(db.prepare('SELECT status,error_code FROM agent_turns WHERE client_input_id=?').get(id(1)))
+        .toEqual({ status: 'unknown', error_code: 'HOST_RESTARTED' });
+      expect(store.run(old.run_id)).toEqual(physicalRun);
+      expect(store.pendingRequests(taskId)).toEqual([]);
+      expect(store.queuedTurns(taskId)).toEqual(queued);
+      const eventCount = () => db.prepare('SELECT count(*) FROM agent_events WHERE task_id=?').pluck().get(taskId);
+      const prior = eventCount();
+      expect(store.recoverOrphanRuns('new-host')).toEqual([]);
+      expect(eventCount()).toBe(prior);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('上一实例的运行收口为 orphaned，进行中的回合记未知，排队输入保留但暂停', async () => {
     const { db, store, svc, insts } = setup();
     const { taskId } = svc.create({ projectId: null, dirId: null, cwd: '/w', title: 't', profileId: 'cx', tier: 'ask' });
@@ -2746,4 +2788,83 @@ it('A088 actual task launch delivers independently measured base and final bridg
     expect(f.insts[0].turns[0]).toMatchObject({model:'fixture-model',effort:'high',tier:'ask'});
     expect(catalog).not.toHaveBeenCalled();
   }finally{await f.runs.closeAll();rmSync(root,{recursive:true,force:true});}
+});
+
+it.each(['matched','old-turn','changed-checkout','wrong-permit','no-permit','cold-writer-continuation','cold-writer-changed-projection','cold-writer-unverified-drain'] as const)('A027 native Git preparation reaches only its original managed launch: %s',async scenario=>{
+  const coldWriter=scenario.startsWith('cold-writer-');
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'wy-native-author-launch-')));
+  const checkout=join(root,'checkout'),objects=join(root,'objects'),shared=join(root,'shared'),stateRoot=join(root,'state'),path=join(root,'owned-cli');
+  for(const directory of [checkout,objects,shared,stateRoot])mkdirSync(directory);
+  writeFileSync(path,'#!/bin/sh\nexit 0\n',{mode:0o700});
+  const identity=(directory:string)=>{const st=statSync(directory,{bigint:true});return {path:directory,device:String(st.dev),inode:String(st.ino)};};
+  let launchCount=0;
+  const resolveLaunch=vi.fn<LaunchResolver>(async()=>{
+    launchCount++;
+    if(scenario==='changed-checkout'){renameSync(checkout,join(root,'original-checkout'));mkdirSync(checkout);}
+    const changed=scenario==='cold-writer-changed-projection'&&launchCount>1;
+    return {driverId:'codex-app-server',executable:{path,version:'0.173.0'},env:{PATH:'/bin'},stateRoot,
+      compatibility:{extensions:false,...(changed?{fixtureRevision:2}:{})},model:'fixture-model',extraArgs:[]};
+  });
+  const f=setup({resolveLaunch}),tasks=f.svc;
+  const task=tasks.create({projectId:null,dirId:null,cwd:checkout,title:'Admitted author fixture',profileId:'cd',tier:'ask',model:'fixture-model',effort:'high'}).taskId;
+  tasks.attachCoordination({beforeDispatch:async()=>true,opened(){
+    if(coldWriter){
+      const instance=f.insts.at(-1)!;
+      instance.prepareNativeGitAuthorTurn=async()=>({assertCurrent(){},discard(){}});
+      instance.needsNativeGitAuthorColdResume=()=>instance.turns.length>0;
+    }
+  },settleClosedRun:async()=>{},assertTargetCurrent(){},blocked:()=>false,waitingChildren:()=>false,userContinued(){},userStopped:async()=>{},hasUnfinishedChildren:()=>false});
+  const spec=compileManagedContext({soul:'fixture author',scope:'scope',sop:'sop',common:'rules'}),receiptDigest=sha256('fixture preparation');
+  const prepare=vi.fn((taskId:string,turnId:string)=>({taskId,turnId:scenario==='old-turn'?'old accepted turn':turnId,attemptId:'original-attempt',workRunId:'original-run',
+    contractDigest:sha256('fixture contract'),receiptDigest,workspaceId:'fixture-worktree',checkout:identity(checkout),objects:identity(objects),sharedGit:identity(shared),
+    sourceHead:'a'.repeat(40),readRoots:['example.txt'],writeRoots:['example.txt']}));
+  const context=vi.fn((_taskId:string,_exe:DriverOpenOptions['executable'],fact:ReturnType<typeof observeManagedNativeLaunch>,receipt?:ManagedNativeGitPreparation)=>{
+    const capability:ManagedContextCapability={proofId:'controlled-author-fixture',proofDigest:sha256('fixture'),driverId:fact.driverId,version:fact.version,
+      executableDigest:fact.executableDigest,configurationDigest:fact.configurationDigest,channel:'developer-instructions',continuity:'native-persistent',
+      staticProof:sha256('fixture-static'),manualCompressionProof:sha256('fixture-manual'),automaticCompressionProof:sha256('fixture-auto'),currentReadProof:sha256('fixture-read'),
+      effectBoundaryProof:sha256('fixture-effect'),frozenRestoreProof:sha256('fixture-restore'),notification:{kind:'none'}};
+    return {spec,capability,verifyEffectiveLaunch:()=>true,...(receipt&&scenario!=='no-permit'?{nativeGitAuthor:{receiptDigest:scenario==='wrong-permit'?sha256('wrong'):receipt.receiptDigest,commandDigest:sha256('fixture command')}}:{}),
+      ...(coldWriter?{prepareNativeGitExecutor:async()=>{throw Error('fake carrier does not acquire a physical executor');}}:{})};
+  });
+  const beforeNativeIssue=vi.fn(()=>coldWriter),open=vi.spyOn(f.runs,'open');
+  tasks.attachManagedWork({isManagedTask:id=>id===task,isWorkOwnedTask:id=>id===task,claim:()=>true,hasCurrentClaim:()=>true,
+    prepareNativeGit:prepare,contextForLaunch:context,conflictsWithIdentity:()=>false,beforeNativeIssue});
+  try{
+    const {turn}=tasks.enqueueHost(task,id(97104),'original controlled author input','system');
+    await until(()=>!tasks.isDispatching(task)&&f.store.turn(turn.turn_id)?.status!=='accepted');
+    if(coldWriter){
+      const original=f.runs.runForTask(task)!;
+      expect(f.store.turn(turn.turn_id)?.status).toBe('started');
+      f.insts[0].finish();
+      await until(()=>f.store.turn(turn.turn_id)?.status==='completed');
+      if(scenario==='cold-writer-unverified-drain')vi.spyOn(f.runs,'nativeBusy').mockImplementation(runId=>runId===original.runId);
+      const accepted=tasks.enqueueHost(task,id(97105),'continue the original authorized author scope','system').turn;
+      await until(()=>!tasks.isDispatching(task)&&f.store.turn(accepted.turn_id)?.status!=='accepted');
+      expect(f.store.run(original.runId)?.state).toBe('stopped');
+      if(scenario!=='cold-writer-continuation'){
+        expect(f.runs.runForTask(task)).toBeUndefined();
+        expect(f.store.turn(accepted.turn_id)).toMatchObject({status:'failed',native_turn_id:null,run_id:null});
+        expect(f.insts).toHaveLength(1);
+        expect(beforeNativeIssue).toHaveBeenCalledTimes(1);
+        return;
+      }
+      const resumed=f.runs.runForTask(task)!;
+      expect(resumed).toMatchObject({bindingId:original.bindingId,generation:original.generation+1});
+      expect(f.insts).toHaveLength(2);
+      expect(f.insts[1].opened).toMatchObject({resumeNativeId:'n1',managedResumeTurnId:'nt-1'});
+      expect(f.insts[0].turns).toHaveLength(1);
+      expect(f.insts[1].turns.map(t=>t.clientInputId)).toEqual([id(97105)]);
+      expect(beforeNativeIssue.mock.calls).toHaveLength(2);
+      return;
+    }
+    expect(prepare).toHaveBeenCalledExactlyOnceWith(task,turn.turn_id);
+    if(scenario==='old-turn')expect(resolveLaunch).not.toHaveBeenCalled();
+    else expect(resolveLaunch.mock.calls[0]?.[0].nativeGitPreparation).toBe(prepare.mock.results[0].value);
+    if(scenario==='old-turn'||scenario==='changed-checkout')expect(context).not.toHaveBeenCalled();
+    else expect(context.mock.calls[0]?.[3]).toBe(prepare.mock.results[0].value);
+    if(scenario==='matched')expect(open.mock.calls[0]?.[0].managedContext?.nativeGitAuthor?.receiptDigest).toBe(receiptDigest);
+    else expect(open).not.toHaveBeenCalled();
+    expect(beforeNativeIssue).not.toHaveBeenCalled();
+    expect(f.insts.every(instance=>instance.turns.length===0)).toBe(true);
+  }finally{open.mockRestore();await f.runs.closeAll();rmSync(root,{recursive:true,force:true});}
 });

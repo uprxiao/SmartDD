@@ -1,0 +1,281 @@
+{
+  "version": "0.173.0",
+  "binarySha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+  "scope": "native app-server and native stdio exec-server; one-time loopback bridge; synthetic Responses and files only",
+  "stdioProtocol": {
+    "initialize": {
+      "requestFields": [
+        "clientName",
+        "resumeSessionId"
+      ],
+      "response": [
+        "id",
+        "result"
+      ],
+      "resultFields": [
+        "environmentInfo",
+        "sessionId"
+      ],
+      "environmentInfoFields": [
+        "capabilities",
+        "cwd",
+        "executorVersion",
+        "platformOs",
+        "prependPathDirs",
+        "providerId",
+        "shell",
+        "tempDir",
+        "temporaryDirectories",
+        "userHomeDir"
+      ],
+      "OS": "macos",
+      "executorVersion": "0.173.0",
+      "shell": {
+        "name": "zsh",
+        "path": "/bin/zsh"
+      }
+    },
+    "environmentConfig/read": {
+      "requestFields": [
+        "configPaths",
+        "cwd",
+        "requirementsPaths"
+      ],
+      "response": [
+        "id",
+        "result"
+      ],
+      "resultFields": [
+        "codexHomeDir",
+        "config",
+        "hostname",
+        "requirements",
+        "userHomeDir"
+      ],
+      "configPaths": [
+        [
+          "mcp_servers"
+        ]
+      ],
+      "requirementsPaths": [
+        [
+          "mcp_servers"
+        ]
+      ],
+      "hasCodexAndUserHomes": true,
+      "hasHostname": true,
+      "fixtureConfigurationLayers": 0,
+      "fixtureRequirementLayers": 0
+    },
+    "fs/getMetadata": {
+      "requestFields": [
+        "path",
+        "sandbox"
+      ],
+      "response": [
+        "error",
+        "id"
+      ],
+      "resultFields": [],
+      "error": {
+        "code": -32004,
+        "message": "No such file or directory (os error 2)"
+      },
+      "sandboxFields": null,
+      "unsandboxedGitAncestorQueries": true,
+      "unsandboxedRootGitCount": 3
+    },
+    "fs/getMetadataBatch": {
+      "requestFields": [
+        "paths",
+        "sandbox"
+      ],
+      "response": [
+        "id",
+        "result"
+      ],
+      "resultFields": [
+        "results"
+      ],
+      "sandboxFields": [
+        "cwd",
+        "permissions",
+        "temporaryDirectories",
+        "useLegacyLandlock",
+        "userHomeDir",
+        "windowsSandboxLevel",
+        "workspaceRoots"
+      ],
+      "firstResult": {
+        "Err": {
+          "code": -32004,
+          "message": "No such file or directory (os error 2)"
+        }
+      }
+    },
+    "process/start": {
+      "requestFields": [
+        "arg0",
+        "argv",
+        "cwd",
+        "enforceManagedNetwork",
+        "env",
+        "envPolicy",
+        "managedNetwork",
+        "metadata",
+        "pipeStdin",
+        "processId",
+        "sandbox",
+        "tty"
+      ],
+      "response": [
+        "id",
+        "result"
+      ],
+      "resultFields": [
+        "processId",
+        "sandboxType"
+      ],
+      "sandboxFields": [
+        "cwd",
+        "permissions",
+        "useLegacyLandlock",
+        "windowsSandboxLevel",
+        "windowsSandboxProxySettingsMode",
+        "workspaceRoots"
+      ],
+      "metaFields": [
+        "threadId",
+        "toolCallId"
+      ],
+      "network": "restricted",
+      "permissionsFields": [
+        "file_system",
+        "network",
+        "type"
+      ],
+      "envPolicyFields": [
+        "exclude",
+        "ignoreDefaultExcludes",
+        "includeOnly",
+        "inherit",
+        "set"
+      ],
+      "sandboxReply": "macosSeatbelt",
+      "controlFields": {
+        "tty": false,
+        "pipeStdin": false,
+        "arg0": null,
+        "enforceManagedNetwork": false,
+        "managedNetwork": null
+      },
+      "processIdReplyMatches": true
+    },
+    "process/terminate": {
+      "requestFields": [
+        "processId"
+      ],
+      "response": [
+        "id",
+        "result"
+      ],
+      "resultFields": [
+        "running"
+      ],
+      "afterClosedResult": {
+        "running": false
+      }
+    },
+    "normalProcessEvents": [
+      {
+        "method": "process/exited",
+        "params": {
+          "seq": 1,
+          "exitCode": 0,
+          "sandboxDenied": false
+        },
+        "processIdMatches": true
+      },
+      {
+        "method": "process/closed",
+        "params": {
+          "seq": 2
+        },
+        "processIdMatches": true
+      }
+    ],
+    "fs/writeFile": {
+      "requestFields": [
+        "dataBase64",
+        "path",
+        "sandbox"
+      ],
+      "sandboxFields": [
+        "permissions",
+        "policyContext",
+        "useLegacyLandlock",
+        "userHomeDir",
+        "windowsSandboxLevel"
+      ],
+      "policyContextFields": [
+        "cwd",
+        "workspaceRoots"
+      ],
+      "pathKind": "file URI",
+      "text": "written\n",
+      "response": {}
+    },
+    "excludedPatch": {
+      "unchanged": [
+        "approved.txt",
+        "excluded.txt"
+      ],
+      "workerWriteRequests": 0
+    }
+  },
+  "workerEOF": {
+    "default": {
+      "workerExit": 0,
+      "shellAndDescendantVerifiedBefore": true,
+      "firstObservationMs": 65,
+      "originalShellAndDescendantAbsent": true,
+      "forcedSignal": false,
+      "workerProtocolCloseEventsReceived": 0
+    },
+    "explicitFlag": {
+      "nativeProcessExit": 2,
+      "requiresRemoteAndEnvironmentId": true,
+      "shellLaunched": false
+    }
+  },
+  "inputFiles": {
+    "stdio-native-wire.json": {
+      "sha256": "35db4122fd3c3759dbcbf88400a4a56fff2a3f742d854a5d98fe68f7cbc37bdd",
+      "size": 138223
+    },
+    "stdio-eof-result.json": {
+      "sha256": "b8f9f984067549c1b7f7216e98ad9d5de2967e51843cf0d40de58b36624a9d36",
+      "size": 45389
+    },
+    "wire_observer.py": {
+      "sha256": "a49f2394168b5b664f51bf36b0cab0cf1462752c96c983500ee739a7f9d6040c",
+      "size": 5696
+    },
+    "stdio_gateway.py": {
+      "sha256": "98e17b81b3ee81e4b4a4438983f7c0103c36d0bf40a604a86c4f1bca26209863",
+      "size": 4961
+    },
+    "stdio-native-wire.py": {
+      "sha256": "efa6e201790ee559fac23f577c2b63175bcaa7c25df1d317d1e9bf26df94961c",
+      "size": 11233
+    },
+    "stdio-eof.py": {
+      "sha256": "e84309754944955f1f87da73fd386a264859179a50dbb013bd3e4b0f5b419288",
+      "size": 13702
+    },
+    "stdio-never-eof-explicit/worker-stderr.txt": {
+      "sha256": "526130e4fbda9262d441277e924e51c31bcc4a8389dd9beccc5055579b6e4286",
+      "size": 237
+    }
+  }
+}

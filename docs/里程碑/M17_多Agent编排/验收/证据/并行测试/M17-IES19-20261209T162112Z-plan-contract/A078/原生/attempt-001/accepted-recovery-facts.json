@@ -1,0 +1,217 @@
+{
+  "closedDbSha256": "c52f5a2b37d54b4121a3bd85c1193eb4e2af5e45c4f057e1767cd48757337011",
+  "priorPID": 65930,
+  "originalWork": {
+    "id": "f685530d-d81b-42b1-81c8-00dd1ab7f0b8",
+    "work_id": "636d7aab-3282-4d25-90ca-733414ce22d0",
+    "project_id": "078383bd-a35f-4669-a4a6-f6473b1b48c4",
+    "team_id": "f9ca1114-a63f-45c2-9323-eb258e37a875",
+    "current_plan_revision_id": "6225677b-4388-447d-9c47-d50b1c0b90be",
+    "launch_id": "02fe51ee-0d80-4502-b4e8-9407e1014c5b",
+    "launch_receipt_id": "ee1f8d4a-c0c0-48b3-99b2-538a14b2cc51",
+    "snapshot_id": "c58a70a9-dcb8-4bf5-8933-6ec726e3a47d",
+    "state": "running"
+  },
+  "sourcePlan": {
+    "id": "6225677b-4388-447d-9c47-d50b1c0b90be",
+    "state": "sealed",
+    "source_task_id": "25191d09-0596-43e0-9878-243e65083bcb",
+    "source_run_id": "705cbc86-97eb-4e10-8c59-62a2c32188d5",
+    "source_turn_id": "dd62cc65-dd49-4294-af7b-03238763f024",
+    "plan_digest": "64405223d0d38cc5ee72b75e8bb6cd46f4c333f9919a84dba651d74d0fad6597",
+    "diagnostics_json": "[]"
+  },
+  "planEntries": [
+    {
+      "kind": "task",
+      "stageId": "review",
+      "id": "assess",
+      "ownerInstanceId": "0eae5705-19d4-4d31-b548-696b830d30b7",
+      "roleKey": "assessment-author",
+      "goal": "仅通过宿主冻结的 sample.ts 已提交原文，按契约（每个输入 n 一律返回 n + 1）评审负数输入是否违约；报告须引用 sample.ts:2 及该行原运算，并给出至少一个负整数的预期值与按原运算得到的实际值及差异。只写私有文本评价报告，不修改项目、不执行命令或运行代码、不读取 other.ts。",
+      "selection": {
+        "kind": "explicit",
+        "reason": "角色目录中唯一具备 assessment-author 角色且可用官方 code-review 1.0.0 方法的成员，其配置的必需复核人为 94dbc3ea。"
+      },
+      "dependsOn": [],
+      "acceptanceCriteriaIds": [
+        "AC1"
+      ],
+      "inputs": [
+        {
+          "kind": "requirement",
+          "revisionId": "2cb31851-4876-458f-be3c-a6818a4d629f",
+          "digest": "efce0007d501a84d66ac7676becf8543655c46cee1490e2c5e5f0dba66d48ecb"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "assessment-report",
+          "artifactType": "非 Git 私有代码评价报告（文本）",
+          "template": {
+            "kind": "review",
+            "version": 1
+          },
+          "purpose": "deliverable"
+        }
+      ],
+      "access": {
+        "mode": "enforced-read-only",
+        "policyRef": "willyou-host-project-snapshot-read-v1",
+        "workspace": "shared-directory",
+        "paths": [
+          {
+            "path": "sample.ts",
+            "operation": "read"
+          }
+        ]
+      },
+      "methods": [
+        {
+          "capabilityId": "66be3570-0c0c-56b8-8d03-f399a0807194",
+          "packageDigest": "430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951",
+          "reason": "按确认需求使用目录中官方 code-review 1.0.0 精确版本完成代码评价。"
+        }
+      ],
+      "validation": [
+        {
+          "key": "assess-source-ref",
+          "criterionIds": [
+            "AC1"
+          ],
+          "expected": "评价报告 findings 段落包含 sample.ts:2 引用及该行原运算，并说明至少一个负整数的预期与实际差异。",
+          "documentCheck": {
+            "kind": "section-text",
+            "outputKey": "assessment-report",
+            "section": "findings",
+            "match": "contains",
+            "text": "sample.ts:2"
+          }
+        }
+      ],
+      "failurePolicy": {
+        "automaticTransientRetry": 0,
+        "onBusinessFailure": "block"
+      }
+    },
+    {
+      "kind": "task",
+      "stageId": "review",
+      "id": "verify",
+      "ownerInstanceId": "94dbc3ea-b60a-4b14-b97b-923b64983a49",
+      "roleKey": "independent-reviewer",
+      "goal": "依赖评价报告 V1，自行通过宿主冻结的 sample.ts 原文读取同一源码，独立核证报告中 sample.ts:2 的引用、该行原运算以及负整数预期/实际差异是否真实准确，给出独立结论。只写私有复核文本，不修改项目、不执行命令或运行代码、不读取 other.ts。",
+      "selection": {
+        "kind": "explicit",
+        "reason": "角色目录中唯一 independent-reviewer，且为评价人配置的必需复核人，与评价人不同成员。"
+      },
+      "dependsOn": [
+        {
+          "itemId": "assess"
+        }
+      ],
+      "acceptanceCriteriaIds": [
+        "AC1"
+      ],
+      "inputs": [
+        {
+          "kind": "requirement",
+          "revisionId": "2cb31851-4876-458f-be3c-a6818a4d629f",
+          "digest": "efce0007d501a84d66ac7676becf8543655c46cee1490e2c5e5f0dba66d48ecb"
+        },
+        {
+          "kind": "output",
+          "source": {
+            "node": {
+              "itemId": "assess"
+            },
+            "outputKey": "assessment-report"
+          },
+          "artifactType": "非 Git 私有代码评价报告（文本）",
+          "versionPolicy": "current"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "review-report",
+          "artifactType": "非 Git 私有独立复核报告（文本）",
+          "template": {
+            "kind": "review",
+            "version": 1
+          },
+          "purpose": "review-evidence"
+        }
+      ],
+      "access": {
+        "mode": "enforced-read-only",
+        "policyRef": "willyou-host-project-snapshot-read-v1",
+        "workspace": "shared-directory",
+        "paths": [
+          {
+            "path": "sample.ts",
+            "operation": "read"
+          }
+        ]
+      },
+      "methods": [],
+      "validation": [
+        {
+          "key": "verify-source-ref",
+          "criterionIds": [
+            "AC1"
+          ],
+          "expected": "复核报告 target 段落写明所核评价报告 V1 及 sample.ts:2，并基于自行读取的原源码给出独立结论。",
+          "documentCheck": {
+            "kind": "section-text",
+            "outputKey": "review-report",
+            "section": "target",
+            "match": "contains",
+            "text": "sample.ts:2"
+          }
+        }
+      ],
+      "failurePolicy": {
+        "automaticTransientRetry": 0,
+        "onBusinessFailure": "block"
+      }
+    }
+  ],
+  "delivery": [
+    {
+      "node": {
+        "itemId": "assess"
+      },
+      "outputKey": "assessment-report"
+    }
+  ],
+  "unissuedTurn": {
+    "turn_id": "e902e88a-b398-4fc0-b5c7-18919552b049",
+    "status": "failed",
+    "native_turn_id": null,
+    "started_at": null
+  },
+  "originalAdmission": {
+    "id": "9e848bdf-caeb-4e1d-a05d-e7b49a2c9703",
+    "turn_id": "e902e88a-b398-4fc0-b5c7-18919552b049",
+    "state": "released",
+    "budget_operation_id": "33d9527b-2b99-40cf-810b-676cd29a4e4d"
+  },
+  "originalBudget": {
+    "id": "33d9527b-2b99-40cf-810b-676cd29a4e4d",
+    "state": "cancelled",
+    "issued_at": null
+  },
+  "originalDrain": {
+    "originalReceiptId": "m14-turn-terminal:e902e88a-b398-4fc0-b5c7-18919552b049:58",
+    "originalDigest": "52f32697dc032a8fc5f8daaf8f471c51a83c436ca17539aca92db00366999429",
+    "actualQueueReleased": true,
+    "nativeSafe": true,
+    "descendantsSafe": true,
+    "businessSafe": true,
+    "admissionFrozen": true
+  },
+  "requirement": {
+    "revisionId": "2cb31851-4876-458f-be3c-a6818a4d629f",
+    "digest": "efce0007d501a84d66ac7676becf8543655c46cee1490e2c5e5f0dba66d48ecb"
+  }
+}

@@ -1,4 +1,4 @@
-import type { ManagedWorkBoundary } from './managed-work-boundary';
+import { assertManagedNativeGitCheckout,type ManagedNativeGitPreparation,type ManagedTaskWorkDirectory,type ManagedWorkBoundary } from './managed-work-boundary';
 import type { GoalInput } from '@shared/agent-goal';
 import type { QueuedGoal } from './agent-store';
 import { CODEX_LOGIN_EFFORT, CODEX_LOGIN_FALLBACK, CODEX_LOGIN_MODEL, findAgentModel, modelEffortKey, offersCodexLoginDefault, resolveModelEffort, type AgentModelOption } from '@shared/agent-model-choice';
@@ -9,10 +9,10 @@ import {scheduleDispatchContext} from '../schedules/unattended';
 // 阶段 2：新任务、草稿／选择 CAS、提交与排队、停止、请求回应、快照与订阅、归档。切换执行器属阶段 3。
 import { randomUUID } from 'node:crypto';
 import type { DriverId } from './capabilities';
-import type { DriverExecutable, DriverModelCache } from './driver';
+import type { DriverExecutable, DriverModelCache, NativeGitAuthorPermit } from './driver';
 import { DriverError } from './driver';
 import { AgentStore, INPUT_TEXT_LIMIT, LEGACY_PORTABLE_RECOVERY_REJECTION, sha256, type AgentSelection, type StoredEvent } from './agent-store';
-import {observeManagedNativeLaunch} from './managed-launch';
+import {observeManagedNativeLaunch,sameNativeGitAuthorPermit} from './managed-launch';
 import { AgentRunService, type OpenRunInput, type RunHandle } from './agent-run-service';
 import { isTier, type Tier } from './permissions';
 import { attachmentNote, freezeImages, prepareAttachment, readAttachmentImage, resolveAttachmentFile, verifyAttachments, type Attachment } from './attachments';
@@ -29,6 +29,7 @@ export interface ResolvedLaunch {
   driverId: DriverId;
   modelCache?: DriverModelCache;
   codexSubscriptionBinding?:import('./codex-subscription-binding').CodexSubscriptionBinding;
+  nativeGitAuthor?:Readonly<NativeGitAuthorPermit>;
   executable: DriverExecutable;
   env: Record<string, string>;
   stateRoot: string;
@@ -44,7 +45,8 @@ export interface ResolvedLaunch {
   integrate?(context: RunIntegrationContext): Promise<RunIntegration | undefined>;
 }
 /** 由宿主按配置档案解析（发现服务＋凭据服务＋托管文件），不接受客户端提供的路径或凭据。 */
-export type LaunchResolver = (input: { taskId?: string; profileId: string; cwd: string; runId: string; model?: string; effort?:string|null; carryExtensions?: boolean }) => Promise<ResolvedLaunch>;
+export type LaunchResolver = (input: { taskId?: string; profileId: string; cwd: string; runId: string; model?: string; effort?:string|null; carryExtensions?: boolean;
+  nativeGitPreparation?:ManagedNativeGitPreparation }) => Promise<ResolvedLaunch>;
 export type ProfileDriver = (profileId: string) => DriverId;
 
 const PREWARM_IDLE_MS = 60_000;
@@ -851,37 +853,81 @@ export class AgentTaskService {
     const governed=this.managedWork?.isManagedTask(taskId)===true;
     if(this.managedWork?.isWorkOwnedTask(taskId)&&!governed)
       throw new DriverError('REJECTED','原 Work 只读来源没有实际受管执行绑定');
+    const nativeGit=governed&&admittedTurnId?this.managedWork?.prepareNativeGit?.(taskId,admittedTurnId):undefined;
+    if(nativeGit){
+      if(nativeGit.taskId!==taskId||nativeGit.turnId!==admittedTurnId)
+        throw new DriverError('REJECTED','原生 Git 准备收据不属于当前已准入任务或回合');
+      assertManagedNativeGitCheckout(nativeGit,this.d.store.task(taskId)?.cwd);
+    }
+    let resumeWriterBinding:string|undefined;
     if (existing) {
+      if(nativeGit?.authorReworkResume)
+        throw new DriverError('STATE','返工须等待原作者执行器安全退出后续接原会话');
       if(governed!==!!existing.managedContext)
         throw new DriverError('REJECTED','原普通会话与受管角色的实际绑定不一致；不能借用旧会话或新发');
+      if(nativeGit?.receiptDigest!==existing.managedContext?.nativeGitAuthor?.receiptDigest)
+        throw new DriverError('REJECTED','原内部 Git 准备回执已变化，不能复用执行会话');
+      let currentLaunch=false;
       try {
         existing.assertCurrent?.();
-        if (existing.runId === prewarmedRunId) this.coordination?.opened(taskId, existing);
-        return existing;
+        currentLaunch=true;
       } catch (e) {
         if (!this.d.runs.busy(existing.runId)) await this.d.runs.close(existing.runId);
         if (existing.runId !== prewarmedRunId) throw e;
       }
+      if(currentLaunch){
+        if(!existing.managedContext?.nativeGitAuthor||!existing.instance.needsNativeGitAuthorColdResume?.()){
+          if(existing.runId===prewarmedRunId)this.coordination?.opened(taskId,existing);
+          return existing;
+        }
+        if(this.d.runs.busy(existing.runId)||existing.nativeNodes?.size)
+          throw new DriverError('STATE','上一作者会话仍有原生工作');
+        const previous=this.d.store.latestDispatchedTurnForBinding(taskId,existing.bindingId);
+        if(!previous?.native_turn_id||!['completed','failed','interrupted'].includes(previous.status))
+          throw new DriverError('REJECTED','上一作者回合尚未核实，不能恢复原生历史');
+        await this.d.runs.close(existing.runId);
+        if(startCancelled())throw new DriverError('STATE','启动已停止');
+        if(this.d.runs.closingForTask(taskId))throw new DriverError('STATE','上一作者执行器仍在退出');
+        if(this.d.runs.nativeBusy(existing.runId))
+          throw new DriverError('REJECTED','上一作者独立执行器退出尚未核实');
+        const current=admittedTurnId&&this.managedWork?.prepareNativeGit?.(taskId,admittedTurnId);
+        if(!current||current.receiptDigest!==nativeGit?.receiptDigest)
+          throw new DriverError('REJECTED','原作者回合资格在恢复期间已变化');
+        resumeWriterBinding=existing.bindingId;
+      }
     }
     const { task, selection } = this.selection(taskId);
+    const workDirectory=governed?this.managedWork?.privateWorkDirectory?.(taskId):undefined;
+    const cwd=workDirectory?.execution.path??task.cwd;
     // 不带当前选择解析启动参数，得到档案自己的默认模型；“恢复默认”用它（复核 NR05）。
-    const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd: task.cwd, runId: randomUUID(), carryExtensions: selection.carryExtensions,
-      ...(this.isHostManagedTask(taskId)?{model:selection.model,effort:selection.effort??null}:{}) });
+    const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd, runId: randomUUID(), carryExtensions: workDirectory?false:selection.carryExtensions,
+      ...(this.isHostManagedTask(taskId)?{model:selection.model,effort:selection.effort??null}:{}),...(nativeGit?{nativeGitPreparation:nativeGit}:{}) });
     if (startCancelled()) throw new DriverError('STATE', '启动已停止');
     if (launch.driverId !== selection.driverId) throw new DriverError('REJECTED', '配置档案的执行器已变化');
     if (this.d.runs.closingForTask(taskId)) throw new DriverError('STATE', '上一运行仍在退出，请稍后');
-    const options = this.runInput(taskId, task.cwd, selection, launch, startCancelled);
+    const options = this.runInput(taskId, cwd, selection, launch, startCancelled,workDirectory,nativeGit);
+    if(nativeGit?.receiptDigest!==options.managedContext?.nativeGitAuthor?.receiptDigest)
+      throw new DriverError('REJECTED','实际执行器尚未核准本次独立 Git 作用域');
     options.assertCurrent?.();
-    const opened = await this.d.runs.open(options);
+    const originalWriterBinding=nativeGit?.authorReworkResume?.bindingId??resumeWriterBinding;
+    const opened = originalWriterBinding
+      ? await this.d.runs.open(options,'resume-only',originalWriterBinding)
+      : await this.d.runs.open(options);
+    if(!opened)throw new DriverError('REJECTED','原作者冻结绑定不可恢复，不能替换会话');
     const run = this.d.runs.runForTask(taskId);
     if (run?.runId !== opened.runId) throw new DriverError('EXITED', '会话就绪前执行器已退出');
     this.coordination?.opened(taskId, run);
     return run;
   }
 
-  private runInput(taskId: string, cwd: string, selection: AgentSelection, launch: ResolvedLaunch, startCancelled: () => boolean): OpenRunInput {
+  private runInput(taskId: string, cwd: string, selection: AgentSelection, launch: ResolvedLaunch, startCancelled: () => boolean,workDirectory?:ManagedTaskWorkDirectory,
+      nativeGit?:ManagedNativeGitPreparation): OpenRunInput {
     const assertCurrent = () => {
-      if(this.managedWork?.workspaceCleanupBlocked?.(cwd))throw new DriverError('REJECTED','原工作副本清理待核，不能开始原生运行');
+      if(this.managedWork?.workspaceCleanupBlocked?.(cwd)||workDirectory&&this.managedWork?.workspaceCleanupBlocked?.(workDirectory.source.path))
+        throw new DriverError('REJECTED','原工作副本清理待核，不能开始原生运行');
+      if(workDirectory&&JSON.stringify(this.managedWork?.privateWorkDirectory?.(taskId))!==JSON.stringify(workDirectory))
+        throw new DriverError('REJECTED','原任务的私有原生目录凭据已变化');
+      if(nativeGit)assertManagedNativeGitCheckout(nativeGit,cwd);
       this.coordination?.assertTargetCurrent(taskId);
       launch.assertCurrent?.();
     };
@@ -889,11 +935,16 @@ export class AgentTaskService {
     const governed=this.managedWork?.isManagedTask(taskId)===true;
     const options:OpenRunInput={ taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: !governed&&!optimization&&this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: governed?selection.model:selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:optimization?undefined:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, contextWindows: launch.contextWindows ?? this.d.profileModelSettings?.(selection.profileId)?.contextWindows, assertCurrent, startCancelled, integrate: optimization?undefined:launch.integrate, stopWhenWaiting: optimization?undefined:() => this.coordination?.waitingChildren(taskId) ?? false, readOnly: optimization||this.managedWork?.readOnlyTask?.(taskId)||this.coordination?.readOnly?.(taskId), textOnly:optimization };
     if(governed){
+      if(workDirectory)options.workDirectory=workDirectory;
       options.managedEffort=selection.effort;
       options.codexSubscriptionBinding=launch.codexSubscriptionBinding;
+      if(nativeGit?.authorReworkResume)options.authorReworkResume=nativeGit.authorReworkResume;
       if(!this.managedWork?.contextForLaunch)throw new DriverError('REJECTED','当前受管角色的实际原生能力尚未验证，不能回退普通历史');
-      options.managedContext=this.managedWork.contextForLaunch(taskId,launch.executable,observeManagedNativeLaunch(options));
+      if(nativeGit)assertManagedNativeGitCheckout(nativeGit,cwd);
+      options.managedContext=this.managedWork.contextForLaunch(taskId,launch.executable,observeManagedNativeLaunch(options),nativeGit);
       if(!options.managedContext)throw new DriverError('REJECTED','当前受管角色的实际原生能力尚未验证，不能回退普通历史');
+      if(launch.nativeGitAuthor&&!sameNativeGitAuthorPermit(launch.nativeGitAuthor,options.managedContext.nativeGitAuthor))
+        throw new DriverError('REJECTED','原生作者运行许可与冻结启动配置不符');
     }
     return options;
   }
@@ -1129,6 +1180,10 @@ export class AgentTaskService {
     if (!browserContinuation && (this.coordination?.blocked(taskId)||this.portableRecovery.has(taskId)&&this.d.runs.closingForTask(taskId))) return;
     const existing = this.d.runs.runForTask(taskId);
     if (existing && (this.d.runs.busy(existing.runId)||!browserContinuation&&this.d.runs.scheduledNativeBusy(existing.runId))) return;
+    if(this.d.store.isManagedContextCompaction(next)){
+      this.d.store.endTurn(next.turn_id,'canceled','MANUAL_COMPACTION_NOT_REPLAYED');
+      return;
+    }
     this.dispatching.add(taskId);
     const seq = this.stopSeq.get(taskId) ?? 0;
     const stoppedSince = () => (this.stopSeq.get(taskId) ?? 0) !== seq || this.paused.has(taskId)&&!browserContinuation;
@@ -1311,12 +1366,14 @@ export class AgentTaskService {
     if (expectedRunId !== undefined && run?.runId !== expectedRunId) {
       throw new DriverError('STATE', '所属运行已结束或变化，请重新打开原生子 Agent');
     }
+    // Stop callbacks can re-enter HostTools before native interrupt begins.
+    if(run)this.d.runs.withdrawManagedTurn(run.runId);
+    this.d.runs.hold(taskId, true);
     this.pauseForOtherReason(taskId);
     this.stoppedByUser.add(taskId);
     this.setPortableRecovery(taskId);
     this.stopSeq.set(taskId, (this.stopSeq.get(taskId) ?? 0) + 1);
     if (selected.selection.pendingSwitch) this.d.store.updateSelection(taskId, { pendingSwitch: undefined }, selected.revision);
-    this.d.runs.hold(taskId, true);
     this.business?.stop(taskId);
     const interrupt = async () => {
       if (prewarming) { await this.cancelPrewarm(taskId); return; }
@@ -1501,6 +1558,38 @@ export class AgentTaskService {
     if (!this.d.runs.closingForTask(taskId)) await this.coordination?.settleClosedRun(taskId, run.runId);
   }
 
+  assertOrdinaryWorkDrained(taskId:string,allowIdleRun=false){
+    const reasons=this.taskBlockers(taskId),run=this.d.runs.runForTask(taskId);
+    if(this.diffs?.capturing(taskId)||this.d.store.recoverableResultNotifications(taskId).length)
+      reasons.push('原差异或子任务结果尚未收尾');
+    if(this.workspaceTaskBusy(taskId)||run&&(!allowIdleRun||!!run.managedContext)) reasons.push('原普通执行器尚未退出');
+    if(this.d.store.sqlite.prepare("SELECT 1 FROM agent_turns WHERE task_id=? AND status IN ('dispatching','started','unknown') LIMIT 1").get(taskId))
+      reasons.push('原普通回合仍在执行或结果待核');
+    const idleRunId=allowIdleRun?run?.runId??null:null;
+    if(this.d.store.sqlite.prepare(`SELECT 1 FROM capability_runs WHERE task_id=?
+      AND state IN ('preparing','prepared','active','stopping','orphaned') AND (? IS NULL OR run_id<>?) LIMIT 1`).get(taskId,idleRunId,idleRunId))
+      reasons.push('原普通运行记录仍未排空');
+    if(reasons.length)throw new DriverError('STATE',`原普通任务不能交由团队：${[...new Set(reasons)].join('、')}`);
+  }
+
+  async drainOrdinaryWorkRun(taskId:string){
+    this.assertOrdinaryWorkDrained(taskId,true);
+    await this.closeIdleRunForRemoval(taskId);
+    this.assertOrdinaryWorkDrained(taskId);
+  }
+
+  wakeNewWorkPreparation(taskId:string,workId:string,turnId:string){
+    const queue=this.d.store.queuedTurns(taskId),turn=this.d.store.turn(turnId);
+    if(!this.managedWork?.isManagedTask(taskId)||!this.managedWork.privateWorkDirectory?.(taskId)||
+      queue.length!==1||queue[0].turn_id!==turnId||turn?.source_kind!=='system'||turn.run_id!==null||
+      !this.d.store.sqlite.prepare(`SELECT 1 FROM bot_work_actor_bindings a JOIN bot_works w ON w.id=a.work_id
+        WHERE a.task_id=? AND a.work_id=? AND a.phase='preparation' AND a.state='active' AND w.source_task_id=a.task_id`)
+        .get(taskId,workId))return;
+    this.clearPause(taskId);
+    this.stoppedByUser.delete(taskId);
+    this.d.runs.hold(taskId,false);
+  }
+
   async withTaskRemoval(ids: string[], remove: () => void) {
     if (ids.some(id => this.archiving.has(id))) throw new DriverError('STATE','任务正在归档或删除');
     for (const id of ids) this.archiving.add(id);
@@ -1633,7 +1722,15 @@ export class AgentTaskService {
   snapshot(taskId: string) {
     const { task, selection, revision } = this.selection(taskId, true);
     const workReadOnly=this.isWorkOwnedTask(taskId);
-    const workSourceTeamId=workReadOnly&&task.project_id?(this.d.store.sqlite.prepare("SELECT team_id FROM bot_works WHERE source_task_id=? AND project_id=? AND state='accepted'").get(taskId,task.project_id) as {team_id:string}|undefined)?.team_id??null:null;
+    const workSource=workReadOnly&&task.project_id ? this.d.store.sqlite.prepare(`
+      SELECT w.team_id FROM bot_works w
+      WHERE w.source_task_id=? AND w.project_id=? AND (
+        w.state='accepted' OR (w.state IN ('draft','confirmed') AND EXISTS (
+          SELECT 1 FROM bot_work_actor_bindings b
+          WHERE b.work_id=w.id AND b.task_id=w.source_task_id AND b.phase='preparation' AND b.state='active'
+        ))
+      )`).get(taskId,task.project_id) as {team_id:string}|undefined : undefined;
+    const workSourceTeamId=workSource?.team_id??null;
     const run = this.switching.has(taskId) ? undefined : this.d.runs.runForTask(taskId);
     const draft = this.d.store.draft(taskId);
     const pending = this.d.store.pendingRequests(taskId, true);
@@ -1656,7 +1753,8 @@ export class AgentTaskService {
     for (let level = 0; level <= 3; level++) {
       const base = {
         taskId, title: task.title, cwd: task.cwd, projectId: task.project_id, parentTaskId: task.parent_task_id, archivedAt: task.archived_at, selection, selectionRevision: revision,
-        ...(workReadOnly?{workReadOnly:true as const,workSourceTeamId}:{}),
+        ...(workReadOnly?{workReadOnly:true as const,workSourceTeamId,
+          canCompactManagedContext:!task.archived_at&&!!run&&this.managedWork?.canRequestManualCompaction?.(taskId,run.runId)===true}:{}),
         switching: this.switching.has(taskId),
         stopping: this.d.runs.stopProgress(taskId),
         draft: draftForSnapshot(draft, level),

@@ -1,0 +1,5 @@
+(version 1)
+(allow default)
+(deny file-write* (require-not (require-any (subpath "/private/tmp/willyou-d22-m17-a041-guard-3mbm8v62/seatbelt-v2/tmp") (subpath "/private/tmp/willyou-d22-m17-a041-guard-3mbm8v62/seatbelt-v2/home") (literal "/dev/null"))))
+(deny network-outbound (require-not (remote ip "localhost:*")))
+(deny network-bind (require-not (local ip "localhost:*")))

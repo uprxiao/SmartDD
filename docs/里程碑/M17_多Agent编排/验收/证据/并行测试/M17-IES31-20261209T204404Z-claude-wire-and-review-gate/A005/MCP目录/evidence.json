@@ -1,0 +1,46 @@
+{
+  "formalCase": "M17-A005",
+  "layer": "isolated production HostTools plus packaged local MCP I metadata only",
+  "productionCommit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "frozenSource": "/private/tmp/willyou-a095-qualification.RLiipfQc/build-source",
+  "packagedAsarSha256": "0144c8ba770d0e365e2471b972d8d302ba49b75eff1f7a6e978afeb99e74436f",
+  "sourceSHA256": {
+    "src/main/core/bots/host-tools.ts": "c54b215ec387ebc651391e50f2faa2e28f87bd76bb4233e1bdd544db77f15e7d",
+    "src/main/core/applications/bridge-runtime.ts": "5338f43f3bc1ac3bc045640d955f1929793c1159bfb08520b2725420f6aa8b50",
+    "src/main/core/applications/private-broker.ts": "d35fcf8af72e3cd7f54e3f8c802ea9e37a685241b9f08bf68dcdea7c72d0a9e8",
+    "src/main/core/applications/task-capability-launcher.ts": "032648a6fa15b3ec128aecbe35f08f5f78cfee45c4a8ef1afd20680349a2c631",
+    "src/shared/application-bridge.ts": "5d811bfeb0882d72085f460e2d75398eb7694d1a80763d800b56eb119b279950"
+  },
+  "executions": [
+    {
+      "name": "prepare HostTools and independent qualification MCP witness",
+      "session": 11238,
+      "command": "/bin/bash /private/tmp/willyou-a005-prep-mcp-schema.m1Bw7Kl0/run.sh",
+      "exitCode": 0,
+      "report": "vitest.json"
+    },
+    {
+      "name": "packaged MCP round-trip with genuine prepare payload",
+      "session": 98022,
+      "command": "/bin/bash /private/tmp/willyou-a005-prep-mcp-schema.m1Bw7Kl0/run-wire-evidence.sh",
+      "exitCode": 0,
+      "report": "wire.vitest.json"
+    }
+  ],
+  "catalogCount": 28,
+  "qualificationToolCount": 3,
+  "applicationBridgeReplyMatchesProductionToolContracts": true,
+  "valueKey": "prep-mcp-packaged-tools-list.json#tools",
+  "sdkParameterMapping": "prep-sdk-tool-parameters.json",
+  "maxCompactInputSchemaBytes": 25002,
+  "maxCompactInputSchemaTool": "wy_work_submit_plan",
+  "sdkNameExpression": "mcp__wy_<sha256(UTF-8 taskId)[:16]>__<localToolName>",
+  "exampleForSyntheticCapturedPreparationTask": "wy_901e592df15591f5",
+  "limitations": [
+    "Real HostTools resolved synthetic Task / Work fixture in production preparation scope",
+    "Packaged bridge and authenticated private broker use a separate transport fixture with the exact observed host payload",
+    "MCP catalogue listing does not establish actual tool execution permission",
+    "No genuine Claude SDK model request or remote provider in this evidence",
+    "No WorkRun, formal plan, GUI, outgoing operations or model requests"
+  ]
+}

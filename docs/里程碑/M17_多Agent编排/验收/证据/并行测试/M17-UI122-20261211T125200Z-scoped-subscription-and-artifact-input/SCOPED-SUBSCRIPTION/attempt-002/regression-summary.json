@@ -1,0 +1,154 @@
+{
+  "observedAt": "2026-12-11T13:23:33.106832+00:00",
+  "branch": "feature/0.1.8",
+  "sourceManifestSha256": "89ed12df772a5c417fc335824f77f355cd44a4cae8fee188b994c226d2209939",
+  "asarSha256": "f3f3e749a4f9309fd8b421b49d046b8b67f8a236e7e38d3ad0382865b0a72c65",
+  "filters": [
+    "src/main/core/ai",
+    "src/main/core/agent",
+    "src/main/core/bots",
+    "src/renderer/features/bots",
+    "src/shared/bot"
+  ],
+  "workspaceInitial": {
+    "passed": 567,
+    "failed": 699,
+    "skippedOrPending": 16,
+    "tests": 1282,
+    "rawReportSha256": "2f0ae8419691f87849efa5b55fcadf7adc952f779b1872aea10464689671be9f",
+    "privateRawReport": "/private/tmp/willyou-scoped-regression.mZCKZ4F0/vitest.json",
+    "nativeAbiMismatch": 693,
+    "loopbackListenDenied": 6,
+    "expectedElectronModuleAbi": "146",
+    "installedWorkspaceModuleAbi": "147"
+  },
+  "frozenInitial": {
+    "passed": 1520,
+    "failed": 12,
+    "skippedOrPending": 27,
+    "tests": 1559,
+    "rawReportSha256": "a2bf0b94486d6e4450fdc2ebf54c02cba2ad2c0fd5d66ab8a169ee8721fb06ab",
+    "privateRawReport": "/private/tmp/willyou-scoped-frozen-regression.xnmnMDCc/vitest.json"
+  },
+  "localRelayRerun": {
+    "passed": 11,
+    "failed": 0,
+    "skippedOrPending": 0,
+    "tests": 11,
+    "rawReportSha256": "ba0f97b8952c003aa5746b2a2395b650108151a321acce768f37dc7a3a495e49",
+    "privateRawReport": "/private/tmp/willyou-local-relay-regression.nozhox1b/vitest.json"
+  },
+  "loopbackAndPhysicalPathRerun": {
+    "passed": 48,
+    "failed": 0,
+    "skippedOrPending": 0,
+    "tests": 48,
+    "rawReportSha256": "45992206900965848f59e6b1462344832c0f2a9031d46de1204e024888f56239",
+    "privateRawReport": "/private/tmp/willyou-scoped-regression-controls.mSRejL7U/vitest.json"
+  },
+  "correctedUniqueFailures": [
+    {
+      "source": "src/main/core/bots/codex-author-executor.test.ts",
+      "case": "requires one authenticated active turn and records the exact original file request before forwarding",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "physical",
+      "environment": "隔离本机 WebSocket 前置在默认沙箱不可建立"
+    },
+    {
+      "source": "src/main/core/bots/codex-author-executor.test.ts",
+      "case": "requires actual command exit and close, and keeps the original process available for terminal cleanup",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "physical",
+      "environment": "隔离本机 WebSocket 前置在默认沙箱不可建立"
+    },
+    {
+      "source": "src/main/core/bots/codex-author-executor.test.ts",
+      "case": "binds the original and forwarded bytes when the owner enforces the outer OS sandbox",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "physical",
+      "environment": "隔离本机 WebSocket 前置在默认沙箱不可建立"
+    },
+    {
+      "source": "src/main/core/bots/codex-author-executor.test.ts",
+      "case": "withdraws the connection and preserves the in-flight effect on withdraw-on-receipt",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "physical",
+      "environment": "隔离本机 WebSocket 前置在默认沙箱不可建立"
+    },
+    {
+      "source": "src/main/core/bots/codex-author-executor.test.ts",
+      "case": "withdraws the connection and preserves the in-flight effect on worker-disconnect",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "physical",
+      "environment": "隔离本机 WebSocket 前置在默认沙箱不可建立"
+    },
+    {
+      "source": "src/main/core/bots/work-launch.test.ts",
+      "case": "DEV-02 Work and original launch contract (actual SQLite/files; synthetic host proof where explicitly installed) A004/B025: the original read-only task links back to its Work during preparation",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "physical",
+      "environment": "临时根的 macOS 路径别名与物理路径字符串不等，复验使用同源的显式物理 TMPDIR"
+    },
+    {
+      "source": "src/main/core/agent/drivers/claude-managed-relay.test.ts",
+      "case": "a native managed drift is stopped at the real transport before any request reaches the configured provider",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "relay",
+      "environment": "默认进程沙箱拒绝本机环回监听"
+    },
+    {
+      "source": "src/main/core/agent/drivers/claude-managed-relay.test.ts",
+      "case": "bound native credential and exact message endpoint forward one original request, preserve response and record no secrets",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "relay",
+      "environment": "默认进程沙箱拒绝本机环回监听"
+    },
+    {
+      "source": "src/main/core/agent/drivers/claude-managed-relay.test.ts",
+      "case": "retains the first actual configured generation HTTP status across later failures without storing response text",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "relay",
+      "environment": "默认进程沙箱拒绝本机环回监听"
+    },
+    {
+      "source": "src/main/core/agent/drivers/gemini-response-relay.test.ts",
+      "case": "forwards partial SSE before the upstream closes and preserves native request and response fields",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "relay",
+      "environment": "默认进程沙箱拒绝本机环回监听"
+    },
+    {
+      "source": "src/main/core/agent/drivers/gemini-response-relay.test.ts",
+      "case": "uses the configured HTTP proxy, adapts compressed SSE, and preserves an upstream HTTP error",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "relay",
+      "environment": "默认进程沙箱拒绝本机环回监听"
+    },
+    {
+      "source": "src/main/core/agent/drivers/gemini-response-relay.test.ts",
+      "case": "checks native Gemini request identity locally and records only per-generation credential match and status",
+      "initial": "failed",
+      "exactRerun": "passed",
+      "rerun": "relay",
+      "environment": "默认进程沙箱拒绝本机环回监听"
+    }
+  ],
+  "uniqueScope": {
+    "passed": 1532,
+    "failed": 0,
+    "skippedOrPending": 27,
+    "tests": 1559
+  },
+  "limits": "冻结源和实包对应的定向 U/I 回归。回归不改变 M17/M18 正式用例计数。原默认临时目录复现保留。"
+}

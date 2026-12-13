@@ -1,0 +1,44 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-a041-wired-fixture-reEUMY/source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a041-wired-fixture-reEUMY/vitest.json src/main/core/bots/a041-role-gates.private.test.ts -t 'actual software adapter'
+
+[1209/202714.406373:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a041-wired-fixture-reEUMY/source
+
+[1209/202714.527392:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a041-role-gates.private.test.ts (2 tests | 1 failed | 1 skipped) 2211ms
+   ↓ A041 production actor, ordinary Git and author / code-review / audited case-coverage / actual QA gate fixture preflight
+   × A041 actual software adapter accepts author and current independent QA; wrong exact roles and historical SHA never launch 2210ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a041-role-gates.private.test.ts > A041 actual software adapter accepts author and current independent QA; wrong exact roles and historical SHA never launch
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ run src/main/core/bots/a041-role-gates.private.test.ts:433:48
+    431|       expect(approved.operationRef).toBeTruthy();
+    432|       const proof=f.evidence.register(f.source(child),{attemptId:req.a…
+    433|       expect(proof.proof.fullOutput?.complete).toBe(true);
+       |                                                ^
+    434|       expect(proof.proof.observations).toMatchObject([{kind:req.check.…
+    435|       return proof;
+ ❯ exercise src/main/core/bots/a041-role-gates.private.test.ts:453:40
+ ❯ src/main/core/bots/a041-role-gates.private.test.ts:515:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  20:27:14
+   Duration  2.71s (transform 328ms, setup 0ms, import 432ms, tests 2.21s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a041-wired-fixture-reEUMY/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

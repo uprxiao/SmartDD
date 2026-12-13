@@ -1,0 +1,35 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-a028-i-19rKxb/source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a028-i-19rKxb/vitest.json src/main/core/bots/a028-git-publication.private.test.ts
+
+[1209/183239.714113:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a028-i-19rKxb/source
+
+[1209/183240.739029:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a028-git-publication.private.test.ts (2 tests | 1 failed) 6147ms
+   × A028 software with dirty bytes and completed mixed tail has exact M14 result but no structured software evidence or host commit 2786ms
+   ✓ A028 structured software publication rejects wrong HEAD, dirty or foreign worktree, and clean HEAD change between proof and transaction  3360ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a028-git-publication.private.test.ts > A028 software with dirty bytes and completed mixed tail has exact M14 result but no structured software evidence or host commit
+SqliteError: CHECK constraint failed: delivery_state IN ('queued','running','delivered','queued_for_parent','canceled','failed')
+ ❯ src/main/core/bots/a028-git-publication.private.test.ts:378:115
+    376|   expect(node).toMatchObject({status:'BLOCKED',reason:expect.stringCon…
+    377|   f.store.finishRun(child.runId,child.taskId,'stopped',null);
+    378|   f.db.prepare("UPDATE agent_delegations SET result_revision=1,deliver…
+       |                                                                                                                   ^
+    379|   f.db.prepare("UPDATE agent_delegation_attempts SET notified_at='2026…
+    380|   const notification=f.store.addHostItem(f.actor.taskId,null,'notifica…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  18:32:40
+   Duration  6.68s (transform 336ms, setup 0ms, import 445ms, tests 6.15s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a028-i-19rKxb/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

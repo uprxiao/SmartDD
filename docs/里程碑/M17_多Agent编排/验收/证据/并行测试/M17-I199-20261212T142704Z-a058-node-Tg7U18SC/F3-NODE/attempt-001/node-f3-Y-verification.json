@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "recipes": [
+    {
+      "node": {
+        "itemId": "f3-y"
+      },
+      "roleKey": "author",
+      "target": {
+        "node": {
+          "itemId": "f3-y"
+        },
+        "outputKey": "implementation"
+      },
+      "check": {
+        "kind": "author-self-test",
+        "key": "self-test"
+      },
+      "criterionIds": [
+        "AC03",
+        "AC04"
+      ],
+      "recipe": {
+        "runtime": "bundled-node",
+        "entry": "f3-batch-totals.test.mjs",
+        "requiredFiles": [
+          "f3-batch-totals.mjs"
+        ],
+        "cases": [
+          {
+            "id": "AC03",
+            "stdin": "",
+            "args": [
+              "AC03"
+            ],
+            "expectedStdout": "AC03 PASS\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          },
+          {
+            "id": "AC04",
+            "stdin": "",
+            "args": [
+              "AC04"
+            ],
+            "expectedStdout": "AC04 PASS\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          }
+        ]
+      }
+    }
+  ]
+}

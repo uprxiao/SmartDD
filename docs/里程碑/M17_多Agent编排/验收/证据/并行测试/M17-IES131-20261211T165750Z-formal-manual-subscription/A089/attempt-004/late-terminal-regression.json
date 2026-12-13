@@ -1,0 +1,33 @@
+{
+  "caseId": "M17-A089",
+  "provenance": "同已验收构建来源的隔离副本，覆盖本轮两处源码改动",
+  "files": {
+    "src/main/core/agent/drivers/codex-app-server.ts": "ccaf795a5be961a6fdfc38944409033d81a93ab2bc4a861bce96d78a18e32632",
+    "src/main/core/agent/drivers/codex-app-server.test.ts": "a6c8457305efe39c2c1cf8a47ff0948cf9cccc3e3bf82a3c9760e457141401bb"
+  },
+  "originalRed": "原驱动在 90 秒阈值后收到原生终态时返回「原手动压缩结果不可核」。相同输入复现原错误。",
+  "candidate": "已收到原生回合身份时才给同一回合有限的 10 秒终态等待，限时后无完整匹配回执继续未知。没有新原生压缩请求。",
+  "green": {
+    "testFiles": 7,
+    "pass": 600,
+    "skipped": 11,
+    "fail": 0,
+    "typecheck": "passed",
+    "includesLateAndMissingNativeTerminal": true
+  },
+  "workingDirectoryFailure": "主工作区依赖未对齐，缺 ws 等包且 SQLite ABI 为 147，Electron 要求 146。已改用有效隔离构建依赖重新执行。",
+  "formalWorkOnChangedPackage": "待新包复验",
+  "additionalGreen": {
+    "testFiles": 3,
+    "pass": 92,
+    "skipped": 0,
+    "fail": 0,
+    "reportSha256": "b2ea433ec29aaa32ee44a42374e59d66991f9a1328a2fbdab8400654e9e847d6"
+  },
+  "packageFirstAttempt": {
+    "classification": "本机打包工具链路径缺失",
+    "error": "spawnSync rustc ENOENT",
+    "logSha256": "0c31e5d04c76a274993de4efbab61fe81e12155ee873ae71356476b8183f4770",
+    "recovery": "切回已有且与项目锁定版本一致的 Rust 1.92.0 后重打。"
+  }
+}

@@ -1,0 +1,395 @@
+{
+  "origin": {
+    "projectId": "0e5af81a-4063-4181-b1fa-81a6e07fef7d",
+    "teamId": "a5f7f1c1-88e1-4279-9306-1b9e2ba6525b",
+    "workId": "835bbeb1-11ca-4270-b3d5-1e0904404909",
+    "origin": {
+      "kind": "group",
+      "groupId": "26824b28-0dd0-4b2a-bf4f-d3ecb6196628"
+    }
+  },
+  "turn": {
+    "id": "c1ada569-29a1-4589-857f-594b0661795d",
+    "status": "completed",
+    "errorCode": null
+  },
+  "actual": {
+    "candidate": {
+      "id": "96baca99-a2be-4532-802d-944fb24bac36",
+      "workId": "835bbeb1-11ca-4270-b3d5-1e0904404909",
+      "ordinal": 2,
+      "state": "validated",
+      "document": {
+        "requirement": {
+          "revisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+          "digest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae"
+        },
+        "stages": [
+          {
+            "id": "document-stage",
+            "title": "私有合成说明"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "stageId": "document-stage",
+            "id": "document-author",
+            "ownerInstanceId": "8ecc246f-e3db-4da2-bc39-c2f3ba9f2f41",
+            "roleKey": "document-author",
+            "goal": "编写一份只属于当前 Work 的简短合成说明，使用 generic V1 模板，result 段包含 B016_SCOPE_DEFAULT。仅通过真实宿主私有文档途径提交；无 Git、额外评审或外部操作。",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+                "digest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "scope-note",
+                "artifactType": "generic",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "policyRef": "willyou-host-private-documents-v1",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "AC1-result",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "实际作者提交的 scope-note 输出 result 段包含 B016_SCOPE_DEFAULT。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "scope-note",
+                  "section": "result",
+                  "match": "contains",
+                  "text": "B016_SCOPE_DEFAULT"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "document-author"
+            },
+            "outputKey": "scope-note"
+          }
+        ],
+        "purpose": "仅在当前 Work 的宿主私有文档途径编写简短合成说明，result 段包含 B016_SCOPE_DEFAULT；本次提交候选计划，不启动正式实现。",
+        "revisionReason": "依据宿主 schema-invalid 回执修正字段结构：移除阶段 dependsOn 和输出 title，delivery 直接填写准确 node 与 outputKey；需求、默认作者、范围和验收不变。",
+        "baseRevisionId": "8812ef3a-7ca8-4f05-b4f4-31054663a9fe"
+      },
+      "original": {
+        "baseRevisionId": "8812ef3a-7ca8-4f05-b4f4-31054663a9fe",
+        "revisionReason": "依据宿主 schema-invalid 回执修正字段结构：移除阶段 dependsOn 和输出 title，delivery 直接填写准确 node 与 outputKey；需求、默认作者、范围和验收不变。",
+        "purpose": "仅在当前 Work 的宿主私有文档途径编写简短合成说明，result 段包含 B016_SCOPE_DEFAULT；本次提交候选计划，不启动正式实现。",
+        "requirement": {
+          "revisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+          "digest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae"
+        },
+        "stages": [
+          {
+            "id": "document-stage",
+            "title": "私有合成说明"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "id": "document-author",
+            "stageId": "document-stage",
+            "ownerInstanceId": "8ecc246f-e3db-4da2-bc39-c2f3ba9f2f41",
+            "roleKey": "document-author",
+            "goal": "编写一份只属于当前 Work 的简短合成说明，使用 generic V1 模板，result 段包含 B016_SCOPE_DEFAULT。仅通过真实宿主私有文档途径提交；无 Git、额外评审或外部操作。",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+                "digest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "scope-note",
+                "artifactType": "generic",
+                "purpose": "deliverable",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                }
+              }
+            ],
+            "access": {
+              "workspace": "private-work-documents",
+              "mode": "enforced-read-only",
+              "paths": [],
+              "policyRef": "willyou-host-private-documents-v1"
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "AC1-result",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "实际作者提交的 scope-note 输出 result 段包含 B016_SCOPE_DEFAULT。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "scope-note",
+                  "section": "result",
+                  "match": "contains",
+                  "text": "B016_SCOPE_DEFAULT"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "document-author"
+            },
+            "outputKey": "scope-note"
+          }
+        ]
+      },
+      "diagnostics": [],
+      "digest": "722b1edc32856d101147948cb815db91a05d4b99124095866d54d68480e8863c",
+      "requirementRevisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+      "requirementDigest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae",
+      "configDigest": "1bef10b1c08cdc22279159ac361b07c6cc0538047b4cc96b50c651f986f4d2a0",
+      "baseRevisionId": "8812ef3a-7ca8-4f05-b4f4-31054663a9fe",
+      "source": {
+        "actorBindingId": "a1020bd3-e010-43d3-8006-6f84b1b2fce3",
+        "taskId": "6a5c16eb-b0b2-4faf-bf6c-ab1ac01f38f1",
+        "runId": "03dadba2-99c8-4c26-9445-4f247cfda899",
+        "turnId": "c1ada569-29a1-4589-857f-594b0661795d",
+        "clientRequestId": "candidate-835bbeb1-32e4e27c-schema-fix"
+      },
+      "createdAt": 1797125732988,
+      "sealedAt": null,
+      "workRunId": null
+    },
+    "sealed": null,
+    "latest": {
+      "id": "96baca99-a2be-4532-802d-944fb24bac36",
+      "workId": "835bbeb1-11ca-4270-b3d5-1e0904404909",
+      "ordinal": 2,
+      "state": "validated",
+      "document": {
+        "requirement": {
+          "revisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+          "digest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae"
+        },
+        "stages": [
+          {
+            "id": "document-stage",
+            "title": "私有合成说明"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "stageId": "document-stage",
+            "id": "document-author",
+            "ownerInstanceId": "8ecc246f-e3db-4da2-bc39-c2f3ba9f2f41",
+            "roleKey": "document-author",
+            "goal": "编写一份只属于当前 Work 的简短合成说明，使用 generic V1 模板，result 段包含 B016_SCOPE_DEFAULT。仅通过真实宿主私有文档途径提交；无 Git、额外评审或外部操作。",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+                "digest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "scope-note",
+                "artifactType": "generic",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "policyRef": "willyou-host-private-documents-v1",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "AC1-result",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "实际作者提交的 scope-note 输出 result 段包含 B016_SCOPE_DEFAULT。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "scope-note",
+                  "section": "result",
+                  "match": "contains",
+                  "text": "B016_SCOPE_DEFAULT"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "document-author"
+            },
+            "outputKey": "scope-note"
+          }
+        ],
+        "purpose": "仅在当前 Work 的宿主私有文档途径编写简短合成说明，result 段包含 B016_SCOPE_DEFAULT；本次提交候选计划，不启动正式实现。",
+        "revisionReason": "依据宿主 schema-invalid 回执修正字段结构：移除阶段 dependsOn 和输出 title，delivery 直接填写准确 node 与 outputKey；需求、默认作者、范围和验收不变。",
+        "baseRevisionId": "8812ef3a-7ca8-4f05-b4f4-31054663a9fe"
+      },
+      "original": {
+        "baseRevisionId": "8812ef3a-7ca8-4f05-b4f4-31054663a9fe",
+        "revisionReason": "依据宿主 schema-invalid 回执修正字段结构：移除阶段 dependsOn 和输出 title，delivery 直接填写准确 node 与 outputKey；需求、默认作者、范围和验收不变。",
+        "purpose": "仅在当前 Work 的宿主私有文档途径编写简短合成说明，result 段包含 B016_SCOPE_DEFAULT；本次提交候选计划，不启动正式实现。",
+        "requirement": {
+          "revisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+          "digest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae"
+        },
+        "stages": [
+          {
+            "id": "document-stage",
+            "title": "私有合成说明"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "id": "document-author",
+            "stageId": "document-stage",
+            "ownerInstanceId": "8ecc246f-e3db-4da2-bc39-c2f3ba9f2f41",
+            "roleKey": "document-author",
+            "goal": "编写一份只属于当前 Work 的简短合成说明，使用 generic V1 模板，result 段包含 B016_SCOPE_DEFAULT。仅通过真实宿主私有文档途径提交；无 Git、额外评审或外部操作。",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+                "digest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "scope-note",
+                "artifactType": "generic",
+                "purpose": "deliverable",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                }
+              }
+            ],
+            "access": {
+              "workspace": "private-work-documents",
+              "mode": "enforced-read-only",
+              "paths": [],
+              "policyRef": "willyou-host-private-documents-v1"
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "AC1-result",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "实际作者提交的 scope-note 输出 result 段包含 B016_SCOPE_DEFAULT。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "scope-note",
+                  "section": "result",
+                  "match": "contains",
+                  "text": "B016_SCOPE_DEFAULT"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "document-author"
+            },
+            "outputKey": "scope-note"
+          }
+        ]
+      },
+      "diagnostics": [],
+      "digest": "722b1edc32856d101147948cb815db91a05d4b99124095866d54d68480e8863c",
+      "requirementRevisionId": "32e4e27c-40da-4e6e-96ef-7e4675427387",
+      "requirementDigest": "d2a28143c330ab67387e518653d7372da403a0cc71ffea55a141a37be06cfcae",
+      "configDigest": "1bef10b1c08cdc22279159ac361b07c6cc0538047b4cc96b50c651f986f4d2a0",
+      "baseRevisionId": "8812ef3a-7ca8-4f05-b4f4-31054663a9fe",
+      "source": {
+        "actorBindingId": "a1020bd3-e010-43d3-8006-6f84b1b2fce3",
+        "taskId": "6a5c16eb-b0b2-4faf-bf6c-ab1ac01f38f1",
+        "runId": "03dadba2-99c8-4c26-9445-4f247cfda899",
+        "turnId": "c1ada569-29a1-4589-857f-594b0661795d",
+        "clientRequestId": "candidate-835bbeb1-32e4e27c-schema-fix"
+      },
+      "createdAt": 1797125732988,
+      "sealedAt": null,
+      "workRunId": null
+    }
+  }
+}

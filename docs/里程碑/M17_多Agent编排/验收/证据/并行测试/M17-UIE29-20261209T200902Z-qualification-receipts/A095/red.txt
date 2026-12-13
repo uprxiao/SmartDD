@@ -1,0 +1,134 @@
+[1210/040735.843776:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a095-qualification.RLiipfQc/source
+
+[1210/040736.263699:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/native-profile-qualification.test.ts (9 tests | 2 failed | 7 skipped) 203ms
+     ↓ does not run on status or allow renderer-supplied native proof; exact request starts once and observes original receipt
+     ↓ binds proof to actual runtime while deriving a different exact private cwd configuration; no out-of-root or drifted native admission
+     ↓ requires an observation of the current private projection after reopening the same binding
+     × does not treat an offering/profile revision change or altered evidence bytes as a current qualification 124ms
+     × reports the shared Profile as busy without attributing the other target’s request or offering old authority 79ms
+     ↓ preserves the unknown original request and refuses a new attempt; known failed run may be explicitly started again
+     ↓ retains only host-observed safe failure facts on an original failed probe, without granting qualification or copying supplier text
+     ↓ marks a previously running original after host restart unknown without performing any supplier call
+   ↓ treats login models=[] as a native directory target, never as configured static proof or native qualification
+[1210/040736.910962:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/renderer/features/bots/native-profile-probe.test.tsx (3 tests | 1 failed | 2 skipped) 1040ms
+   ↓ checks qualification without a provider call, requires explicit real provider consent, and consumes original receipt
+   ↓ read-only config cannot start, and an original unknown receipt cannot be silently replaced
+   × recovers the original request key only after a successful lookup confirms that start did not create it 1040ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/native-profile-qualification.test.ts > actual Profile qualification store and narrow group scope (controlled runner, no real supplier) > does not treat an offering/profile revision change or altered evidence bytes as a current qualification
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/main/core/bots/native-profile-qualification.test.ts:94:44
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/main/core/bots/native-profile-qualification.test.ts > actual Profile qualification store and narrow group scope (controlled runner, no real supplier) > reports the shared Profile as busy without attributing the other target’s request or offering old authority
+AssertionError: expected { state: 'verified', …(4) } to match object { state: 'running', …(2) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "proofDigest": null,
+-   "requestId": null,
+-   "state": "running",
++   "proofDigest": "f03a09049b2e8a5ad05a1aa2f5eb073999e2d59363e917b8870584eb68274d1a",
++   "requestId": "f52290b9-4283-4b42-bafa-9ca8ffbbc6fc",
++   "state": "verified",
+  }
+
+ ❯ src/main/core/bots/native-profile-qualification.test.ts:106:39
+    104|     try{
+    105|       expect(f.service.status(alternate.target)).toMatchObject({state:…
+    106|       expect(f.service.status(model)).toMatchObject({state:'running',r…
+       |                                       ^
+    107|       expect(f.service.profileProof(model)).toBeNull();
+    108|       expect(()=>f.service.start(request())).toThrow('同一 Profile 已有原生资…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/renderer/features/bots/native-profile-probe.test.tsx > recovers the original request key only after a successful lookup confirms that start did not create it
+TestingLibraryElementError: Unable to find an element with the text: 验证原生能力. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="wy-bot-card"
+      data-testid="bot-native-profile-probe"
+    >
+      <h3>
+        原生执行资格
+      </h3>
+      <small>
+        待验证
+      </small>
+      <button
+        class="group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding text-sm font-normal whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-background-1 hover:text-foreground aria-expanded:bg-background-1 aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-7 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"
+        data-slot="button"
+        tabindex="0"
+        type="button"
+      >
+        查询原验证回执
+      </button>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="wy-bot-card"
+      data-testid="bot-native-profile-probe"
+    >
+      <h3>
+        原生执行资格
+      </h3>
+      <small>
+        待验证
+      </small>
+      <button
+        class="group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding text-sm font-normal whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border-border bg-background hover:bg-background-1 hover:text-foreground aria-expanded:bg-background-1 aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-7 gap-1 rounded-[min(var(--radius-md),10px)] px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5"
+        data-slot="button"
+        tabindex="0"
+        type="button"
+      >
+        查询原验证回执
+      </button>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper ../../willyou-a038-live-source-y0pNs3ym/source/node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ ../../willyou-a038-live-source-y0pNs3ym/source/node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/renderer/features/bots/native-profile-probe.test.tsx:33:23
+     31|   expect(screen.queryByText('验证原生能力')).toBeNull();
+     32|   fireEvent.click(screen.getByText('查询原验证回执'));
+     33|   expect(await screen.findByText('验证原生能力')).toBeTruthy();
+       |                       ^
+     34|   expect(api.receipt.mock.calls).toEqual([[input],[input]]);
+     35|   expect(api.start).toHaveBeenCalledTimes(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 9 skipped (12)
+   Start at  04:07:36
+   Duration  2.28s (transform 296ms, setup 0ms, import 554ms, tests 1.24s, environment 329ms)
+
+JSON report written to /private/tmp/willyou-a095-qualification.RLiipfQc/red.json

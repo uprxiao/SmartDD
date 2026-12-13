@@ -1,0 +1,114 @@
+from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
+import errno,json,socket,sqlite3,subprocess
+
+attempt=Path(__file__).parent
+root=attempt.parent
+evidence=attempt/'evidence'
+data=root/'runtime/userData'
+original=evidence/'fixture-original-rejected.db'
+actual=data/'smartdd.db'
+oldlog=evidence/'result.json'
+read=lambda p:json.loads(p.read_text())
+digest=lambda p:sha256(p.read_bytes()).hexdigest()
+raw=read(oldlog)
+stage={e['name']:e['facts'] for e in raw['events']}
+before=stage['old-input-proven-unissued-and-terminal']
+choose=stage['explicit-real-task-profile-selection']
+target=stage['exact-private-app-target']
+assert before['actualProviderRequests']==0 and choose['sameTask'] and choose['noAutomaticIssue']
+assert raw['error']['message']==raw['fixtureError']
+assert not raw['requests'] and raw['modelPortClosed']=='ECONNREFUSED'
+assert sum(c['selector']=='[data-testid="sidebar-agent-task"][data-task-id="'+choose['taskId']+'"]' for c in raw['controls'])==1
+assert sum(c['selector']=='.agent-task-view button[type="submit"]' for c in raw['controls'])==1
+
+def close_status():
+    idtool=Path('/private/tmp/willyou-a038-initial-base-build.g4JQsLk7/package/mac-arm64/WillYou.app/Contents/Resources/native/willyou-process-identity')
+    pids=[target['owner']['pid'],75692,74355]
+    assert pids==[75537,75692,74355]
+    owners={n:json.loads(subprocess.check_output([idtool,str(n)],text=True)) for n in pids}
+    assert all(p['state']=='stopped' for p in owners.values())
+    ports=[target['debugPort'],59822,3425]
+    for p in ports:
+        try:
+            with socket.create_connection(('127.0.0.1',p),timeout=1):
+                raise AssertionError(f'Unexpected retained listener {p}')
+        except OSError as e:
+            assert e.errno==errno.ECONNREFUSED,(p,e.errno)
+    return {'allStopped':True,'portsClosed':True,'verifiedPids':pids,'ports':ports,
+        'normalQuitAttempted':True,'nativeReapedAfterTerm':True,'ownAppFinalFallback':'SIGKILL',
+        'retainedWal':Path(str(actual)+'-wal').is_file(),'retainedShm':Path(str(actual)+'-shm').is_file()}
+
+cleanup=close_status()
+assert cleanup['retainedWal']
+cursor=lambda p, extra='':sqlite3.connect(f'file:{p}?mode=ro{extra}',uri=True)
+def rows(c, query, *params):
+    cur=c.execute(query,params)
+    return [dict(zip((x[0] for x in cur.description),row)) for row in cur.fetchall()]
+with cursor(original,'&immutable=1') as old, cursor(actual) as current:
+    assert current.execute('PRAGMA quick_check').fetchall()==[('ok',)]
+    assert current.execute('PRAGMA foreign_key_check').fetchall()==[]
+    sql='SELECT * FROM agent_turns WHERE task_id=? ORDER BY rowid'
+    task=choose['taskId']
+    first,=rows(old,sql,task)
+    oldTurn,newTurn=rows(current,sql,task)
+    assert oldTurn==first
+    assert oldTurn['client_input_id']==before['turn']['client_input_id']
+    assert all(oldTurn[k] is None for k in ('run_id','native_turn_id','started_at'))
+    assert oldTurn['status']=='failed' and oldTurn['error_code']=='EXITED'
+    assert newTurn['client_input_id']!=oldTurn['client_input_id'] and newTurn['turn_id']!=oldTurn['turn_id']
+    assert all(newTurn[k] for k in ('run_id','native_turn_id','started_at'))
+    events=[{**e,'obj':json.loads(e['payload'])} for e in rows(current,'SELECT seq,event_type,payload FROM agent_events WHERE task_id=? ORDER BY seq',task)]
+    switch,=[e for e in events if e['event_type']=='item.created' and e['obj'].get('type')=='provider_switch']
+    assert switch['obj']['payload']['from']==choose['oldProfile'] and switch['obj']['payload']['to']==choose['newProfile']
+    ready,=[e for e in events if e['event_type']=='run.session_ready']
+    assert ready['obj']['resumed'] is False and ready['obj']['runId']==newTurn['run_id'] and switch['seq']<ready['seq']
+    dispatch,=[e for e in events if e['event_type']=='turn.dispatching']
+    started,=[e for e in events if e['event_type']=='turn.started']
+    assert dispatch['obj']['turnId']==started['obj']['turnId']==newTurn['turn_id']
+    assert ready['seq']<dispatch['seq']<started['seq']
+    assert sum(e['event_type']=='turn.accepted' for e in events)==2
+    runs=rows(current,'''SELECT r.run_id,r.generation,r.pid,r.state,r.process_started_at,r.binding_id,
+        b.profile_id,b.state_root,b.native_id,b.native_confirmed_at FROM capability_runs r
+        JOIN agent_bindings b ON b.binding_id=r.binding_id WHERE r.task_id=? ORDER BY r.rowid''',task)
+    oldRun,run=runs
+    assert oldRun['binding_id']==before['failedRun']['binding_id']
+    assert oldRun['state']=='failed' and oldRun['native_id'] is None and oldRun['native_confirmed_at'] is None
+    assert run['profile_id']==choose['newProfile'] and run['pid']==75692 and run['native_confirmed_at']
+    assert run['generation']==1 and run['binding_id']==ready['obj']['bindingId']!=oldRun['binding_id']
+
+path,=(p for p in Path(run['state_root']).rglob('rollout*.jsonl') if run['native_id'] in p.name)
+assert path.resolve()==path and path.is_relative_to(data)
+native=[json.loads(line) for line in path.read_text().splitlines()]
+meta,=[x for x in native if x.get('type')=='session_meta']
+assert meta['payload']['id']==run['native_id']
+mark_old='WY_A062_OLD_EXACT_INPUT_0612'
+mark_new='WY_A062_NEW_CONTROL_INPUT_0612'
+oldItems=[x for x in native if mark_old in json.dumps(x)]
+oldItem,=oldItems
+history,=[c['text'] for c in oldItem['payload']['content'] if mark_old in c.get('text','')]
+assert oldItem['type']=='response_item' and oldItem['payload']['role']=='user'
+assert history.startswith('[WillYou 历史交接') and history.rstrip().endswith('[/历史交接]')
+records=[json.loads(line) for line in history.splitlines()[1:-1]]
+marker,=[p for p in records if mark_old in json.dumps(p)]
+assert marker['sourceKind']=='history' and marker['type']=='user_message'
+err,=[p for p in records if p['type']=='error']
+assert err['content']['code']=='EXITED' and 'EPIPE' in err['content']['message']
+newItem,=[x for x in native if x.get('type')=='response_item' and mark_new in json.dumps(x)]
+assert newItem['payload']['role']=='user' and mark_old not in json.dumps(newItem)
+nextText,=[c['text'] for c in newItem['payload']['content'] if mark_new in c.get('text','')]
+assert nextText==json.loads(newTurn['input_ref'])['text']
+assert native.index(oldItem)<native.index(newItem)
+proof={
+    'verified':True,'checkedAt':datetime.now(timezone.utc).isoformat(),'latestRawSha256':digest(oldlog),
+    'step':3,'original':{k:oldTurn[k] for k in ('turn_id','client_input_id','status','error_code','native_turn_id','started_at')},
+    'originalNativeBinding':oldRun['binding_id'],'newBinding':run,'explicitSelection':choose,
+    'newInput':{k:newTurn[k] for k in ('turn_id','client_input_id','native_turn_id','started_at','status')},
+    'readyEvent':ready['obj'],'onlyNewNativeDispatch':True,'originalInputUnchanged':True,
+    'oldInputOnlyInClearlyMarkedPortableHistory':True,'historicalFailureRetained':True,'supplementalModelReplyCompleted':False,
+    'nativeTranscriptSha256':digest(path),'synchronousReview':'原 native 回合由新配置真实建立和开始，附加本机回复被夹具拒绝。隔离 App 最终使用精确进程 fallback，保全异常现场。',
+    'quickCheck':'ok','foreignKeys':0,'systemCleanup':cleanup,
+}
+(evidence/'review-binding.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n')
+print('Single original terminal turn, authorized profile selection, one new native dispatch, old text solely fenced history')

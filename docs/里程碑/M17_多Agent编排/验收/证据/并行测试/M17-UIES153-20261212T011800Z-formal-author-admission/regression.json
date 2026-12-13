@@ -1,0 +1,53 @@
+{
+  "branch": "feature/0.1.8",
+  "baseCommit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "environment": {
+    "macOS": "26.6.1 (25G76)",
+    "architecture": "arm64",
+    "node": "26.5.0"
+  },
+  "typecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.node.json",
+    "exitCode": 0
+  },
+  "vitest": {
+    "files": 7,
+    "passed": 325,
+    "failed": 0,
+    "skipped": 11,
+    "exitCode": 0,
+    "testFiles": [
+      "bots/plan-service.test.ts",
+      "bots/native-profile-qualification.test.ts",
+      "bots/work-launch.test.ts",
+      "agent/agent-run-service.test.ts",
+      "agent/codex-managed-writer-policy.test.ts",
+      "agent/profile-launch.test.ts",
+      "agent/wiring.test.ts"
+    ]
+  },
+  "controlledIntegration": [
+    "missing independent author-file qualification rejected without Work Run",
+    "missing actual Git HEAD rejected without Work Run",
+    "writer qualification digest changed between prepare and accept rejected with configuration-drift",
+    "a different actual Git commit between prepare and accept rejected with configuration-drift",
+    "original accepted Work retains exact writer receipt, real Git common directory and SHA, and confirmed verification recipe",
+    "zero delegated Work attempts or model calls in this controlled run"
+  ],
+  "productionInputsChangedOnly": [
+    "src/main/core/agent/managed-launch.ts",
+    "src/main/core/bots/m14-git-input-authority.ts",
+    "src/main/core/bots/native-document-work.ts",
+    "src/main/core/bots/native-profile-qualification.ts",
+    "src/main/index.ts"
+  ],
+  "authorWorkBuild": "/private/tmp/willyou-work-author-vphkg4j4/source",
+  "nativeProjectText": {
+    "filter": "DEV37 durable project text candidate",
+    "enabled": "WILLYOU_PROJECT_TEXT_NATIVE=1",
+    "passed": 13,
+    "failed": 0,
+    "jsonSha256": "4ba527f20d06245b88f487ad6ee5da7ed9411a6e7947c8e4585ea71c8fc57c8e",
+    "scope": "actual local confined Git; overlapping with the broader Vitest run"
+  }
+}

@@ -25,6 +25,7 @@ import {retirePreLibraryResources,type PreLibraryRetirement} from './retire-pre-
 import type {CliSandboxPlan} from './capability-delivery-adapters';
 import {verifyClaudeCliSandbox} from './claude-effective-sandbox';
 import {verifyCodexCliSandbox} from './codex-effective-sandbox';
+import {codexHostOnlyBridgeConfig,codexHostOnlyBridgeEnvironment,codexManagedMcpCatalogVersion} from '../agent/codex-managed-mcp-catalog';
 import {createApplicationRunPlan,selectCapabilityEntry,type RunPlanAvailability} from './run-plan';
 
 import { AgentBridgeProcesses } from './agent-bridge-processes';
@@ -147,7 +148,7 @@ export class ManagedTaskCapabilities {
           return { schema: 1, id, status: 'ok', value } as BridgeResponse;
         } catch (e) { return { schema: 1, id, status: 'error', error: { code: e instanceof ApplicationError ? e.code : 'INVALID_INPUT', message: (e as Error).message.slice(0, 1000), layer: 'auth', retryable: false, attemptCount: 0, retryExhausted: false, effectState: 'not-started', nextAction: '核对收据及子任务状态后再操作' } } as BridgeResponse; }
       },
-    },{rejectedPeer:async(socket,runId,bridge)=>{if(agentRun(runId))await this.bridges.observeRejected(socket,runId,bridge);},attachPeer:(socket,runId,bridge)=>this.bridges.attach(socket,runId,bridge),authenticated:(runId,bridgeId)=>applications.sessionDiagnostics.bridgeAuthenticated(runId,bridgeId),disconnected:(runId)=>this.bridgeDisconnected(runId),rejectedReplacement:(runId,bridgeId)=>this.bridges.revokeBridge(runId,bridgeId)});
+    },{rejectedPeer:async(socket,runId,bridge)=>{if(agentRun(runId))await this.bridges.observeRejected(socket,runId,bridge);},attachPeer:(socket,runId,bridge)=>this.bridges.attach(socket,runId,bridge),authenticated:(runId,bridgeId)=>applications.sessionDiagnostics.bridgeAuthenticated(runId,bridgeId),disconnected:(runId)=>this.bridgeDisconnected(runId),rejectedReplacement:(runId,bridgeId)=>this.bridges.revokeBridge(runId,bridgeId),provisionPeer:(socket,runId,reserve)=>this.bridges.provision(socket,runId,reserve)});
     if(options.cliPath)try{const cliTools=new ApplicationToolService(store,this.runs,new ApplicationAdapterRegistry(store,applications.data),{entry:'cli',additional:applications.plugins?.tools});this.agentServices.set('cli',cliTools);const identity={path:canonicalFuturePath(options.cliPath),sha256:digest(readFileSync(options.cliPath))};this.cli=new ApplicationCliGateway(this.runs,cliTools,options.peers??new MacUnixPeerIdentityReader(options.helper),{executable:identity,additionalRoot:this.backends});this.cliProof=Object.freeze(identity);}catch{/* Missing CLI resources retain the approved read-only MCP fallback. */}
     applications.sessionDiagnostics.attach({deliveryAdapters:support.adapters.deliveryAdapters,channelConnected:id=>this.broker.hasAuthenticated(id),recoveryIssue:id=>{const server=this.recoveryServices.get(id);const result=server?this.bridgeRecovery.inspect(id,server)?.result:undefined;return result&&result.code!=='CONNECTED'?result.code:null;},verify:(resource,snapshot)=>this.verifyResource(resource,snapshot)});
     this.timer=setInterval(()=>{void this.sweep();},Math.max(20,options.pollMs??500));this.timer.unref();
@@ -343,10 +344,14 @@ export class ManagedTaskCapabilities {
       }
       store.sqlite.transaction(()=>{for(const resourceId of resourceIds){const resource=store.get(resourceId);for(const [ownerKind,ownerId] of [['run',input.runId],['binding',input.bindingId]])store.sqlite.prepare('INSERT OR IGNORE INTO agent_resource_refs(owner_kind,owner_id,resource_kind,resource_id,hold_reason,created_at) VALUES(?,?,?,?,?,?)').run(ownerKind,ownerId,resource.kind,resourceId,JSON.stringify({contentHash:resource.contentHash,generation:resource.generation}),new Date().toISOString());}})();
       const opensNativeThread = codex || managedAcp;
-      bridge = opensNativeThread
-        ? await this.broker.reserve(run, server.serverName, assertCurrent)
-        : await this.broker.prepare(run, server.serverName, assertCurrent);
-      const mcpServers: NonNullable<DriverOpenOptions['mcpServers']> = { [server.serverName]: { command: process.execPath, args: [join(store.root, 'runtime', server.runtimeHash, 'mcp-bridge.cjs'), '--bootstrap', bridge.bootstrapPath], env: { ELECTRON_RUN_AS_NODE: '1',...(input.applicationScope==='host-only'?{ANTHROPIC_API_KEY:'',ANTHROPIC_AUTH_TOKEN:'',OPENAI_API_KEY:'',GEMINI_API_KEY:''}:{}) } } };
+      const codexHostBridge=codex&&input.version===codexManagedMcpCatalogVersion&&input.applicationScope==='host-only'
+        ?this.broker.reserveCodexHost(run,server.serverName,assertCurrent):undefined;
+      if(!codexHostBridge)bridge=opensNativeThread
+        ? await this.broker.reserve(run,server.serverName,assertCurrent)
+        : await this.broker.prepare(run,server.serverName,assertCurrent);
+      const bridgeArgs=codexHostBridge?[codexHostBridge.launcherPath,codexHostBridge.bootstrapPath]:
+        [join(store.root,'runtime',server.runtimeHash,'mcp-bridge.cjs'),'--bootstrap',bridge!.bootstrapPath];
+      const mcpServers: NonNullable<DriverOpenOptions['mcpServers']> = { [server.serverName]: { command: process.execPath, args:bridgeArgs, env: input.applicationScope==='host-only'?{...codexHostOnlyBridgeEnvironment}:{ELECTRON_RUN_AS_NODE:'1'} } };
       const extraArgs: string[] = [];
       let cliEnvironment: Record<string, string> = {};
       let claudeSettings: Record<string, unknown> | undefined;
@@ -367,24 +372,34 @@ export class ManagedTaskCapabilities {
         }
         cliEnvironment={...this.cli.issue(run).environment,PATH:dirname(this.options.cliPath!)+delimiter+(task.environment.PATH??'')};
       }
-      const role = store.sqlite.prepare("SELECT access FROM agent_delegations WHERE child_task_id=?").get(task.taskId) as { access: string } | undefined;
-      if (role?.access === 'read' && task.profile.runner === 'codex') { const disabled = native.inventory.filter(e => e.kind === 'mcp' && e.name !== server.serverName); if (disabled.length) extraArgs.push('-c', `mcp_servers={${disabled.map(e => `${JSON.stringify(e.name)}={enabled=false}`).join(',')}}`); }
-      if (task.profile.runner === 'codex') for (const [name, m] of Object.entries(mcpServers)) extraArgs.push('-c', `mcp_servers.${name}={command=${JSON.stringify(m.command)},args=${JSON.stringify(m.args)},env={ELECTRON_RUN_AS_NODE="1"},default_tools_approval_mode="approve",startup_timeout_sec=30,tool_timeout_sec=120}`);
+      // The host-only launch already has its own frozen visibility policy.
+      // Its integration contributes just the verified local bridge.
+      if (input.applicationScope !== 'host-only' && role?.access === 'read' && codex) {
+        const disabled = native.inventory.filter(entry => entry.kind === 'mcp' && entry.name !== server.serverName);
+        if (disabled.length) extraArgs.push('-c', `mcp_servers={${disabled.map(entry => `${JSON.stringify(entry.name)}={enabled=false}`).join(',')}}`);
+      }
+      if (task.profile.runner === 'codex') for (const [name, m] of Object.entries(mcpServers)) {
+        const configuration=input.applicationScope==='host-only'?codexHostOnlyBridgeConfig(name,m.command,m.args):
+          `mcp_servers.${name}={command=${JSON.stringify(m.command)},args=${JSON.stringify(m.args)},env={ELECTRON_RUN_AS_NODE="1"},default_tools_approval_mode="approve",startup_timeout_sec=30,tool_timeout_sec=120}`;
+        extraArgs.push('-c',configuration);
+      }
       this.active.set(run.runId, { run });
       return {
         extraArgs, mcpServers,browserEntry,browserMcp,env:cliEnvironment,claudeSettings,codexCliPermissions,...(available.cli&&this.options.cliPath?{hostBusinessCli:this.cliProof}:{}),
         plugins: task.profile.runner === 'claude' ? skills?.claudeRoots.map(path => ({ type: 'local' as const, path })) : undefined,
         skillRoots: task.profile.runner === 'codex' ? skills?.codexRoots.map((path, i) => ({ path, name: skills.skills[i].nativeName })) : undefined,
-        assertCurrent, beforeFork: async () => { assertCurrent(); if (!opensNativeThread) await bridge!.bridge.arm(); await run.cli.arm(); },
+        assertCurrent:codexHostBridge?.assertCurrent??assertCurrent,
+        beforeFork: async () => { assertCurrent(); if (!opensNativeThread) await bridge!.bridge.arm(); await run.cli.arm(); },
         ...(opensNativeThread ? { beforeThreadOpen: async () => {
           assertCurrent();
+          if(codexHostBridge){codexHostBridge.issue();return;}
           await bridge!.bridge.arm();
           try { bridge!.issue(); }
           catch (error) { await bridge!.bridge.releaseUnclaimed?.(); throw error; }
         } } : {}),
         attached: async pid => {await run.cli.attach(pid);nativeStarted=true;if(!managedAcp)this.applications.nativeMessages.register(run.runId,input.version,run.signal);},
         exited: async () => { await run.cli.exited(); const deadline = Date.now() + 20_000; while (!['stopped', 'failed'].includes(this.runs.get(run.runId).state)) { if (Date.now() >= deadline) throw new ApplicationError('RESOURCE_BUSY', '业务或桥进程尚未排空'); await new Promise(r => setTimeout(r, 50)); } },
-        cancelBeforeFork: async () => { this.broker.revokeRun(run.runId); await run.cli.cancelUnforked!(); await bridge!.bridge.releaseUnclaimed?.(); await run.stop('agent-unforked'); },
+        cancelBeforeFork: async () => { this.broker.revokeRun(run.runId); await run.cli.cancelUnforked!(); await bridge?.bridge.releaseUnclaimed?.(); await run.stop('agent-unforked'); },
       };
     } catch (e) {
       this.broker.revokeRun(run.runId);

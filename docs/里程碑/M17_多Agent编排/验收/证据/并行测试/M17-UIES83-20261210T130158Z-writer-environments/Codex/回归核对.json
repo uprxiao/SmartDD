@@ -1,0 +1,93 @@
+{
+  "originalFailures": [
+    {
+      "title": "rejects an ambient execution environment returned for a new writer thread",
+      "observed": "Error: promise resolved \"{ nativeId: 'author-thread', …(5) }\" instead of rejecting"
+    },
+    {
+      "title": "requires native confirmation that a resumed writer cleared its previous environment",
+      "observed": "Error: promise resolved \"{ nativeId: 'author-thread', …(4) }\" instead of rejecting"
+    },
+    {
+      "title": "rejects an ambient writer environment before acquiring a new executor",
+      "observed": "Error: promise resolved \"{ …(2) }\" instead of rejecting"
+    },
+    {
+      "title": "checks the native environment after clearing it for manual writer compaction",
+      "observed": "Error: expected [Function] to throw error including '执行环境未清空' but got 'thread/compact/start: {\"code\":-32000,…'"
+    }
+  ],
+  "fixed": {
+    "passed": 132,
+    "failed": 0,
+    "files": {
+      "codex-managed-writer-policy.test.ts": 16,
+      "codex-app-server.test.ts": 103,
+      "codex-subscription-binding.test.ts": 13
+    }
+  },
+  "types": {
+    "firstWorkspaceResolutionFailure": {
+      "sha256": "627bd9a87132573fa072990c15053f0b3f4767b67f590b3ab79f663f0915cc48",
+      "unavailableDirectDependencies": [
+        "@anthropic-ai/claude-agent-sdk",
+        "ws",
+        "tldts",
+        "semver"
+      ]
+    },
+    "frozenDependencyTree": {
+      "node": "passed",
+      "web": "passed"
+    }
+  },
+  "firstPackageAttempt": {
+    "logSha256": "5536cf36e965f41450d02524cdd284ee88a39bfd72768d1e211142f5d3798af4",
+    "cause": "spawnSync rustc ENOENT",
+    "recovery": "Frozen off-network Rust 1.92.0 and matching cargo cache in the isolated build"
+  },
+  "officialPackage": {
+    "buildSessionId": 4935,
+    "processExit": 0,
+    "logSha256": "fd1ed9eae66aefc9b4a3adc883a4f0bce5b38caf2cccd5e728022900f905256e",
+    "verifiedPackage": {
+      "before": "cb3e355890d7548677b27d8c940e4cda94391a7ba8293e395f902bc5472c00cf",
+      "after": "a2872eb4b3f8c2560da8939126e365f3f43b83b107111c6d05b812df365c3663",
+      "fileCount": 747,
+      "changes": [
+        "out/main/index.js"
+      ],
+      "sourceMatches": true,
+      "native": {
+        "native/willyou-process-identity": {
+          "before": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5",
+          "after": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5"
+        },
+        "capability-bundles/runtimes/adc15d5422904ec27ee9216e702e8a05139f7a49085aca2774b29d6249ad7625/mcp-bridge.cjs": {
+          "before": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+          "after": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9"
+        }
+      }
+    }
+  },
+  "finalRegressions": {
+    "beforeRetiredEnvironmentFix": {
+      "passed": 15,
+      "failed": 1
+    },
+    "afterFix": {
+      "passed": 132,
+      "failed": 0
+    },
+    "isolatedTypes": {
+      "node": "passed",
+      "web": "passed"
+    }
+  },
+  "earlierWitnesses": {
+    "firstNativeExtension": "Original successful turn, followed by native mcpServerStatus/list timeout when preparing another turn.",
+    "separateNativeRead": "Thread retained exactly the prior writer environment after completed turn and worker drain.",
+    "firstPackagingWrapperExit": "The underlying build output included six passing smoke checks. The initial zsh wrapper tried assigning read-only status. Independent approved smoke passed on the same package.",
+    "additionalRestrictedSmoke": "Default sandbox could not confirm official LibreOffice signature. The same package succeeded in an authorized shell and the final official build exited 0."
+  }
+}

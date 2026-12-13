@@ -1,0 +1,113 @@
+{
+  "caseId": "M17-A076",
+  "steps": [
+    1,
+    2
+  ],
+  "layer": "I",
+  "head": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "scope": "本机生产安装路径、M13 Registry、合成既存用户文件、真实 SQLite 持久化。独立 App 的 UI/E 及第 3–4 步不由本结果判定。",
+  "privateSource": "/private/tmp/willyou-m17-unit-sqbckqok/config-source",
+  "attempts": [
+    {
+      "attempt": 1,
+      "exitCode": 1,
+      "cause": "夹具错误将所有第三方 NOTICE 的 sourcePackageTreeSHA256 当作必填字符串；实际三份旧冻结 NOTICE 是 null。"
+    },
+    {
+      "attempt": 2,
+      "exitCode": 1,
+      "cause": "本地项目自研 NOTICE 无 sourceCommit 字段，原夹具误将缺字段当作与 manifest 的 null 不一致。"
+    },
+    {
+      "attempt": 3,
+      "exitCode": 1,
+      "cause": "使用官方推荐模型新建普通空白模板被生产服务正确拒绝，改走正式的复制现有模板入口，由真实目录 ID 验证选择。"
+    },
+    {
+      "attempt": 4,
+      "exitCode": 0,
+      "assertionsPassed": 1,
+      "observations": "attempt-004/observations.json"
+    }
+  ],
+  "distribution": {
+    "olderEvidencePath": "docs/里程碑/M17_多Agent编排/验收/证据/M17-M18_DEV39_20261208/installed-distribution-audit.json",
+    "olderEvidenceSha256": "3a93c63dc01eb9355c710d977106bfa38f1fcd115e2df93e0458e12943c65756",
+    "olderEvidenceAsarSha256": "4af0094f7a81566ee4a923271dc232999b92ec0a1f93a15965cfaf8bcff896a2",
+    "matchedPackages": 27,
+    "matchedInstalledMethodFiles": 107,
+    "officialRoleSourceCount": 19,
+    "approvedMatrixSha256Current": "dd62eabb75b776651d259d9d9bfa977fe654ec9fa2395ba7aa39c1bb6263dc4a",
+    "approvedMatrixSha256Older": "dd62eabb75b776651d259d9d9bfa977fe654ec9fa2395ba7aa39c1bb6263dc4a",
+    "approvedMatrixByteMatch": true,
+    "earlierUnrecordedUpstreamFullTreeDigests": [
+      "diagnosing-bugs",
+      "principle-encode-lessons-in-structure",
+      "principle-fix-root-causes"
+    ]
+  },
+  "collision": {
+    "name": "grilling",
+    "userBeforeInstall": true,
+    "officialId": "7abbb62f-1e71-57fb-8b76-277e1cf4da02",
+    "userId": "af74b1d7afa7120998408c5b181a674f065863decbf1b7eb3e22e068db16c5eb",
+    "before": [
+      {
+        "file": "SKILL.md",
+        "bytes": 96,
+        "sha256": "20e22cf15e63579d7dc196a523ac268ebd6e548480d3ccca245e9e60e335ab06",
+        "device": 16777234,
+        "inode": 81379768,
+        "mode": 384
+      },
+      {
+        "file": "CHECKS.md",
+        "bytes": 22,
+        "sha256": "821c50860e0234867ba704454d2583036e8455c0fa2707794376c592ac1a6018",
+        "device": 16777234,
+        "inode": 81379769,
+        "mode": 384
+      }
+    ],
+    "after": [
+      {
+        "file": "SKILL.md",
+        "bytes": 96,
+        "sha256": "20e22cf15e63579d7dc196a523ac268ebd6e548480d3ccca245e9e60e335ab06",
+        "device": 16777234,
+        "inode": 81379768,
+        "mode": 384
+      },
+      {
+        "file": "CHECKS.md",
+        "bytes": 22,
+        "sha256": "821c50860e0234867ba704454d2583036e8455c0fa2707794376c592ac1a6018",
+        "device": 16777234,
+        "inode": 81379769,
+        "mode": 384
+      }
+    ],
+    "selectedOrdinary": [
+      "af74b1d7afa7120998408c5b181a674f065863decbf1b7eb3e22e068db16c5eb"
+    ],
+    "selectedProjection": [
+      "af74b1d7afa7120998408c5b181a674f065863decbf1b7eb3e22e068db16c5eb"
+    ],
+    "officialSaved": [
+      {
+        "kind": "catalog",
+        "capabilityId": "7abbb62f-1e71-57fb-8b76-277e1cf4da02"
+      }
+    ],
+    "userSaved": [
+      {
+        "kind": "catalog",
+        "capabilityId": "af74b1d7afa7120998408c5b181a674f065863decbf1b7eb3e22e068db16c5eb"
+      }
+    ],
+    "coldRead": true,
+    "officialTemplateSelectionPreserved": true
+  },
+  "newWholeFormalCasesPassed": 0
+}

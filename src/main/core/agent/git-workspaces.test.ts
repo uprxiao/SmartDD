@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import { afterEach, expect, it } from 'vitest';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { runBundledMigrations } from '../../db/migrations';
@@ -64,6 +64,20 @@ it('A66: maps a subdirectory, keeps dirty files on the original branch, uses low
   expect(existsSync(join(first.cwd,'app.txt'))).toBe(false);
   expect(f.db.prepare("SELECT * FROM agent_intents WHERE action='auto_commit'").all()).toEqual([]);
   const again = await f.create('Add Feature', f.root, f.task('another')); expect(again!.workspace.branch).toBe('main_willyou_add-feature-2');
+});
+it('A027/A103: rejects a same-path replacement of an already prepared native checkout', async () => {
+  const f = await fixture(), created = (await f.create())!, path = created.workspace.path;
+  const original = join(f.base, 'saved-original-checkout');
+  renameSync(path, original);
+  cpSync(original, path, { recursive: true });
+  expect(statSync(path).ino).not.toBe(statSync(original).ino);
+  const head = await runWorkspaceCommand(path, 'git', ['rev-parse', '--verify', 'HEAD']);
+  expect(head.code).toBe(0);
+  expect(head.stdout.trim()).toBe(created.workspace.base_commit);
+  await expect(f.create()).rejects.toThrow('工作副本物理身份');
+  rmSync(path, { recursive: true });
+  renameSync(original, path);
+  await expect(f.create()).resolves.toMatchObject({ workspace: { workspace_id: created.workspace.workspace_id } });
 });
 it('A66: recorded worktree intent is reconciled without recreating it; exact commit recovery requires matching the expected parent', async () => {
   const f = await fixture(); writeFileSync(join(f.root, 'dirty.txt'), 'dirty'); const created = (await f.create())!;

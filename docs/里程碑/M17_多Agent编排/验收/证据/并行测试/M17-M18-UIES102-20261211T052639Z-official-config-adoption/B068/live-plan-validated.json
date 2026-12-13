@@ -1,0 +1,224 @@
+{
+  "case": "M18-B068",
+  "configuration": "actual official v2 registry and team in independent SQLite",
+  "layer": "I plan validation only",
+  "document": {
+    "requirement": {
+      "revisionId": "12f410f0-d7ee-4a71-a358-f62b1b01c0fa",
+      "digest": "d1933059a7662ca5d581d95473174a4abc2d35b95b94944035b7fadceca1da68"
+    },
+    "stages": [
+      {
+        "id": "stage-design",
+        "title": "只读方案及独立复核"
+      }
+    ],
+    "entries": [
+      {
+        "kind": "group",
+        "id": "group-design",
+        "stageId": "stage-design",
+        "goal": "仅基于此确认稿编写 Work 私有设计说明。已确认规则是沿用现有查询接口，输出只读设计说明，不改项目文件、不运行命令或申请集成。",
+        "dependsOn": [],
+        "entryTicketIds": [
+          "ticket-design"
+        ],
+        "exitTicketIds": [
+          "ticket-review"
+        ],
+        "tickets": [
+          {
+            "id": "ticket-design",
+            "ownerInstanceId": "f42c85eb-34f4-455f-b634-2f8e38cbea79",
+            "roleKey": "architect",
+            "goal": "根据当前确认稿，按 design 文档模板提交私有只读方案，方案段说明：沿用现有查询接口，输出只读设计说明，不改项目文件。不写项目，不运行命令。",
+            "selection": {
+              "kind": "explicit",
+              "reason": "本次选择已确认仅升级 Skills 的原架构成员。"
+            },
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "12f410f0-d7ee-4a71-a358-f62b1b01c0fa",
+                "digest": "d1933059a7662ca5d581d95473174a4abc2d35b95b94944035b7fadceca1da68"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "design",
+                "artifactType": "text/markdown",
+                "template": {
+                  "kind": "design",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "willyou-host-private-documents-v1",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [
+              {
+                "capabilityId": "5c5bfe3a-59a4-5a21-892b-6cd0d2f31196",
+                "packageDigest": "c86d4c4d5e5474a4ef75c58ed74da8a2f7647589b35ba2dbc47b53790d1f08ac",
+                "reason": "使用已绑定实际 architect 包规划当前私有只读方案。"
+              }
+            ],
+            "validation": [
+              {
+                "key": "solution-fact",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "方案段含确认稿原规则。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "design",
+                  "section": "solution",
+                  "match": "contains",
+                  "text": "沿用现有查询接口，输出只读设计说明，不改项目文件"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          },
+          {
+            "id": "ticket-review",
+            "ownerInstanceId": "7b6dfbe3-ed59-49ea-92ef-cfd3584fdcb7",
+            "roleKey": "spec",
+            "goal": "独立全文读取确认稿和当前方案，按 review 模板说明范围和结论，范围段复述实际核对规则：沿用现有查询接口，输出只读设计说明，不改项目文件。对方案提交独立原文判决。",
+            "selection": {
+              "kind": "explicit",
+              "reason": "沿用原成员已指定的独立架构师。"
+            },
+            "dependsOn": [
+              {
+                "itemId": "group-design",
+                "ticketId": "ticket-design"
+              }
+            ],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "12f410f0-d7ee-4a71-a358-f62b1b01c0fa",
+                "digest": "d1933059a7662ca5d581d95473174a4abc2d35b95b94944035b7fadceca1da68"
+              },
+              {
+                "kind": "output",
+                "source": {
+                  "node": {
+                    "itemId": "group-design",
+                    "ticketId": "ticket-design"
+                  },
+                  "outputKey": "design"
+                },
+                "artifactType": "text/markdown",
+                "versionPolicy": "current"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "design-review",
+                "artifactType": "text/markdown",
+                "template": {
+                  "kind": "review",
+                  "version": 1
+                },
+                "purpose": "review-evidence"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "willyou-host-private-documents-v1",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "review-scope",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "范围段明确本次独立核对的原规则。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "design-review",
+                  "section": "scope",
+                  "match": "contains",
+                  "text": "沿用现有查询接口，输出只读设计说明，不改项目文件"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "f42c85eb-34f4-455f-b634-2f8e38cbea79"
+        },
+        "target": {
+          "node": {
+            "itemId": "group-design",
+            "ticketId": "ticket-design"
+          },
+          "outputKey": "design"
+        },
+        "reviewer": {
+          "itemId": "group-design",
+          "ticketId": "ticket-review"
+        },
+        "dimensions": [
+          "design-scope"
+        ],
+        "documentChecks": [
+          {
+            "dimension": "design-scope",
+            "check": {
+              "kind": "section-text",
+              "outputKey": "design",
+              "section": "solution",
+              "match": "contains",
+              "text": "沿用现有查询接口，输出只读设计说明，不改项目文件"
+            }
+          }
+        ]
+      }
+    ],
+    "delivery": [
+      {
+        "node": {
+          "itemId": "group-design",
+          "ticketId": "ticket-design"
+        },
+        "outputKey": "design"
+      }
+    ],
+    "purpose": "仅基于此确认稿编写 Work 私有设计说明。已确认规则是沿用现有查询接口，输出只读设计说明，不改项目文件、不运行命令或申请集成。",
+    "revisionReason": null,
+    "baseRevisionId": null
+  },
+  "diagnostics": [],
+  "acceptedAppWorkRun": false,
+  "actualAppStarted": false
+}

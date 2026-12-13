@@ -1,0 +1,170 @@
+{
+  "caseIds": [
+    "M17-A043",
+    "M17-A044"
+  ],
+  "documentedOriginalSteps": {
+    "A043": "4 only; existing control steps 1-3 not rerun",
+    "A044": "Steps 2-3 historical same-source replay witnesses and integrity of both copies; step 1 exact current Work Git and step 4 final authorization not satisfied"
+  },
+  "runs": {
+    "isolatedArchivedD22Oracle": {
+      "session": 89237,
+      "twoFullRuns": [
+        {
+          "passed": 28,
+          "total": 28,
+          "actualPid": 43155,
+          "listenersClosed": 8
+        },
+        {
+          "passed": 28,
+          "total": 28,
+          "actualPid": 43477,
+          "listenersClosed": 8
+        }
+      ],
+      "authors": {
+        "passed": 28,
+        "total": 28,
+        "actualPid": 43768,
+        "listenersClosed": 6
+      },
+      "originalGitCommitAssertionLevel": "historical verified snapshot export and all 14 archived source SHA-256 pins; no original local Git objects or archive tar",
+      "python": "3.14.8 today; archived evidence used 3.12.7 and that interpreter is absent"
+    },
+    "productionApprovalAndRealRunner": {
+      "session": 36997,
+      "exit": 0,
+      "testPassed": 1,
+      "testTotal": 1,
+      "asar": "16e132ce6ba5f521ed7ee88a6a0df06234f1572fa32d529314d771c26520aa03",
+      "pythonProbeCalls": 0,
+      "packagedNode": "v24.24.0",
+      "realLoopbackListenerDenied": "EPERM from listen on 127.0.0.1; case exit 5 and expected-to-listen recipe reports fail"
+    }
+  },
+  "reproducibleCommands": {
+    "oracle": "/opt/homebrew/bin/python3.14 -B -I oracle.py {1,2} oracle (separate existing private snapshots; use new root for new evidence)",
+    "author": "/opt/homebrew/bin/python3.14 -B -I oracle.py 2 author",
+    "package": "/bin/sh run-package.sh"
+  },
+  "packageGuardSource": {
+    "src/main/core/bots/software-test-runner.ts": "2953db45f77c0e40c3927ad6bc492933e91eddfa0ae661e334b323376dd3e786",
+    "src/main/core/bots/software-verification-approvals.ts": "278c6ec2974f0c6c46062844dd56530e89c4d76e78ae2e937d19130216527855",
+    "src/main/core/bots/software-node-runtime.ts": "9a6895d8ab0e2342189ff52a99514be0afcdea864e1c11fd520d840faabb7481",
+    "src/main/core/bots/software-test-git-tree.ts": "b05634d20df48096746be5b9c47a1b8235816611aa38297b62fd871469418ba3"
+  },
+  "formalCasesIncrement": 0,
+  "nonArchiveData": "Candidate replicas, runtime-source, and private database stay in the private root. Frozen archived input copies are reproducible from evidence/source-provenance.json.",
+  "allOwnedProcessIdsReleased": [
+    43155,
+    43477,
+    43768,
+    45038
+  ],
+  "sensitivePatternHits": 0,
+  "scannedFileCount": 25,
+  "archiveWhitelist": {
+    "evidence/author-2.err": {
+      "sha256": "b84c056e7d22538a65347dd35434d60641c8130427b807b735dd5ef1962ff8af",
+      "bytes": 127
+    },
+    "evidence/author-2.out": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "evidence/author-2.process.json": {
+      "sha256": "691890a8e214c2e7644ceaad906b47c320a862c9a1d82c155fdb7ed7ba729f0a",
+      "bytes": 761
+    },
+    "evidence/independent-final-git.txt": {
+      "sha256": "20528c07f135335643747378858bc98c31ea09d778e78be8f31ee1c01a3e529a",
+      "bytes": 140
+    },
+    "evidence/independent-final-oracle.json": {
+      "sha256": "3eece9d313445ccbb6ca530bd208e55dc5dcb96d5284de9c9bf695e68a919dbd",
+      "bytes": 6638
+    },
+    "evidence/integration-lineage.txt": {
+      "sha256": "289fdbd3cea882bca54ac9ac71e753fac7093ff624083079976320339e35a7e7",
+      "bytes": 497
+    },
+    "evidence/oracle-1.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "evidence/oracle-1.out": {
+      "sha256": "2a1a73ce6896f323826ca0bdb8e2b1ed4c5e4af9b2d38d0aed778d1f1b91094e",
+      "bytes": 4300
+    },
+    "evidence/oracle-1.process.json": {
+      "sha256": "135239a9b77d8571f3578426a967fe95c447635e07b5a6f98338c021b6b15575",
+      "bytes": 1615
+    },
+    "evidence/oracle-2.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "evidence/oracle-2.out": {
+      "sha256": "ede7e4685f8a01c773372b602f293d1aef2656876bf93b55febaf13d0f454ab7",
+      "bytes": 4299
+    },
+    "evidence/oracle-2.process.json": {
+      "sha256": "5817d93b1ee77081385e3e584059f38240a5c4c1ccc6e2cc9b0a77b871dc7a73",
+      "bytes": 1615
+    },
+    "evidence/package-cleanup.json": {
+      "sha256": "50b7e5cd5aeb983c93f19930ceb1aeb2c53bfe8f0813ac576dd54350d0adc4bd",
+      "bytes": 461
+    },
+    "evidence/package-loopback.json": {
+      "sha256": "f5fbab0986b1ec24745674b805c7beda24f44706a4b7ec8d2cd63e993342a576",
+      "bytes": 2213
+    },
+    "evidence/package-preflight.json": {
+      "sha256": "485c011bf273dcca2c9758e5c15fa842f9cbb53c2de3ac7b4fb0365449f7f7f2",
+      "bytes": 900
+    },
+    "evidence/package-run.log": {
+      "sha256": "8719da287b23a9962872574e042dfe4e1f12f3507aa56547ea61050a23c220b8",
+      "bytes": 99
+    },
+    "evidence/package.vitest.json": {
+      "sha256": "f75164967c43dd7ad7393557116fabac1b46616844339409b44f4e95553747b2",
+      "bytes": 1131
+    },
+    "evidence/source-provenance.json": {
+      "sha256": "7be00cdcd5378033829cc3cf90afd8037fb209c885001060036351fbda95cbc9",
+      "bytes": 2707
+    },
+    "fixtures/original-oracle-pins.json": {
+      "sha256": "b4a828c9a4c9bbe2ed5c7c9ce5533a647753d50e61b534829daac069fd11d037",
+      "bytes": 367
+    },
+    "oracle.py": {
+      "sha256": "68ede1b8bbcbdae8106c79c066948a2004dca32fcf462ac52bdc6107dd4f7bab",
+      "bytes": 8178
+    },
+    "package-boundary.private.test.ts": {
+      "sha256": "98ddf9b95bbdea8995563808751d3550e750be82efc464a4e924726cb7467f30",
+      "bytes": 8240
+    },
+    "package-verification.json": {
+      "sha256": "aa14a1737196f6ee27206ee781f119e2725701d567fb90d01f9afe274ce1a0a0",
+      "bytes": 1419
+    },
+    "run-1/oracle.sb": {
+      "sha256": "9a7f3e7276110312e8cfda8ba8324e71c3c042256727479fc405cdf2243166a9",
+      "bytes": 404
+    },
+    "run-2/oracle.sb": {
+      "sha256": "53a19e4c710863e26c468f0663b0d0518aaabbe1a61cc4cdd09aec35a5bd7cc9",
+      "bytes": 404
+    },
+    "run-package.sh": {
+      "sha256": "227b7e74d862e315270ffe6da86d1e735bc70f2d7ab956da1b07f7c0919e5f8d",
+      "bytes": 519
+    }
+  }
+}

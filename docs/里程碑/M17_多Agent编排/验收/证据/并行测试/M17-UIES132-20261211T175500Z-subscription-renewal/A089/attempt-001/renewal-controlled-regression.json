@@ -1,0 +1,50 @@
+{
+  "caseId": "M17-A089",
+  "priorPackagedAsar": "47f0338808191226a1539813b8af9de92cc1337560955e84e786572b79e77133",
+  "sourceFiles": {
+    "src/main/core/agent/delegation-service.test.ts": "a3d886a2049a6a381082e28565b479d79af03823c8c94262b873191dacf987bd",
+    "src/main/core/agent/delegation-service.ts": "d9f337581792e90aa4b0c1b74d3d5cd4493eb9934f3f1f6f5d9d18260b97483f",
+    "src/main/core/agent/drivers/codex-app-server.ts": "7942b94b6b78248efb50420293203e1082dd64bedfbc1bed5b8a3fdee1bf0b1f",
+    "src/main/core/agent/managed-work-boundary.ts": "41abf03e9fceb69d5b40898a1f13a9a9a7d99f55c102145ede69959a31bd1743",
+    "src/main/core/bots/context-runtime.ts": "6d840b8b5d39a47f49d2dfb2cdea2b7c907f31e045f427045789cb6f07335502",
+    "src/main/core/bots/host-tools.ts": "fc08c2a6a1a192f06b54436ccca5c57ebde88a7c783965f9a6ebfd8ad6ceb0a1",
+    "src/main/core/bots/missing-output-supplement-regression.test.ts": "525fc6afe34601465ac534868c66992e6a89b5fb5bb9e9aa7cab9d23ad018d8c",
+    "src/main/core/bots/native-profile-probe.ts": "50aa4fe635f34f217c1a2fa62b9f09fd4e965ef1b357f817baa5c606dcac8447",
+    "src/main/core/bots/native-profile-qualification.test.ts": "4c6aacae078c4ea5841865e9a670c794b16f0848813bb9f4e7b383d93d24ea53",
+    "src/main/core/bots/native-profile-qualification.ts": "54009b572bfd7039a059a07181e2065c27fc2249bc98fb91fdb1552f2cf3a603",
+    "src/main/index.ts": "8ef78f2bb869ddaf67c87e0da493077eb25ba44f11fdc47ec3240dd7e7cb063b"
+  },
+  "red": {
+    "scope": "受控驱动已读当前文档后模拟原资格状态观测到期",
+    "outcome": "成果提交被 ManagedContextController 拒绝",
+    "message": "当前真实角色、通道或授权未验证"
+  },
+  "targeted": {
+    "pass": 9,
+    "scenario": [
+      "原任务排队续核",
+      "账号变化保持拒绝",
+      "原回合结束后拒绝继续",
+      "原回合成果唯一提交",
+      "实际手动入口允许旧资格续核",
+      "并发共享同一原资格复核"
+    ]
+  },
+  "regression": {
+    "files": 9,
+    "pass": 606,
+    "skipped": 12,
+    "fail": 0,
+    "reportSha256": "c1ad44b7f0e16581f4da0ef103982634419b39ec00ac22db7768bc0df7462fe8"
+  },
+  "finalDriverAndQualification": {
+    "files": 2,
+    "pass": 117,
+    "skipped": 0,
+    "fail": 0,
+    "reportSha256": "29fad8f51f74a8a6ebda60db9b6a18aa0805a203772e3dd92343212461e63738"
+  },
+  "overlappingRetestIncludedInRegressionScope": true,
+  "typecheck": "passed",
+  "formalCasePassed": false
+}

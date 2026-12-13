@@ -37,6 +37,32 @@ test('observed native compaction marker with output_config is removed only when 
   expect(JSON.parse(result.bytes.toString())).toEqual({...prior,messages:[prior.messages[0],conflict,unknown]});
 });
 
+test('an initial guarded generation preserves the native system note and sends the frozen effort once', () => {
+  const user = fixture.messages[0];
+  const note = {
+    role: 'system',
+    content: [{ type: 'text', text: 'Current native instructions', cache_control: { type: 'ephemeral' } }],
+  };
+  const withEffort = { ...note, output_config: { effort: 'high' } };
+  const initial = { ...fixture, messages: [user, withEffort] };
+  const raw = Buffer.from(JSON.stringify(initial));
+  expect(normalizeManagedClaudeRequest(raw).bytes).toBe(raw);
+  expect(normalizeManagedClaudeRequest(raw, 'low').bytes).toBe(raw);
+  const normalized = normalizeManagedClaudeRequest(raw, 'high');
+  expect(normalized.removed).toBe(0);
+  expect(JSON.parse(normalized.bytes.toString())).toEqual({ ...initial, messages: [user, note] });
+
+  for (const differentRequest of [
+    { ...initial, messages: [user, { ...withEffort, output_config: { effort: 'low' } }] },
+    { ...initial, messages: [user, { ...withEffort, extra: 'unknown metadata' }] },
+    { ...initial, messages: [user, withEffort, fixture.messages[2]] },
+    { ...initial, output_config: { effort: 'high', format: 'unknown setting' } },
+  ]) {
+    const bytes = Buffer.from(JSON.stringify(differentRequest));
+    expect(normalizeManagedClaudeRequest(bytes, 'high').bytes).toBe(bytes);
+  }
+});
+
 const managedGuard={model:'fixture-opus',effort:'high',instructions:'Frozen exact role\nOriginal scope',bridgeNames:['wy_fixture']};
 const guardedRequest={...fixture,system:[{type:'text',text:'Native preset'},{type:'text',text:managedGuard.instructions}],tools:[
   {name:'mcp__wy_fixture__wy_work_context'},{name:'mcp__wy_fixture__wy_work_input'},{name:'mcp__wy_fixture__wy_work_submit_artifact'}]};

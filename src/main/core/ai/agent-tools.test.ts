@@ -1,9 +1,9 @@
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, writeFile, chmod, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile, chmod, readFile, realpath, rename, symlink, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { tmpdir, userInfo } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { planLaunchEnv, shellWrapped } from '../../launch-env';
@@ -12,6 +12,7 @@ import * as schema from '../../db/schema';
 import { SecretsStore } from '../../secrets';
 import { AgentService } from './agent-service';
 import { AgentToolService, claudeAccountSignature, parseCliLogin, probeNativeCli, type CliProbeResult } from './agent-tools';
+import { scopedCodexLogin } from './scoped-codex-login';
 
 describe('CLI login output is parsed without exposing output/credential values', () => {
   const result = (stdout = '', stderr = '', code = 0): CliProbeResult => ({ stdout, stderr, code });
@@ -93,6 +94,43 @@ describe('Tool discovery publishes data but never creates an agent automatically
     ]);
     expect(auth.mock.calls.map(call=>call[1])).toEqual([['--version'],['--version']]);
     expect(agents.configs()).toEqual([]);
+  });
+
+  it.skipIf(typeof process.getuid!=='function')('registers only the isolated file-backed Codex subscription',async()=>{
+    const normalHome=await realpath(userInfo().homedir);
+    expect(scopedCodexLogin(normalHome,{HOME:normalHome,PATH:'/usr/bin:/bin'})).toBeNull();
+    const home=await realpath(await mkdtemp(join(tmpdir(),'willyou-scoped-codex-')));
+    const state=join(home,'codex-state'),auth=join(state,'auth.json'),config=join(state,'config.toml'),marker=join(home,'probe');
+    const binary=join(home,'codex');
+    try{
+      await mkdir(state,{mode:0o700});
+      await writeFile(config,'cli_auth_credentials_store = "file"\n',{mode:0o600});
+      await writeFile(auth,'inert fixture metadata',{mode:0o600});
+      await writeFile(binary,`#!/bin/sh
+if [ "$1" = --version ]; then printf 'codex-cli 0.173.0\\n'; exit; fi
+[ "$#" = 4 ] && [ "$1" = -c ] && [ "$2" = 'cli_auth_credentials_store="file"' ] && [ "$3" = login ] && [ "$4" = status ] || exit 6
+[ "$CODEX_HOME" = "$HOME/codex-state" ] && [ "$PWD" = "$CODEX_HOME" ] && [ -z "$OPENAI_API_KEY" ] || exit 7
+printf 'checked\\n' >> "$HOME/probe"
+printf 'Logged in using ChatGPT\\n' >&2
+`,{mode:0o700});
+      const env={HOME:home,CODEX_HOME:state,PATH:`${home}:/usr/bin:/bin`,OPENAI_API_KEY:'unused-fixture-value'};
+      const tools=new AgentToolService(agents,{env:()=>env,scopedCliHome:home,discover,probe,executable:async()=>true});
+      const detected=await tools.customPath('codex',binary);
+      expect(detected.tool).toMatchObject({installed:true,login:'subscription',version:'0.173.0',executable:binary});
+      const profile=agents.saveConfig({toolId:detected.tool.id,source:'login',name:'Private subscription',models:[],defaultModel:null,homeVisible:true,isDefault:true,nameCustomized:true});
+      expect(profile).toMatchObject({source:'login',available:true,loggedOut:false});
+      expect(probe).not.toHaveBeenCalled();
+
+      await writeFile(config,'cli_auth_credentials_store = "keyring"\n');
+      expect((await tools.customPath('codex',binary)).tool.login).toBe('none');
+      await writeFile(config,'cli_auth_credentials_store = "file"\n');
+      await rename(auth,join(home,'different-auth.json'));
+      await symlink(join(home,'different-auth.json'),auth);
+      expect((await tools.customPath('codex',binary)).tool.login).toBe('none');
+      expect(agents.configs().find(row=>row.id===profile.id)).toMatchObject({available:false,loggedOut:true});
+      expect(await readFile(marker,'utf8')).toBe('checked\n');
+      expect(probe.mock.calls.map(call=>call[1])).toEqual([['--version'],['--version']]);
+    }finally{await rm(home,{recursive:true,force:true});}
   });
 
   it('does not accept discovery output alone as proof that the executable can launch', async () => {

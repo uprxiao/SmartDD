@@ -1,0 +1,370 @@
+{
+  "scope": "M17-IES425 · 同一隔离实际运行的 A048 与 B041 证据复核",
+  "capturedAt": "2026-12-13T04:07:59.912551+00:00",
+  "package": {
+    "asarSha256": "3c8678d7851c5a3eba4e081ef6fb218a61a33d658988a373bbf45dcf4fd608f0",
+    "verificationSha256": "64f5d459508c09ef6497e30b8644fb5e6eabf7993046cf818c189e871971d0c6",
+    "mainSha256": "6f991c055837b9eaa4a00dc8377b5d3d8ff1c7722dd4c5b2784e7a1d6b217275"
+  },
+  "sourceFileSha256": {
+    "owned-app-result.json": "da38a71f66ed1ee3e9a52f34884fb28de3b8ceae29c365e6a7f3390992648d70",
+    "verified-cold-package.json": "f0d3f298a1f7494c2536fff70822b75005f751936cb2e16b9277fde74d5f8dff",
+    "actual-dual-queue-old-and-new-stable-member.json": "e31fce816f19dc8e075735df4f817d874f4f4aa58008daec26a74aecf63ad450",
+    "W1-actual-original-A-holder.json": "05d6d6f98bf0b0016083fce0522634a2b306fcb04189434266421ca1495dfdcf",
+    "W2-real-original-queued-before-template-upgrade.json": "f65ada459e5a955193dbb76d8893a388c4c309ee54948f79baf8448c2efc1a02",
+    "stable-A-real-template-and-instance-revision-after.json": "b0dda7fa36aa72377ff427f4f8166684a7085b0c950689186023258198469b37",
+    "actual-accept-A2.json": "396f79df67aa08264b4aa3f963b24e51d84b61acf3d29be60357caa9f9a59bb5",
+    "fixture-exact-members-and-ordinary-baseline.json": "a38f8dd12c93ee4cca8445a783d0cacd0ee8bfcd2be5bf28beafbd7e924e58fa"
+  },
+  "databaseObservation": {
+    "pidProofMatchedBeforeAndAfter": true,
+    "appState": "running",
+    "physicalIdentity": {
+      "device": 16777234,
+      "inode": 124266872
+    },
+    "sqliteMode": "ro",
+    "queryOnly": true,
+    "readTransaction": true,
+    "resourceCounts": {
+      "openNativeRuns": 5,
+      "openCapabilityProcesses": 10,
+      "activeCapabilityActivities": 0,
+      "pendingAgentTurns": 1,
+      "unknownAgentTurns": 0,
+      "queuedAdmissions": 0,
+      "heldAdmissions": 1,
+      "issuedOrReservedBudgets": 1,
+      "openNativeApplications": 0
+    }
+  },
+  "queries": {
+    "matchedWorkAndMember": "SELECT a.id admission_id,a.attempt_id,a.task_id,a.turn_id,a.member_id,a.state admission,a.reason,a.sequence,\n a.claimed_at,a.released_at,t.status,t.error_code,t.accepted_at,t.started_at,t.ended_at,t.native_turn_id,\n r.run_id,r.driver_id,r.state native_state,r.started_at native_started,r.ended_at native_ended,r.pid,\n b.state budget_state,b.issued_at budget_issued_at,ab.native_id native_session,\n k.state attempt_state,k.member_revision_id,w.state work_state,\n json_extract(a.drain_proof_json,'$.nativeSafe') native_safe,\n json_extract(a.drain_proof_json,'$.descendantsSafe') descendants_safe,\n json_extract(a.drain_proof_json,'$.originalReceiptId') original_drain_receipt,\n json_extract(a.request_json,'$.profileId') profile\n FROM bot_admissions a JOIN agent_turns t ON t.task_id=a.task_id AND t.turn_id=a.turn_id\n JOIN bot_execution_attempts k ON k.id=a.attempt_id AND k.work_run_id=a.work_run_id\n JOIN bot_work_runs w ON w.id=a.work_run_id\n LEFT JOIN capability_runs r ON r.run_id=a.run_id AND r.task_id=a.task_id\n LEFT JOIN agent_bindings ab ON ab.binding_id=r.binding_id AND ab.task_id=r.task_id\n LEFT JOIN bot_budget_operations b ON b.id=a.budget_operation_id\n WHERE a.work_run_id=? AND a.member_id=? ORDER BY a.sequence",
+    "originalLifecycle": "SELECT seq,kind FROM bot_work_events WHERE work_run_id=? AND authority='host'\n AND causation_id IN (?,?) AND kind IN ('member-admission-queued','member-admission-acquired',\n 'member-admission-released','native-turn-issue-authorized','native-terminal-verified') ORDER BY seq",
+    "counts": {
+      "openNativeRuns": "SELECT COUNT(*) FROM capability_runs WHERE ended_at IS NULL",
+      "openCapabilityProcesses": "SELECT COUNT(*) FROM capability_run_processes WHERE ended_at IS NULL",
+      "activeCapabilityActivities": "SELECT COUNT(*) FROM capability_run_activities WHERE state='active'",
+      "pendingAgentTurns": "SELECT COUNT(*) FROM agent_turns WHERE status IN ('accepted','dispatching','started','unknown')",
+      "unknownAgentTurns": "SELECT COUNT(*) FROM agent_turns WHERE status='unknown'",
+      "queuedAdmissions": "SELECT COUNT(*) FROM bot_admissions WHERE state='queued'",
+      "heldAdmissions": "SELECT COUNT(*) FROM bot_admissions WHERE state IN ('claimed','unknown')",
+      "issuedOrReservedBudgets": "SELECT COUNT(*) FROM bot_budget_operations WHERE state IN ('reserved','issued','unknown')",
+      "openNativeApplications": "SELECT COUNT(*) FROM application_invocations WHERE ended_at IS NULL"
+    }
+  },
+  "actualLanes": {
+    "W1": {
+      "label": "W1",
+      "workRun": "db04e2b6-cd48-4cb8-97ef-2dcb4c4d78d2",
+      "events": [
+        {
+          "seq": 84,
+          "kind": "member-admission-queued"
+        },
+        {
+          "seq": 86,
+          "kind": "member-admission-acquired"
+        },
+        {
+          "seq": 92,
+          "kind": "native-turn-issue-authorized"
+        },
+        {
+          "seq": 174,
+          "kind": "member-admission-released"
+        },
+        {
+          "seq": 175,
+          "kind": "native-terminal-verified"
+        }
+      ],
+      "admission_id": "9d30438d-462f-46e3-a799-bb3b90ed6648",
+      "attempt_id": "10f41032-c7b3-4ec1-99bc-7878d845e122",
+      "task_id": "918f3561-6dd6-440f-a380-8f5b7bd74e62",
+      "turn_id": "13ed8b99-6731-4d6f-8f8f-6d80c6f1ce78",
+      "member_id": "92939abe-a59a-4acc-bc4e-9935bf0781e3",
+      "admission": "released",
+      "reason": "actual-drain-verified",
+      "sequence": 7,
+      "claimed_at": 1797134259906,
+      "released_at": 1797134346503,
+      "status": "completed",
+      "error_code": null,
+      "accepted_at": "2026-12-13T03:57:39.877Z",
+      "started_at": "2026-12-13T03:57:45.369Z",
+      "ended_at": "2026-12-13T03:59:05.974Z",
+      "native_turn_id": "01a26d8c-ac17-7130-bf60-69fd5907911a",
+      "run_id": "673fc0f4-31a9-46db-b9b3-b3285a3becf4",
+      "driver_id": "codex-app-server",
+      "native_state": "stopped",
+      "native_started": "2026-12-13T03:57:42.370Z",
+      "native_ended": "2026-12-13T03:59:06.479Z",
+      "pid": 48915,
+      "budget_state": "settled",
+      "budget_issued_at": 1797134265358,
+      "native_session": "01a26d8c-a99d-7533-9873-4f83b16b56a1",
+      "attempt_state": "completed",
+      "member_revision_id": "808ccec0-3d66-43a6-8e3f-267263feaf73",
+      "work_state": "delivered",
+      "native_safe": 1,
+      "descendants_safe": 1,
+      "original_drain_receipt": "m14-turn-terminal:13ed8b99-6731-4d6f-8f8f-6d80c6f1ce78:125",
+      "profile": "028eafa4-bea4-4328-b2f0-7929ef46c17a"
+    },
+    "W2": {
+      "label": "W2",
+      "workRun": "9051d5ab-f25b-4f04-8323-823016c90dac",
+      "events": [
+        {
+          "seq": 108,
+          "kind": "member-admission-queued"
+        },
+        {
+          "seq": 189,
+          "kind": "member-admission-acquired"
+        },
+        {
+          "seq": 196,
+          "kind": "native-turn-issue-authorized"
+        },
+        {
+          "seq": 258,
+          "kind": "member-admission-released"
+        },
+        {
+          "seq": 259,
+          "kind": "native-terminal-verified"
+        }
+      ],
+      "admission_id": "32985f68-64d8-44e4-95aa-85cf75aa09cf",
+      "attempt_id": "de6abbba-dd10-4c7b-acc5-9e06813137ae",
+      "task_id": "990969b3-4f6e-4539-80e5-c0c91af45236",
+      "turn_id": "2304c7f5-bde3-48a0-a5e3-df3dfab4e3fe",
+      "member_id": "92939abe-a59a-4acc-bc4e-9935bf0781e3",
+      "admission": "released",
+      "reason": "actual-drain-verified",
+      "sequence": 9,
+      "claimed_at": 1797134346959,
+      "released_at": 1797134455011,
+      "status": "completed",
+      "error_code": null,
+      "accepted_at": "2026-12-13T03:58:12.735Z",
+      "started_at": "2026-12-13T03:59:13.044Z",
+      "ended_at": "2026-12-13T04:00:54.426Z",
+      "native_turn_id": "01a26d8e-0275-7261-94d1-81b33920ab20",
+      "run_id": "1804a9a9-51bc-46b7-9a22-2389417c0943",
+      "driver_id": "codex-app-server",
+      "native_state": "stopped",
+      "native_started": "2026-12-13T03:59:09.615Z",
+      "native_ended": "2026-12-13T04:00:54.977Z",
+      "pid": 50724,
+      "budget_state": "settled",
+      "budget_issued_at": 1797134353006,
+      "native_session": "01a26d8d-fe18-7f81-a883-6465a814291d",
+      "attempt_state": "completed",
+      "member_revision_id": "808ccec0-3d66-43a6-8e3f-267263feaf73",
+      "work_state": "delivered",
+      "native_safe": 1,
+      "descendants_safe": 1,
+      "original_drain_receipt": "m14-turn-terminal:2304c7f5-bde3-48a0-a5e3-df3dfab4e3fe:134",
+      "profile": "028eafa4-bea4-4328-b2f0-7929ef46c17a"
+    },
+    "A3": {
+      "label": "A3",
+      "workRun": "2773eb89-75e7-49da-86bf-7055b39c1c69",
+      "events": [
+        {
+          "seq": 144,
+          "kind": "member-admission-queued"
+        },
+        {
+          "seq": 146,
+          "kind": "member-admission-acquired"
+        },
+        {
+          "seq": 150,
+          "kind": "native-turn-issue-authorized"
+        },
+        {
+          "seq": 233,
+          "kind": "member-admission-released"
+        },
+        {
+          "seq": 234,
+          "kind": "native-terminal-verified"
+        }
+      ],
+      "admission_id": "17553313-504b-472d-88c9-35ab9fc65406",
+      "attempt_id": "d1353ed7-7b9c-4235-a556-0f6f2ff894ab",
+      "task_id": "4650871a-fadd-494c-9406-99b13d5c333e",
+      "turn_id": "0b333167-68d9-4134-b4fa-156b175cfe46",
+      "member_id": "4b76f835-42a0-4c97-9297-b2a2a15bdd6a",
+      "admission": "released",
+      "reason": "actual-drain-verified",
+      "sequence": 12,
+      "claimed_at": 1797134328444,
+      "released_at": 1797134418730,
+      "status": "completed",
+      "error_code": null,
+      "accepted_at": "2026-12-13T03:58:48.421Z",
+      "started_at": "2026-12-13T03:58:54.119Z",
+      "ended_at": "2026-12-13T04:00:18.405Z",
+      "native_turn_id": "01a26d8d-b8a6-77f0-87eb-c836dd927aa8",
+      "run_id": "39ff50f4-6891-4a82-96c4-5ec060805c17",
+      "driver_id": "codex-app-server",
+      "native_state": "stopped",
+      "native_started": "2026-12-13T03:58:50.904Z",
+      "native_ended": "2026-12-13T04:00:18.678Z",
+      "pid": 50275,
+      "budget_state": "settled",
+      "budget_issued_at": 1797134334109,
+      "native_session": "01a26d8d-b4d6-7322-8bfb-211d75a89835",
+      "attempt_state": "completed",
+      "member_revision_id": "67af718d-4834-4c1a-919c-b5065242ab48",
+      "work_state": "running",
+      "native_safe": 1,
+      "descendants_safe": 1,
+      "original_drain_receipt": "m14-turn-terminal:0b333167-68d9-4134-b4fa-156b175cfe46:123",
+      "profile": "028eafa4-bea4-4328-b2f0-7929ef46c17a"
+    },
+    "W3": {
+      "label": "W3",
+      "workRun": "4535b5d0-4bea-44f7-9a59-e00008a43f0d",
+      "events": [
+        {
+          "seq": 157,
+          "kind": "member-admission-queued"
+        },
+        {
+          "seq": 272,
+          "kind": "member-admission-acquired"
+        },
+        {
+          "seq": 277,
+          "kind": "native-turn-issue-authorized"
+        },
+        {
+          "seq": 317,
+          "kind": "member-admission-released"
+        },
+        {
+          "seq": 318,
+          "kind": "native-terminal-verified"
+        }
+      ],
+      "admission_id": "8f5dd41f-5632-43c2-8b65-b6ca4d94cab9",
+      "attempt_id": "8c684b98-a557-49b1-946b-0b7788adff66",
+      "task_id": "586f47a3-6b73-4fa9-9b9f-8b0f15122b70",
+      "turn_id": "7994d235-f43c-4135-892d-40bc41a508d9",
+      "member_id": "92939abe-a59a-4acc-bc4e-9935bf0781e3",
+      "admission": "released",
+      "reason": "actual-drain-verified",
+      "sequence": 13,
+      "claimed_at": 1797134455438,
+      "released_at": 1797134531298,
+      "status": "completed",
+      "error_code": null,
+      "accepted_at": "2026-12-13T03:58:56.295Z",
+      "started_at": "2026-12-13T04:01:01.268Z",
+      "ended_at": "2026-12-13T04:02:10.761Z",
+      "native_turn_id": "01a26d8f-a953-72a3-9bbc-7d7397142ab6",
+      "run_id": "be73dcd1-b836-4925-9178-bbefbd48b4d3",
+      "driver_id": "codex-app-server",
+      "native_state": "stopped",
+      "native_started": "2026-12-13T04:00:58.023Z",
+      "native_ended": "2026-12-13T04:02:11.272Z",
+      "pid": 51483,
+      "budget_state": "settled",
+      "budget_issued_at": 1797134461260,
+      "native_session": "01a26d8f-a59f-7f50-bbcf-dcb377db89e4",
+      "attempt_state": "completed",
+      "member_revision_id": "fda96359-4847-4d86-bc07-50d2b511ddd6",
+      "work_state": "running",
+      "native_safe": 1,
+      "descendants_safe": 1,
+      "original_drain_receipt": "m14-turn-terminal:7994d235-f43c-4135-892d-40bc41a508d9:122",
+      "profile": "028eafa4-bea4-4328-b2f0-7929ef46c17a"
+    },
+    "A2": {
+      "label": "A2",
+      "workRun": "979fbaa1-5f24-4fac-a438-b539f9bd3c5f",
+      "events": [
+        {
+          "seq": 205,
+          "kind": "member-admission-queued"
+        },
+        {
+          "seq": 207,
+          "kind": "member-admission-acquired"
+        },
+        {
+          "seq": 214,
+          "kind": "member-admission-released"
+        }
+      ],
+      "admission_id": "eb1a47af-40bc-40b1-8555-08c2bdd168d3",
+      "attempt_id": "5cb71630-194f-422a-863f-4199002128ac",
+      "task_id": "36a01351-22f1-4ecd-9712-0e519e85d32b",
+      "turn_id": "e4414691-aaee-4e24-952e-b581ef175486",
+      "member_id": "c9e9a83a-d08b-43c3-937e-b58933f401bc",
+      "admission": "released",
+      "reason": "actual-drain-verified",
+      "sequence": 17,
+      "claimed_at": 1797134377491,
+      "released_at": 1797134383361,
+      "status": "failed",
+      "error_code": "REJECTED",
+      "accepted_at": "2026-12-13T03:59:37.463Z",
+      "started_at": null,
+      "ended_at": "2026-12-13T03:59:42.887Z",
+      "native_turn_id": null,
+      "run_id": null,
+      "driver_id": null,
+      "native_state": null,
+      "native_started": null,
+      "native_ended": null,
+      "pid": null,
+      "budget_state": "cancelled",
+      "budget_issued_at": null,
+      "native_session": null,
+      "attempt_state": "failed",
+      "member_revision_id": "af3680d4-54e7-4596-940b-cc1c4beb4357",
+      "work_state": "running",
+      "native_safe": 1,
+      "descendants_safe": 1,
+      "original_drain_receipt": "m14-turn-terminal:e4414691-aaee-4e24-952e-b581ef175486:17",
+      "profile": "028eafa4-bea4-4328-b2f0-7929ef46c17a"
+    }
+  },
+  "timing": {
+    "firstReleaseToSecondClaimMs": 456,
+    "secondReleaseToThirdClaimMs": 427,
+    "sameWindowWithA3AndBothQueuedMs": 9679,
+    "A2AcceptedAfterW1ReleaseMs": 30960
+  },
+  "sameAStableMemberRetainedAcrossRevision": true,
+  "bothQueuedWithoutWorkerInOriginalW1Window": true,
+  "independentSameProjectA2": {
+    "issued": false,
+    "terminalErrorCode": "REJECTED",
+    "workState": "running"
+  },
+  "independentCrossProjectA3": {
+    "issued": true,
+    "terminal": "completed",
+    "sameOriginalWindow": true
+  },
+  "cases": {
+    "M17-A048": {
+      "formalComplete": false,
+      "proved": "同一个稳定成员跨实际修订和三 Work 原序排空、同场两个已受理等待不可发行、独立 P2 并行",
+      "remaining": "同场 F1 第二实际执行器；A2 本轮未发行。归档 424 可支持独立不同实例推进，不替代 425 同窗。App 最终正常退出证据由本轮操作者另取。"
+    },
+    "M18-B041": {
+      "formalComplete": false,
+      "proved": "W1 占槽时 W2/W3 同时原排队且 A3 真正推进，W1 及同 A 后续实核排空",
+      "remaining": "同一 W1 活动和两队列场景中的同项目 A2 实际执行，以及本场成员/需要你/配置投影能核回真实队列。旧 424 的 A2 和另包页面回归可独立归档。"
+    }
+  }
+}

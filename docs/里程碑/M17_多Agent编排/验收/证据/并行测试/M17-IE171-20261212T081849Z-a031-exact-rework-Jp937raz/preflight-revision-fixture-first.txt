@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 /Users/hx/hx/hxWork/SmartDD
+
+Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+Preparing worktree (new branch 'branch-local.txt')
+Preparing worktree (new branch 'branch-service.txt')
+Preparing worktree (new branch 'branch-integration.txt')
+ ❯ src/main/core/bots/plan-service.test.ts (158 tests | 1 failed | 145 skipped) 26856ms
+     × A031 preflight locates a read-only software review validation that has no executable check 463ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV-03 dynamic plan and actual M14 actor association > A031 preflight locates a read-only software review validation that has no executable check
+AssertionError: expected 'rejected' to be 'validated' // Object.is equality
+
+Expected: "validated"
+Received: "rejected"
+
+ ❯ src/main/core/bots/plan-service.test.ts:345:27
+    343|     const revised=f.submit(f.doc([implementation,{...review,validation…
+    344|       {checks,baseRevisionId:unsafe.id,revisionReason:'将零值判据保留在同版独立技术与…
+    345|     expect(revised.state).toBe('validated');
+       |                           ^
+    346|     expect(revised.document?.checks).toEqual(unsafe.document?.checks);
+    347|     expect(prepare(revised).approvals).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed | 145 skipped (158)
+   Start at  16:48:36
+   Duration  28.28s (transform 999ms, setup 0ms, import 1.36s, tests 26.86s, environment 0ms)

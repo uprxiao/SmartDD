@@ -53,6 +53,10 @@ export class BotEvidenceService {
     if(!this.authority?.verifyRetained?.(row.source,attempt,row.proof))throw new Error('原实际证据或完整原件目前不可核');
     return row;
   }
+  registeredOperation(runId:string,attemptId:string,operationRef:string){
+    const row=this.db.prepare('SELECT * FROM bot_operation_evidence WHERE work_run_id=? AND attempt_id=? AND operation_ref=?').get(runId,attemptId,operationRef);
+    return row?this.view(rowSchema.parse(row)):null;
+  }
   forAttempt(runId:string,attemptId:string){return this.list(runId).filter(row=>row.attemptId===attemptId);}
   originalOperations(actor:ActualBotActor,before=Number.MAX_SAFE_INTEGER){
     const attempt=this.attempts.hostCurrentAttempt(actor);

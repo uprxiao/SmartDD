@@ -333,6 +333,49 @@ describe('Codex app-server 驱动', () => {
     expect(f.server.calls('turn/start')[0].params).not.toHaveProperty('sandboxPolicy');
   });
 
+  it.each(['thread/start', 'thread/resume'] as const)('keeps the confirmed 0.173.0 named permissions on turn start after %s', async method => {
+    const permissions = 'wy_cli_abcdef012345';
+    const f = setup((m,s) => {
+      if (m.method !== method) return false;
+      s.reply(m.id, { thread: { id: 'thr-1' }, activePermissionProfile: { id: permissions, extends: ':read-only' } });
+      return true;
+    });
+    try {
+      await f.inst.open({ executable: { ...exe, version: '0.173.0' }, cwd: '/w', env: {}, tier: 'ask', codexCliPermissions: permissions,
+        ...(method === 'thread/resume' ? { resumeNativeId: 'thr-1' } : {}) });
+      await f.inst.startTurn({ clientInputId: 'scoped', text: 'inspect', tier: 'ask' });
+      expect(f.server.calls('turn/start')[0].params).toMatchObject({ permissions });
+      expect(f.server.calls('turn/start')[0].params).not.toHaveProperty('sandboxPolicy');
+    } finally { await f.inst.close(); }
+  });
+
+  it.each([null,'another_fixture_profile'])('rejects an unconfirmed 0.173.0 named profile (%s)', async returned => {
+    const f = setup((m,s) => {
+      if (m.method !== 'thread/resume') return false;
+      s.reply(m.id, { thread: { id: 'thr-1' }, activePermissionProfile: returned ? { id: returned } : null });
+      return true;
+    });
+    try {
+      await expect(f.inst.open({ executable: { ...exe, version: '0.173.0' }, cwd: '/w', env: {}, tier: 'ask',
+        codexCliPermissions: 'wy_cli_abcdef012345', resumeNativeId: 'thr-1' })).rejects.toThrow('未确认原具名权限配置');
+      expect(f.server.calls('turn/start')).toHaveLength(0);
+    } finally { await f.inst.close(); }
+  });
+
+  it('rejects a different resumed thread even if it reports the same 0.173.0 named permissions', async () => {
+    const permissions = 'wy_cli_abcdef012345';
+    const f = setup((m,s) => {
+      if (m.method !== 'thread/resume') return false;
+      s.reply(m.id, { thread: { id: 'different-thread' }, activePermissionProfile: { id: permissions } });
+      return true;
+    });
+    try {
+      await expect(f.inst.open({executable:{...exe,version:'0.173.0'},cwd:'/w',env:{},tier:'ask',
+        codexCliPermissions:permissions,resumeNativeId:'original-thread'})).rejects.toThrow('恢复返回其他原生会话');
+      expect(f.server.calls('turn/start')).toHaveLength(0);
+    } finally { await f.inst.close(); }
+  });
+
   it('sends an explicit legacy turn sandbox on earlier versions', async () => {
     const f = setup();
     const permissions = 'wy_cli_abcdef012345';
@@ -792,6 +835,67 @@ describe('DEV-04B managed static transport (fake protocol only)',()=>{
   });
 });
 
+describe('M17 A062 managed Codex resume history', () => {
+  it.each(['original', 'empty', 'other-turn', 'metadata-only', 'cursor-loop', 'unavailable'] as const)(
+    'requires a readable original native input after the thread acknowledgement (%s)', async scenario => {
+      const { compileManagedContext } = await import('../managed-context');
+      const spec = compileManagedContext({ soul: 'fixture role', scope: 'scope', sop: 'sop', common: 'rules' });
+      const input = { type: 'userMessage', content: [{ type: 'text', text: 'Original private input' }] };
+      const f = setup((m, s) => {
+        if (m.method === 'config/read') {
+          s.reply(m.id, { config: { developer_instructions: 'native base' } });
+          return true;
+        }
+        if (m.method !== 'thread/turns/list') return false;
+        if (scenario === 'unavailable') {
+          f.child.stdout.write(JSON.stringify({ id: m.id, error: { code: -32601 } }) + '\n');
+          return true;
+        }
+        if (scenario === 'empty') s.reply(m.id, { data: [], nextCursor: null });
+        else if (scenario === 'other-turn') s.reply(m.id, { data: [{ id: 'different', items: [input] }], nextCursor: null });
+        else if (scenario === 'metadata-only') s.reply(m.id, { data: [{ id: 'original-turn', items: [] }], nextCursor: null });
+        else if (!m.params.cursor || scenario === 'cursor-loop')
+          s.reply(m.id, { data: [{ id: 'later-compaction', items: [] }], nextCursor: 'older' });
+        else s.reply(m.id, { data: [{ id: 'original-turn', items: [input] }], nextCursor: null });
+        return true;
+      });
+      try {
+        const opening = f.inst.open({ executable: { ...exe, version: '0.173.0' }, cwd: '/w', env: {}, tier: 'ask',
+          managedContext: spec, resumeNativeId: 'original-thread', managedResumeTurnId: 'original-turn' });
+        if (scenario === 'original') await expect(opening).resolves.toMatchObject({ nativeId: 'original-thread', confirmed: true });
+        else await expect(opening).rejects.toMatchObject({ code: 'REJECTED', message: expect.stringContaining('原生历史') });
+        const history = f.server.calls('thread/turns/list');
+        expect(history[0]?.params).toMatchObject({ threadId: 'original-thread', itemsView: 'summary', sortDirection: 'desc' });
+        expect(history).toHaveLength(scenario === 'original' || scenario === 'cursor-loop' ? 2 : 1);
+        expect(f.server.calls('turn/start')).toHaveLength(0);
+        expect(f.server.calls('thread/start')).toHaveLength(0);
+      } finally {
+        await f.inst.close();
+      }
+    }
+  );
+
+  it('preserves the result as unknown if a managed Codex process exits before its native terminal reply', async () => {
+    const { compileManagedContext } = await import('../managed-context');
+    const spec = compileManagedContext({ soul: 'fixture role', scope: 'scope', sop: 'sop', common: 'rules' });
+    const f = setup((m, s) => {
+      if (m.method !== 'config/read') return false;
+      s.reply(m.id, { config: { developer_instructions: 'native base' } });
+      return true;
+    });
+    try {
+      await f.inst.open({ executable: { ...exe, version: '0.173.0' }, cwd: '/w', env: {}, tier: 'ask', managedContext: spec });
+      const { nativeTurnId } = await f.inst.startTurn({ clientInputId: 'original-key', text: 'Original private input', tier: 'ask' });
+      f.child.exit(null, 'SIGKILL');
+      expect(f.events.filter(e => e.type === 'turn.completed')).toEqual([
+        { type: 'turn.completed', nativeTurnId, status: 'unknown', error: 'app-server 退出' },
+      ]);
+    } finally {
+      await f.inst.close();
+    }
+  });
+});
+
 describe('A089 managed exact thread setting transport (scripted protocol)',()=>{
   it.each([undefined,'fixture-original'])('requests and verifies the explicit model/effort for managed start/resume (%s)',async resumeNativeId=>{
     const {compileManagedContext}=await import('../managed-context');
@@ -832,11 +936,152 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
   async function options(){const {compileManagedContext}=await import('../managed-context');return {executable:{...exe,version:'0.173.0'},cwd:'/w',env:{},tier:'ask' as const,readOnly:true,
     model:'fixture-exact',managedEffort:'high',managedContext:compileManagedContext({soul:'fixture role',scope:'only synthetic host scope',sop:'read fixture',common:'no effects'}),
     requiredMcpServers:[bridge],managedMcpTools:toolNames,mcpServers:{[bridge]:{command:'/fixture/fixed-bridge',args:[]}}};}
+  const protectedThread={cwd:'/w',approvalPolicy:'never',sandbox:{type:'readOnly',networkAccess:false}};
+  function setupHostOnly(script?:(message:any,peer:FakeAppServer)=>boolean){
+    return setup((message,peer)=>{
+      if(script?.(message,peer))return true;
+      if(message.method==='thread/settings/update'){peer.reply(message.id,{});return true;}
+      if(message.method==='thread/read'){peer.reply(message.id,{thread:{id:'thr-1',environments:[]}});return true;}
+      return false;
+    });
+  }
+  it.each(['new','resume','native-retained'] as const)('keeps host-only Codex out of native execution environments (%s)',async variant=>{
+    const f=setupHostOnly((m,s)=>{
+      if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
+      if(m.method==='thread/start'||m.method==='thread/resume'){
+        s.reply(m.id,{thread:{id:'thr-1',environments:variant==='new'?[]:[{id:'local'}]},
+          model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;
+      }
+      if(m.method==='thread/settings/update'){s.reply(m.id,{});return true;}
+      if(m.method==='thread/read'){
+        s.reply(m.id,{thread:{id:'thr-1',environments:variant==='native-retained'?[{id:'local'}]:[]}});return true;
+      }
+      if(m.method==='mcpServerStatus/list'){s.reply(m.id,{data:[row()],nextCursor:null});return true;}
+      return false;
+    });
+    try{
+      const opening=f.inst.open({...await options(),...(variant==='new'?{}:{resumeNativeId:'thr-1'})});
+      if(variant==='native-retained'){
+        await expect(opening).rejects.toThrow('执行环境未清空');
+        expect(f.events.some(e=>e.type==='session')).toBe(false);
+        expect(f.server.calls('turn/start')).toHaveLength(0);
+        return;
+      }
+      await opening;
+      if(variant==='new')expect(f.server.calls('thread/start')[0].params).toMatchObject({environments:[]});
+      else expect(f.server.calls('thread/settings/update')[0].params).toEqual({threadId:'thr-1',environments:[]});
+      expect(f.spawned().args).toContain('web_search="disabled"');
+      await expect(f.inst.startTurn({clientInputId:'next',text:'Synthetic input',tier:'ask',
+        images:[{path:'/fixture/outside.png',mime:'image/png'}],model:'fixture-exact',effort:'high'})).rejects.toThrow('宿主资料入口');
+      expect(f.server.calls('turn/start')).toHaveLength(0);
+      await f.inst.startTurn({clientInputId:'next',text:'Synthetic input',tier:'ask',model:'fixture-exact',effort:'high'});
+      expect(f.server.calls('turn/start')[0].params).toMatchObject({environments:[],approvalPolicy:'never'});
+    }finally{await f.inst.close();}
+  });
+  it.each(['complete','missing-item','interrupted','late-terminal','no-terminal'] as const)('holds the next managed input until the original manual compaction finishes (%s)',async outcome=>{
+    let acknowledged=false;
+    const waitForEvent=async(predicate:()=>boolean)=>{
+      if(!vi.isFakeTimers())return until(predicate);
+      for(let i=0;i<30&&!predicate();i++)await vi.advanceTimersByTimeAsync(5);
+      expect(predicate()).toBe(true);
+    };
+    const f=setupHostOnly((m,s)=>{
+      if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
+      if(m.method==='mcpServerStatus/list'){s.reply(m.id,{data:[row()],nextCursor:null});return true;}
+      if(m.method==='thread/compact/start'){
+        s.reply(m.id,{});
+        s.notify('fixture/compaction-acknowledged',{threadId:'thr-1'});
+        return true;
+      }
+      if(m.method==='turn/interrupt'){s.reply(m.id,{});return true;}
+      return false;
+    });
+    const itemEvent=(method:string,threadId:string,turnId:string,id:string)=>
+      f.server.notify(method,{threadId,turnId,item:{type:'contextCompaction',id}});
+    const input={clientInputId:'next-input',text:'Only after the native terminal',tier:'ask' as const,model:'fixture-exact',effort:'high'};
+    try{
+      await f.inst.open(await options());
+      await expect(f.inst.compactManagedContext(()=>{throw Error('original host authorization was withdrawn');}))
+        .rejects.toThrow('original host authorization was withdrawn');
+      expect(f.server.calls('thread/compact/start')).toHaveLength(0);
+      if(outcome==='late-terminal'||outcome==='no-terminal')vi.useFakeTimers({toFake:['setTimeout','clearTimeout']});
+      const operation=f.inst.command('compact').then(()=>{acknowledged=true;return null;},(error:Error)=>error);
+      await waitForEvent(()=>f.events.some(e=>e.type==='native'&&e.name==='fixture/compaction-acknowledged'));
+      expect(acknowledged).toBe(false);
+      await expect(f.inst.startTurn(input)).rejects.toThrow('手动压缩');
+      expect(f.server.calls('turn/start')).toHaveLength(0);
+      f.server.notify('turn/started',{threadId:'thr-1',turn:{id:'manual-turn'}});
+      await waitForEvent(()=>f.events.some(e=>e.type==='native'&&e.name==='turn/started'));
+      if(outcome==='interrupted'){
+        await f.inst.interrupt();
+        expect(f.server.calls('turn/interrupt')).toMatchObject([{params:{threadId:'thr-1',turnId:'manual-turn'}}]);
+      }
+      itemEvent('item/started','thr-1','manual-turn','original-item');
+      itemEvent('item/completed','another-thread','manual-turn','original-item');
+      itemEvent('item/completed','thr-1','other-turn','other-item');
+      if(outcome==='late-terminal')await vi.advanceTimersByTimeAsync(90_010);
+      if(outcome==='no-terminal'){
+        await vi.advanceTimersByTimeAsync(100_000);
+        expect((await operation)?.message).toMatch(/手动压缩.*不可核/);
+        await expect(f.inst.startTurn(input)).rejects.toThrow('手动压缩');
+        expect(f.server.calls('thread/compact/start')).toHaveLength(1);
+        expect(f.server.calls('turn/start')).toHaveLength(0);
+        return;
+      }
+      if(outcome==='complete'||outcome==='late-terminal')itemEvent('item/completed','thr-1','manual-turn','original-item');
+      if(outcome==='missing-item')itemEvent('item/completed','thr-1','manual-turn','wrong-item');
+      f.server.notify('turn/completed',{threadId:'thr-1',turn:{id:'other-turn',status:'completed'}});
+      await waitForEvent(()=>f.events.some(e=>e.type==='turn.completed'&&e.nativeTurnId==='other-turn'));
+      expect(acknowledged).toBe(false);
+      f.server.notify('turn/completed',{threadId:'thr-1',turn:{id:'manual-turn',status:outcome==='interrupted'?'interrupted':'completed'}});
+      const error=await operation;
+      itemEvent('item/completed','thr-1','manual-turn','original-item');
+      f.server.notify('turn/completed',{threadId:'thr-1',turn:{id:'manual-turn',status:'completed'}});
+      f.server.notify('fixture/late-duplicate-processed',{threadId:'thr-1'});
+      await waitForEvent(()=>f.events.some(e=>e.type==='native'&&e.name==='fixture/late-duplicate-processed'));
+      expect(f.events.some(e=>(e.type==='turn.started'||e.type==='turn.completed')&&e.nativeTurnId==='manual-turn')).toBe(false);
+      expect(f.events.some(e=>e.type==='item.completed'&&e.nativeItemId==='original-item')).toBe(false);
+      if(outcome==='complete'||outcome==='late-terminal'){
+        expect(error).toBeNull();
+        expect(f.events).toContainEqual({type:'native',name:'host/codex-managed-manual-compaction',payload:{
+          schema:1,nativeThreadId:'thr-1',nativeTurnId:'manual-turn',nativeCompactionId:'original-item',
+        }});
+      }else if(outcome==='missing-item'){
+        expect(error?.message).toMatch(/手动压缩.*不可核/);
+        await expect(f.inst.startTurn(input)).rejects.toThrow('手动压缩');
+        expect(f.server.calls('turn/start')).toHaveLength(0);
+        return;
+      }else expect(error?.message).toMatch(/手动压缩.*结束/);
+      await expect(f.inst.startTurn(input)).resolves.toMatchObject({nativeTurnId:'turn-1'});
+      expect(f.server.calls('turn/start')).toHaveLength(1);
+    }finally{if(vi.isFakeTimers())vi.useRealTimers();await f.inst.close();}
+  });
+  it.each([
+    ['thread/start',{}],
+    ['thread/start',{...protectedThread,cwd:'/another-scope'}],
+    ['thread/resume',{...protectedThread,approvalPolicy:'on-request'}],
+    ['thread/resume',{...protectedThread,sandbox:{type:'readOnly',networkAccess:true}}],
+    ['thread/resume',{...protectedThread,sandbox:{type:'workspaceWrite',networkAccess:false}}],
+  ] as const)('rejects unconfirmed host-only native protection before loading tools on %s (%o)',async(method,observed)=>{
+    const f=setupHostOnly((m,s)=>{
+      if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
+      if(m.method===method){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...observed});return true;}
+      if(m.method==='mcpServerStatus/list'){s.reply(m.id,{data:[row()],nextCursor:null});return true;}
+      return false;
+    });
+    try{
+      await expect(f.inst.open({...await options(),...(method==='thread/resume'?{resumeNativeId:'thr-1'}:{})})).rejects.toThrow('未确认原受管只读权限');
+      expect(f.server.calls(method)).toHaveLength(1);
+      expect(f.server.calls('mcpServerStatus/list')).toHaveLength(0);
+      expect(f.server.calls('turn/start')).toHaveLength(0);
+    }finally{await f.inst.close();}
+  });
   it('closes automatic account app/connector discovery at managed process launch without changing ordinary read-only startup',async()=>{
     const exact=await options();
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){s.reply(m.id,{data:[row()],nextCursor:null});return true;}
       return false;
     });
@@ -847,7 +1092,7 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
       expect(args.indexOf('features.apps=false')).toBeGreaterThan(args.indexOf('features.apps=true'));
       expect(f.server.calls('turn/start')).toHaveLength(0);
     }finally{await f.inst.close();}
-    const ordinary=setup();
+    const ordinary=setupHostOnly();
     try{
       await ordinary.inst.open({executable:exact.executable,cwd:'/w',env:{},tier:'ask',readOnly:true,extraArgs:['-c','features.apps=true']});
       expect(ordinary.spawned().args).toContain('features.apps=true');
@@ -856,9 +1101,9 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
   });
   it('requires a fresh complete initial catalogue after an expected local startup transition, not the stale connected page',async()=>{
     let pending:(()=>void)|undefined,reads=0;
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){
         const reply=()=>s.reply(m.id,{data:[row()],nextCursor:null});
         if(++reads===1)pending=reply;else reply();return true;
@@ -884,9 +1129,9 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
     {status:'ready',name:'another-fixture-server'},
   ])('does not treat a hard initial MCP state or registration conflict as normal startup (%o)',async fault=>{
     let pending:(()=>void)|undefined;
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){pending=()=>s.reply(m.id,{data:[row()],nextCursor:null});return true;}
       return false;
     });
@@ -903,9 +1148,9 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
   });
   it('invalidates the original in-flight pre-issue observation on a later native restart, rather than using the stale connected page',async()=>{
     let hold=false,pending:(()=>void)|undefined;
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){
         const reply=()=>s.reply(m.id,{data:[row()],nextCursor:null});
         if(hold)pending=reply;else reply();return true;
@@ -925,9 +1170,9 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
   });
   it('verifies full catalogue before ready, rechecks before a native turn and rejects a changed schema without issuing a new turn',async()=>{
     let changed=false;
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){s.reply(m.id,m.params.cursor?{data:[],nextCursor:null}:{data:[row(changed)],nextCursor:'next'});return true;}
       return false;
     });
@@ -946,9 +1191,9 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
     }finally{await f.inst.close();}
   });
   it('rejects extra later-page server before a ready session or turn, leaving ordinary optional MCP path separate',async()=>{
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/resume'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/resume'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){s.reply(m.id,m.params.cursor?{data:[{...row(),name:'other'}],nextCursor:null}:{data:[row()],nextCursor:'next'});return true;}
       return false;
     });
@@ -959,13 +1204,13 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
     }finally{await f.inst.close();}
   });
   it('cannot send a turn during the pending catalogue check and rejects an unverified version before initialization',async()=>{
-    const old=setup();try{
+    const old=setupHostOnly();try{
       const opts=await options();await expect(old.inst.open({...opts,executable:{...opts.executable,version:'0.174.0'}})).rejects.toThrow('目录合同未核');expect(old.server.calls('initialize')).toHaveLength(0);
     }finally{await old.inst.close();}
     let pending:()=>void=()=>{};
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){pending=()=>s.reply(m.id,{data:[row()],nextCursor:null});return true;}
       return false;
     });
@@ -977,9 +1222,9 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
   });
   it('a stop during the pending pre-issue catalogue read cancels only that explicitly unsent turn',async()=>{
     let hold=false,pending:()=>void=()=>{};
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){const send=()=>s.reply(m.id,{data:[row()],nextCursor:null});if(hold)pending=send;else send();return true;}
       return false;
     });
@@ -994,9 +1239,9 @@ describe('managed Codex native MCP catalogue observation (no real native or prof
   });
   it('does not use an older connected page after the exact thread reports connection failure during pagination',async()=>{
     let hold=false,pending:()=>void=()=>{};
-    const f=setup((m,s)=>{
+    const f=setupHostOnly((m,s)=>{
       if(m.method==='config/read'){s.reply(m.id,{config:{developer_instructions:'native base'}});return true;}
-      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1'},model:'fixture-exact',reasoningEffort:'high'});return true;}
+      if(m.method==='thread/start'){s.reply(m.id,{thread:{id:'thr-1',environments:[]},model:'fixture-exact',reasoningEffort:'high',...protectedThread});return true;}
       if(m.method==='mcpServerStatus/list'){
         if(hold&&m.params.cursor)pending=()=>s.reply(m.id,{data:[],nextCursor:null});
         else s.reply(m.id,{data:[row()],nextCursor:hold?'next':null});return true;

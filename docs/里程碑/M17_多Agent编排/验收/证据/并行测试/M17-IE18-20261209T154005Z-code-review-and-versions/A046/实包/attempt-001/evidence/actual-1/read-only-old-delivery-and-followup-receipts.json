@@ -1,0 +1,1021 @@
+{
+  "old": {
+    "work": {
+      "id": "05923c5c-f920-472b-bb16-face532f267e",
+      "projectId": "19edffb1-c275-4539-aa4e-205d6bb7fb94",
+      "teamId": "13911b80-1c8d-4849-be10-bb403e10de02",
+      "origin": {
+        "kind": "group",
+        "groupId": "1ab72285-138d-44bd-985e-a4c7c37fc7f8"
+      },
+      "directoryId": "843708c0-6622-4278-9785-eeed9e2f9630",
+      "state": "accepted",
+      "createdAt": 1796828392376,
+      "requirement": {
+        "id": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+        "number": 1,
+        "savedAt": 1796828392376,
+        "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+        "title": "DEV115 A005 自造桌牌文字小修订",
+        "markdown": "【原文字】合成桌牌：青色；摆放在中央。\n【修改范围】仅把“青色”改为“米色”，其余保持不变。\n【准确目标】合成桌牌：米色；摆放在中央。\n仅处理本次自造文字，不读取或写入项目文件，不执行代码、命令、通用原生工具、应用、外部业务操作、官方方法/Skill或私有记忆；无额外强制复核规则，仍需真实封存成果及当前确定性文档核对。遇原失败、未知或权限不合即停止，不换键、补发或扩大范围。",
+        "workTypeId": null,
+        "acceptanceCriteria": [
+          {
+            "id": "AC1",
+            "description": "最终封存的普通修订文稿之成果段实际正文须精确等于“合成桌牌：米色；摆放在中央。”；宿主当前确定性文档核对实际 PASS 方可交付。"
+          }
+        ],
+        "content": {
+          "id": "ba93e4b8-2909-4c91-b4ef-d221460bbfef",
+          "digest": "d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a",
+          "bytes": 546
+        },
+        "attachments": []
+      },
+      "confirmation": {
+        "id": "e9285caa-00a0-4f77-9be4-a5c4cc2c79fe",
+        "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+        "requirementDigest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+        "actorRef": "local-user",
+        "confirmedAt": 1796828392378
+      },
+      "run": {
+        "id": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9",
+        "state": "delivered",
+        "version": 3
+      }
+    },
+    "plan": {
+      "candidate": {
+        "id": "62a02e92-8fe3-4714-876a-ff01d2193d7e",
+        "workId": "05923c5c-f920-472b-bb16-face532f267e",
+        "ordinal": 3,
+        "state": "sealed",
+        "document": {
+          "requirement": {
+            "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+            "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55"
+          },
+          "stages": [
+            {
+              "id": "revision",
+              "title": "普通修订：桌牌颜色由青色改为米色"
+            }
+          ],
+          "entries": [
+            {
+              "kind": "task",
+              "stageId": "revision",
+              "id": "revise-label-color",
+              "ownerInstanceId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+              "roleKey": "synthetic-desk-label-lead",
+              "goal": "依据已确认需求，仅将本次自造文字“合成桌牌：青色；摆放在中央。”中的“青色”改为“米色”，其余内容保持不变，产出普通修订文稿；成果段实际正文须精确等于“合成桌牌：米色；摆放在中央。”。范围仅限宿主私有文档，不读取或写入项目文件，不执行代码、命令、通用原生工具、应用或外部业务操作，不使用官方方法/Skill 或私有记忆。",
+              "dependsOn": [],
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "inputs": [
+                {
+                  "kind": "requirement",
+                  "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+                  "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "revision-doc",
+                  "artifactType": "text/markdown",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  },
+                  "purpose": "deliverable"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [],
+              "validation": [
+                {
+                  "key": "ac1-result-exact",
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "expected": "合成桌牌：米色；摆放在中央。",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "revision-doc",
+                    "section": "result",
+                    "match": "equals",
+                    "text": "合成桌牌：米色；摆放在中央。"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "rework"
+              }
+            }
+          ],
+          "checks": [],
+          "delivery": [
+            {
+              "node": {
+                "itemId": "revise-label-color"
+              },
+              "outputKey": "revision-doc"
+            }
+          ],
+          "purpose": "单行自造文字的颜色替换：把“青色”改为“米色”，其余文字与排版不变，交付一份封存的普通修订文稿，由作者按 AC1 做确定性段文本核对，宿主核对 PASS 后才申请交付。因范围排除代码、命令、项目文件与外部操作，未选择原型、研发实现、测试执行等研发阶段；团队当前仅一名成员且 review 为 none，故不设独立复核条目，仅保留宿主的确定性文档核对门。",
+          "revisionReason": "缘由：上一版候选 b4396eb2 被宿主以 plan-base（未引用准确原修订）与 plan-reason（未记录缘由及范围）驳回，本版仅修正这两个计划字段。范围：仅限 baseRevisionId 改为直接上级候选 b4396eb2 并在本字段记录缘由；阶段、任务条目 revise-label-color、AC1 验收绑定的段文本核对、私有文档访问策略与交付路径均未改变，未新增任何权限或产出。",
+          "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62"
+        },
+        "original": {
+          "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62",
+          "checks": [],
+          "delivery": [
+            {
+              "node": {
+                "itemId": "revise-label-color"
+              },
+              "outputKey": "revision-doc"
+            }
+          ],
+          "entries": [
+            {
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "access": {
+                "mode": "write",
+                "paths": [],
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents"
+              },
+              "dependsOn": [],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "rework"
+              },
+              "goal": "依据已确认需求，仅将本次自造文字“合成桌牌：青色；摆放在中央。”中的“青色”改为“米色”，其余内容保持不变，产出普通修订文稿；成果段实际正文须精确等于“合成桌牌：米色；摆放在中央。”。范围仅限宿主私有文档，不读取或写入项目文件，不执行代码、命令、通用原生工具、应用或外部业务操作，不使用官方方法/Skill 或私有记忆。",
+              "id": "revise-label-color",
+              "inputs": [
+                {
+                  "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+                  "kind": "requirement",
+                  "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41"
+                }
+              ],
+              "kind": "task",
+              "methods": [],
+              "outputs": [
+                {
+                  "artifactType": "text/markdown",
+                  "key": "revision-doc",
+                  "purpose": "deliverable",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  }
+                }
+              ],
+              "ownerInstanceId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+              "roleKey": "synthetic-desk-label-lead",
+              "stageId": "revision",
+              "validation": [
+                {
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "match": "equals",
+                    "outputKey": "revision-doc",
+                    "section": "result",
+                    "text": "合成桌牌：米色；摆放在中央。"
+                  },
+                  "expected": "合成桌牌：米色；摆放在中央。",
+                  "key": "ac1-result-exact"
+                }
+              ]
+            }
+          ],
+          "purpose": "单行自造文字的颜色替换：把“青色”改为“米色”，其余文字与排版不变，交付一份封存的普通修订文稿，由作者按 AC1 做确定性段文本核对，宿主核对 PASS 后才申请交付。因范围排除代码、命令、项目文件与外部操作，未选择原型、研发实现、测试执行等研发阶段；团队当前仅一名成员且 review 为 none，故不设独立复核条目，仅保留宿主的确定性文档核对门。",
+          "requirement": {
+            "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+            "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41"
+          },
+          "revisionReason": "缘由：上一版候选 b4396eb2 被宿主以 plan-base（未引用准确原修订）与 plan-reason（未记录缘由及范围）驳回，本版仅修正这两个计划字段。范围：仅限 baseRevisionId 改为直接上级候选 b4396eb2 并在本字段记录缘由；阶段、任务条目 revise-label-color、AC1 验收绑定的段文本核对、私有文档访问策略与交付路径均未改变，未新增任何权限或产出。",
+          "stages": [
+            {
+              "id": "revision",
+              "title": "普通修订：桌牌颜色由青色改为米色"
+            }
+          ]
+        },
+        "diagnostics": [],
+        "digest": "77f3217faf8ba7ef4231b97a9539a864a9fbdb6d4f86a393af44a9ebec58b237",
+        "requirementRevisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+        "requirementDigest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+        "configDigest": "dff05abc1952fb3f94709be1e46c2cda1363db65ad7a4a8e045f27cd90bbbc6c",
+        "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62",
+        "source": {
+          "actorBindingId": "9d194fbe-686b-4f12-8f42-911614de4dcc",
+          "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+          "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+          "turnId": "3159005e-c45a-4ff3-8f50-4de076331da4",
+          "clientRequestId": "plan-05923c5c-d3fc8a5f-v3"
+        },
+        "createdAt": 1796828604973,
+        "sealedAt": 1796828619757,
+        "workRunId": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9"
+      },
+      "sealed": {
+        "id": "62a02e92-8fe3-4714-876a-ff01d2193d7e",
+        "workId": "05923c5c-f920-472b-bb16-face532f267e",
+        "ordinal": 3,
+        "state": "sealed",
+        "document": {
+          "requirement": {
+            "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+            "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55"
+          },
+          "stages": [
+            {
+              "id": "revision",
+              "title": "普通修订：桌牌颜色由青色改为米色"
+            }
+          ],
+          "entries": [
+            {
+              "kind": "task",
+              "stageId": "revision",
+              "id": "revise-label-color",
+              "ownerInstanceId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+              "roleKey": "synthetic-desk-label-lead",
+              "goal": "依据已确认需求，仅将本次自造文字“合成桌牌：青色；摆放在中央。”中的“青色”改为“米色”，其余内容保持不变，产出普通修订文稿；成果段实际正文须精确等于“合成桌牌：米色；摆放在中央。”。范围仅限宿主私有文档，不读取或写入项目文件，不执行代码、命令、通用原生工具、应用或外部业务操作，不使用官方方法/Skill 或私有记忆。",
+              "dependsOn": [],
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "inputs": [
+                {
+                  "kind": "requirement",
+                  "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+                  "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "revision-doc",
+                  "artifactType": "text/markdown",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  },
+                  "purpose": "deliverable"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [],
+              "validation": [
+                {
+                  "key": "ac1-result-exact",
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "expected": "合成桌牌：米色；摆放在中央。",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "revision-doc",
+                    "section": "result",
+                    "match": "equals",
+                    "text": "合成桌牌：米色；摆放在中央。"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "rework"
+              }
+            }
+          ],
+          "checks": [],
+          "delivery": [
+            {
+              "node": {
+                "itemId": "revise-label-color"
+              },
+              "outputKey": "revision-doc"
+            }
+          ],
+          "purpose": "单行自造文字的颜色替换：把“青色”改为“米色”，其余文字与排版不变，交付一份封存的普通修订文稿，由作者按 AC1 做确定性段文本核对，宿主核对 PASS 后才申请交付。因范围排除代码、命令、项目文件与外部操作，未选择原型、研发实现、测试执行等研发阶段；团队当前仅一名成员且 review 为 none，故不设独立复核条目，仅保留宿主的确定性文档核对门。",
+          "revisionReason": "缘由：上一版候选 b4396eb2 被宿主以 plan-base（未引用准确原修订）与 plan-reason（未记录缘由及范围）驳回，本版仅修正这两个计划字段。范围：仅限 baseRevisionId 改为直接上级候选 b4396eb2 并在本字段记录缘由；阶段、任务条目 revise-label-color、AC1 验收绑定的段文本核对、私有文档访问策略与交付路径均未改变，未新增任何权限或产出。",
+          "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62"
+        },
+        "original": {
+          "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62",
+          "checks": [],
+          "delivery": [
+            {
+              "node": {
+                "itemId": "revise-label-color"
+              },
+              "outputKey": "revision-doc"
+            }
+          ],
+          "entries": [
+            {
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "access": {
+                "mode": "write",
+                "paths": [],
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents"
+              },
+              "dependsOn": [],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "rework"
+              },
+              "goal": "依据已确认需求，仅将本次自造文字“合成桌牌：青色；摆放在中央。”中的“青色”改为“米色”，其余内容保持不变，产出普通修订文稿；成果段实际正文须精确等于“合成桌牌：米色；摆放在中央。”。范围仅限宿主私有文档，不读取或写入项目文件，不执行代码、命令、通用原生工具、应用或外部业务操作，不使用官方方法/Skill 或私有记忆。",
+              "id": "revise-label-color",
+              "inputs": [
+                {
+                  "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+                  "kind": "requirement",
+                  "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41"
+                }
+              ],
+              "kind": "task",
+              "methods": [],
+              "outputs": [
+                {
+                  "artifactType": "text/markdown",
+                  "key": "revision-doc",
+                  "purpose": "deliverable",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  }
+                }
+              ],
+              "ownerInstanceId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+              "roleKey": "synthetic-desk-label-lead",
+              "stageId": "revision",
+              "validation": [
+                {
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "match": "equals",
+                    "outputKey": "revision-doc",
+                    "section": "result",
+                    "text": "合成桌牌：米色；摆放在中央。"
+                  },
+                  "expected": "合成桌牌：米色；摆放在中央。",
+                  "key": "ac1-result-exact"
+                }
+              ]
+            }
+          ],
+          "purpose": "单行自造文字的颜色替换：把“青色”改为“米色”，其余文字与排版不变，交付一份封存的普通修订文稿，由作者按 AC1 做确定性段文本核对，宿主核对 PASS 后才申请交付。因范围排除代码、命令、项目文件与外部操作，未选择原型、研发实现、测试执行等研发阶段；团队当前仅一名成员且 review 为 none，故不设独立复核条目，仅保留宿主的确定性文档核对门。",
+          "requirement": {
+            "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+            "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41"
+          },
+          "revisionReason": "缘由：上一版候选 b4396eb2 被宿主以 plan-base（未引用准确原修订）与 plan-reason（未记录缘由及范围）驳回，本版仅修正这两个计划字段。范围：仅限 baseRevisionId 改为直接上级候选 b4396eb2 并在本字段记录缘由；阶段、任务条目 revise-label-color、AC1 验收绑定的段文本核对、私有文档访问策略与交付路径均未改变，未新增任何权限或产出。",
+          "stages": [
+            {
+              "id": "revision",
+              "title": "普通修订：桌牌颜色由青色改为米色"
+            }
+          ]
+        },
+        "diagnostics": [],
+        "digest": "77f3217faf8ba7ef4231b97a9539a864a9fbdb6d4f86a393af44a9ebec58b237",
+        "requirementRevisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+        "requirementDigest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+        "configDigest": "dff05abc1952fb3f94709be1e46c2cda1363db65ad7a4a8e045f27cd90bbbc6c",
+        "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62",
+        "source": {
+          "actorBindingId": "9d194fbe-686b-4f12-8f42-911614de4dcc",
+          "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+          "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+          "turnId": "3159005e-c45a-4ff3-8f50-4de076331da4",
+          "clientRequestId": "plan-05923c5c-d3fc8a5f-v3"
+        },
+        "createdAt": 1796828604973,
+        "sealedAt": 1796828619757,
+        "workRunId": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9"
+      },
+      "latest": {
+        "id": "62a02e92-8fe3-4714-876a-ff01d2193d7e",
+        "workId": "05923c5c-f920-472b-bb16-face532f267e",
+        "ordinal": 3,
+        "state": "sealed",
+        "document": {
+          "requirement": {
+            "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+            "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55"
+          },
+          "stages": [
+            {
+              "id": "revision",
+              "title": "普通修订：桌牌颜色由青色改为米色"
+            }
+          ],
+          "entries": [
+            {
+              "kind": "task",
+              "stageId": "revision",
+              "id": "revise-label-color",
+              "ownerInstanceId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+              "roleKey": "synthetic-desk-label-lead",
+              "goal": "依据已确认需求，仅将本次自造文字“合成桌牌：青色；摆放在中央。”中的“青色”改为“米色”，其余内容保持不变，产出普通修订文稿；成果段实际正文须精确等于“合成桌牌：米色；摆放在中央。”。范围仅限宿主私有文档，不读取或写入项目文件，不执行代码、命令、通用原生工具、应用或外部业务操作，不使用官方方法/Skill 或私有记忆。",
+              "dependsOn": [],
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "inputs": [
+                {
+                  "kind": "requirement",
+                  "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+                  "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55"
+                }
+              ],
+              "outputs": [
+                {
+                  "key": "revision-doc",
+                  "artifactType": "text/markdown",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  },
+                  "purpose": "deliverable"
+                }
+              ],
+              "access": {
+                "mode": "write",
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents",
+                "paths": []
+              },
+              "methods": [],
+              "validation": [
+                {
+                  "key": "ac1-result-exact",
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "expected": "合成桌牌：米色；摆放在中央。",
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "outputKey": "revision-doc",
+                    "section": "result",
+                    "match": "equals",
+                    "text": "合成桌牌：米色；摆放在中央。"
+                  }
+                }
+              ],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "rework"
+              }
+            }
+          ],
+          "checks": [],
+          "delivery": [
+            {
+              "node": {
+                "itemId": "revise-label-color"
+              },
+              "outputKey": "revision-doc"
+            }
+          ],
+          "purpose": "单行自造文字的颜色替换：把“青色”改为“米色”，其余文字与排版不变，交付一份封存的普通修订文稿，由作者按 AC1 做确定性段文本核对，宿主核对 PASS 后才申请交付。因范围排除代码、命令、项目文件与外部操作，未选择原型、研发实现、测试执行等研发阶段；团队当前仅一名成员且 review 为 none，故不设独立复核条目，仅保留宿主的确定性文档核对门。",
+          "revisionReason": "缘由：上一版候选 b4396eb2 被宿主以 plan-base（未引用准确原修订）与 plan-reason（未记录缘由及范围）驳回，本版仅修正这两个计划字段。范围：仅限 baseRevisionId 改为直接上级候选 b4396eb2 并在本字段记录缘由；阶段、任务条目 revise-label-color、AC1 验收绑定的段文本核对、私有文档访问策略与交付路径均未改变，未新增任何权限或产出。",
+          "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62"
+        },
+        "original": {
+          "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62",
+          "checks": [],
+          "delivery": [
+            {
+              "node": {
+                "itemId": "revise-label-color"
+              },
+              "outputKey": "revision-doc"
+            }
+          ],
+          "entries": [
+            {
+              "acceptanceCriteriaIds": [
+                "AC1"
+              ],
+              "access": {
+                "mode": "write",
+                "paths": [],
+                "policyRef": "willyou-host-private-documents-v1",
+                "workspace": "private-work-documents"
+              },
+              "dependsOn": [],
+              "failurePolicy": {
+                "automaticTransientRetry": 0,
+                "onBusinessFailure": "rework"
+              },
+              "goal": "依据已确认需求，仅将本次自造文字“合成桌牌：青色；摆放在中央。”中的“青色”改为“米色”，其余内容保持不变，产出普通修订文稿；成果段实际正文须精确等于“合成桌牌：米色；摆放在中央。”。范围仅限宿主私有文档，不读取或写入项目文件，不执行代码、命令、通用原生工具、应用或外部业务操作，不使用官方方法/Skill 或私有记忆。",
+              "id": "revise-label-color",
+              "inputs": [
+                {
+                  "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+                  "kind": "requirement",
+                  "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41"
+                }
+              ],
+              "kind": "task",
+              "methods": [],
+              "outputs": [
+                {
+                  "artifactType": "text/markdown",
+                  "key": "revision-doc",
+                  "purpose": "deliverable",
+                  "template": {
+                    "kind": "generic",
+                    "version": 1
+                  }
+                }
+              ],
+              "ownerInstanceId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+              "roleKey": "synthetic-desk-label-lead",
+              "stageId": "revision",
+              "validation": [
+                {
+                  "criterionIds": [
+                    "AC1"
+                  ],
+                  "documentCheck": {
+                    "kind": "section-text",
+                    "match": "equals",
+                    "outputKey": "revision-doc",
+                    "section": "result",
+                    "text": "合成桌牌：米色；摆放在中央。"
+                  },
+                  "expected": "合成桌牌：米色；摆放在中央。",
+                  "key": "ac1-result-exact"
+                }
+              ]
+            }
+          ],
+          "purpose": "单行自造文字的颜色替换：把“青色”改为“米色”，其余文字与排版不变，交付一份封存的普通修订文稿，由作者按 AC1 做确定性段文本核对，宿主核对 PASS 后才申请交付。因范围排除代码、命令、项目文件与外部操作，未选择原型、研发实现、测试执行等研发阶段；团队当前仅一名成员且 review 为 none，故不设独立复核条目，仅保留宿主的确定性文档核对门。",
+          "requirement": {
+            "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+            "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41"
+          },
+          "revisionReason": "缘由：上一版候选 b4396eb2 被宿主以 plan-base（未引用准确原修订）与 plan-reason（未记录缘由及范围）驳回，本版仅修正这两个计划字段。范围：仅限 baseRevisionId 改为直接上级候选 b4396eb2 并在本字段记录缘由；阶段、任务条目 revise-label-color、AC1 验收绑定的段文本核对、私有文档访问策略与交付路径均未改变，未新增任何权限或产出。",
+          "stages": [
+            {
+              "id": "revision",
+              "title": "普通修订：桌牌颜色由青色改为米色"
+            }
+          ]
+        },
+        "diagnostics": [],
+        "digest": "77f3217faf8ba7ef4231b97a9539a864a9fbdb6d4f86a393af44a9ebec58b237",
+        "requirementRevisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+        "requirementDigest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+        "configDigest": "dff05abc1952fb3f94709be1e46c2cda1363db65ad7a4a8e045f27cd90bbbc6c",
+        "baseRevisionId": "b4396eb2-7ca0-40a7-8232-1f8b2d697b62",
+        "source": {
+          "actorBindingId": "9d194fbe-686b-4f12-8f42-911614de4dcc",
+          "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+          "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+          "turnId": "3159005e-c45a-4ff3-8f50-4de076331da4",
+          "clientRequestId": "plan-05923c5c-d3fc8a5f-v3"
+        },
+        "createdAt": 1796828604973,
+        "sealedAt": 1796828619757,
+        "workRunId": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9"
+      }
+    },
+    "frozen": {
+      "workRunId": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9",
+      "snapshotDigest": "36be587c32db643dadd987c4d0dedc54c4b3d95add49290fb6f8f0760519654a",
+      "configRevision": 1,
+      "executionDigest": "dff05abc1952fb3f94709be1e46c2cda1363db65ad7a4a8e045f27cd90bbbc6c",
+      "ruleRevision": {
+        "id": "9092b79e-0ece-4176-bd11-e158f73412a8",
+        "number": 1,
+        "savedAt": 1796828392357,
+        "rules": {
+          "ordinaryBugReview": {
+            "kind": "default-skip"
+          },
+          "rules": []
+        },
+        "digest": "bd7a9f2ecd9f8366c0dfa09886e7c86c8a65349f9290dfcaa79e271ad6475096"
+      },
+      "members": [
+        {
+          "id": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+          "state": "active",
+          "name": "合成桌牌负责人",
+          "model": {
+            "kind": "profile",
+            "profileId": "d5ff9893-ff90-4cae-967f-12a81f2d7445",
+            "model": "claude-opus-5-5",
+            "effort": "high"
+          },
+          "revisionId": "449e1b38-1259-429c-b2ad-4a11927517be",
+          "revisionNumber": 1,
+          "templateVersion": 1,
+          "roleKeys": [
+            "synthetic-desk-label-lead"
+          ],
+          "review": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    "attempt": {
+      "id": "2aec6e15-c2fc-44dd-9532-3c65b83b3ef7",
+      "workId": "05923c5c-f920-472b-bb16-face532f267e",
+      "workRunId": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9",
+      "planRevisionId": "62a02e92-8fe3-4714-876a-ff01d2193d7e",
+      "nodeKey": "revise-label-color",
+      "ordinal": 1,
+      "reason": "initial",
+      "previousAttemptId": null,
+      "memberId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+      "memberRevisionId": "449e1b38-1259-429c-b2ad-4a11927517be",
+      "contractDigest": "ac558af513692518ab9fcdff60bdfa0c35d3dcbf3b5a833ef36b3c75af649d3d",
+      "inputDigest": "ff67c92655365983911f8bfc737e60c293c89a04d514ec2753bd961fc140f6f6",
+      "inputs": [
+        {
+          "kind": "requirement",
+          "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+          "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+          "content": {
+            "id": "ba93e4b8-2909-4c91-b4ef-d221460bbfef",
+            "digest": "d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a",
+            "bytes": 546
+          }
+        }
+      ],
+      "requestKey": "bot-ccfb3299918f469ab4598b03bf73c2a051c6a9a26a5832181580a466179cfb7c",
+      "intentDigest": "d1e9f75caceaa95363b03d94d301c198e8a586134709f6a67535b1ec9cfe33a4",
+      "state": "completed",
+      "source": {
+        "actorBindingId": "9d194fbe-686b-4f12-8f42-911614de4dcc",
+        "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+        "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+        "turnId": "157962a2-b5f8-4bca-bd69-c4c0f188fc27"
+      },
+      "actual": {
+        "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+        "delegationId": null,
+        "attemptId": null,
+        "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+        "turnId": "157962a2-b5f8-4bca-bd69-c4c0f188fc27"
+      },
+      "handoff": {
+        "id": "66c2577a-a5e0-41fa-b6c8-3befdd34db7d",
+        "content": {
+          "id": "a1e85233-a2f1-450d-b476-e902c6aa233a",
+          "digest": "0d2905fa9a20cdc73d4ca61feb41a556a3d2ec2dc0e311489c2ff303e3313925",
+          "bytes": 4410
+        },
+        "relativePath": "handoffs/66c2577a-a5e0-41fa-b6c8-3befdd34db7d/v0001.md",
+        "createdAt": 1796828645067
+      },
+      "createdAt": 1796828645067,
+      "settledAt": 1796828905673
+    },
+    "picked": {
+      "artifactId": "2a917c35-5076-440b-97cb-0d744769abf8",
+      "workId": "05923c5c-f920-472b-bb16-face532f267e",
+      "workRunId": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9",
+      "nodeKey": "revise-label-color",
+      "outputKey": "revision-doc",
+      "ref": {
+        "artifactId": "2a917c35-5076-440b-97cb-0d744769abf8",
+        "versionId": "116ca960-6eb6-4f9b-879b-2be675dd70ae",
+        "ordinal": 1,
+        "digest": "62f8cbe395f3027cb06a2a4185dd05df757280f9d344d0970699cdc22f86fb03"
+      },
+      "template": {
+        "kind": "generic",
+        "version": 1,
+        "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+      },
+      "artifactType": "text/markdown",
+      "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"19edffb1-c275-4539-aa4e-205d6bb7fb94\",\n    \"teamId\": \"13911b80-1c8d-4849-be10-bb403e10de02\",\n    \"workId\": \"05923c5c-f920-472b-bb16-face532f267e\",\n    \"workRunId\": \"bd1613b4-0b2e-44cf-86d0-93dcc34029a9\",\n    \"planRevisionId\": \"62a02e92-8fe3-4714-876a-ff01d2193d7e\",\n    \"node\": {\n      \"itemId\": \"revise-label-color\"\n    },\n    \"attemptId\": \"2aec6e15-c2fc-44dd-9532-3c65b83b3ef7\",\n    \"artifactId\": \"2a917c35-5076-440b-97cb-0d744769abf8\",\n    \"versionId\": \"116ca960-6eb6-4f9b-879b-2be675dd70ae\",\n    \"ordinal\": 1,\n    \"outputKey\": \"revision-doc\",\n    \"artifactType\": \"text/markdown\",\n    \"authorInstanceId\": \"d99d8873-ea62-4519-87a7-eeaf3d2cd8b9\",\n    \"authorInstanceRevisionId\": \"449e1b38-1259-429c-b2ad-4a11927517be\",\n    \"actualActorBindingId\": \"9d194fbe-686b-4f12-8f42-911614de4dcc\",\n    \"actualTaskId\": \"41887994-c72e-4955-af2c-498e930ed19a\",\n    \"actualRunId\": \"4d3dbca1-6b27-44ef-8271-6524745e2a42\",\n    \"actualTurnId\": \"157962a2-b5f8-4bca-bd69-c4c0f188fc27\",\n    \"nativeBindingId\": \"7672d364-bcd9-4958-a324-2fee9d638fb0\",\n    \"nativeSessionId\": \"7b27e469-01f9-4c32-9c52-8741a0047657\",\n    \"nativeTurnId\": \"7b27e469-01f9-4c32-9c52-8741a0047657:2\",\n    \"template\": {\n      \"kind\": \"generic\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"ac558af513692518ab9fcdff60bdfa0c35d3dcbf3b5a833ef36b3c75af649d3d\",\n    \"inputDigest\": \"ff67c92655365983911f8bfc737e60c293c89a04d514ec2753bd961fc140f6f6\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"d3fc8a5f-0f0e-44de-8288-b344cf11ce41\",\n        \"digest\": \"18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55\",\n        \"content\": {\n          \"id\": \"ba93e4b8-2909-4c91-b4ef-d221460bbfef\",\n          \"digest\": \"d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a\",\n          \"bytes\": 546\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 目标与输入版本\n\n目标与输入版本：依据已确认需求 d3fc8a5f-0f0e-44de-8288-b344cf11ce41（需求摘要 18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55），输入为该需求原文里的自造文字“合成桌牌：青色；摆放在中央。”（内容 d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a，546 字节）。目标：仅把其中的“青色”改为“米色”，其余文字、标点与语序一律不变，产出普通修订文稿 revision-doc（generic v1，text/markdown）。\n\n## 成果及准确引用\n\n合成桌牌：米色；摆放在中央。\n\n## 完成内容与可判证据\n\n变更内容：原文“合成桌牌：青色；摆放在中央。”中仅“青色”两字替换为“米色”，标点“：”“；”“。”及“摆放在中央”均保持原样，无增删其他字符、无空格或换行变化。准确引用：需求修订 d3fc8a5f-0f0e-44de-8288-b344cf11ce41，验证键 ac1-result-exact。本段只记录变更事实，不作核验结论；确定性文档核对在本文提交封存后单独执行。\n\n## 问题、限制及下游\n\n限制与下游：本节点产出仅限宿主私有文档中的这一份文稿，不涉及代码、命令、项目文件或外部业务操作，未使用官方方法/Skill 或私有记忆。验收不由作者自述，须由宿主按 ac1-result-exact 对封存字节执行确定性文档核对并实际 PASS；若失败按 rework 处理。本文提交不代表质量或验收通过，也不改变任何权限或后续 Gate。\n",
+      "content": {
+        "id": "a38cac2e-45fd-4854-9db0-9c197bbe6253",
+        "digest": "62f8cbe395f3027cb06a2a4185dd05df757280f9d344d0970699cdc22f86fb03",
+        "bytes": 3490
+      },
+      "relativePath": "artifacts/generic/2a917c35-5076-440b-97cb-0d744769abf8/v0001.md",
+      "authorId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+      "attemptId": "2aec6e15-c2fc-44dd-9532-3c65b83b3ef7",
+      "actorBindingId": "9d194fbe-686b-4f12-8f42-911614de4dcc",
+      "source": {
+        "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+        "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+        "turnId": "157962a2-b5f8-4bca-bd69-c4c0f188fc27"
+      },
+      "inputs": [
+        {
+          "kind": "requirement",
+          "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+          "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+          "content": {
+            "id": "ba93e4b8-2909-4c91-b4ef-d221460bbfef",
+            "digest": "d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a",
+            "bytes": 546
+          }
+        }
+      ],
+      "gitProof": null,
+      "createdAt": 1796828726385,
+      "current": true
+    },
+    "quality": {
+      "state": "PASS",
+      "validation": [
+        {
+          "key": "ac1-result-exact",
+          "status": "PASS",
+          "evidenceIds": [
+            "4fb8950a-36c3-4896-9814-912259fa15b1"
+          ]
+        }
+      ],
+      "gates": [],
+      "historicalReviews": [],
+      "reason": "当前版本全部适用的必要关卡通过"
+    },
+    "outcomes": {
+      "artifacts": [
+        {
+          "artifactId": "2a917c35-5076-440b-97cb-0d744769abf8",
+          "workId": "05923c5c-f920-472b-bb16-face532f267e",
+          "workRunId": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9",
+          "nodeKey": "revise-label-color",
+          "outputKey": "revision-doc",
+          "ref": {
+            "artifactId": "2a917c35-5076-440b-97cb-0d744769abf8",
+            "versionId": "116ca960-6eb6-4f9b-879b-2be675dd70ae",
+            "ordinal": 1,
+            "digest": "62f8cbe395f3027cb06a2a4185dd05df757280f9d344d0970699cdc22f86fb03"
+          },
+          "template": {
+            "kind": "generic",
+            "version": 1,
+            "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+          },
+          "artifactType": "text/markdown",
+          "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"19edffb1-c275-4539-aa4e-205d6bb7fb94\",\n    \"teamId\": \"13911b80-1c8d-4849-be10-bb403e10de02\",\n    \"workId\": \"05923c5c-f920-472b-bb16-face532f267e\",\n    \"workRunId\": \"bd1613b4-0b2e-44cf-86d0-93dcc34029a9\",\n    \"planRevisionId\": \"62a02e92-8fe3-4714-876a-ff01d2193d7e\",\n    \"node\": {\n      \"itemId\": \"revise-label-color\"\n    },\n    \"attemptId\": \"2aec6e15-c2fc-44dd-9532-3c65b83b3ef7\",\n    \"artifactId\": \"2a917c35-5076-440b-97cb-0d744769abf8\",\n    \"versionId\": \"116ca960-6eb6-4f9b-879b-2be675dd70ae\",\n    \"ordinal\": 1,\n    \"outputKey\": \"revision-doc\",\n    \"artifactType\": \"text/markdown\",\n    \"authorInstanceId\": \"d99d8873-ea62-4519-87a7-eeaf3d2cd8b9\",\n    \"authorInstanceRevisionId\": \"449e1b38-1259-429c-b2ad-4a11927517be\",\n    \"actualActorBindingId\": \"9d194fbe-686b-4f12-8f42-911614de4dcc\",\n    \"actualTaskId\": \"41887994-c72e-4955-af2c-498e930ed19a\",\n    \"actualRunId\": \"4d3dbca1-6b27-44ef-8271-6524745e2a42\",\n    \"actualTurnId\": \"157962a2-b5f8-4bca-bd69-c4c0f188fc27\",\n    \"nativeBindingId\": \"7672d364-bcd9-4958-a324-2fee9d638fb0\",\n    \"nativeSessionId\": \"7b27e469-01f9-4c32-9c52-8741a0047657\",\n    \"nativeTurnId\": \"7b27e469-01f9-4c32-9c52-8741a0047657:2\",\n    \"template\": {\n      \"kind\": \"generic\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"ac558af513692518ab9fcdff60bdfa0c35d3dcbf3b5a833ef36b3c75af649d3d\",\n    \"inputDigest\": \"ff67c92655365983911f8bfc737e60c293c89a04d514ec2753bd961fc140f6f6\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"d3fc8a5f-0f0e-44de-8288-b344cf11ce41\",\n        \"digest\": \"18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55\",\n        \"content\": {\n          \"id\": \"ba93e4b8-2909-4c91-b4ef-d221460bbfef\",\n          \"digest\": \"d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a\",\n          \"bytes\": 546\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 目标与输入版本\n\n目标与输入版本：依据已确认需求 d3fc8a5f-0f0e-44de-8288-b344cf11ce41（需求摘要 18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55），输入为该需求原文里的自造文字“合成桌牌：青色；摆放在中央。”（内容 d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a，546 字节）。目标：仅把其中的“青色”改为“米色”，其余文字、标点与语序一律不变，产出普通修订文稿 revision-doc（generic v1，text/markdown）。\n\n## 成果及准确引用\n\n合成桌牌：米色；摆放在中央。\n\n## 完成内容与可判证据\n\n变更内容：原文“合成桌牌：青色；摆放在中央。”中仅“青色”两字替换为“米色”，标点“：”“；”“。”及“摆放在中央”均保持原样，无增删其他字符、无空格或换行变化。准确引用：需求修订 d3fc8a5f-0f0e-44de-8288-b344cf11ce41，验证键 ac1-result-exact。本段只记录变更事实，不作核验结论；确定性文档核对在本文提交封存后单独执行。\n\n## 问题、限制及下游\n\n限制与下游：本节点产出仅限宿主私有文档中的这一份文稿，不涉及代码、命令、项目文件或外部业务操作，未使用官方方法/Skill 或私有记忆。验收不由作者自述，须由宿主按 ac1-result-exact 对封存字节执行确定性文档核对并实际 PASS；若失败按 rework 处理。本文提交不代表质量或验收通过，也不改变任何权限或后续 Gate。\n",
+          "content": {
+            "id": "a38cac2e-45fd-4854-9db0-9c197bbe6253",
+            "digest": "62f8cbe395f3027cb06a2a4185dd05df757280f9d344d0970699cdc22f86fb03",
+            "bytes": 3490
+          },
+          "relativePath": "artifacts/generic/2a917c35-5076-440b-97cb-0d744769abf8/v0001.md",
+          "authorId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+          "attemptId": "2aec6e15-c2fc-44dd-9532-3c65b83b3ef7",
+          "actorBindingId": "9d194fbe-686b-4f12-8f42-911614de4dcc",
+          "source": {
+            "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+            "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+            "turnId": "157962a2-b5f8-4bca-bd69-c4c0f188fc27"
+          },
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+              "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+              "content": {
+                "id": "ba93e4b8-2909-4c91-b4ef-d221460bbfef",
+                "digest": "d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a",
+                "bytes": 546
+              }
+            }
+          ],
+          "gitProof": null,
+          "createdAt": 1796828726385,
+          "current": true
+        }
+      ],
+      "recordedReviews": []
+    },
+    "delivery": {
+      "ready": true,
+      "nodes": [
+        {
+          "nodeKey": "revise-label-color",
+          "status": "PASS",
+          "attempt": {
+            "id": "2aec6e15-c2fc-44dd-9532-3c65b83b3ef7",
+            "work_id": "05923c5c-f920-472b-bb16-face532f267e",
+            "work_run_id": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9",
+            "plan_revision_id": "62a02e92-8fe3-4714-876a-ff01d2193d7e",
+            "node_key": "revise-label-color",
+            "ordinal": 1,
+            "reason": "initial",
+            "previous_attempt_id": null,
+            "member_id": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+            "member_revision_id": "449e1b38-1259-429c-b2ad-4a11927517be",
+            "contract_digest": "ac558af513692518ab9fcdff60bdfa0c35d3dcbf3b5a833ef36b3c75af649d3d",
+            "input_digest": "ff67c92655365983911f8bfc737e60c293c89a04d514ec2753bd961fc140f6f6",
+            "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"d3fc8a5f-0f0e-44de-8288-b344cf11ce41\",\"digest\":\"18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55\",\"content\":{\"id\":\"ba93e4b8-2909-4c91-b4ef-d221460bbfef\",\"digest\":\"d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a\",\"bytes\":546}}]",
+            "instruction": "按已封存计划 62a02e92 执行节点 revise-label-color（阶段 revision）。\n\n任务：把已确认需求中的自造文字“合成桌牌：青色；摆放在中央。”仅将“青色”改为“米色”，其余文字与标点保持不变，产出普通修订文稿。\n\n产出：outputKey 为 revision-doc，模板 generic v1，段落 key 必须为 goal、result、evidence、limits。其中 result（成果及准确引用）段落的实际正文必须精确等于“合成桌牌：米色；摆放在中央。”，不得加前缀、后缀、引号、编号、空格或换行；其余三段按实际内容简要填写，并如实引用需求修订 d3fc8a5f-0f0e-44de-8288-b344cf11ce41 与验证键 ac1-result-exact。\n\n验证：成果提交后按作者 validation 键 ac1-result-exact 调用确定性文档核对（kind=validation），只核对封存字节，不接受自述或期望覆盖。\n\n范围与禁止项：仅使用宿主私有文档（willyou-host-private-documents-v1 / private-work-documents）。不读取或写入项目文件，不执行代码、命令、通用原生工具、应用或外部业务操作，不使用官方方法/Skill 或私有记忆，不自行判定验收通过，不申请交付。\n\n异常处理：遇原失败、结果未知或权限不合即停止，查询原回执，不换键、不补发、不扩大范围。",
+            "request_key": "bot-ccfb3299918f469ab4598b03bf73c2a051c6a9a26a5832181580a466179cfb7c",
+            "intent_digest": "d1e9f75caceaa95363b03d94d301c198e8a586134709f6a67535b1ec9cfe33a4",
+            "source_actor_id": "9d194fbe-686b-4f12-8f42-911614de4dcc",
+            "source_task_id": "41887994-c72e-4955-af2c-498e930ed19a",
+            "source_run_id": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+            "source_turn_id": "157962a2-b5f8-4bca-bd69-c4c0f188fc27",
+            "state": "completed",
+            "agent_task_id": "41887994-c72e-4955-af2c-498e930ed19a",
+            "delegation_id": null,
+            "agent_attempt_id": null,
+            "agent_run_id": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+            "agent_turn_id": "157962a2-b5f8-4bca-bd69-c4c0f188fc27",
+            "terminal_json": "{\"task_id\":\"41887994-c72e-4955-af2c-498e930ed19a\",\"run_id\":\"4d3dbca1-6b27-44ef-8271-6524745e2a42\",\"turn_id\":\"157962a2-b5f8-4bca-bd69-c4c0f188fc27\",\"status\":\"completed\"}",
+            "created_at": 1796828645067,
+            "settled_at": 1796828905673
+          },
+          "artifacts": [
+            {
+              "artifactId": "2a917c35-5076-440b-97cb-0d744769abf8",
+              "workId": "05923c5c-f920-472b-bb16-face532f267e",
+              "workRunId": "bd1613b4-0b2e-44cf-86d0-93dcc34029a9",
+              "nodeKey": "revise-label-color",
+              "outputKey": "revision-doc",
+              "ref": {
+                "artifactId": "2a917c35-5076-440b-97cb-0d744769abf8",
+                "versionId": "116ca960-6eb6-4f9b-879b-2be675dd70ae",
+                "ordinal": 1,
+                "digest": "62f8cbe395f3027cb06a2a4185dd05df757280f9d344d0970699cdc22f86fb03"
+              },
+              "template": {
+                "kind": "generic",
+                "version": 1,
+                "schemaDigest": "a531ccd9e81ffe0eabda6a8ef2d26876123787e8088bfc025e821b90f6775b50"
+              },
+              "artifactType": "text/markdown",
+              "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"19edffb1-c275-4539-aa4e-205d6bb7fb94\",\n    \"teamId\": \"13911b80-1c8d-4849-be10-bb403e10de02\",\n    \"workId\": \"05923c5c-f920-472b-bb16-face532f267e\",\n    \"workRunId\": \"bd1613b4-0b2e-44cf-86d0-93dcc34029a9\",\n    \"planRevisionId\": \"62a02e92-8fe3-4714-876a-ff01d2193d7e\",\n    \"node\": {\n      \"itemId\": \"revise-label-color\"\n    },\n    \"attemptId\": \"2aec6e15-c2fc-44dd-9532-3c65b83b3ef7\",\n    \"artifactId\": \"2a917c35-5076-440b-97cb-0d744769abf8\",\n    \"versionId\": \"116ca960-6eb6-4f9b-879b-2be675dd70ae\",\n    \"ordinal\": 1,\n    \"outputKey\": \"revision-doc\",\n    \"artifactType\": \"text/markdown\",\n    \"authorInstanceId\": \"d99d8873-ea62-4519-87a7-eeaf3d2cd8b9\",\n    \"authorInstanceRevisionId\": \"449e1b38-1259-429c-b2ad-4a11927517be\",\n    \"actualActorBindingId\": \"9d194fbe-686b-4f12-8f42-911614de4dcc\",\n    \"actualTaskId\": \"41887994-c72e-4955-af2c-498e930ed19a\",\n    \"actualRunId\": \"4d3dbca1-6b27-44ef-8271-6524745e2a42\",\n    \"actualTurnId\": \"157962a2-b5f8-4bca-bd69-c4c0f188fc27\",\n    \"nativeBindingId\": \"7672d364-bcd9-4958-a324-2fee9d638fb0\",\n    \"nativeSessionId\": \"7b27e469-01f9-4c32-9c52-8741a0047657\",\n    \"nativeTurnId\": \"7b27e469-01f9-4c32-9c52-8741a0047657:2\",\n    \"template\": {\n      \"kind\": \"generic\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"ac558af513692518ab9fcdff60bdfa0c35d3dcbf3b5a833ef36b3c75af649d3d\",\n    \"inputDigest\": \"ff67c92655365983911f8bfc737e60c293c89a04d514ec2753bd961fc140f6f6\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"d3fc8a5f-0f0e-44de-8288-b344cf11ce41\",\n        \"digest\": \"18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55\",\n        \"content\": {\n          \"id\": \"ba93e4b8-2909-4c91-b4ef-d221460bbfef\",\n          \"digest\": \"d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a\",\n          \"bytes\": 546\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 目标与输入版本\n\n目标与输入版本：依据已确认需求 d3fc8a5f-0f0e-44de-8288-b344cf11ce41（需求摘要 18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55），输入为该需求原文里的自造文字“合成桌牌：青色；摆放在中央。”（内容 d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a，546 字节）。目标：仅把其中的“青色”改为“米色”，其余文字、标点与语序一律不变，产出普通修订文稿 revision-doc（generic v1，text/markdown）。\n\n## 成果及准确引用\n\n合成桌牌：米色；摆放在中央。\n\n## 完成内容与可判证据\n\n变更内容：原文“合成桌牌：青色；摆放在中央。”中仅“青色”两字替换为“米色”，标点“：”“；”“。”及“摆放在中央”均保持原样，无增删其他字符、无空格或换行变化。准确引用：需求修订 d3fc8a5f-0f0e-44de-8288-b344cf11ce41，验证键 ac1-result-exact。本段只记录变更事实，不作核验结论；确定性文档核对在本文提交封存后单独执行。\n\n## 问题、限制及下游\n\n限制与下游：本节点产出仅限宿主私有文档中的这一份文稿，不涉及代码、命令、项目文件或外部业务操作，未使用官方方法/Skill 或私有记忆。验收不由作者自述，须由宿主按 ac1-result-exact 对封存字节执行确定性文档核对并实际 PASS；若失败按 rework 处理。本文提交不代表质量或验收通过，也不改变任何权限或后续 Gate。\n",
+              "content": {
+                "id": "a38cac2e-45fd-4854-9db0-9c197bbe6253",
+                "digest": "62f8cbe395f3027cb06a2a4185dd05df757280f9d344d0970699cdc22f86fb03",
+                "bytes": 3490
+              },
+              "relativePath": "artifacts/generic/2a917c35-5076-440b-97cb-0d744769abf8/v0001.md",
+              "authorId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+              "attemptId": "2aec6e15-c2fc-44dd-9532-3c65b83b3ef7",
+              "actorBindingId": "9d194fbe-686b-4f12-8f42-911614de4dcc",
+              "source": {
+                "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+                "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+                "turnId": "157962a2-b5f8-4bca-bd69-c4c0f188fc27"
+              },
+              "inputs": [
+                {
+                  "kind": "requirement",
+                  "revisionId": "d3fc8a5f-0f0e-44de-8288-b344cf11ce41",
+                  "digest": "18306b7809881dad36c00dea8ab7bdfbb859808cacf28e1d4664bc81c4ac0f55",
+                  "content": {
+                    "id": "ba93e4b8-2909-4c91-b4ef-d221460bbfef",
+                    "digest": "d7eeec8ba18d32b370600d988351cd2ffc12ebb8591e9f60bc3cb53a1142772a",
+                    "bytes": 546
+                  }
+                }
+              ],
+              "gitProof": null,
+              "createdAt": 1796828726385,
+              "current": true
+            }
+          ],
+          "validation": [
+            {
+              "key": "ac1-result-exact",
+              "status": "PASS",
+              "evidenceIds": [
+                "4fb8950a-36c3-4896-9814-912259fa15b1"
+              ]
+            }
+          ],
+          "reason": "当前版本全部适用的必要关卡通过",
+          "gates": []
+        }
+      ],
+      "artifacts": [
+        {
+          "source": {
+            "node": {
+              "itemId": "revise-label-color"
+            },
+            "outputKey": "revision-doc"
+          },
+          "artifact": {
+            "artifactId": "2a917c35-5076-440b-97cb-0d744769abf8",
+            "versionId": "116ca960-6eb6-4f9b-879b-2be675dd70ae",
+            "ordinal": 1,
+            "digest": "62f8cbe395f3027cb06a2a4185dd05df757280f9d344d0970699cdc22f86fb03"
+          }
+        }
+      ],
+      "deferrals": [],
+      "delivery": {
+        "id": "68c2e3f9-a4e7-4c15-b0d4-200c656c9d5c",
+        "source": {
+          "taskId": "41887994-c72e-4955-af2c-498e930ed19a",
+          "runId": "4d3dbca1-6b27-44ef-8271-6524745e2a42",
+          "turnId": "5fe77fb9-44b1-49b2-9160-5f3c88ec2596",
+          "memberId": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+          "actorBindingId": "9d194fbe-686b-4f12-8f42-911614de4dcc"
+        },
+        "summary": "交付范围：已封存计划 62a02e92 的单一节点 revise-label-color（阶段 revision）。需求 d3fc8a5f-0f0e-44de-8288-b344cf11ce41：原文“合成桌牌：青色；摆放在中央。”仅将“青色”改为“米色”，其余文字与标点不变。未读写项目文件，未执行代码、命令、通用原生工具或外部业务操作，未使用官方方法/Skill 或私有记忆。\n\n当前门禁事实：节点 revise-label-color 状态 complete（version 5，contractDigest ac558af5…）；原尝试 2aec6e15-c2fc-44dd-9532-3c65b83b3ef7 状态 completed，原回合 157962a2-b5f8-4bca-bd69-c4c0f188fc27 已由宿主核为终态 m14-turn-terminal:157962a2-b5f8-4bca-bd69-c4c0f188fc27:633。\n\n成果与准确引用：revision-doc / text/markdown / generic v1；artifactId 2a917c35-5076-440b-97cb-0d744769abf8，versionId 116ca960-6eb6-4f9b-879b-2be675dd70ae，ordinal 1，digest 62f8cbe395f3027cb06a2a4185dd05df757280f9d344d0970699cdc22f86fb03；成果段 result 实际正文为“合成桌牌：米色；摆放在中央。”。\n\n验收映射：AC1 对应作者验证键 ac1-result-exact，宿主确定性文档核对原操作 document-check:339d6602-de55-4fe3-af2d-68353b2102b7（原摘要 af95a4a0f09d752862a9728834a2339772ebe76a6ca3e3f57fc21182c24525e4，observations.status=pass）实际 PASS，未外推业务语义；该原操作已登记证据 4fb8950a-36c3-4896-9814-912259fa15b1。\n\n限制与未决：仅文档成果，无代码、无软件测试、无外部操作；团队仅一名成员且 review 为 none，未做独立复核，故不含独立复评结论。本次为同一工作、同一封存计划下的交付申请，未新增权限、委派或操作范围；前一版交付申请因节点尚未收尾被拒（effectState=not-started，无副作用），本版依据当前已核终态重新申请。若仍有门禁未满足，请以宿主回执为准并指出应补的正规动作。",
+        "createdAt": 1796828957143,
+        "state": "delivered"
+      }
+    }
+  },
+  "followup": {
+    "id": "97be52a0-4868-4e2e-8b65-7d8d7db97616",
+    "projectId": "19edffb1-c275-4539-aa4e-205d6bb7fb94",
+    "teamId": "13911b80-1c8d-4849-be10-bb403e10de02",
+    "origin": {
+      "kind": "group",
+      "groupId": "1ab72285-138d-44bd-985e-a4c7c37fc7f8"
+    },
+    "directoryId": "843708c0-6622-4278-9785-eeed9e2f9630",
+    "state": "confirmed",
+    "createdAt": 1796831615811,
+    "requirement": {
+      "id": "7a65af86-e141-4d2e-80f0-1cda51f0e815",
+      "number": 1,
+      "savedAt": 1796831615811,
+      "digest": "a2c3f78aec9832275e4f63c1a9852ec94803aac3ab4d7762a2c744d00587b5da",
+      "title": "A046-SYN-01 修复桌牌字号标注",
+      "markdown": "# 后续缺陷修正\n\n反馈 A046-SYN-01：桌牌成果缺少字号标注。后续请把正文明确标注为 14 pt，保留米色和居中。\n原 Work 05923c5c-f920-472b-bb16-face532f267e\n原交付收据 68c2e3f9-a4e7-4c15-b0d4-200c656c9d5c\n\n只修正字号说明。原工作已交付。",
+      "workTypeId": null,
+      "acceptanceCriteria": [
+        {
+          "id": "AC1",
+          "description": "成果明确注明桌牌正文为 14 pt，并保留米色与居中。"
+        }
+      ],
+      "content": {
+        "id": "6ea0ab27-dfa2-466c-a2ea-c64a8ca9932f",
+        "digest": "ee7355bdc807b47e9481456171b8cd79bb9823b45732f86a09a9f8e721650c32",
+        "bytes": 288
+      },
+      "attachments": []
+    },
+    "confirmation": {
+      "id": "3f6ff56b-9a83-48d3-92b0-078afe972b48",
+      "revisionId": "7a65af86-e141-4d2e-80f0-1cda51f0e815",
+      "requirementDigest": "a2c3f78aec9832275e4f63c1a9852ec94803aac3ab4d7762a2c744d00587b5da",
+      "actorRef": "local-user",
+      "confirmedAt": 1796831616155
+    },
+    "run": null
+  },
+  "feedback": {
+    "id": "6d4ad72c-5534-4704-9a89-23bd29062093",
+    "requestId": "592bfacd-ed0f-407e-8404-17244e6b8c79",
+    "sequence": 1,
+    "kind": "reply",
+    "workId": "05923c5c-f920-472b-bb16-face532f267e",
+    "initialRevisionId": null,
+    "text": "A046-SYN-01：桌牌成果缺少字号标注。后续请把正文明确标注为 14 pt，保留米色和居中。",
+    "recipient": {
+      "id": "d99d8873-ea62-4519-87a7-eeaf3d2cd8b9",
+      "revisionId": "449e1b38-1259-429c-b2ad-4a11927517be",
+      "name": "合成桌牌负责人"
+    },
+    "state": "blocked",
+    "turnState": null,
+    "detail": "原冻结负责人已结束或不可核；不把消息交给另一个实例",
+    "taskId": null,
+    "turnId": null,
+    "reply": null,
+    "createdAt": 1796831614686
+  }
+}

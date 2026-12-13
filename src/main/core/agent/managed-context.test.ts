@@ -89,7 +89,11 @@ describe('DEV-04B common role-context contract (actual SQLite receipts, syntheti
   it('R35: withdrawal, missing actual continuity proof and mismatched transport stop even a current read',()=>{
     const f=fixture();f.readAll();f.allow(false);expect(()=>f.c.beforeEffect(f.identity,'submit')).toThrow('授权');
     f.allow(true);f.wrongTransport();expect(()=>f.c.readCurrent(f.identity)).toThrow('回执');
-    f.revokeCapability();expect(()=>f.c.readCurrent(f.identity)).toThrow();
+    const before=f.receipts();
+    f.revokeCapability();
+    expect(()=>f.c.readCurrent(f.identity)).toThrow('当前真实角色、通道或授权未验证');
+    expect(()=>f.c.beforeEffect(f.identity,'submit')).toThrow('当前真实角色、通道或授权未验证');
+    expect(f.receipts()).toEqual(before);
   });
   it('R35: no notification is not an invented epoch; known notice and exact generation invalidate, old signal does not',()=>{
     const f=fixture();f.readAll();
@@ -108,6 +112,76 @@ describe('DEV-04B common role-context contract (actual SQLite receipts, syntheti
     expect(f.c.hasEffect(f.identity,'submit')).toBe(false);
     f.readAll();expect(()=>f.c.beforeEffect({...f.identity,turnId:'later-native-turn'},'submit')).toThrow('重新读取');
     f.c.forgetRun(f.identity.runId);expect(()=>f.c.beforeEffect(f.identity,'submit')).toThrow('重新读取');
+  });
+  it('R35: a transport cannot send an issued action after current reads are replaced on the same binding',()=>{
+    const f=fixture();
+    f.readAll();
+    const original=f.c.claimEffect(f.identity,'native-author-effect');
+    expect(original.assertCurrent).not.toThrow();
+    expect(f.c.invalidate(f.identity,'identity-lost')).toBe(true);
+    f.readAll();
+    expect(original.assertCurrent).toThrow('动作授权已失效');
+    const next=f.c.claimEffect(f.identity,'native-author-effect');
+    expect(next.receiptId).not.toBe(original.receiptId);
+    expect(next.assertCurrent).not.toThrow();
+  });
+  it.each(['known-native-event','identity-lost','run-ended'] as const)(
+    'R35: an already waiting original effect cannot regain authority after %s and a fresh read',async(reason)=>{
+      const f=fixture();f.withNotice();f.readAll();
+      let release!:()=>void;
+      const barrier=new Promise<void>(resolve=>{release=resolve;});
+      const waiting=f.c.withEffect(f.identity,'dispatch',async()=>{
+        await barrier;
+        return [f.c.hasEffect(f.identity,'dispatch'),f.c.hasEffectBinding(f.identity,'dispatch')];
+      });
+      try{
+        if(reason==='run-ended')f.c.forgetRun(f.identity.runId);
+        else expect(f.c.invalidate(f.identity,reason,reason==='known-native-event'?'first-verified-compaction':undefined)).toBe(true);
+        f.readAll();
+      }finally{release();}
+      expect(await waiting).toEqual([false,false]);
+      expect(f.c.withEffect(f.identity,'dispatch',()=>{
+        f.setDoc(); // The original write-ahead operation may advance its own runtime document.
+        return [f.c.hasEffect(f.identity,'dispatch'),f.c.hasEffectBinding(f.identity,'dispatch')];
+      })).toEqual([false,true]);
+    },
+  );
+  it.each(['sync','async','rejected'] as const)('R35: work detached from a %s host call loses its consumed permission once the call ends',async(completion)=>{
+    const f=fixture();f.readAll();
+    let release!:()=>void;
+    const barrier=new Promise<void>(resolve=>{release=resolve;});
+    let detached:Promise<boolean[]>|undefined;
+    const check=()=>[f.c.hasEffect(f.identity,'dispatch'),f.c.hasEffectBinding(f.identity,'dispatch')];
+    const action=f.c.withEffect(f.identity,'dispatch',()=>{
+      expect(check()).toEqual([true,true]);
+      detached=barrier.then(check);
+      if(completion==='sync')return 'settled';
+      return Promise.resolve().then(()=>{
+        expect(check()).toEqual([true,true]);
+        if(completion==='rejected')throw new Error('original operation failed');
+        return 'settled';
+      });
+    });
+    try{
+      if(completion==='rejected')await expect(action).rejects.toThrow('original operation failed');
+      else expect(await action).toBe('settled');
+    }finally{release();}
+    expect(await detached).toEqual([false,false]);
+    f.readAll();
+    expect(f.c.withEffect(f.identity,'dispatch',check)).toEqual([true,true]);
+  });
+  it('R35: the same in-flight action stays revoked after an observed denial and later permission restoration',()=>{
+    const f=fixture();f.readAll();
+    f.c.withEffect(f.identity,'dispatch',()=>{
+      expect(f.c.hasEffectBinding({...f.identity,nativeTurnId:'other-turn'},'dispatch')).toBe(false);
+      expect(f.c.hasEffectBinding(f.identity,'dispatch')).toBe(true);
+      f.allow(false);
+      expect(f.c.hasEffectBinding(f.identity,'dispatch')).toBe(false);
+      f.allow(true);f.readAll();
+      expect(f.c.hasEffectBinding(f.identity,'dispatch')).toBe(false);
+      expect(f.c.hasEffect(f.identity,'dispatch')).toBe(false);
+    });
+    expect(f.c.withEffect(f.identity,'dispatch',()=>f.c.hasEffect(f.identity,'dispatch'))).toBe(true);
   });
   it('A104: actual contiguous full-read receipt is reusable only by explicit same-binding hash verification; this delivery is zero bytes',()=>{
     const f=fixture();const current=f.c.readCurrent(f.identity),first=f.c.readInput(f.identity,'frozen-input'),last=f.c.readInput(f.identity,'frozen-input',first.nextOffset!);

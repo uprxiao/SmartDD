@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {readFileSync,realpathSync,statSync,writeFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {dirname,join} from 'node:path';
+
+const root=realpathSync(dirname(process.argv[1]));
+assert.match(root,/^\/private\/tmp\/willyou-m17-full-cd4lle9o\/a011-[A-Za-z0-9_]+$/);
+const parent=dirname(root);
+const source=join(parent,'source');
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+const fileHash=p=>digest(readFileSync(p));
+const json=p=>JSON.parse(readFileSync(p,'utf8'));
+const git=(...args)=>execFileSync('git',['-C',source,...args]);
+const old=json(join(parent,'package-verification.json'));
+assert.equal(git('rev-parse','HEAD').toString().trim(),old.commit);
+const updated=['src/renderer/features/bots/bots-workspace.test.tsx','src/renderer/features/bots/work-group.tsx'];
+assert.deepEqual(git('diff','--name-only').toString().trim().split('\n'),updated);
+const patch=git('diff','--binary','--',...updated);
+assert.equal(digest(patch),fileHash(join(root,'a011-renderer-fix.patch')));
+assert.equal(fileHash(join(source,'pnpm-lock.yaml')),old.lockSha256);
+assert.equal(readFileSync(join(root,'package-fixed.exit'),'utf8').trim(),'0');
+const resources=join(parent,'a011-fixed-package/mac-arm64/WillYou.app/Contents/Resources');
+const executable=join(dirname(resources),'MacOS/WillYou');
+const initialAsar=join(parent,'package/mac-arm64/WillYou.app/Contents/Resources/app.asar');
+const asar=join(resources,'app.asar');
+assert.equal(fileHash(initialAsar),old.asarSha256);
+assert.notEqual(fileHash(asar),old.asarSha256);
+const require=createRequire(join(source,'package.json'));
+const api=require(join(source,'node_modules/.pnpm/@electron+asar@3.4.1/node_modules/@electron/asar'));
+const mainFiles=files=>files.map(f=>f.replace(/^\//,'')).filter(f=>/^out\/(main|preload)\/.+\.[a-z]+$/.test(f)).sort();
+const originalFiles=mainFiles(api.listPackage(initialAsar));
+assert(originalFiles.length>6);
+assert.deepEqual(mainFiles(api.listPackage(asar)),originalFiles);
+const stableMainAndPreload=Object.fromEntries(originalFiles.map(name=>{
+  const expected=digest(api.extractFile(initialAsar,name));
+  assert.equal(digest(api.extractFile(asar,name)),expected,name);
+  return [name,expected];
+}));
+const native=Object.fromEntries(Object.keys(old.bundledNative).map(p=>[p,fileHash(join(resources,p))]));
+const browser=json(join(resources,'agent-browser/SOURCE.json'));
+const [file]=browser.files.filter(f=>f.arch==='arm64');
+assert.equal(file.sha256,native['agent-browser/arm64/agent-browser']);
+assert.equal(file.bytes,statSync(join(resources,'agent-browser',file.path)).size);
+const packageLog=readFileSync(join(root,'package-fixed.log'),'utf8');
+const smoke=packageLog.split('\n').filter(line=>line.startsWith('{"version":')&&line.includes('"sqlite":')).map(JSON.parse)[0];
+assert.equal(Object.values(smoke).filter(x=>x==='passed').length,6);
+const result={commit:old.commit,sourcePatchSha256:digest(patch),sourceFiles:Object.fromEntries(updated.map(f=>[f,fileHash(join(source,f))])),
+  asarSha256:fileHash(asar),executableSha256:fileHash(executable),oldAsarSha256:old.asarSha256,
+  stableMainAndPreload,native,nativeSmoke:smoke,packageLogSha256:digest(packageLog)};
+writeFileSync(join(parent,'a011-fixed-package-verification.json'),JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify({asarSha256:result.asarSha256,stableMainAndPreload:originalFiles.length,nativeSmoke:6,identicalNative:Object.keys(native).filter(p=>native[p]===old.bundledNative[p]).length}));

@@ -1,0 +1,138 @@
+{
+  "caseIds": [
+    "M17-A004",
+    "M17-A018",
+    "M17-A097"
+  ],
+  "formalPasses": 0,
+  "branch": "feature/0.1.8",
+  "package": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "30e3e7c44952dac4d8273d2ebb828cfd0303dc783f24ee2e521f9c16537fa06a",
+    "executableSha256": "efc4536f74c58a666b50b0dbc3628b6a6440150a6a547711cbf4a0036032ab0a",
+    "verificationSha256": "65af14c5c3bf069c6acfe2b900262d2c3b58079bda56a2095b153ff3e2a2eb87"
+  },
+  "signatureVerified": true,
+  "nativeSmoke": {
+    "version": "0.1.7",
+    "platform": "darwin",
+    "arch": "arm64",
+    "sqlite": "passed",
+    "pty": "passed",
+    "voiceBridge": "passed",
+    "fileBroker": "passed",
+    "officeRenderer": "passed",
+    "fileWatcher": "passed"
+  },
+  "qualification": {
+    "target": {
+      "kind": "profile",
+      "profileId": "6165afa2-cdb3-4d52-8578-7e2d34262272",
+      "model": "gpt-6.2-sol",
+      "effort": "high"
+    },
+    "state": "verified",
+    "requestId": "5bdd237d-3c0d-483a-9d79-d6b8e55ffa8b",
+    "proofDigest": "ab235a67b601fb4b9f94c5d084616f9c476bc0f17025f2bd989e921a3f39c399",
+    "detail": "真实原生角色/自然及手动压缩/当前读取/冻结恢复已核；仅允许已核宿主专用作用域，项目执行权限另核"
+  },
+  "confirmation": {
+    "id": "1fa85f74-c547-42cd-a3b0-569c6d407625",
+    "revision": "097601fa-5bc2-4c88-af83-82437fea88b7",
+    "digest": "f16c7485ae33494f99741b6ba679136cc470f9e33977f725b86b0970a6394fbf",
+    "confirmation": "9a3a68cc-9691-4c5c-a890-564d6c38a111"
+  },
+  "actualCandidate": {
+    "workId": "1fa85f74-c547-42cd-a3b0-569c6d407625",
+    "roleKey": "lead",
+    "planId": "5d093688-6d68-49ce-9bdc-5895ea7b2189",
+    "planDigest": "584a3f7119a938186b5000210d849d1bf8bbf9a6f13703280bff4bb68e4378c8",
+    "access": {
+      "mode": "write",
+      "policyRef": "isolated-worktree",
+      "workspace": "isolated-worktree",
+      "paths": [
+        {
+          "path": "entry.mjs",
+          "operation": "write"
+        }
+      ]
+    },
+    "output": [
+      {
+        "key": "version-code",
+        "artifactType": "code",
+        "template": {
+          "kind": "implementation",
+          "version": 1
+        },
+        "purpose": "deliverable"
+      }
+    ],
+    "validation": [
+      {
+        "key": "version-test",
+        "criterionIds": [
+          "AC1"
+        ],
+        "expected": "在隔离工作树中新增本地 entry.mjs，实际执行输出 version-1 和换行，退出码为 0。"
+      }
+    ]
+  },
+  "actualPlanningEvidence": {
+    "contextItem": "ac338ec0-4d4e-4cfb-b897-5db30ee71525",
+    "selectorsRead": "94484f0c-e86a-4f51-9257-7c48fc5015cb",
+    "selectorsSha256": "1f54fe5c9de1b5a81a14879332d7991d1a995b4b0b8a5d8be90165cbf7e056c5",
+    "source": {
+      "task_id": "8d8abc38-93c8-4b0a-a397-f630faeef9a2",
+      "turn_id": "64379fe9-1ae0-4909-8f8f-6c48ab0e0ce9",
+      "status": "completed"
+    },
+    "latestDiagnostics": [],
+    "validated": true
+  },
+  "startupNegativeReceipt": {
+    "workId": "1fa85f74-c547-42cd-a3b0-569c6d407625",
+    "requestId": "be6f49e7-903a-45ca-80ea-de01d2314608",
+    "receiptId": "35d2e56e-e187-42ad-9cf9-f558c6e76118",
+    "enforcedAccess": {
+      "key": "enforced-access",
+      "state": "blocked",
+      "expected": "当前实际宿主专用文档权限与合同",
+      "actual": "任务 implement 申请了未获实际原生资格的项目/工具/代码工作范围",
+      "evidence": []
+    },
+    "softwareAuthorization": {
+      "key": "authorization",
+      "state": "blocked",
+      "expected": "当前实际宿主专用文档权限与合同",
+      "actual": "任务 implement 申请了未获实际原生资格的项目/工具/代码工作范围；当前确认稿已绑定 1 项软件验证配方",
+      "evidence": [
+        {
+          "id": "software-manifest:e1b5074a-85e5-4b37-8821-d21bf3661b0e",
+          "digest": "03732110555b5da9c99e3e8102ef2af169c145ce849d4c05269d61094dd7fae0"
+        }
+      ]
+    }
+  },
+  "projectGit": {
+    "HEAD": "7c3c1f53403c00ea040d9decee10584899b41ea1",
+    "originalCommitCount": 1,
+    "workingTreeClean": true,
+    "entryNotCreated": true
+  },
+  "actualAppCleanup": {
+    "pid": 7900,
+    "shutdown": "Original app.quit closed the window and database; the App process exited after detaching the completed private driver and its inspector connection.",
+    "rendererPortClosed": true,
+    "originalChildExitCodeUnavailable": true,
+    "exactPreparedWork": "1fa85f74-c547-42cd-a3b0-569c6d407625",
+    "endedDriverOnlySignal": "SIGTERM",
+    "appReceivedSignal": false,
+    "databaseQuickCheck": "ok",
+    "at": "2026-12-11T23:45:19.352314+00:00"
+  },
+  "originalDriverObservationFailed": "observeSql is not defined",
+  "originalDriverSha256": "3f4ce9080ba164f1fe9ba8bd69597432c3c44e68cc751e578c5f968cce14361c",
+  "sameAppResumeSha256": "f45be6aa2f0f4cb920aa829fcfa32c4f909fa73fb302c31978df7b22efd1b6ca"
+}

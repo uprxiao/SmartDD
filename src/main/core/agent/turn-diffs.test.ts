@@ -34,6 +34,28 @@ it('keeps the changed hunk when the complete file versions exceed the preview bu
  expect(preview).not.toHaveProperty('afterText');
 });
 
+it('rejects a code review without exact commits or with an unavailable textual diff',async()=>{
+ const f=fixture(),cwd=realpathSync(f.cwd),identity=statSync(cwd);
+ const commit=async(message:string):Promise<TreeRef>=>{
+  await git(cwd,'add','-A');
+  await git(cwd,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm',message);
+  const ref=await git(cwd,'rev-parse','HEAD');
+  return {cwd,dev:String(identity.dev),ino:String(identity.ino),gitDir:join(cwd,'.git'),workTree:cwd,private:false,
+    commit:ref,ref,tree:await git(cwd,'rev-parse',ref+'^{tree}')};
+ };
+ await git(cwd,'init','-q','-b','main');
+ writeFileSync(join(cwd,'source.txt'),'source before\n');
+ const before=await commit('base');
+ writeFileSync(join(cwd,'source.txt'),'source after\n');
+ writeFileSync(join(cwd,'image.data'),Buffer.from([0,1,2,3]));
+ const after=await commit('binary candidate');
+ const job={action:'review' as const,cwd,storage:f.storage,turnId:'independent-review',before,after};
+ await expect(runDiffJob(job)).rejects.toThrow('封存 Git 差异只允许读取');
+ await expect(runDiffJob({...job,exactCommit:true})).rejects.toThrow('缺可完整读取的文本差异');
+ expect(await git(cwd,'rev-parse','HEAD')).toBe(after.commit);
+ expect(await git(cwd,'status','--porcelain')).toBe('');
+});
+
 it('A73 captures a registered linked worktree below the private home while preserving the application data exclusion',async()=>{
  const f=fixture(),home=join(realpathSync(f.root),'home'),db=new Database(':memory:');
  mkdirSync(home);

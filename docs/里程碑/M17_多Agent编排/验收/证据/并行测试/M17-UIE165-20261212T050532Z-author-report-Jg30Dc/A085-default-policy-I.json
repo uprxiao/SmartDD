@@ -1,0 +1,181 @@
+{
+  "caseIds": [
+    "M17-A085",
+    "M17-A102"
+  ],
+  "requirement": "R28",
+  "basis": "T2.0 §5.5",
+  "originalObserved": {
+    "workId": "7fac5c07-ba06-45d7-9638-4a7857d983a6",
+    "runId": "657b3587-4463-4f80-81dc-b60c120e805d",
+    "frozenRules": {
+      "ordinaryBugReview": {
+        "kind": "default-skip"
+      },
+      "rules": []
+    },
+    "ruleRevisionId": "523ce3c6-d8b4-4616-b660-3e3e5038c653",
+    "snapshotDigest": "9082152e6dc93fb85edae921479a3d28779bc60f1d2c3297739e151e67cd026a",
+    "chosenPlan": {
+      "id": "a543e05a-218e-448e-9e55-587055226e93",
+      "digest": "32c014d86aa177aa8e645994beff6f656e54717203f1c355180fbbd86abdb94d"
+    },
+    "actualGates": [
+      {
+        "seq": 130,
+        "node": "implement",
+        "status": "FAIL",
+        "attemptId": "e65a9a99-c287-4629-b5e5-210c83685b47",
+        "validation": [
+          {
+            "key": "self",
+            "status": "PASS",
+            "evidenceIds": [
+              "baaa9059-b2d0-4f01-b5b1-c55e64175321"
+            ]
+          },
+          {
+            "key": "author-self-test:impl",
+            "status": "PASS",
+            "evidenceIds": [
+              "baaa9059-b2d0-4f01-b5b1-c55e64175321"
+            ]
+          }
+        ],
+        "gates": [
+          {
+            "key": "member:a8aaf200-d05f-4f35-b264-b4a5c285d3e2",
+            "status": "FAIL",
+            "applicability": "applicable",
+            "receiptId": "bf4c38a0-ff78-44c8-b0c2-7f34c011b89f",
+            "evidenceIds": [
+              "ead14803-731a-4743-ab4d-ece7a68665a5"
+            ],
+            "reason": "当前目标有明确独立失败"
+          },
+          {
+            "key": "ordinary-bug-policy",
+            "status": "BLOCKED",
+            "applicability": "unknown",
+            "receiptId": null,
+            "evidenceIds": [],
+            "reason": "当前变更事实缺证，不能推断为普通 Bug 豁免"
+          }
+        ]
+      },
+      {
+        "seq": 102,
+        "node": "implement",
+        "status": "BLOCKED",
+        "attemptId": "e65a9a99-c287-4629-b5e5-210c83685b47",
+        "validation": [
+          {
+            "key": "self",
+            "status": "PASS",
+            "evidenceIds": [
+              "baaa9059-b2d0-4f01-b5b1-c55e64175321"
+            ]
+          },
+          {
+            "key": "author-self-test:impl",
+            "status": "PASS",
+            "evidenceIds": [
+              "baaa9059-b2d0-4f01-b5b1-c55e64175321"
+            ]
+          }
+        ],
+        "gates": [
+          {
+            "key": "member:a8aaf200-d05f-4f35-b264-b4a5c285d3e2",
+            "status": "NOT_EXECUTED",
+            "applicability": "applicable",
+            "receiptId": null,
+            "evidenceIds": [],
+            "reason": "当前目标缺独立检查原收据"
+          },
+          {
+            "key": "ordinary-bug-policy",
+            "status": "BLOCKED",
+            "applicability": "unknown",
+            "receiptId": null,
+            "evidenceIds": [],
+            "reason": "当前变更事实缺证，不能推断为普通 Bug 豁免"
+          }
+        ]
+      },
+      {
+        "seq": 65,
+        "node": "implement",
+        "status": "WAITING",
+        "attemptId": "e65a9a99-c287-4629-b5e5-210c83685b47",
+        "validation": [],
+        "gates": []
+      },
+      {
+        "seq": 43,
+        "node": "implement",
+        "status": "NOT_EXECUTED",
+        "attemptId": null,
+        "validation": [],
+        "gates": []
+      }
+    ],
+    "actualObservedEvidenceKinds": [
+      {
+        "kind": "author-self-test",
+        "change_fact": null,
+        "count": 1
+      },
+      {
+        "kind": "other",
+        "change_fact": null,
+        "count": 2
+      },
+      {
+        "kind": "review-observation",
+        "change_fact": null,
+        "count": 2
+      },
+      {
+        "kind": "validation",
+        "change_fact": null,
+        "count": 2
+      }
+    ],
+    "formalPasses": 0
+  },
+  "design": "Default OFF and current, complete mandatory independent code review. Classification remains unknown. Gate reuses only the current mandatory receipt; other original gates continue independently.",
+  "red": {
+    "status": "BLOCKED after current fully verified independent judgment",
+    "logSha256": "e621361bedd2c11c14c521d58092c06a36dea5b054ca5a9fe9f3e5971578a6e6"
+  },
+  "green": {
+    "passed": 3,
+    "exitCode": 0,
+    "logSha256": "a64216f6a65be4f75eebe507f5eb61b0abdcacb17d89b7c670e8938f5327ca75",
+    "examples": [
+      "Current sealed mandatory two-dimension review closed and PASS",
+      "No PASS while review is unsettled or original evidence unavailable",
+      "Existing ON and old FAIL re-review test retains rules"
+    ]
+  },
+  "typecheck": {
+    "exitCode": 0,
+    "logSha256": "7049a82b531107cc88ab56f2ffbf5f966892038c5bb57aff1951163c9b8140b4"
+  },
+  "frozenPackageBeforePolicyChange": {
+    "asar": "8d9c572c4aafd639efdd243760187494127ae6a507911e111ebc3c2aa8b505db",
+    "directedReadAndSurroundingRegressions": {
+      "passed": 156,
+      "skipped": 11,
+      "exitCode": 0,
+      "logSha256": "4ba039daf25e90d6db60b9fb5ed38ab6a42c7ab076a8bfca3a5957fb54d46d5d"
+    }
+  },
+  "postPackageSourceInputs": {
+    "src/main/core/bots/quality-service.ts": "9dc5beeff6d41bb42fcb52a819d0bad6f35c64a39cf19874f54cf47ff9b330f2",
+    "src/main/core/bots/plan-service.test.ts": "7e8c97ffe4e4825650098cf97f7f33ea4a6b42a540b58b75bfcf10a75a6d4703"
+  },
+  "postPackageChangeIncludedInCurrentApp": false,
+  "newFormalPasses": 0
+}

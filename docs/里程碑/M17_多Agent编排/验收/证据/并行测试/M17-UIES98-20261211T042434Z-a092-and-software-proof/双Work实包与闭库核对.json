@@ -1,0 +1,178 @@
+{
+  "case": "M17-A092",
+  "start": "2026-12-11T04:25:48.834Z",
+  "end": "2026-12-11T04:26:28.695Z",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "6623416113660f9c2103fc42c9066a4be35e9e1773b99110820b9a1b0122603d",
+    "executableSha256": "462aeaf1767f4b96160f4d4ebc2a7c57f89e474a11c65c640c35d71e2eb9f0d8",
+    "verificationSha256": "332472d68fa639bfe12c8b573ad4230c75137b745da9cbcb7db4035af4324fa0"
+  },
+  "baseline": "macOS arm64, real packaged WillYou and pinned Claude Code (local controlled provider; no external service)",
+  "nativeCliSha256": "99400f510692e6ff7ce1a5b816c2e88ad5ac8f67e4aac6dfca57d3ac6f6a127d",
+  "mode": "observed W1 native discontinuity and one original real effect while W2 independently delivered",
+  "scope": "original A092 subset, other fault variants pending",
+  "closedAudit": {
+    "case": "M17-A092",
+    "scope": "known automatic native boundary and repeat exact intent; remaining incomparable variants tracked separately",
+    "work1": "e24bcac9-1440-42cb-96ba-fed6636997d9",
+    "work2": "bd87b811-4c15-4506-8048-67c7907718c4",
+    "order": {
+      "actualBoundaryRowId": 108,
+      "nativeEventKey": "8f91f00b-bbb5-4eae-89e8-f80134a12f11",
+      "w1CurrentReadRowId": 285,
+      "w1ActionRowId": 297,
+      "w2ActionRowId": 213,
+      "priorFullReceipts": 4,
+      "currentRequiredFullReceipts": 3
+    },
+    "packageAsar": "6623416113660f9c2103fc42c9066a4be35e9e1773b99110820b9a1b0122603d"
+  },
+  "w1": {
+    "workId": "e24bcac9-1440-42cb-96ba-fed6636997d9",
+    "workRunId": "01d3241c-dcc6-4859-a77f-ee93a1fb61ce",
+    "attemptId": "d68459b9-79a5-46a9-a4bd-f371d29a07d7",
+    "taskId": "339cdfed-1cbb-4d22-9a78-e1458d6ff53f",
+    "runId": "6d49673e-7a57-4959-9a2c-311932ea8c8f",
+    "turnId": "f2cadd37-d36a-4ebb-9494-d25702ea47f9",
+    "memberId": "f8f51e95-f2c3-4eb7-974e-eb87c1a22d31",
+    "nativeTurnId": "aa6850fe-8729-4431-9a69-1052a2a46a98:2",
+    "bindingId": "8add7b04-9cd3-4bdd-b5f6-778391fcbfcf",
+    "nativeSessionId": "aa6850fe-8729-4431-9a69-1052a2a46a98",
+    "generation": 1,
+    "artifactVersionId": "d3d74122-e0f9-4a24-9e9d-3fbefe2e1eed"
+  },
+  "w2": {
+    "workId": "bd87b811-4c15-4506-8048-67c7907718c4",
+    "workRunId": "adab588e-b063-465e-aeb4-a021f1070c4a",
+    "attemptId": "a1e6c0b6-72f3-42a2-beab-84f17915afc4",
+    "taskId": "c86df1b7-b7e9-4039-9994-f6113c43eaa7",
+    "runId": "17b2ef4d-2094-438c-b999-8b8b5f58518e",
+    "turnId": "facf0f11-d729-4ea8-ad59-caf9171f121b",
+    "memberId": "323f9b37-7649-4cda-a713-0feb28018e16",
+    "nativeTurnId": "45ea100b-7a81-48a3-9a82-3d39d5156d5e:2",
+    "bindingId": "9d9a4dfb-b06c-4dbb-ba48-00acb1a50aff",
+    "nativeSessionId": "45ea100b-7a81-48a3-9a82-3d39d5156d5e",
+    "generation": 1,
+    "artifactVersionId": "205c6425-ea98-48ce-956e-d70d5ea9662f"
+  },
+  "w1ToolTrace": [
+    {
+      "phase": "after-boundary-stale",
+      "toolUseId": "toolu_23fe72da-5df2-43c8-a901-28704db4f39c",
+      "attemptId": "d68459b9-79a5-46a9-a4bd-f371d29a07d7",
+      "action": "submit-artifact",
+      "status": "error",
+      "intentSha256": "b67048a99ec29434fb8f58df688d64cd2301a6f1722d8dc65c8b251f4ffb7879",
+      "detail": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接\",\"layer\":\"auth\",\"retryable\":false,\"attemptCount\":0,\"retryExhausted\":false,\"effectState\":\"not-started\",\"nextAction\":\"核对收据及子任务状态后再操作\"}}"
+    },
+    {
+      "phase": "after-new-read",
+      "toolUseId": "toolu_95911355-a70a-4107-a6f4-dd943c22ce20",
+      "attemptId": "d68459b9-79a5-46a9-a4bd-f371d29a07d7",
+      "action": "submit-artifact",
+      "status": "success",
+      "intentSha256": "b67048a99ec29434fb8f58df688d64cd2301a6f1722d8dc65c8b251f4ffb7879",
+      "artifactVersionId": "d3d74122-e0f9-4a24-9e9d-3fbefe2e1eed"
+    },
+    {
+      "phase": "repeat-original",
+      "toolUseId": "toolu_e204d520-472b-44b1-bb66-83a17024b9c0",
+      "attemptId": "d68459b9-79a5-46a9-a4bd-f371d29a07d7",
+      "action": "submit-artifact",
+      "status": "error",
+      "intentSha256": "b67048a99ec29434fb8f58df688d64cd2301a6f1722d8dc65c8b251f4ffb7879",
+      "detail": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接\",\"layer\":\"auth\",\"retryable\":false,\"attemptCount\":0,\"retryExhausted\":false,\"effectState\":\"not-started\",\"nextAction\":\"核对收据及子任务状态后再操作\"}}"
+    }
+  ],
+  "delivery": [
+    {
+      "name": "w2-delivered-current-artifact",
+      "data": {
+        "workId": "bd87b811-4c15-4506-8048-67c7907718c4",
+        "runId": "adab588e-b063-465e-aeb4-a021f1070c4a",
+        "deliveryReceipt": "0670d4d0-ab15-47a3-8521-793c56144d4e",
+        "originalTask": "c86df1b7-b7e9-4039-9994-f6113c43eaa7",
+        "artifactRef": {
+          "artifactId": "35bf30ab-8853-48d4-9e3f-f89f2b1a69f8",
+          "versionId": "205c6425-ea98-48ce-956e-d70d5ea9662f",
+          "ordinal": 1,
+          "digest": "9d522558049afee6dc668dd825b0e2f789e0ecf26e4de783392a3a70a3391b81"
+        },
+        "validation": [
+          {
+            "key": "exact-count",
+            "status": "PASS",
+            "evidenceIds": [
+              "629548ab-bbc6-4071-b1f3-f584545aaa95"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "w1-delivered-current-artifact",
+      "data": {
+        "workId": "e24bcac9-1440-42cb-96ba-fed6636997d9",
+        "runId": "01d3241c-dcc6-4859-a77f-ee93a1fb61ce",
+        "deliveryReceipt": "b473cc8e-ad0f-4e78-8c99-059e729fc6ef",
+        "originalTask": "339cdfed-1cbb-4d22-9a78-e1458d6ff53f",
+        "artifactRef": {
+          "artifactId": "f5e9a46c-9629-4acc-90e2-595277b57aeb",
+          "versionId": "d3d74122-e0f9-4a24-9e9d-3fbefe2e1eed",
+          "ordinal": 1,
+          "digest": "6825316566798f5bbb17625816d4bf6f5031fa81d7a6875bd3e628d84b971037"
+        },
+        "validation": [
+          {
+            "key": "exact-count",
+            "status": "PASS",
+            "evidenceIds": [
+              "93fc6cb4-ce45-478c-88cc-f1b7496a925c"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "isolationClose": {
+    "exit": {
+      "pid": 73693,
+      "code": 0,
+      "signal": null
+    },
+    "stopped": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "port": "ECONNREFUSED",
+    "wal": false,
+    "shm": false
+  },
+  "fixtureClose": "ECONNREFUSED",
+  "qualification": "packaged native qualification verified using an isolated local provider fixture",
+  "priorFixtureError": {
+    "outcome": "incomplete or failed on original receipt",
+    "elapsedEnd": "2026-12-11T04:25:29.010Z",
+    "controller": "old fixture required workId in attempt context that only carried actual WorkRun/member scope",
+    "driverError": "verified W1 stale tool refusal timed out; preserving original key without resending.",
+    "appExit": {
+      "pid": 69069,
+      "code": 0,
+      "signal": null
+    }
+  },
+  "selectedScreenshots": {
+    "W1-旧提交拒绝.png": "76a40ffb40140b5dba61a7661a5c90841e4e9af0af0004006a5000a9cdc38316",
+    "W2-期间交付.png": "260412116debc35e7b0b76f4dd26d6ade609d90c7be08d2c0447f29f8f301087",
+    "W1-重读后交付.png": "43e0177828efce9ce9807474d51ef29cc04708646bc0ac6a23fe5dd1f4bdd0b3"
+  },
+  "scenarioFiles": {
+    "driver.mjs": "1adb413f16f51dc3398d5f9fd24d39985787d0a80af4a3aa0d635dbbfd7bb878",
+    "scenario.json": "fe3c9f12254b39b94948a6232407aa9013aef2243dbf22a80e843ce864255c5b",
+    "business-responder.mjs": "cdbf3b76d56f092fb3217e18af14bedc0c7df99d7cf4acd2cd2cb33d7a891e9d",
+    "local-inventory.ts": "45d45c1dca18cfd3d2c2ace7316e89dcd9c1b3b2a58ba8193f4e1fa188515b2d",
+    "tool-observer.mjs": "5f52d91c4e974a20886b9ae7525a77e43bd24d9d415639d0e9a2f5ca895bb899",
+    "audit-closed-a092.py": "bd77dbc445fbf351bfd80be379df078362bf044f90875de4f7362242b7214361"
+  }
+}

@@ -13,8 +13,13 @@ import type { BotLaunchService } from './launch-service';
 export function createBotWorkController(works:BotWorkService,launches:BotLaunchService,trustedRenderer:(event:IpcMainInvokeEvent)=>boolean,preparation?:BotPreparationService){
   const authorize=(event:IpcMainInvokeEvent)=>{if(!trustedRenderer(event))throw new Error('仅可信主界面可以访问原工作、确认与启动收据');};
   return createScopedRPCController({
+    preparationMaterials:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{
+      authorize(event);
+      if(!preparation)throw new Error('实际准备服务不可用');
+      return preparation.materialViews(input);
+    },
     planningStatus:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);if(!preparation)throw new Error('实际准备服务不可用');return preparation.status(input);},
-    startPlanning:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);if(!preparation)throw new Error('实际准备服务不可用');return preparation.start(input);},
+    startPlanning:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);if(!preparation)throw new Error('实际准备服务不可用');return preparation.startByUser(input);},
     frozenMembers:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);return launches.frozenMembers(input);},
     list:(event,input:z.input<typeof botWorkListSchema>)=>{authorize(event);return works.listWorks(input);},
     get:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);return works.getWork(input);},

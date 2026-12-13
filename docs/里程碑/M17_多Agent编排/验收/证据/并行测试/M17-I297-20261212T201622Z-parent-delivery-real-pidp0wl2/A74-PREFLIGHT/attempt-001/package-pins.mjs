@@ -1,0 +1,7 @@
+export const pinnedBuild={
+  packageSerial:'A74',
+  manifestSha256:'37bb656f991b12e835da16715c3eb5a77af4b2dc29984b3c08fbdf539ec71d80',
+  asarSha256:'19af673a8ea600c6e431d93af5df13751465062b9c9d7cf69f3bcfa9566746a8',
+  mainSha256:'aaa177383e4ffa4a100f66585958cc26c97c766a8035d70e2bc3a3564b877da9',
+  appExecutableSha256:'0c764ba8f1604628826a0242c34646bd116f1a623a710c157bb9b78a309e878a',
+};

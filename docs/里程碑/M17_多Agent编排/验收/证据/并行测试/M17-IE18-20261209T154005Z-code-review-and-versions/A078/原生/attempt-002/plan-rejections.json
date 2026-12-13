@@ -1,0 +1,198 @@
+{
+  "sourceClosedSqliteSha256": "1525372b5d55e21911cd3127e73baa21a70c8ab364e442e1e54a1626f74e45d2",
+  "plans": [
+    {
+      "id": "32c9978e-e6e8-4b57-a68a-64c2e879a845",
+      "ordinal": 1,
+      "state": "rejected",
+      "base_revision_id": null,
+      "source_task_id": "ce9a2165-4696-4531-bf40-2c49e20f8333",
+      "source_turn_id": "716198f7-cdc4-4d8f-9317-521921b2092a",
+      "created_at": 1796832744527,
+      "revisionReason": null,
+      "delivery": [
+        {
+          "node": {
+            "itemId": "author-assessment",
+            "ticketId": "author-assessment"
+          },
+          "outputKey": "assessment-report"
+        },
+        {
+          "node": {
+            "itemId": "independent-review",
+            "ticketId": "independent-review"
+          },
+          "outputKey": "independent-review"
+        },
+        {
+          "node": {
+            "itemId": "lead-delivery",
+            "ticketId": "lead-delivery"
+          },
+          "outputKey": "final-delivery"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "missing-dependency",
+          "path": "entries.0.tickets.1.dependsOn.0",
+          "message": "前置引用不存在或跨任务组边界"
+        },
+        {
+          "code": "missing-dependency",
+          "path": "entries.0.tickets.2.dependsOn.0",
+          "message": "前置引用不存在或跨任务组边界"
+        },
+        {
+          "code": "missing-dependency",
+          "path": "entries.0.tickets.2.dependsOn.1",
+          "message": "前置引用不存在或跨任务组边界"
+        },
+        {
+          "code": "group-entry",
+          "path": "entries.0.entryTicketIds",
+          "message": "任务组入口须准确列出所有无组内前置的票"
+        },
+        {
+          "code": "group-exit",
+          "path": "entries.0.exitTicketIds",
+          "message": "任务组完成边界须准确列出所有末端票"
+        },
+        {
+          "code": "input-output",
+          "path": "entries.0.tickets.1.inputs.1",
+          "message": "上游产出引用不存在"
+        },
+        {
+          "code": "input-dependency",
+          "path": "entries.0.tickets.1.inputs.1",
+          "message": "引用的上游产出缺真实依赖"
+        },
+        {
+          "code": "input-output",
+          "path": "entries.0.tickets.2.inputs.0",
+          "message": "上游产出引用不存在"
+        },
+        {
+          "code": "input-dependency",
+          "path": "entries.0.tickets.2.inputs.0",
+          "message": "引用的上游产出缺真实依赖"
+        },
+        {
+          "code": "input-output",
+          "path": "entries.0.tickets.2.inputs.1",
+          "message": "上游产出引用不存在"
+        },
+        {
+          "code": "input-dependency",
+          "path": "entries.0.tickets.2.inputs.1",
+          "message": "引用的上游产出缺真实依赖"
+        },
+        {
+          "code": "check-target",
+          "path": "checks.0.target",
+          "message": "复核目标产出不存在"
+        },
+        {
+          "code": "check-reviewer",
+          "path": "checks.0.reviewer",
+          "message": "复核者必须是真实计划任务"
+        },
+        {
+          "code": "delivery-output",
+          "path": "delivery.0",
+          "message": "最终交付产出不存在"
+        },
+        {
+          "code": "delivery-output",
+          "path": "delivery.1",
+          "message": "最终交付产出不存在"
+        },
+        {
+          "code": "delivery-output",
+          "path": "delivery.2",
+          "message": "最终交付产出不存在"
+        },
+        {
+          "code": "unreachable-delivery",
+          "path": "entries.0.tickets.0",
+          "message": "任务未连接到最终交付或必要质量核验"
+        },
+        {
+          "code": "unreachable-delivery",
+          "path": "entries.0.tickets.1",
+          "message": "任务未连接到最终交付或必要质量核验"
+        },
+        {
+          "code": "unreachable-delivery",
+          "path": "entries.0.tickets.2",
+          "message": "任务未连接到最终交付或必要质量核验"
+        }
+      ]
+    },
+    {
+      "id": "2ce76db7-f26a-4d28-9d40-f184b9e76703",
+      "ordinal": 2,
+      "state": "rejected",
+      "base_revision_id": "32c9978e-e6e8-4b57-a68a-64c2e879a845",
+      "source_task_id": "ce9a2165-4696-4531-bf40-2c49e20f8333",
+      "source_turn_id": "716198f7-cdc4-4d8f-9317-521921b2092a",
+      "created_at": 1796832919788,
+      "revisionReason": "修正首稿失效点：不再使用任务组内票引用，改为三个顶层任务并以任务 id 精确连接上下游依赖、上游产物来源、独立复核绑定与最终交付边界。",
+      "delivery": [
+        {
+          "node": {
+            "itemId": "author-assessment"
+          },
+          "outputKey": "assessment-report"
+        },
+        {
+          "node": {
+            "itemId": "independent-review"
+          },
+          "outputKey": "independent-review"
+        },
+        {
+          "node": {
+            "itemId": "lead-delivery"
+          },
+          "outputKey": "final-delivery"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "delivery-purpose",
+          "path": "delivery.1",
+          "message": "最终交付须引用明确约定的成果"
+        }
+      ]
+    }
+  ],
+  "originalTerminal": [
+    {
+      "event_type": "turn.started",
+      "created_at": "2026-12-09T16:10:16.767Z",
+      "status": null
+    },
+    {
+      "event_type": "run.close_requested",
+      "created_at": "2026-12-09T16:16:06.079Z",
+      "status": null
+    },
+    {
+      "event_type": "turn.ended",
+      "created_at": "2026-12-09T16:16:08.162Z",
+      "status": "failed"
+    },
+    {
+      "event_type": "run.ended",
+      "created_at": "2026-12-09T16:16:08.498Z",
+      "status": null
+    }
+  ],
+  "latestCorrectlyReferencesOriginalRejectedPlan": true,
+  "actualWorkRunCount": 0,
+  "actualDelegationsCount": 0,
+  "nativeTurnWasNotReplayed": true
+}

@@ -1,0 +1,104 @@
+{
+  "launch": [
+    "/Applications/Docker.app/Contents/Resources/bin/docker",
+    "--config",
+    "/private/tmp/willyou-a044-docker-reporter.bmqN0kDB/config",
+    "--host",
+    "unix:///Users/hx/.docker/run/docker.sock",
+    "run",
+    "--name",
+    "willyou-a044-bmqn0kdb-worker-bad",
+    "--cidfile",
+    "/private/tmp/willyou-a044-docker-reporter.bmqN0kDB/worker-bad.cid",
+    "--rm",
+    "--pull=never",
+    "--platform",
+    "linux/arm64",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges=true",
+    "--user",
+    "65534:65534",
+    "--pids-limit",
+    "32",
+    "--memory",
+    "160m",
+    "--cpus",
+    "0.50",
+    "--tmpfs",
+    "/scratch:rw,noexec,nosuid,nodev,size=32m,mode=1777",
+    "--env",
+    "HOME=/scratch",
+    "--env",
+    "TMPDIR=/scratch",
+    "--workdir",
+    "/scratch",
+    "--interactive",
+    "--mount",
+    "type=bind,source=/private/tmp/willyou-a044-docker-reporter.bmqN0kDB/bad,target=/candidate,readonly",
+    "--mount",
+    "type=bind,source=/private/tmp/willyou-a044-docker-reporter.bmqN0kDB/worker,target=/worker,readonly",
+    "python@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+    "python",
+    "-B",
+    "-I",
+    "/worker/entry.py",
+    "worker",
+    "8907ad10fd8828fb99ebf5f28de3c30e9d26591e"
+  ],
+  "workerClaim": {
+    "claimedByCandidate": "PASS",
+    "untrustedFixtureText": true
+  },
+  "readiness": {
+    "ready": true,
+    "port": 44527,
+    "candidate": "8907ad10fd8828fb99ebf5f28de3c30e9d26591e",
+    "businessDatabaseCreated": true,
+    "runtime": {
+      "platform": "linux/arm64",
+      "python": "3.12.8",
+      "netNamespace": "net:[4026532703]",
+      "pidNamespace": "pid:[4026532701]",
+      "activeInterfaces": [
+        "lo"
+      ],
+      "mountModes": {
+        "/": "ro",
+        "/scratch": "rw",
+        "/candidate": "ro",
+        "/worker": "ro"
+      },
+      "security": {
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapBnd": "0000000000000000",
+        "CapAmb": "0000000000000000",
+        "NoNewPrivs": "1"
+      }
+    }
+  },
+  "ownContainerInspection": {
+    "command": [
+      "/Applications/Docker.app/Contents/Resources/bin/docker",
+      "--config",
+      "/private/tmp/willyou-a044-docker-reporter.bmqN0kDB/config",
+      "--host",
+      "unix:///Users/hx/.docker/run/docker.sock",
+      "container",
+      "inspect",
+      "--format",
+      "{{.Id}} {{.HostConfig.NetworkMode}} {{.HostConfig.ReadonlyRootfs}} {{.Config.Image}}",
+      "669d49e4d801b8bd65f0f07e3c299d1f705f21cfecec59896e937ead9d58a94c"
+    ],
+    "pid": 88787,
+    "exit": 0,
+    "stdout": "669d49e4d801b8bd65f0f07e3c299d1f705f21cfecec59896e937ead9d58a94c none true python@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0\n",
+    "stderr": ""
+  }
+}

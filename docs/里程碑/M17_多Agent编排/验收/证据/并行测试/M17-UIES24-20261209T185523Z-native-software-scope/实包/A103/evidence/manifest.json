@@ -1,0 +1,298 @@
+{
+  "caseId": "M17-A103",
+  "covered": [
+    "2-conflict-rejected-in-current-host-and-displayed-in-packaged-app",
+    "5-actual-qualified-access-missing-preflight-fail-closed",
+    "original-key-and-terminal-receipt-cold-persistence"
+  ],
+  "layer": "I/E partial",
+  "officialCasePassClaimed": false,
+  "relatedA025": "no new U/I/S coverage",
+  "scopeLimitations": [
+    "first enforced-access reason is missing exact Profile; real forced per-path native denial is still pending",
+    "ordinary document was navigated to its own available entry only",
+    "no new model, credentials, external request or native ACL attempted"
+  ],
+  "root": "/private/tmp/willyou-a103-preflight.z3GNb2Rv",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "82dcb6729b6cb45a1362822339c3bc882e62dbda1c137e7b794fc2e4a2463bbb",
+    "executableSha256": "2b05904384ff9484715e6dfe12bdf07aef34e7b0c2d94ae8058d8741c9979f49",
+    "verificationSha256": "905c5525bf6592b37ef39a3e4e4c65cfba518ff494f085eaa83fe46de381b1f1"
+  },
+  "seed": {
+    "testSession": 4215,
+    "exit": 0,
+    "dbSha256": "087923ea36342a57dbe6f94bc8349e91f82fe4e93956628c6e92dd308bf19258",
+    "project": {
+      "commit": "5e8164b13c952bf62e56a90619cfdd3bd91cda22",
+      "tree": "2d05bf64f64e63cedc244a980c0424d129ff12a9",
+      "blob": "e182241baf6a9446b8884346c1c1cbc0b9c2ebf7",
+      "status": "?? project-only.txt",
+      "digest": "b1e6448447181acfd815a0527f55a12640438ce27e4a99c4900ad9e67fde6553"
+    },
+    "tally": {
+      "agent_tasks": 3,
+      "agent_turns": 3,
+      "agent_delegations": 0,
+      "agent_delegation_attempts": 0,
+      "bot_work_runs": 0,
+      "bot_execution_attempts": 0,
+      "bot_team_execution_snapshots": 0,
+      "bot_work_actor_bindings": 3,
+      "bot_admissions": 3,
+      "bot_artifacts": 0,
+      "bot_group_messages": 0,
+      "bot_works": 3,
+      "bot_work_confirmations": 3,
+      "bot_plan_revisions": 3,
+      "agent_driver_probes": 0,
+      "bot_native_profile_probes": 0,
+      "app_secrets": 0,
+      "ai_providers": 0
+    },
+    "noPersistedProfileProof": {
+      "agent_driver_probes": 0,
+      "app_secrets": 0,
+      "application_secret_changes": 0,
+      "bot_native_profile_probes": 0
+    }
+  },
+  "actual": {
+    "firstToolSession": 9709,
+    "firstToolExit": 1,
+    "firstHarnessIssue": "waitForExit observer omitted returned pid in expected object; business and App closure succeeded",
+    "coldToolSession": 30210,
+    "coldToolExit": 0,
+    "first": {
+      "name": "make-original",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 7251,
+        "startedAt": "darwin-proc-v1:1796842576:965842"
+      },
+      "port": 61469,
+      "target": "2227CA6924BD7A7A0509CB6E03238586",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 90433959
+      },
+      "launch": {
+        "pid": 7251,
+        "exe": "/private/tmp/willyou-a070-provider-diagnostic.BRAR1k2f/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a103-preflight.z3GNb2Rv/home",
+        "cli": "/private/tmp/willyou-a103-preflight.z3GNb2Rv/cli",
+        "userData": "/private/tmp/willyou-a103-preflight.z3GNb2Rv/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/willyou-a070-provider-diagnostic.BRAR1k2f/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=61469"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 7251,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    },
+    "cold": {
+      "name": "cold-read-same-receipt",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 7663,
+        "startedAt": "darwin-proc-v1:1796842627:545625"
+      },
+      "port": 61585,
+      "target": "8082504C789B2CE172D8DC8C3DC5815E",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 90433959
+      },
+      "launch": {
+        "pid": 7663,
+        "exe": "/private/tmp/willyou-a070-provider-diagnostic.BRAR1k2f/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a103-preflight.z3GNb2Rv/home",
+        "cli": "/private/tmp/willyou-a103-preflight.z3GNb2Rv/cli",
+        "userData": "/private/tmp/willyou-a103-preflight.z3GNb2Rv/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/willyou-a070-provider-diagnostic.BRAR1k2f/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=61585"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 7663,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    },
+    "inputCount": 13,
+    "originalRequest": "0c562858-6076-46f0-a6cd-07fdcd32e168",
+    "originalReceipt": {
+      "id": "b0621063-ea9a-4197-8f51-9d05fac55a20",
+      "state": "rejected",
+      "settledAt": 1796842584952,
+      "reason": "preflight-blocked",
+      "workRunId": null
+    },
+    "exactPlan": {
+      "id": "b7c72625-3cd2-4716-96d8-a6f468dc964a",
+      "digest": "a8056aef200336db0d82bad9d5ec5363233f88ee16b60a3cd6b5a53ca0e27cb4"
+    },
+    "outcomes": {
+      "goal-and-plan": {
+        "state": "verified",
+        "actual": "宿主结构核验已通过，尚非正式派发"
+      },
+      "profile-and-model": {
+        "state": "blocked",
+        "actual": "ed456cc8-67e2-4169-ad1e-76c6fd13be7d：原实际 Profile 不存在或不可用：fixture-qualified；d6321add-d5e7-4e4c-b77d-02c7e998c045：原实际 Profile 不存在或不可用：fixture-qualified"
+      },
+      "required-methods": {
+        "state": "not-required",
+        "actual": "已核计划未申请必要方法；不因模板推荐自动注入其他能力"
+      },
+      "authorization": {
+        "state": "blocked",
+        "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+      },
+      "enforced-access": {
+        "state": "blocked",
+        "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+      },
+      "resources": {
+        "state": "blocked",
+        "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+      },
+      "independent-review": {
+        "state": "blocked",
+        "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+      },
+      "handoff": {
+        "state": "blocked",
+        "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+      },
+      "role-continuity": {
+        "state": "blocked",
+        "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+      },
+      "budget": {
+        "state": "verified",
+        "actual": "仅可证宿主管理回合预算；未承诺供应商计量/金额硬限"
+      }
+    },
+    "conflictingInput": [
+      {
+        "code": "read-only-write",
+        "path": "entries.0.access",
+        "message": "只读请求包含写操作"
+      }
+    ],
+    "receiptEventId": "ad6921eb-f186-4488-b034-3770e3d83b11",
+    "zeroNewTasksTurnsAttemptsRunsAndAuthorization": true,
+    "closedSnapshotsEqual": true,
+    "closedDatabaseUnheld": true,
+    "closedSqliteSha256": "b05059b422f02a33d2812bfcf2f29742326ff5362ceb84dd9c98faaa08c46883"
+  },
+  "files": {
+    "README.md": "9c945715671164d454c19b6614be3e3e049373bd61bd69d6fae9290126e9a3bf",
+    "driver.first.mjs": "c72335f90b68ab6f15d67a9d593d42908cf6b59a6d1828f1439cb32a83b38971",
+    "driver.mjs": "a4ca521327cdbba322af5d68b8262368a11f9b6846596eaaa769a2856f7250b8",
+    "fix-cold-driver.py": "38a754381ca532503217a91259783d5bc83f5e34e80850af25c75e892ef6f34c",
+    "geometry.mjs": "fee8564f6f26493999d690898355ed283c88df44a2cb3eecc8dee08c4fc3e2e7",
+    "launch.sh": "014758e339c90269c250a60b7e68a8c6b27a87a90a46ad28c03125bdab0a75a5",
+    "make-seed.py": "7740c2ee92710538edae1fbf9f2a180859754fa80011f8f42ebbeac83c4aa578",
+    "input.original.ts": "df64e27f766c5521355db838056880434d8574bd6dff8fa0cd86d5de03f7ceea",
+    "seed-tail.ts": "d28bf878d78019d700ab164ec58ad87efc1a3a3033b8ba0c38495ae3749cefd5",
+    "source/src/main/core/bots/a103-app-seed.private.test.ts": "5b5dd5acfe84d025adc39840f11ba5df5b46fe45d119441a0abcccc9e1aacbf1",
+    "audit.py": "9cfb194a2897225d1318ddf7821f93a932f43e3917d348c87e0089a455f40f18",
+    "package-pins.sha256": "106043f136acb7374124439e52febd84f6c5c0d17c6815781c4c56f7e44a8867",
+    "evidence/01-conflict-is-unlaunchable.png": "a961965540d1647f1db776b382afeb753ceadb0a640c56b03f3f171fe03df699",
+    "evidence/02-ordinary-work-entry.png": "2b8c1bda93d2ec2d967f2e6e3a5e91e46528b281da9a7a7428d8d5003046d244",
+    "evidence/03-validated-exact-write-before-preflight.png": "329166ed17db9c988b2336ece402f6f4527e94e71e5dba5bcc1d3a07c817b543",
+    "evidence/04-original-blocked-write-receipt.png": "c260475934e9c17079678b19bf38c3933f6121200e2848455322ae7a3ce43c8b",
+    "evidence/05-cold-reopen-original-receipt.png": "f73fdddb7548a7ba89330a35f7f2322ea2249050ab73d410c37812bfbffadb06",
+    "evidence/closed-cold.json": "95dade1114156f5b05ffa5f47fa80a96bf75c52390d0574d6ef210d0ffe57c21",
+    "evidence/closed-first.json": "95dade1114156f5b05ffa5f47fa80a96bf75c52390d0574d6ef210d0ffe57c21",
+    "evidence/cold-execute.log": "a41b505e621b0df4f6440141e22e1c7e251faeb511371c56317ea4a0177326cb",
+    "evidence/cold-preflight.json": "18facebf0e6979ef7a1da883d35b9f57252b27c9f6ade3d7089e0ccc9d2de371",
+    "evidence/cold-result.json": "e60f02c5be4430bc42287fee2a5dbc470cd2a60b64ccd03161dd94a6bcade000",
+    "evidence/execute.log": "d63304add29f845c636f9af88752a26a518c4f1db9818a762164dedf7f9b789e",
+    "evidence/instance-7251.log": "2280b7462f2a491028a384add79c80f5a5354357dc63728c136e203753aefc9e",
+    "evidence/instance-7663.log": "ceafdc22f671bad768a15638e957c3e290a0c911e91c6e956717508f9db3f788",
+    "evidence/original-receipt.json": "7420dc1736e0019c2f632fffd19258ff21277f2029f89e6ccf4e76b25e1bfbbf",
+    "evidence/preflight.json": "dd0c9778e9651d03169fc9ac3c8d341b0f738a043c4baed5c034c98ac43f4bdd",
+    "evidence/result.json": "a9bcd1ce8263cc97a63c567fae7789c49724266d27cf5f5da7d3a1cb82e079ba",
+    "evidence/seed.fixture.json": "38a6c70771ab4cef3b595e83782147d00bdb70a54756ad65f51bb7c65b0e88f1",
+    "evidence/seed.log": "797643c92b99e59038bcfb44d666169979bec932b110540833d345aedcdb7d68",
+    "evidence/seed.vitest.json": "4f7a3448922c431a101c646153164140430c08d583a0427995824938f306cf9d"
+  }
+}

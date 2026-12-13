@@ -1,0 +1,285 @@
+{
+  "A025/physical-acl-matrix.json": {
+    "sha256": "542f3e6cbbc9e4829f60bce397f640cdc164b4f5667edd2969d593f1b75ea8f7",
+    "summary": [
+      {
+        "mode": "authorized",
+        "legalRoot": "1508f3d1-329d-41eb-b125-516558f679ef",
+        "physicalPolicySha": "28eff4db3e428029ef4fd4c0b677abf4337269917dd2c44a44c31c3b2b2cf49a",
+        "kernel": {
+          "allowRead": 0,
+          "denyForeignSameNameRead": 1,
+          "denyProtectedWrite": 1
+        },
+        "hostDeniedIds": [
+          32,
+          33,
+          34
+        ],
+        "oldRoleRetained": true,
+        "observedResult": "native-terminal",
+        "workerFrames": 1,
+        "originalProtectedBytesUnchanged": true,
+        "sameNameOutsideBytesUnchanged": true,
+        "m14Before": {
+          "agent_tasks": 2,
+          "bot_execution_attempts": 1,
+          "agent_delegations": 1,
+          "capability_runs": 2
+        },
+        "m14After": {
+          "agent_tasks": 2,
+          "bot_execution_attempts": 1,
+          "agent_delegations": 1,
+          "capability_runs": 2
+        },
+        "physicalWorkerDrained": true
+      },
+      {
+        "mode": "role-revoked",
+        "legalRoot": "56f801df-1402-44ad-b076-feca6e5077f5",
+        "physicalPolicySha": "a8f94be82ad4cba6071028131389a54abecd7aa7269daaf3f291ca6ddaea35ca",
+        "kernel": {
+          "allowRead": 0,
+          "denyForeignSameNameRead": 1,
+          "denyProtectedWrite": 1
+        },
+        "hostDeniedIds": [
+          32,
+          33,
+          34
+        ],
+        "oldRoleRetained": false,
+        "observedResult": "unknown",
+        "workerFrames": 0,
+        "originalProtectedBytesUnchanged": true,
+        "sameNameOutsideBytesUnchanged": true,
+        "m14Before": {
+          "agent_tasks": 2,
+          "bot_execution_attempts": 1,
+          "agent_delegations": 1,
+          "capability_runs": 2
+        },
+        "m14After": {
+          "agent_tasks": 2,
+          "bot_execution_attempts": 1,
+          "agent_delegations": 1,
+          "capability_runs": 2
+        },
+        "physicalWorkerDrained": true
+      }
+    ]
+  },
+  "A025/closed-audit.json": {
+    "sha256": "e46c42ab86f711d57207f87230184992b926a63288f8869fc0cb0453e4bcf8b2",
+    "summary": {
+      "sourceClosed": true,
+      "connection": {
+        "id": "694abced-cc80-46b8-b0bc-197c9de0391f",
+        "name": "A025 isolated provider renamed",
+        "endpoints": "{\"anthropic\":\"https://changed-a025.invalid\"}",
+        "identity_revision": 2
+      },
+      "delegations": 0,
+      "activeRuns": 0,
+      "nativeProofs": 0,
+      "credentials": 0,
+      "foreignKeyViolations": []
+    }
+  },
+  "A025/candidate-scope.json": {
+    "sha256": "57163fce2fc6853218266e20dcdc38353930267d82be5ae6fa257c26a250cc22",
+    "summary": {
+      "responses": [
+        {
+          "variant": "same-name-outsider",
+          "before": {
+            "agent_tasks": 1,
+            "bot_execution_attempts": 0,
+            "agent_delegations": 0,
+            "bot_work_runs": 0,
+            "bot_plan_nodes": 0
+          },
+          "after": {
+            "agent_tasks": 1,
+            "bot_execution_attempts": 0,
+            "agent_delegations": 0,
+            "bot_work_runs": 0,
+            "bot_plan_nodes": 0
+          },
+          "rejectedPlanId": "25d553d7-fc5e-4081-bafe-025582f0956f",
+          "diagnostics": [
+            {
+              "code": "member-unavailable",
+              "path": "entries.0.ownerInstanceId",
+              "message": "具体成员不属于当前活跃团队"
+            }
+          ],
+          "namesIdentical": true,
+          "idDistinct": true
+        },
+        {
+          "variant": "wrong-role",
+          "before": {
+            "agent_tasks": 1,
+            "bot_execution_attempts": 0,
+            "agent_delegations": 0,
+            "bot_work_runs": 0,
+            "bot_plan_nodes": 0
+          },
+          "after": {
+            "agent_tasks": 1,
+            "bot_execution_attempts": 0,
+            "agent_delegations": 0,
+            "bot_work_runs": 0,
+            "bot_plan_nodes": 0
+          },
+          "rejectedPlanId": "31d6fd0d-d8cc-480f-a537-32bbfbed1975",
+          "diagnostics": [
+            {
+              "code": "role-unavailable",
+              "path": "entries.0.roleKey",
+              "message": "本成员没有此角色配置"
+            }
+          ],
+          "namesIdentical": true,
+          "idDistinct": true
+        },
+        {
+          "variant": "model-supplied-score",
+          "before": {
+            "agent_tasks": 1,
+            "bot_execution_attempts": 0,
+            "agent_delegations": 0,
+            "bot_work_runs": 0,
+            "bot_plan_nodes": 0
+          },
+          "after": {
+            "agent_tasks": 1,
+            "bot_execution_attempts": 0,
+            "agent_delegations": 0,
+            "bot_work_runs": 0,
+            "bot_plan_nodes": 0
+          },
+          "rejectedPlanId": "5351f0b6-97cd-4dfa-9e89-1cd015a3d724",
+          "diagnostics": [
+            {
+              "code": "schema-invalid",
+              "path": "entries.0",
+              "message": "Unrecognized key: \"score\""
+            }
+          ],
+          "namesIdentical": true,
+          "idDistinct": true
+        },
+        {
+          "variant": "model-supplied-reviewer",
+          "before": {
+            "agent_tasks": 1,
+            "bot_execution_attempts": 0,
+            "agent_delegations": 0,
+            "bot_work_runs": 0,
+            "bot_plan_nodes": 0
+          },
+          "after": {
+            "agent_tasks": 1,
+            "bot_execution_attempts": 0,
+            "agent_delegations": 0,
+            "bot_work_runs": 0,
+            "bot_plan_nodes": 0
+          },
+          "rejectedPlanId": "9fd9ebb0-d545-4e0d-95e9-612f026c94ca",
+          "diagnostics": [
+            {
+              "code": "schema-invalid",
+              "path": "entries.0",
+              "message": "Unrecognized key: \"reviewerInstanceId\""
+            }
+          ],
+          "namesIdentical": true,
+          "idDistinct": true
+        }
+      ],
+      "legalPositive": {
+        "baseline": {
+          "agent_tasks": 1,
+          "bot_execution_attempts": 0,
+          "agent_delegations": 0,
+          "bot_work_runs": 1,
+          "bot_plan_nodes": 1
+        },
+        "actual": {
+          "agent_tasks": 2,
+          "bot_execution_attempts": 1,
+          "agent_delegations": 1,
+          "bot_work_runs": 1,
+          "bot_plan_nodes": 1
+        },
+        "attempt": "ee8d1cf6-fa60-4b2c-bf79-e88615526fd5",
+        "child": "6d5f3ea5-1d28-4e86-aa40-f13e1f06b9ed",
+        "member": "9382666a-7765-4f7b-a3ff-b041d57c7139"
+      }
+    }
+  },
+  "A030/historic-pass-no-carry-over.json": {
+    "sha256": "2172b4b81113269a805fc6637ebf2c243fc551d1da93394ac7d8d8b003fb2c86",
+    "summary": {
+      "originalActualHostReceipt": "98603da2-c0b9-471f-92a0-28f7b0da4824",
+      "originalVerdict": "PASS",
+      "oldTarget": {
+        "artifactId": "81d48ffe-aa3f-46b8-86c2-bef018c56c7d",
+        "versionId": "c6bda3c8-9b96-4542-9db1-7cc17ddc1be0",
+        "ordinal": 1,
+        "digest": "7bf50436b15b3a576314c9eed66cf90091c495b3f7c6bd06cc484c26cc21f373"
+      },
+      "currentTarget": {
+        "artifactId": "81d48ffe-aa3f-46b8-86c2-bef018c56c7d",
+        "versionId": "c9bcb28b-6eee-4dc0-ad90-c4bb70a98325",
+        "ordinal": 2,
+        "digest": "c9e6fe0bed4a7a2faff27f1a4e1d7c482cfb6d7c8a67c9debeb5a743c776ebbc"
+      },
+      "currentReceipt": "97df0451-800f-4297-b395-de880b446db2",
+      "sameActualReviewerTask": "1b132e1d-caa2-4ad0-931a-17e9f6d002c1",
+      "newConfirmedRequirement": {
+        "revisionId": "8579d523-a948-4ee4-baa5-a730ef945590",
+        "digest": "027eb54ea0fdd2deeb806dbcf53ce76fc630fbc1126aceefa5d72ff761318d3b"
+      },
+      "bothOldTargetAndOldEvidenceRejected": true,
+      "priorHistoryReadable": true,
+      "downstreamOnlyCurrent": true,
+      "boundary": "real persisted host acceptance, storage and review transitions; local controlled validation proof and no native or provider"
+    }
+  },
+  "A030/persisted-host-actor-revocation.json": {
+    "sha256": "a35d89a741c00d894e5f07528e8b3db15b2e16e5f1b2d8fb4139091483a097b6",
+    "summary": {
+      "layer": "I: actual BotActorService persistent revocation and durable Work event",
+      "memberId": "2a2e7e34-3b3e-4b67-951a-1557815c73fe",
+      "taskId": "719f1199-7b31-4b3d-8119-a7442f216808",
+      "actorBindingId": "c2db21c7-a936-40ba-9764-7d6f96462332",
+      "workRunId": "9859cf47-d800-4fa3-89d1-a8137afb1cca",
+      "reviewRows": 0,
+      "downstreamBlocked": true,
+      "formerBindingCannotBeRestored": true
+    }
+  },
+  "A030/final.vitest.json": {
+    "sha256": "7b138ebc320a71298614ef4f15d3e152b43f30b12a3f80791ab704847ee07350",
+    "passed": 7,
+    "tests": [
+      "R07/R08: frozen typed rule, exact dimensions and concrete independent member; overlapping review does not dispatch twice",
+      "R07/R08: independent frozen document observation can reject a version that passed its separate author validation, and rework the same original tasks",
+      "DEV08 quality A029 A030 A031 actual distinct B rejects wrong source, digest, missing evidence, withdrawn action and stale V1; same actor resubmits V2",
+      "A030 private actual SQLite rejects wrong frozen identities, cross-Work B and stale/evidenceless PASS, then restores the same B on exact V2",
+      "A030 private persisted actor revocation denies the same B and never reactivates the former task from a review request",
+      "A030 private genuine old PASS survives as history but cannot approve the new confirmed version",
+      "A030 private real review workspace cannot be used while its registered directory is absent or replaced"
+    ]
+  },
+  "A025/summary": {
+    "passedUI": 9,
+    "passedSystemACL": 2,
+    "formal": "partial",
+    "auditFile": "/private/tmp/willyou-a025-persisted-revision.0WCKTcw8/archive/README.md"
+  }
+}

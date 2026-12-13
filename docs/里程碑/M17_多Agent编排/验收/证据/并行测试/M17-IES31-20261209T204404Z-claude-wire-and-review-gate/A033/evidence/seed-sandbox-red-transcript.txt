@@ -1,0 +1,48 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-a033-review.50krW9IJ/source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a033-review.50krW9IJ/evidence/seed.vitest.json src/main/core/bots/a033-review.private.test.ts
+
+[1210/044036.707327:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a033-review.50krW9IJ/source
+
+[1210/044036.824859:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a033-review.private.test.ts (1 test | 1 failed) 4292ms
+   × A033 on original package services: independent BLOCKED versus actual FAIL on the same exact approved Git SHA 4291ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a033-review.private.test.ts > A033 on original package services: independent BLOCKED versus actual FAIL on the same exact approved Git SHA
+AssertionError: expected { …(5) } to match object { status: 'pass', …(2) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "duplicate": false,
+    "settled": true,
+-   "status": "pass",
++   "status": "blocked",
+  }
+
+ ❯ verify src/main/core/bots/a033-review.private.test.ts:423:21
+    421|     const input={attemptId,clientRequestId:requestId,target:artifact.r…
+    422|     const receipt=await software.verify(f.source(child),input,new Abor…
+    423|     expect(receipt).toMatchObject({status:expected,duplicate:false,set…
+       |                     ^
+    424|     const indexed=software.receipt(f.source(child),attemptId,requestId…
+    425|     expect(indexed).toMatchObject({operationRef:receipt.operationRef,s…
+ ❯ seed src/main/core/bots/a033-review.private.test.ts:442:20
+ ❯ src/main/core/bots/a033-review.private.test.ts:512:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  04:40:36
+   Duration  4.86s (transform 349ms, setup 0ms, import 498ms, tests 4.29s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a033-review.50krW9IJ/evidence/seed.vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

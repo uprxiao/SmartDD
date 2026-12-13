@@ -1,0 +1,260 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -1,3 +1,5 @@
++import {createBotControlController} from './control-controller';
++import {registerRPCRouter} from '@shared/ipc/rpc';
+ import { randomUUID,createHash } from 'node:crypto';
+ import { chmodSync,cpSync,mkdirSync,mkdtempSync,rmSync,writeFileSync,symlinkSync,realpathSync,existsSync,readFileSync,renameSync,readdirSync } from 'node:fs';
+ import {execFileSync} from 'node:child_process';
+@@ -943,11 +945,11 @@
+   f.db.prepare("UPDATE bot_work_runs SET state='running' WHERE id=?").run(runId);
+   const content=new BotContentStore(f.db,join(f.root,'work-content'),()=>timestamp);
+   const repo=new BotArtifactRepository(f.db,content,f.plans);
+-  const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,lifecycle:undefined as M14AttemptLifecycleAuthority|undefined};
++  const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,supplement:undefined as ((row:ReturnType<BotAttemptService["row"]>,reason:string)=>boolean)|undefined,lifecycle:undefined as M14AttemptLifecycleAuthority|undefined};
+   const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,repo,{
+     authorizeDispatch:()=>authority.dispatch,authorizeAction:()=>authority.actions,verifyTerminal:(attempt,turn)=>authority.lifecycle?authority.lifecycle.terminal(attempt,turn):authority.drain&&['completed','failed','canceled','interrupted'].includes(turn.status),
+     verifyNeverIssuedTerminal:(attempt,turn)=>authority.lifecycle?.neverIssuedTerminal(attempt,turn)===true,
+-    authorizeReattempt:(old,reason)=>authority.lifecycle?(authority.lifecycle.authorizeSafeTransientRetry(old,reason)||authority.lifecycle.authorizeBusinessRework(old,reason)):authority.reattempt,
++    authorizeReattempt:(old,reason)=>reason==='missing-output-supplement'&&authority.supplement?authority.supplement(old,reason):authority.lifecycle?(authority.lifecycle.authorizeSafeTransientRetry(old,reason)||authority.lifecycle.authorizeBusinessRework(old,reason)):authority.reattempt,
+     verifyReattemptReceipt:(old,next,actual)=>authority.lifecycle?authority.lifecycle.verifyReattempt(old,next,actual):old.delegation_id===actual.delegationId&&old.agent_task_id===actual.childTaskId&&next.previous_attempt_id===old.id,
+   },()=>timestamp,f.store);
+   const artifacts=new BotArtifactService(attempts,repo,undefined,()=>timestamp);
+@@ -2377,6 +2379,237 @@
+     expect([scopes(),issues()]).toEqual([1,1]);
+     expect(git(f.dir,'rev-parse','HEAD')).toBe(head);expect(git(worktree.cwd,'rev-parse','HEAD')).toBe(head);
+   },30000);
++  it.each(['after-ref'] as ('normal'|'before-ref'|'after-ref'|'stale-index'|'replacement-checkout')[])('A028 missing structure for an original physically registered Git candidate (%s)',async(cut)=>{
++    const f=executionFixture({withReview:false,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
++    const env={...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('GIT_'))),
++      GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0',
++      GIT_AUTHOR_NAME:'Local candidate fixture',GIT_AUTHOR_EMAIL:'fixture@example.invalid',
++      GIT_COMMITTER_NAME:'Local candidate fixture',GIT_COMMITTER_EMAIL:'fixture@example.invalid'};
++    const raw=(cwd:string,args:string[],input?:Buffer)=>execFileSync('git',['-C',cwd,...args],{env,input,stdio:[input?'pipe':'ignore','pipe','pipe']});
++    const git=(cwd:string,...args:string[])=>raw(cwd,args).toString('utf8').trim();
++    git(f.dir,'init','--initial-branch=main');
++    writeFileSync(join(f.dir,'note.md'),'original approved content\n');
++    writeFileSync(join(f.dir,'restricted.md'),'fixture outside the grant\n');
++    git(f.dir,'add','--','note.md','restricted.md');git(f.dir,'commit','-m','original base');
++    const base=git(f.dir,'rev-parse','HEAD'),root=join(f.root,'private-git');
++    const worktrees=new GitWorkspaces({store:f.store,home:f.root});
++    const created=await worktrees.create({parentTaskId:f.actor.taskId,childTaskId:child.taskId,projectId:'project',
++      projectName:'Registration fixture',title:'Scoped native candidate',cwd:f.dir});
++    if(!created)throw Error('registered Git checkout missing');
++    const {workspace}=created,tree=created.cwd,writer=join(root,attempt.id,'writer.git');
++    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,child.taskId);
++    mkdirSync(writer,{recursive:true,mode:0o700});git(writer,'init','--bare','--initial-branch=writer');
++    for(const [type,id] of [['commit',base],['tree',git(f.dir,'rev-parse','HEAD^{tree}')],['blob',git(f.dir,'rev-parse','HEAD:note.md')]]){
++      expect(raw(writer,['hash-object','-w','-t',type,'--stdin'],raw(f.dir,['cat-file',type,id])).toString('utf8').trim()).toBe(id);
++    }
++    const privateGit=['--git-dir='+writer,'--work-tree='+tree];
++    git(tree,...privateGit,'read-tree',base);
++    writeFileSync(join(tree,'note.md'),'actual candidate fixture content\n');
++    git(tree,...privateGit,'add','--','note.md');
++    const unreadableBlob=git(f.dir,'rev-parse',base+':restricted.md');
++    if(cut==='normal'){
++      expect(()=>raw(writer,['cat-file','-e',unreadableBlob])).toThrow();
++      expect(()=>git(tree,...privateGit,'write-tree')).toThrow(/invalid object.*restricted\.md/u);
++    }
++    const objectTree=git(tree,...privateGit,'write-tree','--missing-ok');
++    const head=git(tree,...privateGit,'commit-tree',objectTree,'-p',base,'-m','candidate original fixture');
++    const command='native candidate fixture shortcut';
++    const timeline=new TimelineProjector('codex-app-server',Date.now,true,true);
++    const operation=(name:string,output:string)=>{
++      const [item]=timeline.project({type:'item.completed',itemType:'commandExecution',nativeItemId:name,
++        payload:{id:name,type:'commandExecution',cwd:tree,command,status:'completed',exitCode:0,aggregatedOutput:output}});
++      return 'm14-item:'+f.store.upsertItem({taskId:child.taskId,runId:child.runId,turnId:child.turnId,nativeKey:child.bindingId+':1:'+item.key,
++        type:item.type,payload:item.payload,terminalState:item.terminal});
++    };
++    const operationRef=operation('actual-candidate',head+'\n'),eventRow=f.attempts.row(attempt.id),workspaceId=workspace.workspace_id;
++    f.db.transaction(()=>workEvent(f.db,eventRow.work_id,eventRow.work_run_id,'native-git-registration-scope','host',eventRow.id,{
++      workspaceId,taskId:child.taskId,contractDigest:eventRow.contract_digest,sourceHead:base,
++      objects:exactLocalGitObjectStore(writer),commandDigest:createHash('sha256').update(command).digest('hex'),writeRoots:['note.md'],
++      issued:{runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,generation:1,effectiveDigest:'a'.repeat(64)},
++    },Date.now())).immediate();
++    const wrapper=join(f.root,'git-registration-cut');
++    writeFileSync(wrapper,`#!/bin/sh
++for argument in "$@"; do
++  if [ "$argument" = update-ref ]; then
++    ${cut==='before-ref'?'exit 42':'git "$@" || exit $?; exit 42'}
++  fi
++done
++exec git "$@"
++`,{mode:0o700});
++    const registrar=new BotNativeGitRegistration(f.store,root,f.attempts,cut==='normal'?'git':wrapper);
++    const authority=new M14GitArtifactAuthority(f.store,'git',undefined,registrar);
++    const inputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
++    const service=new BotArtifactService(f.attempts,f.repo,authority);service.attachGitInputs((r,p)=>inputs.verifyCandidate(r,p));
++    const oldAuthor=f.actors.resolve(f.source(child));
++    const source=f.source(child),request={attemptId:attempt.id,clientRequestId:'original-registration',outputKey:'out',sections:f.sections('implementation'),
++      gitCandidate:{workspaceId,commitSha:head,operationRef}};
++    const events=(kind:string)=>f.db.prepare('SELECT count(*) FROM bot_work_events WHERE kind=? AND causation_id=?').pluck().get('native-git-registration-'+kind,attempt.id);
++    const artifacts=()=>f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get();
++    expect(()=>service.submit(source,{...request,sections:{}})).toThrow('必要段落');
++    expect(()=>service.submit(source,{...request,gitCandidate:{...request.gitCandidate,operationRef:operation('different-sha',base+'\n')}})).toThrow('准确 SHA');
++    expect(events('intent')).toBe(0);expect(git(tree,'rev-parse','HEAD')).toBe(base);expect(artifacts()).toBe(0);
++    if(cut==='normal'){
++      const result=service.submit(source,request);
++      expect(result.gitProof).toMatchObject({commitSha:head,baseCommit:base,workspaceId});
++      expect(git(tree,'rev-parse',head+':restricted.md')).toBe(unreadableBlob);
++      expect(git(tree,'diff-tree','--no-commit-id','--name-only','-r',base,head)).toBe('note.md');
++      expect(()=>raw(writer,['cat-file','-e',unreadableBlob])).toThrow();
++      expect(service.submit(source,request).ref).toEqual(result.ref);
++      expect(artifacts()).toBe(1);
++    }else{
++      expect(()=>service.submit(source,request)).toThrow('update-ref');
++      expect(events('done')).toBe(0);expect(artifacts()).toBe(0);
++      const observedHead=cut==='before-ref'?base:head;
++      expect(git(tree,'rev-parse','HEAD')).toBe(observedHead);
++      expect(git(tree,'diff-index','--cached','--name-only',head,'--')).toBe('');
++      if(cut==='stale-index'){
++        git(tree,'read-tree',base);
++        expect(git(tree,'diff-index','--cached','--name-only',head,'--')).toBe('note.md');
++      }
++      if(cut==='replacement-checkout'){
++        renameSync(tree,tree+'.original');
++        cpSync(tree+'.original',tree,{recursive:true});
++        expect(git(tree,'rev-parse','HEAD')).toBe(head);
++      }
++      f.store.endTurn(child.turnId,'completed');f.store.finishRun(child.runId,child.taskId,'stopped',null);
++      const restarted=new BotNativeGitRegistration(f.store,root,f.attempts,wrapper);
++      restarted.recover();restarted.recover();
++      expect(git(tree,'rev-parse','HEAD')).toBe(observedHead);expect(artifacts()).toBe(0);
++    }
++    expect(events('intent')).toBe(1);expect(events('done')).toBe(cut==='normal'||cut==='after-ref'?1:0);
++    expect(git(f.dir,'rev-parse','HEAD')).toBe(base);
++    expect(readFileSync(join(f.dir,'restricted.md'),'utf8')).toBe('fixture outside the grant\n');
++    // Preserve the genuine after-ref state from the existing Git registration fixture.
++    expect(cut).toBe('after-ref');
++    expect(git(tree,'rev-parse','HEAD')).toBe(head);
++    expect(git(tree,'rev-parse','HEAD^')).toBe(base);
++    expect(git(tree,'status','--porcelain','--untracked-files=all')).toBe('');
++    expect(events('done')).toBe(1);
++    expect(artifacts()).toBe(0);
++    const settled=f.attempts.settleTerminal(attempt.id);
++    expect(settled).toMatchObject({state:'completed',actual:{taskId:child.taskId,runId:child.runId,turnId:child.turnId}});
++    expect(f.quality.refreshNode(f.runId,'one').status).toBe('BLOCKED');
++    const tail='Done, {"outputKey":"out","passed":true}; synthetic unauthoritative tail only.';
++    f.store.addHostItem(f.actor.taskId,null,'notification',{sourceKind:'child_result',delegationId:child.delegationId,childTaskId:child.taskId,attemptId:child.agentAttemptId,status:'completed',summary:tail});
++    f.db.prepare('UPDATE agent_delegations SET result_revision=1 WHERE delegation_id=?').run(child.delegationId);
++    f.db.prepare('UPDATE agent_delegation_attempts SET notified_at=? WHERE attempt_id=?').run('2026-12-07T05:12:00.000Z',child.agentAttemptId);
++    const key={taskId:child.taskId,attemptId:child.agentAttemptId,resultRevision:1};
++    f.resultState.state='received';
++    f.resultState.complete=true;
++    const received=f.results.observe(attempt.id,key);
++    const terminal=m14TerminalResultConsumer(f.attempts.row(attempt.id),received.proof);
++    expect(terminal?.kind).toBe('attempt-terminal');
++    expect(f.results.consume(f.runId,key,terminal!)).toMatchObject({state:'consumed',retainedVerified:true,consumer:{verified:true}});
++    f.quality.attachMissingOutputResults(f.results);
++
++    // The existing Git fixture has a synthetic native executor and launch
++    // proofs. Isolate those prerequisites from the production reattempt
++    // predicate; independently assert the member and Work/plan from SQLite.
++    const original=f.attempts.row(attempt.id),frozen=f.actors.snapshot(f.runId,original.work_id);
++    const registered=f.plans.hostNode(f.runId,original.node_key);
++    expect(frozen.team.allMemberBindings.find(m=>m.id===original.member_id)).toMatchObject({revisionId:original.member_revision_id,state:'active'});
++    expect(registered.node.row.contract_digest).toBe(original.contract_digest);
++    expect(registered.node.contract.task.access.workspace).toBe('isolated-worktree');
++    expect(registered.node.contract.task.outputs.map(output=>output.template.kind)).toEqual(['implementation']);
++    const neverOpenWorkspace=vi.fn(()=>{throw Error('Private document workspace cannot be used by an original Git attempt');});
++    const native=new NativeDocumentWorkRuntime({store:f.store,works:f.works,plans:f.plans,teams:f.teams,actors:f.actors,attempts:f.attempts,
++      privateWorkspaces:{current:neverOpenWorkspace}} as unknown as ConstructorParameters<typeof NativeDocumentWorkRuntime>[0]);
++    const nativeFixture=native as unknown as {grant:(runId:string,workId:string)=>unknown;currentPlan:(runId:string,workId:string,grant:unknown)=>unknown};
++    const marker=Object.freeze({provenance:'controlled original grant from existing fixture'});
++    const grant=vi.spyOn(nativeFixture,'grant').mockImplementation((runId,workId)=>{
++      expect([runId,workId]).toEqual([f.runId,original.work_id]);return {grant:marker};
++    });
++    const checkedPlan=vi.spyOn(nativeFixture,'currentPlan').mockImplementation((runId,workId,expected)=>{
++      expect([runId,workId,expected]).toEqual([f.runId,original.work_id,marker]);return {frozen};
++    });
++    f.authority.supplement=(row,reason)=>native.context.reattempt!(row,reason);
++    const offer=f.quality.missingOutputSupplements(f.runId);
++    expect(offer).toEqual([expect.objectContaining({previousAttemptId:attempt.id,taskId:child.taskId,resultReceiptId:received.id,missingOutputKeys:['out']})]);
++    const counts=()=>Object.fromEntries(['agent_tasks','agent_delegations','agent_delegation_attempts','agent_turns','capability_runs','bot_execution_attempts','bot_work_decisions','bot_artifacts','bot_artifact_versions','bot_actual_results','bot_works','bot_admissions','bot_budget_operations','agent_workspaces'].map(table=>[table,f.db.prepare('SELECT count(*) FROM '+table).pluck().get()]));
++    const countEvents=()=>f.db.prepare("SELECT kind,count(*) AS count FROM bot_work_events WHERE work_run_id=? GROUP BY kind ORDER BY kind").all(f.runId);
++    const repo=()=>({sourceHead:git(f.dir,'rev-parse','HEAD'),head:git(tree,'rev-parse','HEAD'),parent:git(tree,'rev-parse','HEAD^'),tree:git(tree,'rev-parse','HEAD^{tree}'),
++      refs:git(tree,'show-ref'),commits:git(tree,'rev-list','--all'),objects:git(tree,'count-objects','-v'),status:git(tree,'status','--porcelain','--untracked-files=all'),
++      content:createHash('sha256').update(readFileSync(join(tree,'note.md'))).digest('hex'),unrelated:createHash('sha256').update(readFileSync(join(f.dir,'restricted.md'))).digest('hex')});
++    const readOnlyBefore={counts:counts(),events:countEvents(),git:repo()};
++    const retained=authority.verifyGit(oldAuthor,original,request.gitCandidate);
++    expect(retained).toMatchObject({workspaceId,commitSha:head,baseCommit:base,nativeCommand:{originalOperationId:operationRef,source:{taskId:child.taskId,runId:child.runId,turnId:child.turnId}}});
++    expect(retained.actualReceiptId).toBe('m14-git:'+retained.receiptDigest);
++    expect(authority.verifyGit(oldAuthor,original,request.gitCandidate)).toEqual(retained);
++    expect(()=>authority.verifyGit({...oldAuthor,turnId:randomUUID()},original,request.gitCandidate)).toThrow('当前实际尝试缺原生命令回执');
++    expect(()=>authority.verifyGit(oldAuthor,original,{...request.gitCandidate,commitSha:base})).toThrow('实际提交、基准、工作副本分支或干净状态不符');
++    expect(()=>authority.verifyGit(oldAuthor,original,{...request.gitCandidate,workspaceId:randomUUID()})).toThrow();
++    expect({counts:counts(),events:countEvents(),git:repo()}).toEqual(readOnlyBefore);
++    const originalReceipts=()=>f.db.prepare(`SELECT id,kind,authority,causation_id,payload_json FROM bot_work_events WHERE work_run_id=? AND causation_id=?
++      AND (kind LIKE 'native-git-registration-%' OR kind='native-terminal-verified' OR kind LIKE 'native-git-author-worker-%') ORDER BY seq`).all(f.runId,attempt.id);
++    const snapshotState=()=>({counts:counts(),events:countEvents(),git:repo(),version:f.plans.hostNode(f.runId,original.node_key).run.version,attempt:f.attempts.row(attempt.id),oldProof:originalReceipts(),
++      workspaces:f.db.prepare('SELECT * FROM agent_workspaces WHERE child_task_id=? ORDER BY workspace_id').all(child.taskId)});
++    const control=new BotWorkControl(f.works,f.plans,{} as BotAdmissionService,f.quality,{
++      canContinue:()=>({ready:true,proof:{receiptId:'controlled-safely-drained-original',digest:'c'.repeat(64)}}),verifyCancellation:()=>null,verifyDelivery:()=>null});
++    const handlers=new Map<string,(event:unknown,...args:any[])=>unknown>(),local={kind:'a028-fixture-trusted-local-ui'},untrusted={kind:'untrusted-renderer'};
++    const router=createBotControlController({works:f.works,budget:new BotBudgetService(f.works),admissions:{} as BotAdmissionService,control},event=>(event as unknown)===local);
++    registerRPCRouter({botControls:router},{handle:(key:string,handler:any)=>handlers.set(key,handler)} as never);
++    const decide=(input:unknown,trusted=true)=>handlers.get('botControls.decide')!(trusted?local:untrusted,input) as ReturnType<BotWorkControl['decide']>;
++    const decision={projectId:registered.run.project_id,teamId:registered.run.team_id,workId:original.work_id,workRunId:f.runId,clientRequestId:'isolated-a028-exact-old-candidate',
++      expectedVersion:registered.run.version,action:'missing-output-supplement',missingAttemptId:attempt.id,reason:'Only account for the already present exact original Git candidate.'};
++    const other=f.works.createDraft({projectId:f.work.projectId,teamId:f.work.teamId,origin:f.work.origin,directoryId:'dir',clientRequestId:randomUUID(),
++      requirement:{title:'A separate Work in the very same project',markdown:'Independent synthetic marker.',workTypeId:null,acceptanceCriteria:[],attachments:[]}});
++    expect(other.id).not.toBe(original.work_id);
++    const beforeCrossWork=snapshotState();
++    expect(()=>decide(decision,false)).toThrow('仅可信主界面');
++    expect(snapshotState()).toEqual(beforeCrossWork);
++    expect(()=>decide({...decision,workId:other.id,clientRequestId:'cross-work-candidate'})).toThrow('工作处置归属不符');
++    expect(snapshotState()).toEqual(beforeCrossWork);
++    const worker={workerId:randomUUID(),taskId:child.taskId,runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,generation:1};
++    const workerEvent=(kind:string,payload:Record<string,unknown>)=>f.db.transaction(()=>workEvent(f.db,original.work_id,original.work_run_id,kind,'host',original.id,payload,Date.now())).immediate();
++    expect(hasUnclosedNativeGitWorker(f.db,{taskId:child.taskId})).toBe(false);
++    workerEvent('native-git-author-worker-armed',worker);
++    expect(hasUnclosedNativeGitWorker(f.db,{taskId:child.taskId})).toBe(true);
++    expect(hasUnclosedNativeGitWorker(f.db,{runId:child.runId})).toBe(true);
++    const beforeArmed=snapshotState();
++    expect(()=>decide({...decision,clientRequestId:'old-writer-not-drained'})).toThrow();
++    expect(snapshotState()).toEqual(beforeArmed);
++    workerEvent('native-git-author-worker-closed',{...worker,kind:'no-child'});
++    expect(hasUnclosedNativeGitWorker(f.db,{taskId:child.taskId})).toBe(false);
++    expect(hasUnclosedNativeGitWorker(f.db,{runId:child.runId})).toBe(false);
++    expect(Number(f.db.prepare('SELECT count(*) FROM capability_runs WHERE task_id=? AND ended_at IS NULL').pluck().get(child.taskId))).toBe(0);
++    expect(Number(f.db.prepare("SELECT count(*) FROM bot_budget_operations WHERE attempt_id=? AND state IN ('reserved','issued','unknown')").pluck().get(attempt.id))).toBe(0);
++    expect(Number(f.db.prepare("SELECT count(*) FROM bot_admissions WHERE attempt_id=? AND state IN ('queued','claimed','unknown')").pluck().get(attempt.id))).toBe(0);
++    const before=snapshotState();
++    let denial:string|null=null,authorization:ReturnType<BotWorkControl['decide']>|null=null;
++    try{authorization=decide(decision);}catch(error){denial=error instanceof Error?error.message:String(error);}
++    expect(grant).toHaveBeenCalled();
++    expect(checkedPlan).toHaveBeenCalled();
++    expect(neverOpenWorkspace).not.toHaveBeenCalled();
++    const after=snapshotState();
++    if(denial)expect(after).toEqual(before);
++    const snapshot={caseId:'M17-A028',layer:'local I',closedGitRegistration:events('done'),structuredArtifacts:artifacts(),candidate:{head,base,workspaceId,operationRef},
++      priorRead:{state:'consumed',resultReceiptId:received.id},retainedRead:{gitProof:retained,crossTurnRejected:true,wrongShaRejected:true,otherCheckoutRejected:true,unchanged:true},negativeControls:{untrustedRendererRejected:true,crossWorkRejected:true,actualOtherWorkId:other.id,unclosedWorkerReceiptObserved:true,requestWhileUnclosedRejected:true,matchingNoForkClosureObserved:true},decision,offer,denial,authorization,unchanged:botCanonicalDigest(before)===botCanonicalDigest(after),before,after,
++      controlled:['existing native command item/qualification','original grant/runtime observations','result transport completeness and authorization','no desktop app or model'],
++      skippedOriginalPath:'after-ref partial publication checkpoint; never-submitted-tool case may still have only a private writer object'};
++    const output=process.env.WILLYOU_A028_I_EVIDENCE;
++    if(!output)throw Error('The private evidence path was not provided');
++    writeFileSync(output,JSON.stringify(snapshot,null,2)+'\n',{mode:0o600,flag:'wx'});
++    if(process.env.WILLYOU_A028_EXPECT_AUTHORIZED==='1'){
++      expect(denial,'Original registered Git candidate should be eligible for bounded supplemental registration').toBeNull();
++      expect(offer[0]?.state).toBe('awaiting-user');
++      expect(authorization).toMatchObject({action:'missing-output-supplement',workRunId:f.runId,version:before.version+1});
++      expect(decide(decision)).toEqual(authorization);
++      expect(()=>decide({...decision,clientRequestId:'another-key',expectedVersion:after.version})).toThrow();
++      expect(counts()).toEqual(after.counts);
++      expect(countEvents()).toEqual(after.events);
++      expect(after.counts).toEqual({...before.counts,bot_work_decisions:Number(before.counts.bot_work_decisions)+1});
++      expect(after.git).toEqual(before.git);
++      expect(after.attempt).toEqual(before.attempt);
++      expect(after.oldProof).toEqual(before.oldProof);
++      expect(after.workspaces).toEqual(before.workspaces);
++      expect(after.events.filter(event=>String(event.kind).startsWith('native-git-')||event.kind==='native-dispatch-intent')).toEqual(before.events.filter(event=>String(event.kind).startsWith('native-git-')||event.kind==='native-dispatch-intent'));
++    }else{
++      expect(offer[0]?.state).toBe('blocked');
++      expect(authorization).toBeNull();
++      expect(denial).toBe('原终态、缺成果、已消费完整原结果或当前权限不可核');
++    }
++
++  },30000);
+   it.each(['normal','before-ref','after-ref','stale-index','replacement-checkout'] as const)('A027/A061 registers the same native Git candidate across %s',async(cut)=>{
+     const f=executionFixture({withReview:false,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
+     const env={...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('GIT_'))),

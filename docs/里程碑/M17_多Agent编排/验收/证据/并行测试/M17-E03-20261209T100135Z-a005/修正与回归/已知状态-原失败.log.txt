@@ -1,0 +1,48 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-m17-full-cd4lle9o/a011-vjTiW49Z/source
+> node scripts/run-tests.mjs --maxWorkers=1 src/main/core/bots/plan-service.test.ts -t 'A005 preserves a known unavailable group question'
+
+[1209/180310.222886:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-m17-full-cd4lle9o/a011-vjTiW49Z/source
+
+[1209/180310.358356:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/plan-service.test.ts (124 tests | 1 failed | 123 skipped) 512ms
+     × A005 preserves a known unavailable group question as blocked without leaving a new carrier 511ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV12 exact original group communication and M14 lifecycle boundaries > A005 preserves a known unavailable group question as blocked without leaving a new carrier
+AssertionError: expected { …(15) } to match object { state: 'blocked', …(4) }
+(13 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "detail": "原负责人推荐模型未绑定真实本机 Profile",
+-   "state": "blocked",
++   "detail": "原消息接收结果待核：原负责人推荐模型未绑定真实本机 Profile",
++   "state": "unknown",
+    "taskId": null,
+    "turnId": null,
+    "workId": null,
+  }
+
+ ❯ src/main/core/bots/plan-service.test.ts:1983:24
+    1981|     try{
+    1982|       const rejected=groups.send(input);
+    1983|       expect(rejected).toMatchObject({state:'blocked',detail:'原负责人推荐模型…
+       |                        ^
+    1984|       expect(groups.send(input)).toEqual(rejected);
+    1985|       expect(inspect).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 123 skipped (124)
+   Start at  18:03:10
+   Duration  1.41s (transform 623ms, setup 0ms, import 828ms, tests 512ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

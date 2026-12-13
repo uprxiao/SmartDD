@@ -1,0 +1,55 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-m17-unit-sqbckqok/config-source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a011-i-fNkPEB/vitest.json src/main/core/bots/a011-cold-i.private.test.ts
+
+[1209/175208.454818:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-m17-unit-sqbckqok/config-source
+
+[1209/175208.573824:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a011-cold-i.private.test.ts (1 test | 1 failed) 444ms
+   × A011 I: a physically missing original directory rejects its frozen request; restored inode and cold SQLite reopen cannot resurrect the original receipt or allow an unacknowledged key 444ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a011-cold-i.private.test.ts > A011 I: a physically missing original directory rejects its frozen request; restored inode and cold SQLite reopen cannot resurrect the original receipt or allow an unacknowledged key
+AssertionError: expected [ { …(13) } ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+@@ -1,13 +1,14 @@
+  [
+    {
+      "candidate_digest": null,
+      "candidate_json": null,
++     "checks_json": "[{\"key\":\"goal-and-plan\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"profile-and-model\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"required-methods\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"authorization\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"enforced-access\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"resources\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"independent-review\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"handoff\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"role-continuity\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]},{\"key\":\"budget\",\"state\":\"blocked\",\"expected\":\"由宿主核验实际运行与授权事实\",\"actual\":\"ENOENT: no such file or directory, lstat '/private/tmp/willyou-a011-i-fNkPEB/scratch/wy-plan-ObbTxT/project'\",\"evidence\":[]}]",
+      "client_request_id": "d796742c-eefd-4ce2-a9b2-842d144119a0",
+      "expected_config_digest": null,
+      "id": "5d498159-c3c7-4a07-be13-0cd61a6006d9",
+-     "input_json": "{\"workId\":\"ee10cf94-332e-4904-a31b-dfc3ef78587b\",\"projectId\":\"project\",\"teamId\":\"c33d9d20-91dd-415b-aab5-6fd449b11306\",\"origin\":{\"kind\":\"group\",\"groupId\":\"7477b42b-54e6-4a12-825d-e78dc168c3dd\"},\"clientRequestId\":\"d796742c-eefd-4ce2-a9b2-842d144119a0\",\"requirementRevisionId\":\"9f8720dc-d015-4e2a-aa87-e536479d131b\",\"requirementDigest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"confirmationId\":\"7048951b-311f-4031-9b23-3ed23d32944c\",\"selectedRoles\":[],\"plan\":{\"id\":\"3a722563-bcd2-4640-b5e1-1951679b1001\",\"digest\":\"dea88ff96c3c317a5b8d9241542659a27dd9d01c73cd08819a09723b934a7669\"},\"previousRejectedReceiptId\":null}",
++     "input_json": "{\"projectId\":\"project\",\"teamId\":\"c33d9d20-91dd-415b-aab5-6fd449b11306\",\"workId\":\"ee10cf94-332e-4904-a31b-dfc3ef78587b\",\"origin\":{\"kind\":\"group\",\"groupId\":\"7477b42b-54e6-4a12-825d-e78dc168c3dd\"},\"clientRequestId\":\"d796742c-eefd-4ce2-a9b2-842d144119a0\",\"requirementRevisionId\":\"9f8720dc-d015-4e2a-aa87-e536479d131b\",\"requirementDigest\":\"184f08619e650461799b49534466689e6684867c7c1b082c490c673f641a5875\",\"confirmationId\":\"7048951b-311f-4031-9b23-3ed23d32944c\",\"plan\":{\"id\":\"3a722563-bcd2-4640-b5e1-1951679b1001\",\"digest\":\"dea88ff96c3c317a5b8d9241542659a27dd9d01c73cd08819a09723b934a7669\"},\"selectedRoles\":[],\"previousRejectedReceiptId\":null}",
+      "intent_digest": "a138ac4e08af6353375a0b09a2e2aa945c7b2f5c29ad57f8c7b213c358caca18",
+      "receipt_id": "17dd5a94-160a-46cf-83c7-1e8f99a89868",
+      "reject_reason": "configuration-unavailable",
+      "settled_at": 1796652000000,
+      "state": "rejected",
+
+ ❯ src/main/core/bots/a011-cold-i.private.test.ts:242:21
+    240|   expect(acceptedWhileMissing).toEqual(prepared);
+    241|   const firstRows=preparedRows(f.db);
+    242|   expect(firstRows).toEqual([expect.objectContaining({id:prepared.prep…
+       |                     ^
+    243|     input_json:JSON.stringify(request),expected_config_digest:null,can…
+    244|     receipt_id:prepared.receipt!.id,reject_reason:'configuration-unava…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:52:08
+   Duration  937ms (transform 329ms, setup 0ms, import 427ms, tests 444ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a011-i-fNkPEB/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

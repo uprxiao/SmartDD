@@ -1,0 +1,34 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-a041-case-readiness.RVw51vF1/source
+
+ ❯ src/main/core/bots/a041-retained-cases.private.test.ts (1 test | 1 failed) 4005ms
+   × A041/A107 refuses an already claimed QA when covered original is physically absent, then runs the same approved request once after exact restoration 4005ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a041-retained-cases.private.test.ts > A041/A107 refuses an already claimed QA when covered original is physically absent, then runs the same approved request once after exact restoration
+Error: ENOENT: no such file or directory, open '/private/tmp/willyou-a041-case-readiness.RVw51vF1/BLOCKED/userData/bot-work-content/objects/f80c896ae31a3be2c6e47d474c4539e77d909f242f0ae4a5a0c6becc96db8c91/ba802e7c-cd85-4ecb-b69f-fd0d93e675b6'
+ ❯ readExact src/main/core/bots/content-store.ts:62:12
+     60| }
+     61| function readExact(path: string, ref: BotContentRef): Buffer {
+     62|   const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW);
+       |            ^
+     63|   try {
+     64|     const st=fstatSync(fd);
+ ❯ BotContentStore.read src/main/core/bots/content-store.ts:207:12
+ ❯ BotArtifactRepository.view src/main/core/bots/artifact-repository.ts:91:30
+ ❯ BotArtifactRepository.current src/main/core/bots/artifact-repository.ts:154:17
+ ❯ BotArtifactRepository.assertInputsCurrent src/main/core/bots/artifact-repository.ts:186:28
+ ❯ BotAttemptService.verifyActorContract src/main/core/bots/attempt-service.ts:580:20
+ ❯ BotAttemptService.verifyActor src/main/core/bots/attempt-service.ts:565:25
+ ❯ SoftwareEvidenceAuthority.receipt src/main/core/bots/software-evidence-authority.ts:214:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  05:47:39
+   Duration  4.61s (transform 353ms, setup 0ms, import 524ms, tests 4.01s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a041-case-readiness.RVw51vF1/evidence/actual.vitest.json

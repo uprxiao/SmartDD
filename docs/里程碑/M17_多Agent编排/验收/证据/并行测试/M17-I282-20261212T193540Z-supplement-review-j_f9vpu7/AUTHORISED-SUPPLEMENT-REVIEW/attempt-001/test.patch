@@ -1,0 +1,320 @@
+--- a/src/main/core/bots/missing-output-supplement-regression.test.ts
++++ b/src/main/core/bots/missing-output-supplement-regression.test.ts
+@@ -1464,3 +1464,317 @@
+  expect(f.count('bot_execution_attempts')).toBe(2);
+  expect(f.count('bot_review_receipts')).toBe(0);
+ },30000);
++
++it('I282 A028 exact authorized supplement wakes one original A029 independent review',async()=>{
++ const f=fixture();await f.qualify();
++ expect(f.count('bot_native_profile_probes')).toBe(0);
++ const draft=f.draft({title:'A028 new independent synthetic document supplement',markdown:'Only this approved local synthetic text. Record Count: 17 in the original structured document; do not execute tools.'});
++ const reviewer=f.team.members.find(m=>m.revision.config.roleKeys.includes('reviewer'))!;
++ const teamScope={projectId:'project',teamId:f.team.id};
++ f.teams.updateMember({...teamScope,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,config:f.author.revision.config,
++   review:{kind:'required',reviewerInstanceId:reviewer.id}});
++ const target={node:{itemId:'one'},outputKey:'out'};
++ const lead=await f.start(draft),w=f.confirm(draft);
++ const review=f.task(w,reviewer,{id:'review',dependsOn:[target.node],acceptanceCriteriaIds:[],
++   access:{mode:'enforced-read-only',policyRef:documentWorkPolicyId,workspace:'private-work-documents',paths:[]},
++   inputs:[{kind:'output',source:target,artifactType:'document',versionPolicy:'current'}],
++   outputs:[{key:'report',artifactType:'review-report',template:{kind:'review',version:1},purpose:'review-evidence'}],
++   validation:[{key:'report',criterionIds:[],expected:'Exact verdict',documentCheck:{kind:'section-text',outputKey:'report',section:'verdict',match:'equals',text:'Checked'}}]});
++ const plan=await f.submit(w,lead,f.doc(w,[f.task(w,f.author),review],{checks:[{
++   binding:{kind:'member-review',authorInstanceId:f.author.id},target,reviewer:{itemId:'review'},dimensions:['count'],
++   documentChecks:[{dimension:'count',check:{kind:'section-text',outputKey:'out',section:'result',match:'equals',text:'Count: 17'}}]
++ }]}));
++ expect(plan.state).toBe('validated');
++ const launch=await f.accepted(w,lead,plan),runId=launch.runId;await f.actualStarted(lead);
++ const proofRoot=realpathSync(process.env.WILLYOU_I282_PROOF??'/never');
++ expect(proofRoot).toMatch(/^\/private\/tmp\/willyou-post-supplement-review\.j_f9vpu7\/[a-z0-9-]+$/);
++ expect(f.root.startsWith(join(proofRoot,'tmp')+'/')).toBe(true);
++ const checkpoints:unknown[]=[];
++ const capture=(name:string,data:unknown)=>{
++   checkpoints.push({name,data});
++   writeFileSync(join(proofRoot,'controlled-business-cut.json'),JSON.stringify({fixtureRoot:f.root,workId:w.id,runId,checkpoints},null,2)+'\n',{mode:0o600});
++ };
++ const reviewRows=()=>plainRows(f,`SELECT a.id,a.request_key,a.state,a.ordinal,a.member_id,a.source_actor_id,a.source_task_id,a.source_run_id,a.source_turn_id,
++   a.agent_task_id,a.agent_run_id,a.agent_turn_id,a.delegation_id,a.agent_attempt_id,h.id AS handoff_id,
++   json_extract(m.input_ref,'$.initiator') AS initiator,json_extract(m.input_ref,'$.parentTurnId') AS m14_parent_turn
++   FROM bot_execution_attempts a LEFT JOIN bot_handoffs h ON h.attempt_id=a.id
++   LEFT JOIN agent_delegation_attempts m ON m.delegation_id=a.delegation_id AND m.attempt_id=a.agent_attempt_id
++   WHERE a.work_run_id=? AND a.node_key='review' ORDER BY a.ordinal`,runId);
++ function expectNoIndependentReview(name:string){
++  f.hostRuntime.reconcile(w.id);
++  const step={reviewRows:reviewRows(),automatic:events(f,runId,'host-review-registered'),
++    ready:f.attempts.dependencyReady(runId,'review','one'),reviewState:f.plans.hostNode(runId,'review').node.row.state};
++  capture(name,step);
++  expect(step).toEqual({reviewRows:[],automatic:[],ready:false,reviewState:'pending'});
++ }
++ expectNoIndependentReview('before-initial-author');
++ const child=await childFor(f,lead,runId,'one'),originalSource=child.source,oldActor=f.actors.resolve(originalSource);
++ const oldPhysical=f.privateWorkspaces.current(f.attempts.row(child.a.id));
++ const oldRun=f.store.run(originalSource.runId)!,oldBinding=f.store.binding(oldRun.binding_id)!;
++ expect(oldActor.memberId).toBe(f.author.id);expect(oldActor.workRunId).toBe(runId);
++ const tail='合成原资料已核，Count: 17。此回合回复结束。';
++ const ended=await f.finish(child.childId,tail);expect(ended).toEqual(originalSource);
++ const original=await waitSettled(f,w,child.a.id,'completed');
++ const terminal=originalM14TurnTerminal(f.store,child.childId,ended.turnId)!;
++ expect(terminal).toBeTruthy();expect(terminal.turn.status).toBe('completed');expect(f.attempts.terminalVerified(original)).toBe(true);
++ const oldAdmission=f.admission(w,child.childId,ended.turnId)!;
++ expect(oldAdmission).toMatchObject({state:'released',drain:{nativeSafe:true,descendantsSafe:true,businessSafe:true,admissionFrozen:true}});
++ expect(f.count('bot_artifact_versions')).toBe(0);expect(f.count('bot_review_receipts')).toBe(0);
++ expect(f.quality.nodeGate(runId,'one').status).toBe('BLOCKED');expect(f.quality.deliveryReadiness(runId).ready).toBe(false);
++ const resultKey='result-'+original.agent_attempt_id;
++ await wait(()=>expect(f.store.queuedTurns(lead).some(t=>t.client_input_id===resultKey)).toBe(true));
++ await f.finish(lead,'Controlled original dispatcher ended; original result is next.');
++ const oldNotice=await observeNotice(f,lead,resultKey);
++ expect(oldNotice.actualResult).toMatchObject({taskId:child.childId,attemptId:original.agent_attempt_id,resultRevision:1});
++ await finishAndClose(f,w,lead,'Full original result consumed, but its structured artifact is missing.');
++ const idle=f.runs.runForTask(child.childId);if(idle){expect(idle.turnId).toBeNull();await f.runs.close(idle.runId);}
++ const oldResults=f.results.list(runId).filter(x=>x.attemptId===original.id);
++ expect(oldResults).toHaveLength(1);
++ const oldResult=oldResults[0];
++ expect(oldResult).toMatchObject({state:'consumed',retainedVerified:true,consumer:{kind:'attempt-terminal',verified:true},proof:{fullOutput:{complete:true},key:{taskId:child.childId,attemptId:original.agent_attempt_id,resultRevision:1}}});
++ expect(f.db.prepare('SELECT count(*) FROM capability_runs WHERE ended_at IS NULL').pluck().get()).toBe(0);
++ expect(f.db.prepare("SELECT count(*) FROM agent_turns WHERE status IN ('accepted','dispatching','started','unknown')").pluck().get()).toBe(0);
++ const pre=f.quality.missingOutputSupplements(runId);
++ expect(pre).toHaveLength(1);expect(pre[0]).toMatchObject({previousAttemptId:original.id,taskId:child.childId,memberId:original.member_id,decisionId:null,state:'awaiting-user',resultReceiptId:oldResult.id,resultRevision:1,missingOutputKeys:['out']});
++ expect(f.quality.safeMissingOutputSupplementInput(original.id)).toBeNull();
++ expectNoIndependentReview('completed-original-unsigned-tail');
++
++ // General Continue has its own normal lead system turn; it must NOT grant
++ // or automatically schedule a missing-output supplement.
++ const decide=trustedControl(f),cur=f.plans.hostRun(runId).run;
++ const continueInput={projectId:w.projectId,teamId:w.teamId,workId:w.id,workRunId:runId,clientRequestId:randomUUID(),expectedVersion:cur.version,action:'continue',reason:'Existing original Work continuation; it is not targeted supplement authority.'};
++ const cont=decide(continueInput);const continued=await f.actualStarted(lead);
++ expect(f.store.turn(continued.turnId)).toMatchObject({client_input_id:'bot-continue:'+cont.id,source_kind:'system'});
++ const noGrant=await readExactLeadState(f,lead,original.id);expect(Object.prototype.hasOwnProperty.call(noGrant.prior,'missingOutputSupplement')).toBe(false);
++ const initialCounts=countBusiness(f,runId,child.childId),initialControl=controls(f,runId),initialBudget=json(f.budget.summary(w.id));
++ const exactWithoutGrant={workRunId:runId,node:{itemId:'one'},contractDigest:original.contract_digest,previousId:original.id,reason:'missing-output-supplement' as const,instruction:missingOutputSupplementInstruction};
++ let noGrantError='';try{await f.call(lead,'wy_work_prepare_reattempt',exactWithoutGrant);}catch(e){noGrantError=e instanceof Error?e.message:String(e);}
++ expect(noGrantError).toContain('缺原尝试明确安全终态及受权续接凭据');
++ expect(countBusiness(f,runId,child.childId)).toEqual(initialCounts);expect(controls(f,runId)).toEqual(initialControl);
++ expect(countBusiness(f,runId,child.childId)).toEqual(initialCounts);expect(json(f.budget.summary(w.id))).toEqual(initialBudget);
++ expect(events(f,runId,'missing-output-supplement-authorized')).toEqual([]);
++ expectNoIndependentReview('ordinary-continue-is-not-supplement-authorization');
++
++ // The targeted authorization is a genuine candidate production local-user
++ // controller decision. Its receipt is deliberately not a native request.
++ const current=f.plans.hostRun(runId).run;
++ const targeted={projectId:w.projectId,teamId:w.teamId,workId:w.id,workRunId:runId,clientRequestId:randomUUID(),expectedVersion:current.version,action:'missing-output-supplement',missingAttemptId:original.id,reason:'One explicit bounded completion of the original missing structured document; same original actor and approved scope.'};
++ expect(()=>decide(targeted,false)).toThrow('仅可信主界面');
++ // Wrong target is a random absent attempt UUID in this synthetic own DB,
++ // not an actual unauthorized target or foreign user object.
++ expect(()=>decide({...targeted,clientRequestId:randomUUID(),missingAttemptId:randomUUID()})).toThrow();
++ expect(f.plans.hostRun(runId).run.version).toBe(current.version);
++ expect(countBusiness(f,runId,child.childId)).toEqual(initialCounts);expect(controls(f,runId)).toEqual(initialControl);
++ const grant=decide(targeted);
++ expect(grant).toMatchObject({action:'missing-output-supplement',workRunId:runId,state:current.state,version:current.version+1,pendingDrain:false});
++ expect(decide(targeted)).toEqual(grant);
++ expect(()=>decide({...targeted,reason:'Different synthetic decision intent'})).toThrow('原工作处置键已用于异意图');
++ expect(()=>decide({...targeted,clientRequestId:randomUUID(),expectedVersion:grant.version})).toThrow('原缺成果补证决定不存在或已登记');
++ expect(f.plans.hostRun(runId).run.version).toBe(grant.version);
++ // Observe at least one normal coordinator interval: neither new child
++ // nor another lead input is issued merely by granting the decision.
++ await new Promise(r=>setTimeout(r,1150));
++ expect(countBusiness(f,runId,child.childId)).toEqual(initialCounts);
++ expect(json(f.budget.summary(w.id))).toEqual(initialBudget);
++ expect(f.source(lead)).toEqual(continued);
++ expectNoIndependentReview('authorized-decision-before-publication');
++ const authorized=events(f,runId,'missing-output-supplement-authorized');expect(authorized).toHaveLength(1);
++ expect(authorized[0]).toMatchObject({authority:'local-user',causation_id:grant.id});
++ const fact=JSON.parse((authorized[0] as any).payload_json);
++ expect(fact).toMatchObject({fact:{previousAttemptId:original.id,taskId:child.childId,contractDigest:original.contract_digest,inputDigest:original.input_digest,resultReceiptId:oldResult.id,consumerReceiptId:oldResult.consumer!.receiptId,missingOutputKeys:['out']}});
++ const offer=f.quality.missingOutputSupplements(runId);expect(offer).toHaveLength(1);expect(offer[0]).toMatchObject({previousAttemptId:original.id,decisionId:grant.id,state:'authorized'});
++ const descriptor=f.quality.safeMissingOutputSupplementInput(original.id)!;expect(descriptor).toEqual(exactWithoutGrant);
++ const actualOffer=await readExactLeadState(f,lead,original.id);
++ expect(actualOffer.prior.missingOutputSupplement).toEqual(descriptor);
++
++ // The host-supplied exact fixed instruction and all source/contract
++ // fields are retained; changing the intent cannot issue or reserve.
++ let changedInstructionError='';try{await f.call(lead,'wy_work_prepare_reattempt',{...descriptor,instruction:'Different synthetic text; not the host fixed instruction.'});}
++ catch(e){changedInstructionError=e instanceof Error?e.message:String(e);}
++ expect(changedInstructionError).toContain('补证只允许原合法负责人');
++ expect(countBusiness(f,runId,child.childId)).toEqual(initialCounts);
++ await f.readAll(lead);
++ const prepared=await f.call(lead,'wy_work_prepare_reattempt',descriptor);
++ const next=f.attempts.row(prepared.id);
++ expect(next).toMatchObject({state:'prepared',previous_attempt_id:original.id,work_run_id:runId,member_id:original.member_id,member_revision_id:original.member_revision_id,contract_digest:original.contract_digest,input_digest:original.input_digest,source_actor_id:original.source_actor_id,source_task_id:original.source_task_id,source_run_id:continued.runId,source_turn_id:continued.turnId,reason:'missing-output-supplement',instruction:missingOutputSupplementInstruction});
++ expect(next.request_key).not.toBe(original.request_key);expect(next.ordinal).toBe(original.ordinal+1);
++ expect(f.attempts.row(original.id)).toEqual(original);
++ const reserved=events(f,runId,'missing-output-supplement-reserved');expect(reserved).toHaveLength(1);expect(reserved[0]).toMatchObject({authority:'host',causation_id:grant.id});
++ expect(JSON.parse((reserved[0] as any).payload_json)).toMatchObject({previousAttemptId:original.id,nextAttemptId:next.id,factDigest:fact.digest,originalResultReceiptId:oldResult.id});
++ const afterPrepare=countBusiness(f,runId,child.childId);
++ expect(afterPrepare).toEqual({...initialCounts,attempts:initialCounts.attempts+1,handoffs:initialCounts.handoffs+1});
++ expect(json(f.budget.summary(w.id))).toEqual(initialBudget);
++ expect(f.quality.safeMissingOutputSupplementInput(original.id)).toBeNull();
++ await f.readAll(lead);
++ const samePrepared=await f.call(lead,'wy_work_prepare_reattempt',descriptor);
++ expect(samePrepared.id).toBe(prepared.id);expect(samePrepared.requestKey).toBe(prepared.requestKey);
++ expect(countBusiness(f,runId,child.childId)).toEqual(afterPrepare);
++ expect(events(f,runId,'missing-output-supplement-reserved')).toEqual(reserved);
++
++ // One legal actual host dispatch of this one new durable intent.
++ await f.readAll(lead);
++ const dispatched=await f.call(lead,'wy_work_dispatch',{attemptId:next.id});
++ expect(dispatched.childTaskId).toBe(child.childId);expect(dispatched.delegationId).toBe(original.delegation_id);
++ const again=await f.actualStarted(child.childId),newActor=f.actors.resolve(again),active=f.attempts.row(next.id);
++ expect(again.taskId).toBe(originalSource.taskId);expect(again.turnId).not.toBe(originalSource.turnId);
++ expect(active.agent_task_id).toBe(original.agent_task_id);expect(active.delegation_id).toBe(original.delegation_id);expect(active.agent_attempt_id).not.toBe(original.agent_attempt_id);
++ expect(newActor.memberId).toBe(oldActor.memberId);expect(newActor.memberRevisionId).toBe(oldActor.memberRevisionId);expect(newActor.bindingId).toBe(oldActor.bindingId);
++ const actualWorkspace=f.privateWorkspaces.current(active);
++ expect(actualWorkspace).toEqual(oldPhysical);
++ const newRun=f.store.run(again.runId)!;expect(newRun.binding_id).toBe(oldRun.binding_id);expect(newRun.generation).toBeGreaterThan(oldRun.generation);
++ expect(f.store.binding(newRun.binding_id)?.native_id).toBe(oldBinding.native_id); // controlled identity only, not real native history
++ expect(f.store.task(child.childId)?.cwd).toBe(oldPhysical.path);
++ expect(f.store.turn(ended.turnId)?.status).toBe('completed');expect(f.attempts.row(original.id)).toEqual(original);
++ expect(f.count('agent_tasks')).toBe(initialCounts.actualTasks);expect(f.count('agent_delegations')).toBe(initialCounts.actualDelegations);expect(f.count('agent_delegation_attempts')).toBe(initialCounts.actualAgentAttempts+1);
++ const currentBudget=f.budget.summary(w.id),childOps=childBudget(f,w,child.childId);
++ expect(childOps).toHaveLength(2);
++ expect(childOps.find(o=>o.input.turnId===ended.turnId)).toEqual(initialBudget.operations.find((o:any)=>o.input.turnId===ended.turnId));
++ const newOp=childOps.find(o=>o.input.turnId===again.turnId)!;
++ expect(newOp).toMatchObject({state:'issued',input:{taskId:child.childId,attemptId:next.id,turnId:again.turnId}});
++ expect(currentBudget.usedManagedTurns).toBe(initialBudget.usedManagedTurns+1);
++ const newAdmission=f.admission(w,child.childId,again.turnId)!;
++ expect(newAdmission).toMatchObject({state:'claimed',id:expect.any(String),input:{attemptId:next.id,memberId:oldActor.memberId,taskId:child.childId,turnId:again.turnId}});
++ // Read-only authority assertions: supplemental child may only use the
++ // normal scoped document read/submit/verify/registration actions.
++ expect(f.native.context.authorize(newActor,'read-current')).toBe(true);
++ expect(f.native.context.authorize(newActor,'submit-artifact')).toBe(true);
++ // The current production child input must carry the actual original
++ // receipt/card plus all assistant parts, bound to the original proof.
++ // None of this is an injected transcript or a simulated native history.
++ const partial=await f.call(child.childId,'wy_work_context');
++ const expectedParts=oldNotice.manifest.parts.map((p:any)=>({ref:'supplement-result:'+oldResult.id+':'+p.ref,originalRef:p.ref,kind:p.kind,revision:p.revision,digest:p.digest,bytes:p.bytes}));
++ const expectedSupplement={resultId:oldResult.id,proofDigest:botCanonicalDigest(oldResult.proof),parts:expectedParts};
++ expect(metadata(partial).missingOutputSupplement).toMatchObject(expectedSupplement);
++ const rawRefs=partial.inputs.filter((x:any)=>String(x.ref).startsWith('supplement-result:'));
++ expect(rawRefs).toHaveLength(expectedParts.length);expect(rawRefs.length).toBeGreaterThan(1);
++ for(const p of expectedParts){expect(rawRefs.find((x:any)=>x.ref===p.ref)).toMatchObject({ref:p.ref,digest:p.digest,mime:'text/plain',fullReadRequired:true});expect(rawRefs.find((x:any)=>x.ref===p.ref).required).not.toBe(false);}
++ const unread=expectedParts.find((p:any)=>p.kind==='assistant-item');expect(unread).toBeTruthy();
++ async function readCurrentPart(input:any){let offset:number|null=0;const chunks:Buffer[]=[];
++   while(offset!==null){const page=await f.call(child.childId,'wy_work_input',{ref:input.ref,offset});expect(page.offset).toBe(offset);expect(page.digest).toBe(input.digest);chunks.push(Buffer.from(page.base64,'base64'));offset=page.nextOffset;}
++   const data=Buffer.concat(chunks);expect(sha(data)).toBe(input.digest);return data;}
++ // Ordinary own-document workflow validation: stop before an essential
++ // original material is read; no write or business receipt may be created.
++ for(const input of partial.inputs){if(input.required!==false&&input.ref!==unread.ref)await readCurrentPart(input);}
++ const beforeIncomplete=countBusiness(f,runId,child.childId),beforeIncompleteBudget=json(f.budget.summary(w.id));
++ const beforeIncompleteSubmitEffects=effectCount(f,child.childId,'submit-artifact');
++ let incompleteReadError='';
++ try{await f.call(child.childId,'wy_work_submit_artifact',{attemptId:next.id,clientRequestId:'original-document-output',outputKey:'out',sections:{goal:'Only approved synthetic host input.',result:'Count: 17',evidence:'Original immutable text fixture only',limits:'No supplier or software test'},gitCandidate:null});}
++ catch(e){incompleteReadError=e instanceof Error?e.message:String(e);}
++ expect(incompleteReadError).toContain('尚未实际读取本次必要的输入版本');expect(incompleteReadError).toContain(unread.ref);
++ expect(countBusiness(f,runId,child.childId)).toEqual(beforeIncomplete);expect(json(f.budget.summary(w.id))).toEqual(beforeIncompleteBudget);
++ expect(effectCount(f,child.childId,'submit-artifact')).toBe(beforeIncompleteSubmitEffects);
++ // Start the ordinary fresh reading cycle and read every original part.
++ const actualChildContext=await f.readAll(child.childId);
++ expect(metadata(actualChildContext.current).missingOutputSupplement).toMatchObject(expectedSupplement);
++ const handoff=actualChildContext.current.inputs.find((x:any)=>String(x.ref).startsWith('handoff:'));
++ expect(handoff).toBeTruthy();expect(actualChildContext.bodies[handoff.ref].toString('utf8')).toContain(missingOutputSupplementInstruction);
++ expectedParts.forEach((p:any)=>{
++  const buf=actualChildContext.bodies[p.ref];expect(buf).toBeTruthy();expect(buf.length).toBe(p.bytes);expect(sha(buf)).toBe(p.digest);
++  if(p.ref===unread.ref)expect(JSON.parse(buf.toString('utf8')).text).toBe(tail);
++ });
++ await f.readAll(lead);
++ // Query the known original accepted dispatch receipt; no second dispatch.
++ await f.call(lead,'wy_work_dispatch_receipt',{attemptId:next.id});
++ expect(f.attempts.row(next.id).agent_task_id).toBe(child.childId);
++
++ // Actual benign structured document from currently approved requirements,
++ // real deterministic host evidence, never simulated old Git/ACL/project
++ // operation or automatic PASS merely because the supplement was authorized.
++ const leadEffects={prepare:effectCount(f,lead,'prepare-attempt'),dispatch:effectCount(f,lead,'dispatch')};
++ const produced=await submittedDocument(f,child.childId,next.id,'Count: 17');
++ expect(produced.ref).toBeTruthy();expect(f.quality.deliveryReadiness(runId).ready).toBe(false);
++ const checked=await checkedDocument(f,child.childId,next.id,'a028-missing-structured-actual-check');
++ expect(checked.receipt.proof.observations).toMatchObject([{kind:'validation',key:'check',status:'pass'}]);
++ const receipt=await f.call(child.childId,'wy_work_document_receipt',{attemptId:next.id,clientRequestId:checked.input.clientRequestId});
++ expect(receipt).toEqual({operationRef:checked.receipt.operationRef,proof:checked.receipt.proof});
++ await f.readAll(child.childId);
++ await f.call(child.childId,'wy_work_register_evidence',{attemptId:next.id,operationRef:checked.receipt.operationRef});
++ expect(produced.ref.ordinal).toBe(1);
++ expectNoIndependentReview('current-v1-author-self-test-but-original-native-turn-open');
++ const newEnded=await f.finish(child.childId,'Controlled same original member has registered the exact missing synthetic document; no native/project tools used.');
++ expect(newEnded).toEqual(again);
++ const completed=await waitSettled(f,w,next.id,'completed');
++ expect(completed.agent_turn_id).toBe(again.turnId);expect(completed.agent_attempt_id).toBe(active.agent_attempt_id);
++ expect(f.attempts.terminalVerified(completed)).toBe(true);
++ expect(f.attempts.row(original.id)).toEqual(original);
++
++ const completedProof=originalM14TurnTerminal(f.store,child.childId,newEnded.turnId)!;
++ const released=f.admission(w,child.childId,newEnded.turnId)!;
++ expect(released.drain?.originalReceiptId).toBe(completedProof.receiptId);
++ const v1=f.repo.current(runId,target)!;
++ expect(v1.ref).toEqual(produced.ref);expect(v1.attemptId).toBe(next.id);
++ const result2=()=>f.results.list(runId).find(x=>x.attemptId===next.id);
++ await wait(()=>expect(result2()?.state).toBe('consumed'));
++ expect(result2()).toMatchObject({state:'consumed',consumer:{verified:true},proof:{key:{taskId:child.childId,attemptId:completed.agent_attempt_id,resultRevision:2}}});
++ const parentNotice=f.store.turnByClientInput(lead,'result-'+completed.agent_attempt_id)!;
++ expect(parentNotice).toMatchObject({status:'accepted',run_id:null,native_turn_id:null,started_at:null});
++ expect(f.source(lead)).toEqual(continued);
++ expect(f.attempts.dependencyReady(runId,'review','one')).toBe(true);
++ const gate=f.quality.nodeGate(runId,'one');
++ expect(gate).toMatchObject({status:'WAITING',attempt:{id:next.id},validation:[expect.objectContaining({status:'PASS'})]});
++ expect(f.quality.deliveryReadiness(runId).ready).toBe(false);
++ expect(f.attempts.row(original.id)).toEqual(original);
++ expect(f.results.list(runId).find(x=>x.id===oldResult.id)).toMatchObject({state:'consumed',proof:oldResult.proof,consumer:{receiptId:oldResult.consumer?.receiptId}});
++ f.hostRuntime.reconcile(w.id);f.hostRuntime.reconcile(w.id);
++ let reachedReview=false;
++ try{await vi.waitFor(()=>expect(reviewRows()).toMatchObject([{agent_task_id:expect.any(String)}]),{interval:20,timeout:2400});reachedReview=true;}catch{/* preserve the original product cut below */}
++ const matched=reviewRows() as {id:string,agent_task_id:string|null,agent_attempt_id:string|null,source_task_id:string,source_run_id:string,source_turn_id:string,request_key:string,handoff_id:string}[];
++ const host=events(f,runId,'host-review-registered');
++ capture('authorized-supplement-terminal-exact-review-cut',{reachedReview,oldAttempt:original.id,oldResult:oldResult.id,childTask:child.childId,
++  supplement:{id:next.id,taskId:completed.agent_task_id,delegationId:completed.delegation_id,turnId:completed.agent_turn_id,
++    sourceActorId:completed.source_actor_id,sourceTaskId:completed.source_task_id,sourceRunId:completed.source_run_id,sourceTurnId:completed.source_turn_id},
++  authorVersion:produced.ref,selfTest:checked.receipt.proof.observations,released:{id:released.id,state:released.state,originalReceiptId:released.drain?.originalReceiptId},
++  result:{id:result2()?.id,state:result2()?.state,consumer:result2()?.consumer},leadNotice:{id:parentNotice.turn_id,status:parentNotice.status,runId:parentNotice.run_id},
++  leadEffects,gate:gate.status,bDependencyReady:true,reviewRows:matched,hostEvents:host,
++  ledger:plainRows(f,`SELECT seq,kind,authority,causation_id,json_extract(payload_json,'$.authors') AS author_attempts
++   FROM bot_work_events WHERE work_run_id=? AND kind IN ('native-terminal-verified','member-admission-released','actual-result-consumed','handoff-prepared','host-review-registered','native-dispatch-intent') ORDER BY seq`,runId)});
++ expect(effectCount(f,lead,'prepare-attempt')).toBe(leadEffects.prepare);
++ expect(effectCount(f,lead,'dispatch')).toBe(leadEffects.dispatch);
++ const observedIssues:unknown[]=[];
++ const boundedExpect=(run:()=>void)=>{try{run();}catch(e){observedIssues.push(e);}};
++ boundedExpect(()=>expect(matched).toHaveLength(1));
++ boundedExpect(()=>expect(host).toHaveLength(1));
++ const b=matched[0];
++ if(b?.agent_task_id){
++   boundedExpect(()=>expect(b).toMatchObject({ordinal:1,member_id:reviewer.id,source_actor_id:completed.source_actor_id,
++     source_task_id:continued.taskId,source_run_id:continued.runId,source_turn_id:continued.turnId,initiator:'host-review',m14_parent_turn:continued.turnId}));
++   boundedExpect(()=>expect(host[0]).toMatchObject({authority:'host',causation_id:b.id}));
++   boundedExpect(()=>expect(JSON.parse((host[0] as {payload_json:string}).payload_json)).toMatchObject({authors:[next.id],handoffId:b.handoff_id}));
++   boundedExpect(()=>expect(f.attempts.inputs(f.attempts.row(b.id))).toContainEqual(expect.objectContaining({kind:'artifact',artifact:v1.ref})));
++   expect(b.agent_task_id).not.toBe(child.childId);
++   const source=await f.actualStarted(b.agent_task_id);
++   const actual=f.actors.resolve(source);expect(actual.memberId).toBe(reviewer.id);expect(actual.taskId).toBe(b.agent_task_id);
++   const countB=()=>reviewRows().map(row=>({id:(row as {id:string}).id,key:(row as {request_key:string}).request_key}));
++   const identifiers=countB();f.hostRuntime.reconcile(w.id);f.hostRuntime.reconcile(w.id);
++   expect(countB()).toEqual(identifiers);
++   expect(events(f,runId,'host-review-registered')).toEqual(host);
++   capture('sole-original-review-actually-claimed',{actor:actual,identifiers,autoReceipt:host[0]});
++   await f.finish(b.agent_task_id,'Controlled reviewer ended with no verdict. No independent result or delivery is claimed.');
++   await waitSettled(f,w,b.id,'completed');
++ }
++ await f.finish(lead,'Controlled original dispatcher ended; retain its unissued original result notification.');
++ const authorNotice=await observeNotice(f,lead,'result-'+completed.agent_attempt_id);
++ expect(authorNotice.actualResult).toMatchObject({taskId:child.childId,attemptId:completed.agent_attempt_id,resultRevision:2});
++ if(b?.agent_attempt_id&&b.agent_task_id){
++   await f.finish(lead,'Only acknowledge the original supplement result. No review dispatch.');
++   const reviewerNotice=await observeNotice(f,lead,'result-'+b.agent_attempt_id);
++   expect(reviewerNotice.actualResult).toMatchObject({taskId:b.agent_task_id,attemptId:b.agent_attempt_id,resultRevision:1});
++ }
++ await finishAndClose(f,w,lead,'Finished controlled original results only; no business delivery.');
++ for(const taskId of [child.childId,b?.agent_task_id].filter((id):id is string=>Boolean(id))){
++   const idle=f.runs.runForTask(taskId);if(idle){expect(idle.turnId).toBeNull();await f.runs.close(idle.runId);}
++ }
++ const latest=f.plans.hostRun(runId).run;
++ const paused=decide({projectId:w.projectId,teamId:w.teamId,workId:w.id,workRunId:runId,clientRequestId:randomUUID(),expectedVersion:latest.version,
++   action:'pause',reason:'Finish the owned controlled test only.'});
++ expect(paused.state).toBe('paused');
++ const safe={nativeActive:0,openUnknownTurns:0,queuedUnknownAdmissions:0,nonterminalWorkRuns:1,pendingPrepared:0,queuedDelegations:0,nativeProbe:0,providers:0,secrets:0,directoryQueue:0};
++ await wait(()=>expect(safeReadAllCounts(f)).toEqual(safe));
++ expect(events(f,runId,'missing-output-supplement-reserved')).toHaveLength(1);
++ expect(f.count('bot_artifact_versions')).toBe(1);
++ expect(f.count('bot_review_receipts')).toBe(0);
++ expect(events(f,runId,'work-delivery-verified')).toEqual([]);
++ capture('closed-controlled-business-activity',{counts:safeReadAllCounts(f),reviewRows:reviewRows(),hostEvents:events(f,runId,'host-review-registered'),
++   terminalSupplementCount:1,actualModelCalls:0,actualAppLaunches:0});
++ if(observedIssues.length)throw observedIssues[0];
++},110000);

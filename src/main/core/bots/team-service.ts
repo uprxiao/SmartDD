@@ -164,8 +164,15 @@ export class BotTeamService {
     if(team.state==='active'&&!members.some(m=>m.id===team.lead_instance_id&&m.state==='active'))diagnostics.push('当前负责人不可用');
     for(const member of members){
       if(member.state!=='active')continue;
-      if(member.revision.review.kind==='required-unassigned')conditional.push(member.revision.config.name+' 缺必要独立复核者：'+member.revision.review.expectedRole);
-      try{this.assertReviewer(team,member.id,member.revision.review);}catch{diagnostics.push('成员 '+member.id+' 的独立复核配置不可用');}
+      const review=member.revision.review;
+      if(review.kind==='required-unassigned')conditional.push(member.revision.config.name+' 缺必要独立复核者：'+review.expectedRole);
+      if(review.kind!=='required')continue;
+      try{this.assertReviewer(team,member.id,review);}catch(error){
+        const reviewer=members.find(candidate=>candidate.id===review.reviewerInstanceId);
+        const label=reviewer?.revision.config.name??review.reviewerInstanceId;
+        const reason=error instanceof Error?error.message:'复核者不可核';
+        diagnostics.push(`${member.revision.config.name} 的独立复核配置不可用。复核者 ${label}，${reason}`);
+      }
     }
     for(const rule of rules.rules)if(rule.enabled)for(const check of rule.checks)if(check.memberId===null)conditional.push(rule.name+' 缺必要成员：'+check.unassignedLabel);
     for(const fallback of rules.roleDefaults??[])if(!members.some(m=>m.id===fallback.instanceId&&m.state==='active'&&m.revision.config.roleKeys.includes(fallback.roleKey)))

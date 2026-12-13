@@ -42,6 +42,70 @@ describe.skipIf(process.platform!=='darwin')('kernel Unix peer provenance and Ag
   try{await broker.start();const run=await f.create();await run.prepare();await run.cli.arm();cli=spawn(process.execPath,['-e','setInterval(()=>{},10000)'],{env:{HOME:f.home,ELECTRON_RUN_AS_NODE:'1'},stdio:'ignore'});await once(cli,'spawn');await run.cli.attach(cli.pid!);const prepared=await broker.prepare(run,f.snapshot.mcp[0].serverName);await prepared.bridge.arm();const transport=new StdioClientTransport({command:process.execPath,args:[join(f.store.root,'runtime',f.snapshot.packages[0].runtimeHash,'mcp-bridge.cjs'),'--bootstrap',prepared.bootstrapPath],env:{HOME:f.home,ELECTRON_RUN_AS_NODE:'1'},stderr:'pipe'});await expect(client.connect(transport)).rejects.toBeDefined();expect(bridgeRow(f,prepared.bridge.processId)).toEqual({state:'armed',pid:null,process_started_at:null});expect(supervisor.status()).toEqual([]);supervisor.revokeRun(run.runId);expect(signalled).toEqual([]);
   }finally{await sdkClose(client);await childExit(cli);await broker.close();await supervisor.dispose();f.cleanup();}
  },10000);
+ it('issues separate one-use tickets to real discovery and runtime bridge children of the same CLI',async()=>{
+  const f=await runFixture(processes,{application:true,runtime}),supervisor=new AgentBridgeProcesses(f.runs,peers,processes,{pollMs:20});
+  const claims:string[]=[];
+  const broker=new PrivateApplicationBroker(f.runs,tools(f),{
+    provisionPeer:(socket,runId,reserve)=>supervisor.provision(socket,runId,reserve),
+    attachPeer:(socket,runId,bridge)=>supervisor.attach(socket,runId,bridge),
+    authenticated:async(_runId,bridgeId)=>{claims.push(bridgeId);},
+    rejectedReplacement:(runId,bridgeId)=>supervisor.revokeBridge(runId,bridgeId),
+  });
+  const parent=String.raw`
+    const {spawn}=require('node:child_process'),{createInterface}=require('node:readline');
+    const children=new Map();
+    process.on('disconnect',()=>{for(const child of children.values())child.stdin.end();});
+    process.on('message',message=>{
+      let child=children.get(message.phase);
+      if(!child){
+        child=spawn(process.execPath,process.argv.slice(1),{stdio:['pipe','pipe','inherit']});
+        children.set(message.phase,child);
+        createInterface({input:child.stdout}).on('line',line=>process.send?.({phase:message.phase,data:JSON.parse(line)}));
+      }
+      if(message.stop)child.stdin.end();
+      else child.stdin.write(JSON.stringify(message.data)+'\n');
+    });
+  `;
+  let cli:ChildProcess|undefined;
+  try{
+   await broker.start();const run=await f.create();await run.prepare();await run.cli.arm();
+   const launch=broker.reserveCodexHost(run,f.snapshot.mcp[0].serverName,()=>{});
+   cli=spawn(process.execPath,['-e',parent,launch.launcherPath,launch.bootstrapPath],
+     {env:{HOME:f.home,ELECTRON_RUN_AS_NODE:'1'},stdio:['ignore','ignore','pipe','ipc']});
+   cli.stderr?.resume();await once(cli,'spawn');await run.cli.attach(cli.pid!);launch.issue();
+   const outside=spawn(process.execPath,[launch.launcherPath,launch.bootstrapPath],{env:{HOME:f.home,ELECTRON_RUN_AS_NODE:'1'},stdio:'ignore'});
+   expect(await once(outside,'exit')).toEqual([1,null]);expect(supervisor.status()).toEqual([]);
+   expect(f.sqlite.prepare('SELECT method,error_code,run_id,bridge_id FROM capability_broker_denials').all())
+     .toEqual([{method:'exchange',error_code:'SCOPE_DENIED',run_id:null,bridge_id:null}]);
+   let serial=0;
+   async function request(phase:string,method:string,params?:object){
+     const id=++serial,child=cli!;
+     const reply=new Promise<unknown>((resolve,reject)=>{
+       const timeout=setTimeout(()=>{child.off('message',match);reject(Error('MCP fixture timed out'));},5000);
+       function match(message:unknown){
+         const received=message as {phase:string;data:{id:number}};
+         if(received.phase===phase&&received.data.id===id){clearTimeout(timeout);child.off('message',match);resolve(received.data);}
+       }
+       child.on('message',match);child.send!({phase,data:{jsonrpc:'2.0',id,method,params}});
+     });
+     return reply;
+   }
+   for(const phase of ['discovery','runtime']){
+     expect(await request(phase,'initialize',{protocolVersion:'2024-11-05',capabilities:{},clientInfo:{name:phase,version:'1'}})).toMatchObject({result:{serverInfo:{name:'WillYou applications'}}});
+     cli.send!({phase,data:{jsonrpc:'2.0',method:'notifications/initialized'}});
+     expect(await request(phase,'tools/list')).toMatchObject({result:{tools:expect.arrayContaining([expect.objectContaining({name:'smartdd_zentao_query_v1'})])}});
+     if(phase==='discovery'){
+       cli.send!({phase,stop:true});await vi.waitFor(()=>expect(supervisor.status()).toEqual([]));
+     }else expect(await request(phase,'tools/call',{name:'smartdd_zentao_query_v1',arguments:{value:'private runtime input'}})).toMatchObject({result:{structuredContent:{value:'private runtime input',taskId:f.snapshot.taskId}}});
+   }
+   expect(new Set(claims).size).toBe(2);
+   expect(claims.every(id=>bridgeRow(f,id).pid!==null)).toBe(true);
+   expect(bridgeRow(f,claims[0]).state).toBe('exited');
+   const runtimeExit=once(cli,'exit');cli.disconnect();await runtimeExit;
+   await run.cli.exited();await vi.waitFor(()=>expect(bridgeRow(f,claims[1]).state).toBe('exited'));
+   expect(f.runs.get(run.runId).state).toBe('stopped');
+  }finally{await childExit(cli);await broker.close();await supervisor.dispose();f.cleanup();}
+ },15000);
  it.each(['missing','image','birth'] as const)('rejects %s peer proof before process attachment or signalling',async fault=>{
   const f=await runFixture(processes,{application:true,runtime}),client=new Client({name:'private-peer-proof-negative',version:'1.0.0'}),signals:number[]=[],failures:string[]=[];let cliPid:number|null=null;const proofReader:UnixPeerIdentityReader={read:async socket=>{const proof=await peers.read(socket);if(!proof||fault==='missing')return null;return fault==='image'?{...proof,peer:{...proof.peer,executable:'/usr/bin/false'}}:{...proof,ancestors:proof.ancestors.map(item=>item.pid===cliPid?{...item,startedAt:'darwin-proc-v1:1:1'}:item)};}},supervisor=new AgentBridgeProcesses(f.runs,proofReader,processes,{pollMs:20,signal:id=>signals.push(id.pid)}),broker=new PrivateApplicationBroker(f.runs,tools(f),{attachPeer:async(socket,runId,bridge)=>{try{await supervisor.attach(socket,runId,bridge);}catch(error){if(error instanceof ApplicationError)failures.push(error.code);throw error;}}});
   try{await broker.start();const run=await f.create();await run.prepare();await run.cli.arm();const prepared=await broker.prepare(run,f.snapshot.mcp[0].serverName);await prepared.bridge.arm();const transport=new StdioClientTransport({command:process.execPath,args:[resolve('src/main/core/applications/__tests__/fixtures/delegated-bridge-cli.cjs'),join(f.store.root,'runtime',f.snapshot.packages[0].runtimeHash,'mcp-bridge.cjs'),prepared.bootstrapPath],env:{HOME:f.home,ELECTRON_RUN_AS_NODE:'1'},stderr:'pipe'}),connecting=client.connect(transport);void connecting.catch(()=>{});await vi.waitFor(()=>expect(transport.pid).toBeGreaterThan(0));cliPid=transport.pid!;await run.cli.attach(cliPid);await expect(connecting).rejects.toBeDefined();expect(failures).toEqual([fault==='missing'?'RESOURCE_RECOVERY_REQUIRED':'SCOPE_DENIED']);expect(bridgeRow(f,prepared.bridge.processId)).toEqual({state:'armed',pid:null,process_started_at:null});expect(supervisor.status()).toEqual([]);supervisor.revokeRun(run.runId);expect(signals).toEqual([]);

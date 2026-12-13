@@ -1,0 +1,86 @@
+{
+  "sourceClosedSqliteSha256": "eaa7a7ffc45d020637564f24519f6de7f66ccc27c7f139a7ae33c4f6a6c5744a",
+  "plans": [
+    {
+      "id": "16a3c0e6-3abd-420d-a20d-abd789c1418f",
+      "ordinal": 1,
+      "state": "rejected",
+      "source_task_id": "931bd5cd-7759-4c31-af56-fccb725c3afb",
+      "source_turn_id": "5df84b1f-b2ba-4fdb-b66c-b142a4ffe2b2",
+      "created_at": 1796831585707,
+      "suppliedBaseRevisionId": null,
+      "revisionReason": null,
+      "delivery": [
+        {
+          "node": {
+            "itemId": "assessment"
+          },
+          "outputKey": "assessment-report"
+        },
+        {
+          "node": {
+            "itemId": "independent-review"
+          },
+          "outputKey": "independent-review-report"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "delivery-purpose",
+          "path": "delivery.1",
+          "message": "最终交付须引用明确约定的成果"
+        }
+      ]
+    },
+    {
+      "id": "05aeefb7-5b29-44a5-9274-f259cf2968d4",
+      "ordinal": 2,
+      "state": "rejected",
+      "source_task_id": "931bd5cd-7759-4c31-af56-fccb725c3afb",
+      "source_turn_id": "5df84b1f-b2ba-4fdb-b66c-b142a4ffe2b2",
+      "created_at": 1796831641583,
+      "suppliedBaseRevisionId": null,
+      "revisionReason": "根据宿主拒绝诊断 delivery-purpose（delivery.1）：最终交付只引用已确认约定的成果，移除复核证据成果，改为仅由审核检查引用。",
+      "delivery": [
+        {
+          "node": {
+            "itemId": "assessment"
+          },
+          "outputKey": "assessment-report"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "plan-base",
+          "path": "baseRevisionId",
+          "message": "计划修订未引用准确的原修订"
+        }
+      ]
+    }
+  ],
+  "originalTerminal": [
+    {
+      "event_type": "turn.started",
+      "created_at": "2026-12-09T15:48:26.469Z",
+      "status": null
+    },
+    {
+      "event_type": "run.close_requested",
+      "created_at": "2026-12-09T15:54:15.642Z",
+      "status": null
+    },
+    {
+      "event_type": "turn.ended",
+      "created_at": "2026-12-09T15:54:17.727Z",
+      "status": "failed"
+    },
+    {
+      "event_type": "run.ended",
+      "created_at": "2026-12-09T15:54:17.905Z",
+      "status": null
+    }
+  ],
+  "actualWorkRunCount": 0,
+  "actualDelegationsCount": 0,
+  "nativeTurnWasNotReplayed": true
+}

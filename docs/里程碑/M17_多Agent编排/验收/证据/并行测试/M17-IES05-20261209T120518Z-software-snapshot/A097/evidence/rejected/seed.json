@@ -1,0 +1,634 @@
+{
+  "caseId": "M17-A097",
+  "scenario": "rejected",
+  "db": "/private/tmp/willyou-a097-plan-e.BAsTCthI/rejected/userData/smartdd.db",
+  "dbSha256": "d8e60c400cdcc89a56f9914be1bfda01e64a7c1b6d5ba82008cc845e2723572c",
+  "userData": "/private/tmp/willyou-a097-plan-e.BAsTCthI/rejected/userData",
+  "fixtureOnlyClosure": {
+    "closedSyntheticLeadRuns": 1
+  },
+  "counts": {
+    "bot_work_runs": 0,
+    "bot_plan_nodes": 0,
+    "bot_execution_attempts": 0,
+    "agent_delegations": 0,
+    "agent_tasks": 1
+  },
+  "main": {
+    "projectId": "project",
+    "teamId": "3a8e1eef-8d1b-4922-9ed6-67eeac506958",
+    "teamName": "Team",
+    "workId": "2b9354b8-0741-4d94-bcb0-ddd59f10cc10",
+    "title": "Structured acceptance"
+  },
+  "rejected": {
+    "id": "d7a2b95c-2c7b-46d8-9541-b98840753bc5",
+    "state": "rejected",
+    "ordinal": 1,
+    "diagnostics": [
+      {
+        "code": "missing-stage",
+        "path": "entries.0.stageId",
+        "message": "阶段引用不存在"
+      },
+      {
+        "code": "missing-dependency",
+        "path": "entries.0.dependsOn.1",
+        "message": "前置引用不存在或跨任务组边界"
+      },
+      {
+        "code": "dependency-cycle",
+        "path": "entries.0",
+        "message": "依赖存在环：one"
+      },
+      {
+        "code": "input-output",
+        "path": "entries.1.inputs.0",
+        "message": "上游产出引用不存在"
+      },
+      {
+        "code": "input-version",
+        "path": "entries.2.inputs.2",
+        "message": "输入需求版本/摘要不符"
+      },
+      {
+        "code": "rule-reviewer",
+        "path": "checks.0",
+        "message": "实际复核者与规则绑定不符"
+      },
+      {
+        "code": "rule-dimensions",
+        "path": "checks.0.dimensions",
+        "message": "冻结规则要求的判决维度不完整或被更改"
+      },
+      {
+        "code": "check-input",
+        "path": "checks.1.reviewer",
+        "message": "复核合同必须读取指定产物的当前准确版本"
+      },
+      {
+        "code": "rule-reference",
+        "path": "checks.1",
+        "message": "检查不是当前冻结且可能适用的规则"
+      },
+      {
+        "code": "check-target",
+        "path": "checks.2.target",
+        "message": "复核目标产出不存在"
+      }
+    ],
+    "original": {
+      "requirement": {
+        "revisionId": "45c2585d-f0cd-46b3-8193-55249cad6807",
+        "digest": "864b91b7c45bbf401d76dbc80cbf3c1f931b56f135fe29563904429b3973e49c"
+      },
+      "stages": [
+        {
+          "id": "phase",
+          "title": "实际工作"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "id": "one",
+          "stageId": "phantom-stage",
+          "ownerInstanceId": "d069f8ba-6845-43b4-b8c3-bfa04994c96d",
+          "roleKey": "author",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [
+            {
+              "itemId": "review"
+            },
+            {
+              "itemId": "missing"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1",
+            "AC2"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "45c2585d-f0cd-46b3-8193-55249cad6807",
+              "digest": "864b91b7c45bbf401d76dbc80cbf3c1f931b56f135fe29563904429b3973e49c"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "fixture-only-policy-reference",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1",
+                "AC2"
+              ],
+              "expected": "actual evidence is checked"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        {
+          "kind": "task",
+          "id": "review",
+          "stageId": "phase",
+          "ownerInstanceId": "9226e761-929a-4fc7-8563-5a353a13a882",
+          "roleKey": "reviewer",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [
+            {
+              "itemId": "one"
+            }
+          ],
+          "acceptanceCriteriaIds": [],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "one"
+                },
+                "outputKey": "missing-output"
+              },
+              "artifactType": "document",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "report",
+              "artifactType": "review-report",
+              "template": {
+                "kind": "review",
+                "version": 1
+              },
+              "purpose": "review-evidence"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "fixture-only-policy-reference",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [],
+              "expected": "核验报告已封存"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        },
+        {
+          "kind": "task",
+          "id": "after",
+          "stageId": "phase",
+          "ownerInstanceId": "d7ddb514-54eb-4149-b0f5-7ea3abcbc121",
+          "roleKey": "tester",
+          "goal": "Deliver actual governed result",
+          "dependsOn": [
+            {
+              "itemId": "one"
+            },
+            {
+              "itemId": "review"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1",
+            "AC2"
+          ],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "one"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "document",
+              "versionPolicy": "current"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "review"
+                },
+                "outputKey": "report"
+              },
+              "artifactType": "review-report",
+              "versionPolicy": "current"
+            },
+            {
+              "kind": "requirement",
+              "revisionId": "42aa4e41-9577-4a98-984c-24c2e4000a63",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "inventory-summary",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "fixture-only-policy-reference",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1",
+                "AC2"
+              ],
+              "expected": "actual evidence is checked"
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 1,
+            "onBusinessFailure": "rework"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "348b0305-f5d6-4667-9d71-1e233f053b66",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "after"
+          },
+          "dimensions": [
+            "wrong"
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "a696cd59-4c3c-47a7-b0c6-2b052f26f605",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "review"
+          },
+          "dimensions": [
+            "库存事实"
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "7d604776-93ec-40db-8bab-d2d12478ffc4",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "dangling-target"
+          },
+          "reviewer": {
+            "itemId": "review"
+          },
+          "dimensions": [
+            "库存事实"
+          ]
+        }
+      ],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "after"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "实际确认的工作",
+      "baseRevisionId": null,
+      "revisionReason": null
+    },
+    "source": {
+      "actorBindingId": "92b031a3-6cf6-4626-b3ed-16613b54481a",
+      "taskId": "1b48de9c-f33b-48f0-af46-ca4478a97cc7",
+      "runId": "18725c20-2441-4e73-a87d-06bea741724a",
+      "turnId": "a1ef05c5-b50b-48e6-8221-ef69cf62f051",
+      "clientRequestId": "frozen-a097-invalid-input"
+    },
+    "requirementRevisionId": "45c2585d-f0cd-46b3-8193-55249cad6807",
+    "requirementDigest": "864b91b7c45bbf401d76dbc80cbf3c1f931b56f135fe29563904429b3973e49c"
+  },
+  "preflight": {
+    "prepareId": "368f5361-4d16-4b72-a197-9593cd98c2f0",
+    "clientRequestId": "892c7e70-7590-4fa3-b76d-25e7f9fb42b1",
+    "origin": {
+      "kind": "group",
+      "groupId": "51cb8240-1ff5-450d-ac89-2b42e6f3e917"
+    },
+    "workId": "2b9354b8-0741-4d94-bcb0-ddd59f10cc10",
+    "intentDigest": "8b659003e854849839d906ca65b0eeb9e539f7ac8a9d2db942053b95499e091d",
+    "expectedConfigDigest": "468aa846157046fa3cbe977a36b96edf136c70fe343190a36bc9cdcad5b40d63",
+    "requirementRevisionId": "45c2585d-f0cd-46b3-8193-55249cad6807",
+    "plan": {
+      "id": "d7a2b95c-2c7b-46d8-9541-b98840753bc5",
+      "digest": "0c6bd60e41e66703da33d8da2323f2d0abf1fc856f0da0def7f91419dab9dff7"
+    },
+    "checks": [
+      {
+        "key": "goal-and-plan",
+        "state": "blocked",
+        "expected": "实际负责人当前已核计划",
+        "actual": "不是当前实际负责人已核的启动计划",
+        "evidence": []
+      },
+      {
+        "key": "profile-and-model",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-profile-and-model",
+            "digest": "eb65dce0d21d82d0ba829bee46e6e04d9dadf39e8c251cd5e2f3400d05c10748"
+          }
+        ]
+      },
+      {
+        "key": "required-methods",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-required-methods",
+            "digest": "4ff56e65689b70f674811c8e7208c84c7b640f1b89e0d0079af8b4fde086b087"
+          }
+        ]
+      },
+      {
+        "key": "authorization",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-authorization",
+            "digest": "3896f03ebd0772c06ddc071a279308e4c954dfe52cc1728a9eb0e556fdcf6728"
+          }
+        ]
+      },
+      {
+        "key": "enforced-access",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-enforced-access",
+            "digest": "d322cf8c357a77f6dda9666623a7c29af91d99a034743b58092fb9abdf396aca"
+          }
+        ]
+      },
+      {
+        "key": "resources",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-resources",
+            "digest": "f142d88a32e63230ac30e0b97bd48f9c739b14fecab7fc5f57145e0b095d75a1"
+          }
+        ]
+      },
+      {
+        "key": "independent-review",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-independent-review",
+            "digest": "97d03c4c0ea177322b7db3c129388f2f7f8a3d6e25ef5074375ed4a1a9a51f60"
+          }
+        ]
+      },
+      {
+        "key": "handoff",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-handoff",
+            "digest": "f30ced3368ee589d3c32ee7576f2838dc9e2807115379329a07d35d920612e68"
+          }
+        ]
+      },
+      {
+        "key": "role-continuity",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-role-continuity",
+            "digest": "eab24de602ef50190edc7f129165e2f5299bbb9505b960433853c82545ff4f78"
+          }
+        ]
+      },
+      {
+        "key": "budget",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-budget",
+            "digest": "6928fdbe200b3de54e47692184a9081b0808ac629f32e121665690dd0e0a0a53"
+          }
+        ]
+      }
+    ],
+    "settlementChecks": [
+      {
+        "key": "goal-and-plan",
+        "state": "blocked",
+        "expected": "实际负责人当前已核计划",
+        "actual": "不是当前实际负责人已核的启动计划",
+        "evidence": []
+      },
+      {
+        "key": "profile-and-model",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-profile-and-model",
+            "digest": "eb65dce0d21d82d0ba829bee46e6e04d9dadf39e8c251cd5e2f3400d05c10748"
+          }
+        ]
+      },
+      {
+        "key": "required-methods",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-required-methods",
+            "digest": "4ff56e65689b70f674811c8e7208c84c7b640f1b89e0d0079af8b4fde086b087"
+          }
+        ]
+      },
+      {
+        "key": "authorization",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-authorization",
+            "digest": "3896f03ebd0772c06ddc071a279308e4c954dfe52cc1728a9eb0e556fdcf6728"
+          }
+        ]
+      },
+      {
+        "key": "enforced-access",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-enforced-access",
+            "digest": "d322cf8c357a77f6dda9666623a7c29af91d99a034743b58092fb9abdf396aca"
+          }
+        ]
+      },
+      {
+        "key": "resources",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-resources",
+            "digest": "f142d88a32e63230ac30e0b97bd48f9c739b14fecab7fc5f57145e0b095d75a1"
+          }
+        ]
+      },
+      {
+        "key": "independent-review",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-independent-review",
+            "digest": "97d03c4c0ea177322b7db3c129388f2f7f8a3d6e25ef5074375ed4a1a9a51f60"
+          }
+        ]
+      },
+      {
+        "key": "handoff",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-handoff",
+            "digest": "f30ced3368ee589d3c32ee7576f2838dc9e2807115379329a07d35d920612e68"
+          }
+        ]
+      },
+      {
+        "key": "role-continuity",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-role-continuity",
+            "digest": "eab24de602ef50190edc7f129165e2f5299bbb9505b960433853c82545ff4f78"
+          }
+        ]
+      },
+      {
+        "key": "budget",
+        "state": "verified",
+        "expected": "synthetic adapter",
+        "actual": "fixture proof only",
+        "evidence": [
+          {
+            "id": "fixture-budget",
+            "digest": "6928fdbe200b3de54e47692184a9081b0808ac629f32e121665690dd0e0a0a53"
+          }
+        ]
+      }
+    ],
+    "preparedAt": 1796652000000,
+    "expiresAt": 1796652900000,
+    "state": "rejected",
+    "receipt": {
+      "id": "78aefd72-653f-4394-9b47-6699673786cf",
+      "state": "rejected",
+      "settledAt": 1796652000000,
+      "reason": "preflight-blocked",
+      "workRunId": null
+    },
+    "run": null
+  },
+  "current": null,
+  "runId": null,
+  "side": null
+}

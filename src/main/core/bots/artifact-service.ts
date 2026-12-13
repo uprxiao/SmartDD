@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { botArtifactIdSchema,botArtifactVersionIdSchema,botSubmitArtifactSchema,botInputVersionSchema,type BotArtifactRef } from '@shared/bot-execution';
+import { botArtifactIdSchema,botArtifactVersionIdSchema,botSubmitArtifactSchema,botInputVersionSchema,type BotArtifactRef,type BotGitCandidate } from '@shared/bot-execution';
 import type { BotPlanActor } from '@shared/bot-plan';
 import { BotAttemptService,type ExecutionAttemptRow } from './attempt-service';
 import { BotArtifactRepository,artifactLogicalPath,gitArtifactProofSchema,type GitArtifactProof } from './artifact-repository';
@@ -9,19 +9,24 @@ import { botCanonicalDigest } from './content-store';
 import { workEvent } from './work-ledger';
 import type { ActualBotActor } from './actor-service';
 
-type GitCandidate=NonNullable<z.infer<typeof botSubmitArtifactSchema>['gitCandidate']>;
 export interface ArtifactAuthority {
-  verifyGit(actor:ActualBotActor,attempt:ExecutionAttemptRow,candidate:GitCandidate):GitArtifactProof;
+  prepareGit?(actor:ActualBotActor,attempt:ExecutionAttemptRow,candidate:BotGitCandidate,writeRoots:readonly string[]):void;
+  verifyGit(actor:ActualBotActor,attempt:ExecutionAttemptRow,candidate:BotGitCandidate):GitArtifactProof;
 }
 export class BotArtifactService {
   private gitInputs?:(row:ExecutionAttemptRow,proof:GitArtifactProof)=>void;
+  private gitIntegration?:(actor:ActualBotActor,row:ExecutionAttemptRow,candidate:BotGitCandidate,proof:GitArtifactProof)=>void;
   constructor(private readonly attempts:BotAttemptService,private readonly repository:BotArtifactRepository,
     private readonly authority?:ArtifactAuthority,private readonly now:()=>number=Date.now){}
   private get db(){return this.repository.db;}
   attachGitInputs(verify:(row:ExecutionAttemptRow,proof:GitArtifactProof)=>void){
     if(this.gitInputs)throw Error('实际集成候选核验器已装配');this.gitInputs=verify;
   }
-  private proof(actor:ActualBotActor,row:ExecutionAttemptRow,candidate:GitCandidate|null,implementation:boolean,integration=false){
+  attachGitIntegration(verify:NonNullable<BotArtifactService['gitIntegration']>){
+    if(this.gitIntegration)throw Error('原宿主 Git 集成核验器已装配');
+    this.gitIntegration=verify;
+  }
+  private proof(actor:ActualBotActor,row:ExecutionAttemptRow,candidate:BotGitCandidate|null,implementation:boolean,integration=false){
     if(!implementation){
       if(candidate!==null)throw new Error('非实现产物不能提交 Git 版本证明');
       return null;
@@ -31,8 +36,10 @@ export class BotArtifactService {
     if(!workspace)throw new Error('实现候选不属于当前实际 M14 工作区');
     const proof=gitArtifactProofSchema.parse(this.authority.verifyGit(actor,row,candidate));
     if(proof.workspaceId!==candidate.workspaceId||proof.commitSha!==candidate.commitSha)throw new Error('真实候选 commit 与请求不符');
+    if(proof.nativeCommand?.originalOperationId!==candidate.operationRef)throw Error('原生 Git 命令回执与候选请求不符');
     if(!this.gitInputs)throw Error(integration?'实际集成候选前置版本核验器不可用':'实际实现候选冻结范围核验器不可用');
     this.gitInputs(row,proof);
+    if(integration)this.gitIntegration?.(actor,row,candidate,proof);
     return proof;
   }
   submit(source:BotPlanActor,input:unknown){
@@ -50,6 +57,11 @@ export class BotArtifactService {
       prior=artifact?.current_version_id?this.repository.versionRow(artifact,artifact.current_version_id):null;
     if(prior?.attempt_id===row.id)throw new Error('同一尝试的已封存产物不可覆盖；查原提交收据');
     const integration=current.node.contract.task.integration?.outputKey===output.key;
+    const access=current.node.contract.task.access;
+    if(d.gitCandidate&&output.template.kind==='implementation'&&access.mode==='write'&&access.workspace==='isolated-worktree'&&!integration&&this.authority?.prepareGit){
+      renderArtifact(output.template.kind,{},d.sections);
+      this.authority.prepareGit(actor,row,d.gitCandidate,access.paths.filter(path=>path.operation==='write').map(path=>path.path));
+    }
     const git=this.proof(actor,row,d.gitCandidate,output.template.kind==='implementation',integration);
     const artifactId=artifact?.id??botArtifactIdSchema.parse(randomUUID()),versionId=botArtifactVersionIdSchema.parse(randomUUID()),ordinal=(prior?.ordinal??0)+1,time=this.now();
     const inputs=this.attempts.inputs(row),metadata={

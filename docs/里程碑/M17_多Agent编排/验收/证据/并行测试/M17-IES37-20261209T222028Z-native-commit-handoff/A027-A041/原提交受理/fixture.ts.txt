@@ -1,0 +1,90 @@
+  it.each([true,false])('A027 original native commit through current Work publication (both exact paths granted: %s)',async(allPaths)=>{
+    const nativeRoot='/private/tmp/willyou-a027-codex-exact-permissions.SI0jIFOQ/fixture/candidate';
+    const authorityArchive='/private/tmp/M17-native-commit-acceptance.G7UkfcH9/original-native-receipt.json';
+    const original=JSON.parse(readFileSync(authorityArchive,'utf8'));
+    const candidate=original.after.candidate;
+    const base='93c418f0c1165c8a94bd7e80fe78ce912edf2b51',head='730802e3b29e6b712119beae151bdfb8c9000d5d';
+    expect(original.reportedVersion).toContain('0.173.0');
+    expect(original.appServerExit).toBe(0);
+    expect(original.operations['git-commit-approved'].result.exitCode).toBe(0);
+    expect(candidate).toMatchObject({head,parents:base,status:'',changes:['behavior.sh','marked.txt']});
+    const f=executionFixture({withReview:false,gitFlow:true,gitPaths:allPaths?['behavior.sh','marked.txt']:['marked.txt']});
+    const gitRaw=(cwd:string,args:string[],input?:Buffer)=>execFileSync('/usr/bin/git',
+      ['-c','core.hooksPath=/dev/null','-c','protocol.allow=never','-C',cwd,...args],{
+        env:{PATH:'/usr/bin:/bin',HOME:f.root,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1'},
+        timeout:5000,maxBuffer:1048576,input,
+      });
+    const git=(cwd:string,...args:string[])=>gitRaw(cwd,args).toString().trim();
+    const hash=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
+    const physical=(cwd:string)=>({
+      head:git(cwd,'rev-parse','HEAD'),tree:git(cwd,'rev-parse','HEAD^{tree}'),
+      status:git(cwd,'status','--porcelain=v1','--untracked-files=all'),
+      index:hash(readFileSync(git(cwd,'rev-parse','--path-format=absolute','--git-path','index'))),
+      tracked:git(cwd,'ls-files','--stage'),
+    });
+    const nativeBefore=physical(nativeRoot);
+    const nativeBytes=gitRaw(nativeRoot,['cat-file','commit',head]);
+    expect(nativeBefore.head).toBe(head);
+    expect(hash(readFileSync(join(nativeRoot,'behavior.sh')))).toBe(candidate.behavior);
+    expect(hash(readFileSync(join(nativeRoot,'marked.txt')))).toBe(candidate.marked);
+    const pack=gitRaw(nativeRoot,['pack-objects','--stdout','--revs'],Buffer.from(head+'\n'));
+    git(f.dir,'init','--initial-branch=main');
+    gitRaw(f.dir,['index-pack','--stdin','--strict'],pack);
+    git(f.dir,'update-ref','refs/heads/main',base);
+    git(f.dir,'checkout','--force','main');
+    writeFileSync(join(f.dir,'user-local.txt'),'Isolated original untracked marker\n',{flag:'wx'});
+    const originalBefore=physical(f.dir),originalMarker=hash(readFileSync(join(f.dir,'user-local.txt')));
+    const checkout=join(f.root,'native-candidate'),branch='exact-native-author',workspaceId=randomUUID();
+    git(f.dir,'worktree','add','-b',branch,checkout,head);
+    expect(gitRaw(checkout,['cat-file','commit',head])).toEqual(nativeBytes);
+    expect(git(checkout,'rev-parse','HEAD^')).toBe(base);
+    expect(git(checkout,'status','--porcelain=v1','--untracked-files=all')).toBe('');
+    const attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author),source=f.source(child);
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(checkout,child.taskId);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,child.taskId,f.dir,checkout,branch,base,'2026-12-10','2026-12-10');
+    const gitAuthority=new M14GitArtifactAuthority(f.store),gitInputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    const service=new BotArtifactService(f.attempts,f.repo,gitAuthority);
+    service.attachGitInputs((row,proof)=>gitInputs.verifyCandidate(row,proof));
+    const request={attemptId:attempt.id,clientRequestId:'original-native-candidate',outputKey:'out',sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:head}};
+    const versions=()=>Number(f.db.prepare('SELECT COUNT(*) FROM bot_artifact_versions').pluck().get());
+    const result:Record<string,unknown>={fixture:'controlled Work actor; original native command transport only',allPaths,
+      sourceArchiveDigest:hash(readFileSync(authorityArchive)),nativeBefore,nativeCommitBytesDigest:hash(nativeBytes),packSha256:hash(pack),
+      packBase64:pack.toString('base64'),originalBefore,originalMarker,head,base,workspaceId,source,attemptId:attempt.id};
+    const candidateBefore=physical(checkout);
+    expect(versions()).toBe(0);
+    if(!allPaths){
+      let failure='';
+      try{service.submit(source,request);}catch(error){failure=String(error instanceof Error?error.message:error);}
+      expect(failure).toMatch(/范围/);
+      expect(versions()).toBe(0);
+      result.refusal=failure;
+    }else{
+      expect(()=>service.submit({...source,taskId:f.actor.taskId},request)).toThrow();
+      expect(versions()).toBe(0);
+      const artifact=service.submit(source,request);
+      expect(artifact.source).toMatchObject(source);
+      expect(artifact.attemptId).toBe(attempt.id);
+      expect(artifact.gitProof).toMatchObject({workspaceId,commitSha:head,baseCommit:base});
+      expect(artifact.gitProof?.actualReceiptId).toBe('m14-git:'+artifact.gitProof?.receiptDigest);
+      expect(service.submit(source,request).ref).toEqual(artifact.ref);
+      expect(versions()).toBe(1);
+      const history=gitAuthority.historicalSource(service.getExactForUser(f.runId,artifact.ref)!,f.scope.projectId,f.scope.teamId);
+      expect(history.before.commit).toBe(base);expect(history.after.commit).toBe(head);
+      const {readSoftwareTestGitTree}=await import('./software-test-git-tree');
+      const snapshot=await readSoftwareTestGitTree(history.after,AbortSignal.timeout(3000));
+      expect(snapshot.commit).toBe(head);expect(snapshot.tree).toBe(nativeBefore.tree);
+      const files=snapshot.files.map(({path,bytes})=>({path,sha256:hash(bytes)}));
+      expect(files).toEqual([{path:'behavior.sh',sha256:candidate.behavior},{path:'marked.txt',sha256:candidate.marked}]);
+      const {files:unused,...snapshotIdentities}=snapshot;
+      result.accepted={artifact,history,snapshotIdentities,files};
+    }
+    expect(physical(checkout)).toEqual(candidateBefore);
+    expect(physical(f.dir)).toEqual(originalBefore);
+    expect(hash(readFileSync(join(f.dir,'user-local.txt')))).toBe(originalMarker);
+    expect(physical(nativeRoot)).toEqual(nativeBefore);
+    result.candidateUnchanged=candidateBefore;result.artifactVersions=versions();
+    result.dbCheck=f.db.prepare('PRAGMA quick_check').pluck().get();
+    expect(result.dbCheck).toBe('ok');
+    writeFileSync('/private/tmp/M17-native-commit-acceptance.G7UkfcH9/outcome-'+(allPaths?'accepted':'refused')+'.json',JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+  });

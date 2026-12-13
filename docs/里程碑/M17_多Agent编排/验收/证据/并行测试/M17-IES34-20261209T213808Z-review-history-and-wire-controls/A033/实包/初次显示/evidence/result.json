@@ -1,0 +1,652 @@
+{
+  "case": "M17-A033",
+  "coverage": "read-only packaged App observation of two exact historical independent outcomes on the same author V1; steps 4–5 partial and B040 step 1",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "d88509511b28fc3ab4c36b5266332135d9d63feb303aeabde5c551eff29b4c40",
+    "executableSha256": "4c270ddc9dba916d2ef1a0e13d8ef46bfad68eeb5347e55842debae7562049b7",
+    "verificationSha256": "e81b72d5fd790ef64174a4b2555c6d9cee5fcb01d63754fc41dc5659e44f06ee"
+  },
+  "root": "/private/tmp/willyou-a033-visible-click.u8EJn4fb",
+  "mode": "--execute",
+  "startedAt": "2026-12-09T21:37:51.669Z",
+  "input": [
+    {
+      "pid": 28564,
+      "selector": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "x": 105,
+      "y": 21
+    },
+    {
+      "pid": 28564,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 191.3671875,
+      "y": 241
+    },
+    {
+      "pid": 28564,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A033 同一提交 · BLOCKED"
+      },
+      "x": 437.5,
+      "y": 294
+    },
+    {
+      "pid": 28564,
+      "selector": {
+        "selector": "nav[aria-label=\"团队工作四页签\"] button[role=tab]",
+        "text": "任务"
+      },
+      "x": 673,
+      "y": 844.765625
+    },
+    {
+      "pid": 28564,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane button",
+        "childSelector": "strong",
+        "childText": "one"
+      },
+      "x": 963,
+      "y": 610.515625
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-representative-tab-focus",
+      "sha256": "6404416a2b1c787910523090551b79f02e6f4cbaf7dda63e47df890b221b7546"
+    },
+    {
+      "name": "02-author-attempt-both-history-records",
+      "sha256": "796fc5f5ca6a5df96550e0fa4333c76a28bd0d395a2c905c3436abdf308f5180"
+    },
+    {
+      "name": "failure",
+      "sha256": "344f146bd5d3d57e722828298979b1796574b31f49caccbd49c84c1d19a88dec"
+    }
+  ],
+  "steps": [
+    {
+      "name": "representative-real-tab-changed-focus-to-known-member-view-control",
+      "payload": {
+        "before": {
+          "known": "tab:任务",
+          "tag": "BUTTON",
+          "text": "任务",
+          "workExact": true,
+          "clickable": true,
+          "selectedTab": "任务",
+          "top": 824.515625,
+          "bottom": 865.015625,
+          "documentFocused": true
+        },
+        "after": {
+          "known": "tab:成员",
+          "tag": "BUTTON",
+          "text": "成员",
+          "workExact": true,
+          "clickable": true,
+          "selectedTab": "任务",
+          "top": 824.515625,
+          "bottom": 865.015625,
+          "documentFocused": true
+        }
+      }
+    },
+    {
+      "name": "real-qa-history-summaries-on-same-author-v1",
+      "payload": {
+        "history": {
+          "cards": [
+            "原独立复核收据 · rule:07974140-154f-44a3-a0a0-e9a77c365748:qa · 受阻",
+            "原独立复核收据 · rule:07974140-154f-44a3-a0a0-e9a77c365748:qa · 通过"
+          ],
+          "authorV1": "out · V1 · 当前版本 · 32ec010b4fac"
+        },
+        "authorV1": "490697a5-f662-49e5-bd9d-502f68fa92a9",
+        "commitFromUnchangedClosedStore": "d33908e8878b04caaafc9e6b2e8555662d592c1a"
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "name": "a033-visible-click-same-v1-read-only",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 28564,
+        "startedAt": "darwin-proc-v1:1796852271:885344"
+      },
+      "port": 64042,
+      "target": "E4A141705BE7D3EAEE6C33434AC215A7",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 93411014
+      },
+      "launch": {
+        "pid": 28564,
+        "exe": "/private/tmp/willyou-a033-recovery-code.qGaZtbav/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a033-visible-click.u8EJn4fb/home",
+        "cli": "/private/tmp/willyou-a033-visible-click.u8EJn4fb/cli",
+        "userData": "/private/tmp/willyou-a033-visible-click.u8EJn4fb/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/willyou-a033-recovery-code.qGaZtbav/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=64042"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exitWaitError": "Error: Isolated App did not finish its normal exit",
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": false
+    }
+  ],
+  "keyboard": [
+    {
+      "label": "known-anchor-after-real-task-tab-click",
+      "before": null,
+      "after": {
+        "known": "tab:任务",
+        "tag": "BUTTON",
+        "text": "任务",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "tab:任务",
+        "tag": "BUTTON",
+        "text": "任务",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "tab:成员",
+        "tag": "BUTTON",
+        "text": "成员",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-up",
+      "before": {
+        "known": "tab:成员",
+        "tag": "BUTTON",
+        "text": "成员",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "tab:成员",
+        "tag": "BUTTON",
+        "text": "成员",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "tab:成员",
+        "tag": "BUTTON",
+        "text": "成员",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "tab:成果",
+        "tag": "BUTTON",
+        "text": "成果",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-up",
+      "before": {
+        "known": "tab:成果",
+        "tag": "BUTTON",
+        "text": "成果",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "tab:成果",
+        "tag": "BUTTON",
+        "text": "成果",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "tab:成果",
+        "tag": "BUTTON",
+        "text": "成果",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 824.515625,
+        "bottom": 865.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:one",
+        "tag": "BUTTON",
+        "text": "authorone当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 581.015625,
+        "bottom": 640.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-up",
+      "before": {
+        "known": "row:one",
+        "tag": "BUTTON",
+        "text": "authorone当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 581.015625,
+        "bottom": 640.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:one",
+        "tag": "BUTTON",
+        "text": "authorone当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 581.015625,
+        "bottom": 640.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "real-ordinary-author-click-after-bounded-tab",
+      "before": {
+        "known": "row:one",
+        "tag": "BUTTON",
+        "text": "authorone当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 581.015625,
+        "bottom": 640.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:one",
+        "tag": "BUTTON",
+        "text": "authorone当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 581.015625,
+        "bottom": 640.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "row:one",
+        "tag": "BUTTON",
+        "text": "authorone当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 581.015625,
+        "bottom": 640.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:cases",
+        "tag": "BUTTON",
+        "text": "testercases当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 654.015625,
+        "bottom": 713.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-up",
+      "before": {
+        "known": "row:cases",
+        "tag": "BUTTON",
+        "text": "testercases当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 654.015625,
+        "bottom": 713.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:cases",
+        "tag": "BUTTON",
+        "text": "testercases当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 654.015625,
+        "bottom": 713.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "row:cases",
+        "tag": "BUTTON",
+        "text": "testercases当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 654.015625,
+        "bottom": 713.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:coverage",
+        "tag": "BUTTON",
+        "text": "reviewercoverage当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 727.015625,
+        "bottom": 786.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-up",
+      "before": {
+        "known": "row:coverage",
+        "tag": "BUTTON",
+        "text": "reviewercoverage当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 727.015625,
+        "bottom": 786.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:coverage",
+        "tag": "BUTTON",
+        "text": "reviewercoverage当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 727.015625,
+        "bottom": 786.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "row:coverage",
+        "tag": "BUTTON",
+        "text": "reviewercoverage当前尝试 1 · 共 1 次 · initial原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 727.015625,
+        "bottom": 786.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:qa",
+        "tag": "BUTTON",
+        "text": "testerqa当前尝试 2 · 共 2 次 · verification-retry原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 800.015625,
+        "bottom": 859.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-up",
+      "before": {
+        "known": "row:qa",
+        "tag": "BUTTON",
+        "text": "testerqa当前尝试 2 · 共 2 次 · verification-retry原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 800.015625,
+        "bottom": 859.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "row:qa",
+        "tag": "BUTTON",
+        "text": "testerqa当前尝试 2 · 共 2 次 · verification-retry原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 800.015625,
+        "bottom": 859.015625,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "row:qa",
+        "tag": "BUTTON",
+        "text": "testerqa当前尝试 2 · 共 2 次 · verification-retry原执行完成",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 800.015625,
+        "bottom": 859.015625,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "section:本次尝试原用量与计量来源",
+        "tag": "SUMMARY",
+        "text": "本次尝试原用量与计量来源",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 502.078125,
+        "bottom": 523.078125,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-up",
+      "before": {
+        "known": "section:本次尝试原用量与计量来源",
+        "tag": "SUMMARY",
+        "text": "本次尝试原用量与计量来源",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 502.078125,
+        "bottom": 523.078125,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "section:本次尝试原用量与计量来源",
+        "tag": "SUMMARY",
+        "text": "本次尝试原用量与计量来源",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 502.078125,
+        "bottom": 523.078125,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "section:本次尝试原用量与计量来源",
+        "tag": "SUMMARY",
+        "text": "本次尝试原用量与计量来源",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 502.078125,
+        "bottom": 523.078125,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "section:精确版本交接单",
+        "tag": "SUMMARY",
+        "text": "精确版本交接单",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 555.078125,
+        "bottom": 576.078125,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-up",
+      "before": {
+        "known": "section:精确版本交接单",
+        "tag": "SUMMARY",
+        "text": "精确版本交接单",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 555.078125,
+        "bottom": 576.078125,
+        "documentFocused": true
+      },
+      "after": {
+        "known": "section:精确版本交接单",
+        "tag": "SUMMARY",
+        "text": "精确版本交接单",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 555.078125,
+        "bottom": 576.078125,
+        "documentFocused": true
+      }
+    },
+    {
+      "label": "Tab-down",
+      "before": {
+        "known": "section:精确版本交接单",
+        "tag": "SUMMARY",
+        "text": "精确版本交接单",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 555.078125,
+        "bottom": 576.078125,
+        "documentFocused": true
+      },
+      "after": {
+        "known": null,
+        "tag": "PRE",
+        "text": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"project\",\n    \"teamId\": \"949f0e2c-5149-4d38-9775-f7471df3dc03\",\n    \"workId\": \"bf0227df-61bb-4317-a7",
+        "workExact": true,
+        "clickable": true,
+        "selectedTab": "任务",
+        "top": 538.078125,
+        "bottom": 878.078125,
+        "documentFocused": true
+      }
+    }
+  ],
+  "failure": {
+    "message": "Tab focus identity is unknown or unchanged",
+    "stack": "AssertionError [ERR_ASSERTION]: Tab focus identity is unknown or unchanged\n    at pressedTab (file:///private/tmp/willyou-a033-visible-click.u8EJn4fb/driver.mjs:227:2)\n    at async pathTo (file:///private/tmp/willyou-a033-visible-click.u8EJn4fb/driver.mjs:239:14)\n    at async actualHistory (file:///private/tmp/willyou-a033-visible-click.u8EJn4fb/driver.mjs:290:17)\n    at async file:///private/tmp/willyou-a033-visible-click.u8EJn4fb/driver.mjs:315:2"
+  },
+  "businessRowsRetained": true
+}

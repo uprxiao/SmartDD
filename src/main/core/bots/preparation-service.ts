@@ -6,22 +6,70 @@ import type {DriverId} from '../agent/capabilities';
 import type {Tier} from '../agent/permissions';
 import type {AgentStore} from '../agent/agent-store';
 import type {AgentTaskService} from '../agent/agent-task-service';
+import type {ManagedTaskWorkDirectory} from '../agent/managed-work-boundary';
 import type {BotWorkService} from './work-service';
 import type {BotTeamService} from './team-service';
 import type {BotActorService} from './actor-service';
 import type {BotPrivateLeadWorkspace,LeadMethodVersion} from './private-lead-workspace';
 import {botCanonicalDigest} from './content-store';
 import {z} from 'zod';
+import {BotPreparationMaterials} from './preparation-materials';
+import type {BotPlanActor} from '@shared/bot-plan';
 
 type Lead=ReturnType<BotTeamService['getTeam']>['members'][number];
 type Check={key:string;state:'verified'|'blocked'|'needs-confirmation';detail:string};
 export interface BotPreparationAuthority{
+  inspectSpecialist?:BotPreparationAuthority['inspect'];
   // Exact actual native profile/permission, method package, context and
   // resource proof. A stored recommendation is not a grant.
-  inspect(work:ReturnType<BotWorkService['getWork']>,lead:Lead,cwd:string):{ready:true;driverId:DriverId;tier:Tier;proof:{id:string;digest:string};privateDocuments?:{methods:readonly LeadMethodVersion[]}}|{ready:false;reason:string};
+  inspect(work:ReturnType<BotWorkService['getWork']>,lead:Lead,cwd:string):{ready:true;driverId:DriverId;tier:Tier;proof:{id:string;digest:string};privateDocuments?:{methods:readonly LeadMethodVersion[];source?:ManagedTaskWorkDirectory['source']}}|{ready:false;reason:string};
+}
+export interface PreparationHost{store:AgentStore;tasks:AgentTaskService;works:BotWorkService;teams:BotTeamService;actors:BotActorService;privateLeads?:BotPrivateLeadWorkspace;
+    ordinaryTaskBusy?:(taskId:string)=>boolean
 }
 export class BotPreparationService{
-  constructor(private readonly host:{store:AgentStore;tasks:AgentTaskService;works:BotWorkService;teams:BotTeamService;actors:BotActorService;privateLeads?:BotPrivateLeadWorkspace},private readonly authority?:BotPreparationAuthority){}
+  private readonly specialist:BotPreparationMaterials;
+  constructor(private readonly host:PreparationHost,private readonly authority?:BotPreparationAuthority){
+    this.specialist=new BotPreparationMaterials(host,authority);
+    host.works.attachPreparation({transaction:fn=>host.store.tx(fn),retire:(work,reason)=>this.specialist.retire(work,reason)});
+  }
+  prepareConfirmation(source:BotPlanActor,input:unknown){return this.specialist.prepareConfirmation(source,input);}
+  requestMaterials(source:BotPlanActor,input:unknown){return this.specialist.request(source,input);}
+  preparationNote(source:BotPlanActor,input:unknown){return this.specialist.note(source,input);}
+  submitMaterials(source:BotPlanActor,input:unknown){return this.specialist.submit(source,input);}
+  reconcile(workId:string){this.specialist.reconcile(workId);}
+  materials(scope:BotWorkOriginScope){return this.specialist.list(scope);}
+  materialViews(input:unknown){
+    const scope=botWorkOriginScopeSchema.parse(input);
+    const jobs=this.materials(scope);
+    // Show historical material on a manager revision only when that exact
+    // content and the originating revision are explicitly referenced.
+    const links=this.host.store.sqlite.prepare(`
+      SELECT r.id, json_extract(e.payload_json,'$.previousRevisionId') AS previous,
+             json_extract(e.payload_json,'$.preparation.source.taskId') AS manager,
+             json_extract(m.value,'$.versionId') AS version, json_extract(m.value,'$.digest') AS digest
+      FROM bot_work_events e JOIN bot_requirement_revisions r ON r.work_id=e.work_id AND r.id=e.causation_id
+        AND r.digest=json_extract(e.payload_json,'$.digest')
+      JOIN json_each(e.payload_json,'$.preparation.materials') m
+      WHERE e.work_id=? AND e.kind='requirement-revised' AND e.work_run_id IS NULL AND e.authority='host'
+      ORDER BY e.seq`).all(scope.workId) as {id:string;previous:string;manager:string;version:string;digest:string}[];
+    return jobs.map(job=>{
+      const member=this.host.teams.hostMemberRevision({projectId:scope.projectId,teamId:scope.teamId,
+        instanceId:job.memberId,revisionId:job.memberRevisionId});
+      return {requestId:job.requestId,requirementRevisionId:job.requirementRevisionId,memberName:member.config.name,
+        sent:job.sent.map(note=>{
+          const recipient=jobs.find(j=>j.requestId===note.targetRequestId);
+          if(!recipient||recipient.requirementRevisionId!==job.requirementRevisionId)throw Error('缺少原专业沟通对象');
+          const original=this.host.teams.hostMemberRevision({projectId:scope.projectId,teamId:scope.teamId,
+            instanceId:recipient.memberId,revisionId:recipient.memberRevisionId});
+          return {requestId:note.requestId,kind:note.kind,recipient:original.config.name,text:note.text,material:note.material};
+        }),
+        summaryRevisions:job.result?links.filter(v=>v.previous===job.requirementRevisionId&&v.manager===job.source.taskId&&
+          v.version===job.result?.versionId&&v.digest===job.result.content.digest).map(v=>v.id):[],
+        state:job.result?'submitted' as const:job.outcome,template:job.template,instruction:job.instruction,taskId:job.taskId,
+        result:job.result?{digest:job.result.content.digest,versionId:job.result.versionId,markdown:job.result.markdown}:null};
+    });
+  }
   private evaluate(scope:BotWorkOriginScope){
     const work=this.host.works.getWork(scope),team=this.host.teams.getTeam({projectId:scope.projectId,teamId:scope.teamId}),lead=team.members.find(m=>m.id===team.leadInstanceId),checks:Check[]=[];
     const put=(key:string,ready:boolean,success:string,blocked:string)=>checks.push({key,state:ready?'verified':'blocked',detail:ready?success:blocked});
@@ -57,15 +105,34 @@ export class BotPreparationService{
       originalTurn:turn?{id:turn.turn_id,status:turn.status,errorCode:turn.error_code?
         (/^(?:API Error:\s*)?stream interrupted$/i.test(turn.error_code.trim())?'stream-interrupted':'original-executor-error'):null}:null};
   }
-  start(input:unknown){
+  private intent({work,lead,team,cwd,proof}:ReturnType<BotPreparationService['evaluate']>){
+    return botCanonicalDigest({revision:work.requirement.id,lead:lead?.revision.id,configuration:team.executionDigest,cwd,
+      proof:proof?.ready?proof.proof:null,privateDocuments:proof?.ready?proof.privateDocuments??null:null});
+  }
+  async startByUser(input:unknown){
+    const scope=botWorkOriginScopeSchema.parse(input),evaluated=this.evaluate(scope),{work,checks,proof}=evaluated;
+    if(work.origin.kind==='task'&&proof?.ready&&proof.privateDocuments?.source&&checks.every(c=>c.state==='verified')&&
+      !this.host.actors.hostBindingForTask(work.origin.taskId)){
+      this.host.works.authorized(scope,true);
+      this.assertNoOrdinaryTerminal(work.origin.taskId);
+      await this.host.tasks.drainOrdinaryWorkRun(work.origin.taskId);
+      return this.start(scope,this.intent(evaluated));
+    }
+    return this.start(scope);
+  }
+  private assertNoOrdinaryTerminal(taskId:string){
+    if(this.host.ordinaryTaskBusy?.(taskId))throw Error('原普通任务的终端或业务尚未排空');
+  }
+  start(input:unknown,originalIntent?:string){
     const scope=botWorkOriginScopeSchema.parse(input),evaluated=this.evaluate(scope);
+    const expected=this.intent(evaluated);
+    if(originalIntent&&expected!==originalIntent)throw Error('原任务在排空期间，准备合同或实际目录已变化');
     if(evaluated.checks.some(c=>c.state!=='verified')||!evaluated.proof?.ready||!evaluated.lead||!evaluated.cwd)return this.status(scope);
     const {work,lead,cwd,proof}=evaluated,model=lead.revision.config.model;
     if(model.kind!=='profile')throw new Error('实际负责人模型未绑定');
-    const expected=botCanonicalDigest({revision:work.requirement.id,lead:lead.revision.id,configuration:evaluated.team.executionDigest,cwd,proof:proof.proof,privateDocuments:proof.privateDocuments??null});
-    const taskId=this.host.store.tx(()=>{
+    const {taskId,newPreparationTurn}=this.host.store.tx(()=>{
       const fresh=this.evaluate(scope);
-      if(!fresh.proof?.ready||fresh.checks.some(c=>c.state!=='verified')||botCanonicalDigest({revision:fresh.work.requirement.id,lead:fresh.lead?.revision.id,configuration:fresh.team.executionDigest,cwd:fresh.cwd,proof:fresh.proof.proof,privateDocuments:fresh.proof.privateDocuments??null})!==expected)
+      if(!fresh.proof?.ready||fresh.checks.some(c=>c.state!=='verified')||this.intent(fresh)!==expected)
         throw new Error('准备阶段真实配置已变化');
       const prior=this.host.store.sqlite.prepare("SELECT task_id,state FROM bot_work_actor_bindings WHERE work_id=? AND phase='preparation' ORDER BY rowid LIMIT 1").get(work.id) as {task_id:string;state:string}|undefined;
       if(prior&&prior.state!=='active')throw new Error('原准备任务已结束或待核，不能另建替身任务');
@@ -74,12 +141,23 @@ export class BotPreparationService{
       const owner=this.host.actors.hostBindingForTask(taskId);
       if(owner&&(owner.binding.work_id!==work.id||owner.binding.phase!=='preparation'||owner.binding.instance_id!==lead.id))throw new Error('原任务已有其他受管 Work 或负责人');
       const bindingRevision=owner?.binding.instance_revision_id??lead.revision.id;
-      let taskCwd=cwd;
-      if(proof.privateDocuments){
-        if(work.origin.kind!=='group'||!this.host.privateLeads)throw Error('实际私有负责人工作区不可用于原普通任务');
-        taskCwd=this.host.privateLeads.prepare({workId:work.id,taskId,memberId:lead.id,revisionId:bindingRevision},proof.privateDocuments.methods).path;
-      }
       const existing=this.host.store.task(taskId);
+      const inputKey=preparationInputKey(work.id,work.requirement.id);
+      const priorInput=this.host.store.sqlite.prepare('SELECT input_ref,source_kind FROM agent_turns WHERE task_id=? AND client_input_id=?').get(taskId,inputKey) as {input_ref:string;source_kind:string}|undefined;
+      if(priorInput&&(priorInput.source_kind!=='system'||JSON.parse(priorInput.input_ref).text!==preparationPrompt))throw new Error('原准备输入键已用于其他真实意图');
+      if(work.origin.kind==='task'){
+        if(!existing||existing.dir_id!==work.directoryId||existing.parent_task_id)throw Error('原普通任务或登记目录已变化');
+        if(!owner){
+          this.assertNoOrdinaryTerminal(taskId);
+          this.host.tasks.assertOrdinaryWorkDrained(taskId);
+        }
+      }
+      const directoryOwner={workId:work.id,taskId,memberId:lead.id,revisionId:bindingRevision};
+      let taskCwd=cwd;
+      if(proof.privateDocuments&&work.origin.kind==='group'){
+        if(!this.host.privateLeads)throw Error('原准备任务缺独立资料目录');
+        taskCwd=this.host.privateLeads.prepare(directoryOwner,proof.privateDocuments.methods).path;
+      }
       if(existing){
         const selected=z.object({profileId:z.string(),driverId:z.string(),model:z.string().optional(),effort:z.string().optional(),tier:z.string()}).parse(JSON.parse(existing.selection_json));
         if(existing.project_id!==scope.projectId||existing.archived_at||existing.cwd!==taskCwd||selected.profileId!==model.profileId||selected.driverId!==proof.driverId||selected.model!==model.model||(selected.effort??null)!==model.effort||selected.tier!==proof.tier)
@@ -95,22 +173,25 @@ export class BotPreparationService{
         throw new Error('原普通任务还未安全排空');
       if(!owner&&this.host.store.queuedTurns(taskId).length)throw new Error('原普通任务有待执行输入');
       this.host.actors.register({projectId:scope.projectId,teamId:scope.teamId,workId:scope.workId,instanceId:lead.id,instanceRevisionId:bindingRevision,taskId,context:{phase:'preparation'}});
-      const inputKey=preparationInputKey(work.id,work.requirement.id);
-      const priorInput=this.host.store.sqlite.prepare('SELECT input_ref,source_kind FROM agent_turns WHERE task_id=? AND client_input_id=?').get(taskId,inputKey) as {input_ref:string;source_kind:string}|undefined;
-      if(priorInput&&(priorInput.source_kind!=='system'||JSON.parse(priorInput.input_ref).text!==preparationPrompt))throw new Error('原准备输入键已用于其他真实意图');
-      this.host.store.acceptTurn({taskId,clientInputId:inputKey,text:preparationPrompt,sourceKind:'system'});
-      return taskId;
+      if(proof.privateDocuments&&work.origin.kind==='task'){
+        if(!this.host.privateLeads||!proof.privateDocuments.source)throw Error('原普通任务缺独立资料目录及来源凭据');
+        this.host.privateLeads.prepare(directoryOwner,proof.privateDocuments.methods,proof.privateDocuments.source);
+      }
+      const accepted=this.host.store.acceptTurn({taskId,clientInputId:inputKey,text:preparationPrompt,sourceKind:'system'});
+      return {taskId,newPreparationTurn:originalIntent&&!owner&&!accepted.duplicate?accepted.turn.turn_id:null};
     });
+    if(newPreparationTurn)this.host.tasks.wakeNewWorkPreparation(taskId,work.id,newPreparationTurn);
     this.host.tasks.kick(taskId);
     return {state:'queued' as const,checks:evaluated.checks,taskId};
   }
-  enqueueGroupUserInput(input:BotWorkOriginScope,originalKey:string,text:string){
-    const scope=botWorkOriginScopeSchema.parse(input),status=this.start(scope);
+  async enqueueGroupUserInput(input:BotWorkOriginScope,originalKey:string,text:string,expected:{memberId:string;revisionId:string}){
+    const scope=botWorkOriginScopeSchema.parse(input),status=await this.startByUser(scope);
     if(status.state!=='queued'||!status.taskId)return status;
     const taskId=status.taskId;
     this.host.store.tx(()=>{
       const current=this.evaluate(scope),binding=this.host.actors.hostBindingForTask(taskId);
-      if(current.checks.some(c=>c.state!=='verified')||binding?.binding.work_id!==scope.workId||binding.binding.phase!=='preparation'||binding.binding.instance_id!==current.lead?.id)
+      if(current.checks.some(c=>c.state!=='verified')||binding?.binding.work_id!==scope.workId||binding.binding.phase!=='preparation'||
+        binding.binding.instance_id!==current.lead?.id||binding.binding.instance_id!==expected.memberId||binding.binding.instance_revision_id!==expected.revisionId)
         throw new Error('原负责人会话或当前权限已变化，未另派任务');
       const old=this.host.store.sqlite.prepare('SELECT input_ref,source_kind FROM agent_turns WHERE task_id=? AND client_input_id=?').get(taskId,originalKey) as {input_ref:string;source_kind:string}|undefined;
       if(old&&(old.source_kind!=='user'||JSON.parse(old.input_ref).text!==text))throw new Error('原群消息键已用于其他输入');

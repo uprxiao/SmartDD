@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import type {AgentStore} from '../agent/agent-store';
+import {codexCommandItemKey} from '../agent/timeline';
 import {botEvidenceProofSchema,type BotEvidenceProof} from '@shared/bot-execution';
 import type {ActualBotActor} from './actor-service';
 import type {ExecutionAttemptRow} from './attempt-service';
@@ -46,7 +47,10 @@ export class M14EvidenceAuthority implements EvidenceAuthority{
     if(!body||body.revision!==item.revision)throw Error('原实际操作正文或修订不可核');
     const raw=z.record(z.string(),z.unknown()).parse(JSON.parse(body.text)),receipt=marker.parse(raw.nativeReceipt);
     const allowed=scope.driver_id==='codex-app-server'?receipt.source==='codex-item':scope.driver_id==='claude-sdk'?receipt.source.startsWith('claude-'):scope.driver_id==='antigravity-acp'?receipt.source==='acp-tool':false;
-    if(!allowed||item.native_key!==scope.binding_id+':'+scope.generation+':'+receipt.key)throw Error('原生操作来源/身份不符');
+    const keyPrefix=scope.binding_id+':'+scope.generation+':';
+    const scopedCommand=scope.driver_id==='codex-app-server'&&item.type==='command_execution'&&
+      item.native_key===keyPrefix+codexCommandItemKey(source.turnId,receipt.key);
+    if(!allowed||!scopedCommand&&item.native_key!==keyPrefix+receipt.key)throw Error('原生操作来源/身份不符');
     const event=z.object({seq:z.number().int().positive(),created_at:z.string()}).parse(db.prepare(`
       SELECT seq,created_at FROM agent_events WHERE task_id=? AND item_id=? AND revision=? AND event_type IN ('item.created','item.updated') ORDER BY seq DESC LIMIT 1`).get(source.taskId,itemId,item.revision));
     const time=Date.parse(event.created_at);
@@ -100,6 +104,42 @@ export class M14EvidenceAuthority implements EvidenceAuthority{
     if(!command)throw Error('原引用不是已核实际原生命令回执');
     return command;
   }
+  /** Match a completed private Git command when the original turn ended
+   * before invoking the structured submission tool. No tail text is used. */
+  uniqueGitCommand(attempt:ExecutionAttemptRow,commandDigest:string,outputDigest:string){
+    const {agent_task_id:taskId,agent_run_id:runId,agent_turn_id:turnId}=attempt;
+    if(!taskId||!runId||!turnId||attempt.state!=='completed'||attempt.settled_at===null)
+      throw Error('原 Git 命令缺已结束的作者回合');
+    const items=this.store.sqlite.prepare(`SELECT item_id FROM agent_items
+      WHERE task_id=? AND run_id=? AND turn_id=? AND node_id IS NULL AND type='command_execution'`)
+      .pluck().all(taskId,runId,turnId);
+    const original=items.map(id=>this.command(this.retained({taskId,runId,turnId},attempt,prefix+id)))
+      .filter(c=>c?.reported.commandDigest===commandDigest&&c.reported.outputDigest===outputDigest);
+    if(original.length!==1||!original[0])throw Error('原提交没有唯一准确的原生命令');
+    return this.retainedGitCommand(attempt,original[0].originalOperationId,original[0].originalDigest);
+  }
+  /** Read the command already sealed by the original registration. A later
+   * turn may cite this history but cannot take credit for issuing it. */
+  retainedGitCommand(attempt:ExecutionAttemptRow,ref:string,originalDigest:string){
+    const {agent_task_id:taskId,agent_run_id:runId,agent_turn_id:turnId}=attempt;
+    if(!taskId||!runId||!turnId||attempt.state!=='completed'||attempt.settled_at===null)
+      throw Error('原 Git 命令缺已结束的作者回合');
+    const command=this.command(this.retained({taskId,runId,turnId},attempt,ref));
+    if(!command?.complete||command.originalDigest!==originalDigest||command.item.state!=='completed'||
+      command.item.receiptStatus!=='completed'||command.reported.exitCode!==0||command.reported.fieldProvenance!=='codex-native-fields-v1')
+      throw Error('原 Git 命令与已登记成功回执不符');
+    return command;
+  }
+  /** Internal only. The report reader checks the recipient, the sealed
+   * citation and the approved test invocation before returning metadata. */
+  registeredCommand(source:Source,attempt:ExecutionAttemptRow,proof:BotEvidenceProof){
+    const original=this.retained(source,attempt,proof.originalOperationId);
+    if(botCanonicalDigest(original.proof)!==botCanonicalDigest(proof))return null;
+    const observation=this.command(original);
+    if(!observation?.complete||observation.reported.fieldProvenance!=='codex-native-fields-v1'||
+      !observation.reported.commandDigest||typeof original.raw.command!=='string')return null;
+    return {text:original.raw.command,observation};
+  }
   verifyRetained(source:Source,attempt:ExecutionAttemptRow,proof:BotEvidenceProof){
     try{return botCanonicalDigest(this.original(source,attempt,proof.originalOperationId))===botCanonicalDigest(proof);}catch{return false;}
   }
@@ -123,10 +163,11 @@ export class M14EvidenceAuthority implements EvidenceAuthority{
 
 /** Semantic validators may implement other exact, approved operation
  * references; never downgrade a failed M14 reference to another source. */
-export function composeM14Evidence(raw:M14EvidenceAuthority,semantic:EvidenceAuthority):EvidenceAuthority{
+export function composeM14Evidence(raw:M14EvidenceAuthority,semantic:EvidenceAuthority,...known:(EvidenceAuthority&{owns(ref:string):boolean})[]):EvidenceAuthority{
+  const authority=(ref:string)=>raw.owns(ref)?raw:known.find(adapter=>adapter.owns(ref))??semantic;
   return {
-    resolve:(actor,attempt,ref)=>raw.owns(ref)?raw.resolve(actor,attempt,ref):semantic.resolve(actor,attempt,ref),
-    verifyRetained:(source,attempt,proof)=>raw.owns(proof.originalOperationId)?raw.verifyRetained(source,attempt,proof):semantic.verifyRetained?.(source,attempt,proof)===true,
+    resolve:(actor,attempt,ref)=>authority(ref).resolve(actor,attempt,ref),
+    verifyRetained:(source,attempt,proof)=>authority(proof.originalOperationId).verifyRetained?.(source,attempt,proof)===true,
     list:(actor,attempt,before)=>raw.list(actor,attempt,before),
   };
 }

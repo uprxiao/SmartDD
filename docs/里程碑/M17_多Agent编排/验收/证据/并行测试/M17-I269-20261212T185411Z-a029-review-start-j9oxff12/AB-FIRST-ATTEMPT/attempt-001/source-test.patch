@@ -1,0 +1,119 @@
+--- a/a029-independent-review-start.private.test.ts
++++ b/a029-independent-review-start.private.test.ts
+@@ -79,7 +79,7 @@
+ const toolCatalog=['wy_work_memory_catalog','wy_work_memory_read','wy_work_memory_propose','wy_work_memory_pending','wy_work_memory_approve','wy_work_context','wy_work_input','wy_work_reuse_input','wy_work_submit_plan','wy_work_apply_plan','wy_work_prepare_attempt','wy_work_prepare_reattempt','wy_work_dispatch','wy_work_dispatch_receipt','wy_work_result_list','wy_work_result_manifest','wy_work_result_part','wy_work_submit_artifact','wy_work_operation_receipts','wy_work_verify_document','wy_work_register_evidence','wy_work_submit_review','wy_work_request_delivery'];
+ const phaseBeforeNative='fixture-source';
+ const rootBase=realpathSync(process.env.A029_ROOT??'/never');
+-if(!rootBase.startsWith('/private/tmp/willyou-a029-dev49-')||realpathSync(process.env.TMPDIR??'/never')!==join(rootBase,'tmp'))throw Error('exact A042 private temp required');
++if(rootBase!=='/private/tmp/willyou-a029-review-start.j9oxff12'||realpathSync(process.env.TMPDIR??'/never')!==join(rootBase,'tmp'))throw Error('exact A042 private temp required');
+ const tmp=()=>{const outer=realpathSync(mkdtempSync(join(rootBase,'tmp','case-')));const data=join(outer,'userData');mkdirSync(data,{mode:0o700});return realpathSync(data);};
+ const wait=async(fn:()=>unknown)=>vi.waitFor(fn,{interval:20,timeout:15000});
+
+@@ -445,7 +445,7 @@
+ const localNode=realpathSync(process.env.A029_LOCAL_NODE??'/never');
+ const metadataJSON=(v:unknown)=>JSON.stringify(v,null,2)+'\n';
+ const writeEvidence=(name:string,v:unknown)=>{const p=join(rawRoot,name);if(!p.startsWith(rawRoot+'/'))throw Error('Private evidence scope');writeFileSync(p,metadataJSON(v),{mode:0o600});return {path:p,sha256:sha(readFileSync(p))};};
+-const assertF4Private=(f:F)=>{expect(realpathSync(f.root)).toMatch(/^\/private\/tmp\/willyou-a029-dev49-[^/]+\/tmp\/case-[^/]+\/userData$/);expect(f.count('app_secrets')).toBe(0);expect(f.count('ai_providers')).toBe(0);};
++const assertF4Private=(f:F)=>{expect(realpathSync(f.root)).toMatch(/^\/private\/tmp\/willyou-a029-review-start\.j9oxff12\/tmp\/case-[^/]+\/userData$/);expect(f.count('app_secrets')).toBe(0);expect(f.count('ai_providers')).toBe(0);};
+ const compactGate=(f:F,runId:string)=>{const r=f.quality.deliveryReadiness(runId);return {ready:r.ready,nodes:r.nodes.map(n=>({nodeKey:n.nodeKey,status:n.status,reason:n.reason,attemptId:n.attempt?.id??null,validation:n.validation,gates:n.gates,artifacts:n.artifacts.map(a=>a.ref)})),artifacts:r.artifacts};};
+ async function actualRaw(f:F,label:string,runId:string,ref:any,actorTask:string,kind:'compare'|'empty'|'partial'){
+  assertF4Private(f);const source=f.source(actorTask),dbRun=f.store.run(source.runId)!;expect(dbRun.task_id).toBe(actorTask);expect(dbRun.driver_id).toBe('claude-sdk');
+@@ -585,3 +585,98 @@
+  expect(p.diagnostics.some(d=>d.code==='member-review-required')).toBe(true);expect(f.count('bot_work_runs')).toBe(0);expect(f.count('bot_execution_attempts')).toBe(0);expect(f.count('agent_delegations')).toBe(0);
+  await f.finish(lead);record(f,'A029-ordinary-B-required-C',{workId:w.id,sourceLead:lead,configuredB:members.reviewer.id,configuredC:members.consumer.id,actualBReview:members.reviewer.revision.review,plan:p,counts:{workRuns:0,attempts:0,delegations:0},physicalProvider:false,actualSupplierRequests:0});
+ },60000);
++
++it('A029/B037 auto-registers the exact first B review with no new L tool request',async()=>{
++ const f=fixture({retain:true});assertF4Private(f);const members=bindOriginalAtoBtoC(f);await f.qualify();
++ const draft=f.draft({title:'A029 host automatic first independent review',markdown:oracleSpec}),lead=await f.start(draft),w=f.confirm(draft);
++ const authorPlan=f.task(w,f.author,{validation:[{key:'check',criterionIds:['AC1'],expected:'Original author evidence',documentCheck:{kind:'section-text',outputKey:'out',section:'goal',match:'equals',text:'Only approved synthetic host input.'}}]});
++ const reviewPlan=f.task(w,f.reviewer,{id:'review',dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],
++  inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}],
++  outputs:[{key:'report',artifactType:'review-report',template:{kind:'review',version:1},purpose:'review-evidence'}],
++  validation:[{key:'check',criterionIds:[],expected:'Independent report evidence',documentCheck:{kind:'section-text',outputKey:'report',section:'verdict',match:'equals',text:'Document count independently checked'}}]});
++ const binding={kind:'member-review' as const,authorInstanceId:members.author.id},target={node:{itemId:'one'},outputKey:'out'};
++ const checks=[{binding,target,reviewer:{itemId:'review'},dimensions:['准确事实'],documentChecks:[{dimension:'准确事实',check:{kind:'section-text' as const,outputKey:'out',section:'result',match:'equals' as const,text:'Count: 17'}}]}];
++ const plan=await f.submit(w,lead,f.doc(w,[authorPlan,reviewPlan],{checks}));expect(plan.state).toBe('validated');
++ const {runId}=await f.accepted(w,lead,plan);const leadSource=await f.actualStarted(lead);
++ const frozen=f.actors.snapshot(runId,w.id).team.allMemberBindings;
++ const authorConfig=frozen.find(m=>m.id===members.author.id)!,reviewerConfig=frozen.find(m=>m.id===members.reviewer.id)!;
++ expect(authorConfig.review).toEqual({kind:'required',reviewerInstanceId:reviewerConfig.id});
++ expect(reviewerConfig.review).toEqual({kind:'required',reviewerInstanceId:members.consumer.id});
++ const observedTools=vi.spyOn(f.hostTools,'call');
++ const author=await childFor(f,lead,runId);
++ const owned=(memberId:string)=>plainRows(f,'SELECT id,task_id,state FROM bot_work_actor_bindings WHERE work_id=? AND instance_id=?',w.id,memberId);
++ const cuts=()=>{
++  const bAttempts=plainRows(f,`SELECT id,request_key,source_task_id,source_run_id,source_turn_id,agent_task_id,state FROM bot_execution_attempts
++    WHERE work_run_id=? AND node_key='review' AND member_id=?`,runId,reviewerConfig.id);
++  const handoffs=plainRows(f,`SELECT h.id,h.attempt_id,h.digest FROM bot_handoffs h JOIN bot_execution_attempts a ON a.id=h.attempt_id
++    WHERE a.work_run_id=? AND a.node_key='review' AND a.member_id=?`,runId,reviewerConfig.id);
++  const tasks=plainRows(f,`SELECT a.id,a.agent_task_id,d.delegation_id,d.request_key,t.turn_id,t.status FROM bot_execution_attempts a
++    JOIN agent_tasks task ON task.task_id=a.agent_task_id JOIN agent_delegations d ON a.delegation_id=d.delegation_id AND d.child_task_id=task.task_id
++    JOIN agent_delegation_attempts da ON da.attempt_id=a.agent_attempt_id AND da.delegation_id=d.delegation_id
++    JOIN agent_turns t ON t.turn_id=da.child_turn_id AND t.task_id=task.task_id
++    WHERE a.work_run_id=? AND a.node_key='review' AND a.member_id=?`,runId,reviewerConfig.id);
++  const {row}=f.plans.hostNode(runId,'review').node;
++  expect(row.instance_id).toBe(reviewerConfig.id);
++  return {bNode:{key:row.node_key,memberId:row.instance_id,state:row.state,contract:row.contract_digest},
++   reservation:bAttempts,handoffs,tasks,actors:owned(reviewerConfig.id),projectTaskCount:f.count('tasks'),delegateCount:f.count('agent_delegations')};
++ };
++ const initial=cuts();expect(initial.bNode.state).toBe('pending');
++ expect([initial.reservation.length,initial.handoffs.length,initial.tasks.length]).toEqual([0,0,0]);
++ expect(f.attempts.dependencyReady(runId,'review','one')).toBe(false);
++ const x={w,lead,leadSource,plan,runId,author,binding};
++ try{
++  const output=await afterVersion(f,author.childId,author.a.id,'Count: 17'),v1=output.artifact.ref;
++  expect(v1.ordinal).toBe(1);expect(f.repo.current(runId,target)?.ref).toEqual(v1);
++  expect(output.check.receipt.proof.observations[0]).toMatchObject({kind:'validation',status:'pass',target:v1});
++  expect(f.attempts.dependencyReady(runId,'review','one')).toBe(false); // actual open A cannot be bypassed
++  await f.finish(author.childId);
++  const settled=await waitSettled(f,w,author.a.id,'completed');
++  const originalTerminal=originalM14TurnTerminal(f.store,author.childId,author.source.turnId)!;
++  expect(originalTerminal.turn.status).toBe('completed');
++  expect(f.lifecycle.terminal(settled,originalTerminal.turn as {task_id:string;run_id:string;turn_id:string;status:string})).toBe(true);
++  const released=f.admissions.listForWork(w.id).find(item=>item.input.taskId===author.childId&&item.input.turnId===author.source.turnId)!;
++  expect(released.state).toBe('released');expect(released.drain?.originalReceiptId).toBe(originalTerminal.receiptId);
++  expect(settled.agent_attempt_id).toBeTruthy();
++  const notificationKey='result-'+settled.agent_attempt_id;
++  const notice=f.store.turnByClientInput(lead,notificationKey)!;
++  expect(notice).toMatchObject({task_id:lead,source_kind:'notification',status:'accepted',run_id:null,native_turn_id:null,started_at:null,ended_at:null});
++  expect(f.source(lead)).toEqual(leadSource); // original L dispatch of A stays open; L has not started the result notification
++  expect(f.attempts.dependencyReady(runId,'review','one')).toBe(true);
++  expect(f.quality.nodeGate(runId,'one')).toMatchObject({status:'WAITING',validation:expect.arrayContaining([expect.objectContaining({status:'PASS'})])});
++  expect(f.quality.deliveryReadiness(runId).ready).toBe(false);
++  f.hostRuntime.reconcile(w.id);
++  const afterFirst=cuts();
++  f.hostRuntime.reconcile(w.id);
++  // Current code is expected to remain red; allow the future production
++  // scheduler to move its original queued handoff through the async M14 pump.
++  try{await vi.waitFor(()=>expect(cuts().tasks).toHaveLength(1),{interval:20,timeout:1500});}catch{/* Preserve the observed red below. */}
++  const afterRepeat=cuts();
++  for(const kind of ['reservation','handoffs','tasks'] as const){
++   expect(afterRepeat[kind].length).toBeLessThanOrEqual(1);
++   const stableId=(row:unknown)=>(row as {id:string}).id;
++   expect(afterRepeat[kind].map(stableId)).toEqual(expect.arrayContaining(afterFirst[kind].map(stableId)));
++  }
++  expect(f.store.turnByClientInput(lead,notificationKey)).toMatchObject({status:'accepted',run_id:null,native_turn_id:null});
++  const calls=observedTools.mock.calls.filter(([,name])=>['wy_work_prepare_attempt','wy_work_dispatch'].includes(name)).map(([context,name,args])=>({taskId:context.run.taskId,runId:context.run.runId,name,args}));
++  expect(calls.map(call=>call.name)).toEqual(['wy_work_prepare_attempt','wy_work_dispatch']);
++  expect(calls[0].args.node).toEqual({itemId:'one'});expect(calls[1].args.attemptId).toEqual(author.a.id);
++  const c={actors:owned(members.consumer.id),attempts:plainRows(f,'SELECT id FROM bot_execution_attempts WHERE work_run_id=? AND member_id=?',runId,members.consumer.id)};
++  expect(c).toEqual({actors:[],attempts:[]});
++  const gate=f.quality.nodeGate(runId,'one');
++  const resultAccounting=plainRows(f,'SELECT id,attempt_id,task_id,state FROM bot_actual_results WHERE work_run_id=? AND attempt_id=?',runId,author.a.id);
++  expect(resultAccounting).toMatchObject([{attempt_id:author.a.id,task_id:author.childId,state:'consumed'}]);
++  record(f,'I269-automatic-review-cut',{workId:w.id,workRunId:runId,leadSource,reviewerId:reviewerConfig.id,authorCurrent:v1,
++   authorDeterministicVerification:output.check.receipt,authorEvidenceId:output.evidence.id,
++   terminal:{receiptId:originalTerminal.receiptId,digest:originalTerminal.digest,status:originalTerminal.turn.status},
++   releasedAdmission:{id:released.id,state:released.state,reason:released.reason,receiptId:released.drain?.originalReceiptId},resultAccounting,
++   notification:{turnId:notice.turn_id,key:notice.client_input_id,taskId:notice.task_id,status:notice.status,runId:notice.run_id,nativeTurnId:notice.native_turn_id},
++   bDependencyReady:true,aGate:{status:gate.status,validation:gate.validation,gates:gate.gates},lToolCalls:calls,before:initial,afterFirstReconcile:afterFirst,
++   afterRepeatedReconcile:afterRepeat,c,reconcileCalls:2,applicationLaunched:false,externalModelCalled:false});
++  expect({registeredReviewAttempts:afterRepeat.reservation.length,registeredHandoffs:afterRepeat.handoffs.length,issuedOriginalM14ReviewTasks:afterRepeat.tasks.length})
++   .toEqual({registeredReviewAttempts:1,registeredHandoffs:1,issuedOriginalM14ReviewTasks:1});
++  expect(afterRepeat.reservation[0]).toMatchObject({agent_task_id:expect.any(String)});
++  expect(afterRepeat.handoffs[0]).toMatchObject({attempt_id:(afterRepeat.reservation[0] as {id:string}).id});
++ }finally{
++  await drainOriginalParent(f,x,'i269-automatic-review-cut');
++ }
++},60000);

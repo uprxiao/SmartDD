@@ -1,0 +1,217 @@
+{
+  "runId": "M17-IS205",
+  "caseId": "M17-A061",
+  "stageScope": "后置停机后的两项实际 Git 可信恢复负例，仅 I/S 对应补证",
+  "recordedAt": "2026-12-12T14:51:22.598169+00:00",
+  "passed": 2,
+  "total": 2,
+  "wholeFormalCaseStatusChanged": false,
+  "command": "node /private/tmp/willyou-a061-negative.FcjdhEUb/run.mjs run1",
+  "cases": {
+    "reflog": {
+      "status": "通过",
+      "workId": "20d0e8c2-6f13-4370-b4a8-85df703a09a5",
+      "workRunId": "c47acb68-4f84-402d-b5c2-d236a607da47",
+      "attemptId": "1f5bf7b9-e1e8-49ad-9a9f-2113f712b8a8",
+      "workspaceId": "c37b8b74-a912-434d-aca4-06cae4b899a7",
+      "originalRequest": {
+        "attemptId": "1f5bf7b9-e1e8-49ad-9a9f-2113f712b8a8",
+        "clientRequestId": "i170-integration-1f5bf7b9-e1e8-49ad-9a9f-2113f712b8a8"
+      },
+      "originalOperationId": "5cf9eac8-e5fa-4425-a930-32a36a406a24",
+      "originalReviewedSHA": "f2ad66f23571785cd044ddb8c10294d189ffbcad",
+      "originalApprovedRef": {
+        "artifactId": "34023433-9910-4170-a815-ac40067b71ff",
+        "versionId": "c6de9af3-f8f5-475b-8109-1d23e44fc95d",
+        "ordinal": 1,
+        "digest": "43756a8dbd63931b7395de57a60cc5f97aa1d4d2a404a16ed803e5603b928a89"
+      },
+      "originalReviewId": "58af8b06-9c23-421d-9aa2-490f0b344b92",
+      "postRestartApprovalGate": "PASS",
+      "gitBeforeFault": {
+        "head": "f2ad66f23571785cd044ddb8c10294d189ffbcad",
+        "branch": "refs/heads/main_willyou_exact-work-integration",
+        "status": "",
+        "branchLog": "f2ad66f23571785cd044ddb8c10294d189ffbcad WillYou-Integration: 5cf9eac8-e5fa-4425-a930-32a36a406a24\n3f33bec507cf88e9c0762d0efbc5d00f9b9b3b19 branch: Created from 3f33bec507cf88e9c0762d0efbc5d00f9b9b3b19",
+        "fileSha256": "a7b21544e635087356472a24853ef54bec40057334c6963d521244580260d879",
+        "dbSha256": "9f2fd4eefa6eeaf4325a7e883586f6ea4706584431f31db0e8db32439aaf0cb7"
+      },
+      "privateFaultActions": [
+        {
+          "args": [
+            "update-ref",
+            "--no-deref",
+            "-m",
+            "IS205 private intervening retreat",
+            "refs/heads/main_willyou_exact-work-integration",
+            "3f33bec507cf88e9c0762d0efbc5d00f9b9b3b19",
+            "f2ad66f23571785cd044ddb8c10294d189ffbcad"
+          ],
+          "exit": 0,
+          "after": "3f33bec507cf88e9c0762d0efbc5d00f9b9b3b19"
+        },
+        {
+          "args": [
+            "update-ref",
+            "--no-deref",
+            "-m",
+            "IS205 private intervening advance",
+            "refs/heads/main_willyou_exact-work-integration",
+            "f2ad66f23571785cd044ddb8c10294d189ffbcad",
+            "3f33bec507cf88e9c0762d0efbc5d00f9b9b3b19"
+          ],
+          "exit": 0,
+          "after": "f2ad66f23571785cd044ddb8c10294d189ffbcad"
+        }
+      ],
+      "gitAfterFault": {
+        "head": "f2ad66f23571785cd044ddb8c10294d189ffbcad",
+        "branch": "refs/heads/main_willyou_exact-work-integration",
+        "status": "",
+        "branchLog": "f2ad66f23571785cd044ddb8c10294d189ffbcad IS205 private intervening advance\n3f33bec507cf88e9c0762d0efbc5d00f9b9b3b19 IS205 private intervening retreat\nf2ad66f23571785cd044ddb8c10294d189ffbcad WillYou-Integration: 5cf9eac8-e5fa-4425-a930-32a36a406a24",
+        "fileSha256": "a7b21544e635087356472a24853ef54bec40057334c6963d521244580260d879",
+        "dbSha256": "9f2fd4eefa6eeaf4325a7e883586f6ea4706584431f31db0e8db32439aaf0cb7"
+      },
+      "recoveryAttempts": 2,
+      "realObservationFailures": [
+        {
+          "type": "throw",
+          "message": "实际 Git 集成缺原操作的准确分支变更记录"
+        },
+        {
+          "type": "throw",
+          "message": "实际 Git 集成缺原操作的准确分支变更记录"
+        }
+      ],
+      "appliedRowsAfterFirst": 0,
+      "appliedRowsAfterSecond": 0,
+      "productGitMutationCallsOnReopen": [],
+      "postRestartWorkState": "awaiting-continue",
+      "postRestartAttemptState": "unknown",
+      "postRestartAdmissionState": [
+        {
+          "id": "708c71bc-7df7-4e93-a590-5c63be421b23",
+          "state": "unknown",
+          "task_id": "d3dd9c9c-feac-40a8-b94b-d35d24859061",
+          "turn_id": "970e7491-0192-4db6-aebd-a79f933fa1ae",
+          "run_id": "547b4b09-3684-44d6-a75e-2500c2d9038b",
+          "attempt_id": "1f5bf7b9-e1e8-49ad-9a9f-2113f712b8a8"
+        }
+      ],
+      "continueRejection": {
+        "accepted": false,
+        "message": "原成员占用待按原键核实，不能续发"
+      },
+      "countsBeforeAndAfter": {
+        "tasks": 4,
+        "delegations": 3,
+        "turns": 4,
+        "reviews": 1,
+        "deliveries": 0,
+        "intents": 1,
+        "applied": 0
+      },
+      "bytesAndRepositoryAfterRestartIdentical": true,
+      "artifactOrDeliverySynthesized": false
+    },
+    "dirty": {
+      "status": "通过",
+      "workId": "8d1d824a-c447-4277-ae77-3e535d1c58fb",
+      "workRunId": "3087eadc-cc65-4725-8ade-06fe3497fd1a",
+      "attemptId": "ac45389d-4198-444a-becb-d937300e9c29",
+      "workspaceId": "5ef1b278-13db-4f52-8588-5d9340b23efc",
+      "originalRequest": {
+        "attemptId": "ac45389d-4198-444a-becb-d937300e9c29",
+        "clientRequestId": "i170-integration-ac45389d-4198-444a-becb-d937300e9c29"
+      },
+      "originalOperationId": "1e6b5b60-c196-4282-b769-a0f302dbb442",
+      "originalReviewedSHA": "b7960fd250edf155d4b5d6d39d0a47f06f36b989",
+      "originalApprovedRef": {
+        "artifactId": "79f773f8-0fc7-4784-9ad5-975f4119ad7c",
+        "versionId": "c1657c6c-8e88-4d35-badb-e7463ba0de07",
+        "ordinal": 1,
+        "digest": "f9be57dc152f5a3bd3e68b4c010fba12872cb708521e8aeb18b1584c3e690ca5"
+      },
+      "originalReviewId": "73ccc6a7-42ca-4b7c-aaca-0c4471e8193d",
+      "postRestartApprovalGate": "PASS",
+      "gitBeforeFault": {
+        "head": "b7960fd250edf155d4b5d6d39d0a47f06f36b989",
+        "branch": "refs/heads/main_willyou_exact-work-integration",
+        "status": "",
+        "branchLog": "b7960fd250edf155d4b5d6d39d0a47f06f36b989 WillYou-Integration: 1e6b5b60-c196-4282-b769-a0f302dbb442\n466e8feec91b1166c10a30543c1508ee5aad35ef branch: Created from 466e8feec91b1166c10a30543c1508ee5aad35ef",
+        "fileSha256": "a7b21544e635087356472a24853ef54bec40057334c6963d521244580260d879",
+        "dbSha256": "e03195d96ecdb4d3ab022e175531d07fec28432fdd873c1796f513769f149c26"
+      },
+      "privateFaultActions": [
+        {
+          "mode": "append-local-synthetic-edit",
+          "path": "/private/tmp/willyou-a061-negative.FcjdhEUb/evidence/run1/dirty/cut-process/tmp/wy-plan-odnlR5/m14-integration-producer/.willyou/worktrees/exact-f2-integration-fixture-projec/main_willyou_exact-work-integration/local.txt"
+        }
+      ],
+      "gitAfterFault": {
+        "head": "b7960fd250edf155d4b5d6d39d0a47f06f36b989",
+        "branch": "refs/heads/main_willyou_exact-work-integration",
+        "status": "M local.txt",
+        "branchLog": "b7960fd250edf155d4b5d6d39d0a47f06f36b989 WillYou-Integration: 1e6b5b60-c196-4282-b769-a0f302dbb442\n466e8feec91b1166c10a30543c1508ee5aad35ef branch: Created from 466e8feec91b1166c10a30543c1508ee5aad35ef",
+        "fileSha256": "dfd07244148d38709234145977df5108055e067664b3c1d22931944bf836b6f6",
+        "dbSha256": "e03195d96ecdb4d3ab022e175531d07fec28432fdd873c1796f513769f149c26"
+      },
+      "recoveryAttempts": 2,
+      "realObservationFailures": [
+        {
+          "type": "throw",
+          "message": "实际提交、基准、工作副本分支或干净状态不符"
+        },
+        {
+          "type": "throw",
+          "message": "实际提交、基准、工作副本分支或干净状态不符"
+        }
+      ],
+      "appliedRowsAfterFirst": 0,
+      "appliedRowsAfterSecond": 0,
+      "productGitMutationCallsOnReopen": [],
+      "postRestartWorkState": "awaiting-continue",
+      "postRestartAttemptState": "unknown",
+      "postRestartAdmissionState": [
+        {
+          "id": "af6534fb-9b71-4d06-8211-3b2c0898166d",
+          "state": "unknown",
+          "task_id": "f47d0d38-f6ce-45d3-9303-9bd8c9f37558",
+          "turn_id": "68bc798d-4307-4a81-81ea-0f3bb683a0a1",
+          "run_id": "d995bbe7-fbc2-4e2e-a14a-79b8e4979f35",
+          "attempt_id": "ac45389d-4198-444a-becb-d937300e9c29"
+        }
+      ],
+      "continueRejection": {
+        "accepted": false,
+        "message": "原成员占用待按原键核实，不能续发"
+      },
+      "countsBeforeAndAfter": {
+        "tasks": 4,
+        "delegations": 3,
+        "turns": 4,
+        "reviews": 1,
+        "deliveries": 0,
+        "intents": 1,
+        "applied": 0
+      },
+      "bytesAndRepositoryAfterRestartIdentical": true,
+      "artifactOrDeliverySynthesized": false
+    }
+  },
+  "controlEvidence": {
+    "before": {
+      "reference": "/private/tmp/willyou-a061-recheck.cesMeC0A/evidence/run1/before/recovered-identity.json",
+      "sha256": "3e5d47ffe06a8ce50c5d91e37aefa9b45889be47394041c3939fc3ee152aeb09",
+      "once": 0,
+      "twice": 0
+    },
+    "after": {
+      "reference": "/private/tmp/willyou-a061-recheck.cesMeC0A/evidence/run1/after/recovered-identity.json",
+      "sha256": "00bb1f1eaea70c4e3ad3dd484fc8d735ee526a507c91d2104996aedbd4b1d6b2",
+      "once": 1,
+      "twice": 1
+    }
+  },
+  "scopeNotes": "系统 Git 和 SQLite 为真实，原角色及 reviewer 证据边界由同一受控夹具提供。无 GUI、PTY、模型或实际外部调用。"
+}

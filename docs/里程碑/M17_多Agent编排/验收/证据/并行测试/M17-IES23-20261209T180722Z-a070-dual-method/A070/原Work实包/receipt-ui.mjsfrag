@@ -1,0 +1,74 @@
+async function actualMethodReceipts(){
+ const target=expected.reports.find(r=>r.evidenceRole==='assessment-author');
+ const methodProof=expected.dualMethods;
+ assert.equal(target.source_task_id,'54ab1be6-0537-4aa4-949e-c07ebb2c31e0');
+ assert.equal(target.source_turn_id,'8324a320-8f06-4577-b964-a7694945b10d');
+ await click({selector:pane+' > button.wy-bot-row-link',childSelector:'strong',childText:target.node_key});
+ await contains(pane,'实际任务：'+target.source_task_id);
+ await contains(pane,'原 Run '+target.source_run_id+' · Turn '+target.source_turn_id);
+ await contains(pane,'角色指令与原交接读取回执');
+ const scope={scope:runScope,attemptId:target.attempt_id};
+ const refs=new Map(methodProof.requiredReceipts.map(x=>[x.receiptId,x]));
+ const visible=()=>obs(selector=>{
+  const shelf=Array.from(document.querySelectorAll(selector+' details.wy-bot-card')).find(d=>d.querySelector(':scope > summary')?.textContent?.trim()==='角色指令与原交接读取回执');
+  if(!shelf)return [];
+  return Array.from(shelf.querySelectorAll(':scope > details > summary')).map(e=>e.textContent.trim());
+ },pane);
+ const matched=new Map();
+ const pages=[];
+ for(let index=0,before;index<Math.ceil(methodProof.originalManagedContextReceiptCount/200)+2;index++){
+  const result=await readonly('botExecution.attemptContextReceipts',{...scope,...(before!==undefined?{before}:{})});
+  assert.equal(result.taskId,target.source_task_id);assert.equal(result.runId,target.source_run_id);
+  assert.equal(result.turnId,target.source_turn_id);assert.equal(result.bindingId,methodProof.originalEvaluatorNativeIdentity.binding_id);
+  assert.equal(result.generation,methodProof.originalEvaluatorNativeIdentity.generation);
+  assert(result.transport?.nativeConfirmed);
+  assert.equal(result.transport.nativeId,methodProof.originalEvaluatorNativeIdentity.native_id);
+  assert.equal(result.transport.driverId,methodProof.originalEvaluatorNativeIdentity.driver_id);
+  for(const e of result.entries){
+   assert(!JSON.stringify(e.fields).includes(methodProof.unselectedId));
+   if(refs.has(e.receiptId))matched.set(e.receiptId,e);
+  }
+  pages.push({unverified:result.unverified,before:result.before,entryCount:result.entries.length,transport:result.transport});
+  if(matched.size===refs.size)break;
+  if(!result.before)break;
+  before=result.before;
+  const prior=await visible();
+  await button('更早原读取回执',pane+' details button');
+  await until(visible,shown=>shown.some(i=>!prior.includes(i)),'real earlier receipt page appears');
+ }
+ assert.equal(matched.size,4);
+ const wanted=Array.from(refs.values()).sort((a,b)=>a.seq-b.seq);
+ const receipts=[];
+ for(const item of wanted){
+  const entry=matched.get(item.receiptId);
+  const fields=Object.fromEntries(entry.fields.map(x=>[x.label,x.text]));
+  assert.equal(entry.source,'input-read');
+  assert.equal(fields['精确材料'],item.ref);
+  assert.equal(fields['材料摘要'],item.fileDigest);
+  assert.equal(fields['原交接读取回执'],item.contextReceiptId);
+  assert.equal(fields['读取类型'],'full-read');
+  assert.equal(fields['本次原文送达终点'],'true');
+  assert.equal(Number(fields['原偏移']),item.offset);
+  assert.equal(Number(fields['已送达字节']),item.bytes);
+  assert.equal(Number(fields['总字节']),item.totalBytes);
+  const summary='实际材料读取 · '+item.receiptId;
+  await button(summary,pane+' details summary');
+  const expanded=await until(()=>obs((selector,caption)=>{
+   const handle=Array.from(document.querySelectorAll(selector+' details > summary')).find(n=>n.textContent.trim()===caption);
+   return {expanded:!!handle?.parentElement?.open,text:handle?.parentElement?.innerText??''};
+  },pane,summary),e=>e.expanded&&e.text.includes(item.ref)&&e.text.includes(item.fileDigest),'real exact method receipt expanded '+item.method+' '+item.filename);
+  for(const itemValue of [fields['材料摘要'],fields['原交接读取回执'],'本次原文送达终点：true','读取类型：full-read',String(item.totalBytes)])
+   assert(expanded.text.includes(itemValue),itemValue);
+  await screenshot('03-reading-'+item.method+'-'+item.filename.replace('.','-'));
+  receipts.push({fullRead:true,ref:item.ref,filename:item.filename,method:item.method,uiText:expanded.text,receiptId:item.receiptId,fields});
+ }
+ const passed={processIdentity:{taskId:target.source_task_id,runId:target.source_run_id,turnId:target.source_turn_id,
+  bindingId:methodProof.originalEvaluatorNativeIdentity.binding_id,nativeId:methodProof.originalEvaluatorNativeIdentity.native_id,
+  nativeTurnId:methodProof.originalEvaluatorNativeIdentity.native_turn_id,driver:methodProof.originalEvaluatorNativeIdentity.driver_id},
+  fourExposedAndOpened:receipts,pages,unselectedOutsideOriginalEvaluator:methodProof.unselectedKey,
+  unselectedMethodExistsInTaskPlanOrScopedReceipts:false};
+ store('original-method-receipts-in-real-ui',passed);
+ step('four full method receipts opened on the same original evaluator turn',{taskId:passed.processIdentity.taskId,runId:passed.processIdentity.runId,
+  turnId:passed.processIdentity.turnId,number:receipts.length,refs:receipts.map(x=>x.receiptId),unselected:passed.unselectedOutsideOriginalEvaluator});
+ return passed;
+}

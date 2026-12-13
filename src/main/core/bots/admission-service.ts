@@ -7,6 +7,7 @@ import { botAdmissionRequestSchema,botAdmissionIdSchema,botAdmissionStateSchema,
   type BotAdmissionRequest,type BotAdmissionProof,type BotAdmissionDrain } from '@shared/bot-admission';
 import { AgentStore } from '../agent/agent-store';
 import { DirectoryQueue,overlappingIdentity } from '../agent/directory-queue';
+import type {ManagedNativeGitPreparation} from '../agent/managed-work-boundary';
 import { BotActorService } from './actor-service';
 import { BotPlanService } from './plan-service';
 import { BotAttemptService } from './attempt-service';
@@ -15,6 +16,7 @@ import { BotBudgetService } from './budget-service';
 import { botCanonicalDigest } from './content-store';
 import {managedMemberQueueOrderComplete,managedMemberQueueSequence} from './member-queue-order';
 import { workEvent } from './work-ledger';
+import type {NativeGitPreparationRequest} from './native-git-registration';
 
 const rowSchema=z.object({
   sequence:z.number().int().positive(),id:botAdmissionIdSchema,work_id:botWorkIdSchema,work_run_id:botWorkRunIdSchema.nullable(),attempt_id:botAttemptIdSchema.nullable(),
@@ -37,12 +39,20 @@ export interface AdmissionResourceAuthority {
 class ClaimChanged extends Error {}
 export class BotAdmissionService {
   private earlierGroupReady?:(memberId:string,sequence:number)=>boolean;
+  private nativeGit?:{
+    prepare(input:NativeGitPreparationRequest):ManagedNativeGitPreparation;
+    issue(input:NativeGitPreparationRequest,run:{runId:string;bindingId:string;generation:number}):void;
+  };
   constructor(private readonly store:AgentStore,private readonly queue:DirectoryQueue,private readonly actors:BotActorService,
     private readonly plans:BotPlanService,private readonly attempts:BotAttemptService,private readonly quality:BotQualityService,
     private readonly budget:BotBudgetService,private readonly ownerEpoch:string,private readonly resources?:AdmissionResourceAuthority,
     private readonly now:()=>number=Date.now){}
   private get db(){return this.store.sqlite;}
   attachGroupQueue(earlierReady:(memberId:string,sequence:number)=>boolean){if(this.earlierGroupReady)throw Error('群问答成员队列已接线');this.earlierGroupReady=earlierReady;}
+  attachNativeGit(authority:NonNullable<BotAdmissionService['nativeGit']>){
+    if(this.nativeGit)throw Error('原生 Git 作者签发已接线');
+    this.nativeGit=authority;
+  }
   hasEarlierReady(memberId:string,sequence:number){
     if(!managedMemberQueueOrderComplete(this.db,memberId))return true;
     const rows=z.array(rowSchema).parse(this.db.prepare("SELECT a.* FROM bot_admissions a JOIN bot_member_queue_order q ON q.work_admission_id=a.id AND q.member_id=a.member_id WHERE a.member_id=? AND a.state='queued' AND q.sequence<? ORDER BY q.sequence").all(memberId,sequence));
@@ -290,17 +300,50 @@ export class BotAdmissionService {
   activeForRun(runId:string){
     return z.array(rowSchema).parse(this.db.prepare("SELECT * FROM bot_admissions WHERE (work_run_id=? OR (work_run_id IS NULL AND work_id=(SELECT work_id FROM bot_work_runs WHERE id=?))) AND state IN ('claimed','unknown')").all(runId,runId)).map(row=>this.view(row));
   }
+
+  private nativeGitRequest(row:AdmissionRow,proof:BotAdmissionProof):NativeGitPreparationRequest|undefined{
+    if(proof.kind!=='isolated-worktree'||!row.attempt_id)return;
+    const attempt=this.attempts.row(row.attempt_id);
+    const {node}=this.plans.hostNode(attempt.work_run_id,attempt.node_key),task=node.contract.task;
+    if(attempt.reason==='missing-output-supplement'||!task.outputs.some(output=>output.template.kind==='implementation')||task.integration)return;
+    if(attempt.work_id!==row.work_id||attempt.work_run_id!==row.work_run_id||attempt.agent_task_id!==row.task_id||
+       attempt.contract_digest!==node.row.contract_digest||!attempt.delegation_id||
+       task.access.mode!=='write'||task.access.workspace!=='isolated-worktree')
+      throw Error('原生 Git 作者缺当前真实隔离尝试或已核冻结合同');
+    const writeRoots=task.access.paths.filter(path=>path.operation==='write').map(path=>path.path);
+    if(!writeRoots.length)throw Error('原生 Git 作者缺实际路径授权');
+    return {attempt,taskId:row.task_id,turnId:row.turn_id,writeRoots,readRoots:[...new Set(task.access.paths.map(path=>path.path))]};
+  }
+
+  prepareNativeGit(taskId:string,turnId:string){
+    if(!this.nativeGit)return;
+    const row=this.forTurn(taskId,turnId),proof=row&&this.proof(row);
+    if(!row||!proof)return;
+    const target=this.nativeGitRequest(row,proof);
+    if(!target)return;
+    const input=this.input(row);
+    if(row.state!=='claimed'||row.owner_epoch!==this.ownerEpoch||row.run_id!==null||!row.budget_operation_id||
+      !this.resources?.verifyCurrent(input,proof)||!this.workAllowsNewAction(input)||!this.budget.reservationCurrent(row.budget_operation_id))
+      throw Error('原生 Git 作者缺当前实际未发行的准入');
+    return this.nativeGit.prepare(target);
+  }
+
   beforeNativeIssue(taskId:string,turnId:string,runId:string,choice?:{model?:string;effort?:string;tier:string}){
     if(!this.actors.isManagedTask(taskId))return true;
     return this.store.tx(()=>{
       const row=this.forTurn(taskId,turnId);
       if(!row||row.state!=='claimed'||row.owner_epoch!==this.ownerEpoch||!row.budget_operation_id)throw new Error('真实回合尚无完整成员准入');
+      if(row.run_id!==null)throw new Error('原回合已有发行意图；只能核原键');
       const input=this.input(row),proof=this.proof(row);
       if(!proof||!this.resources?.verifyCurrent(input,proof)||!this.workAllowsNewAction(input)||!this.budget.reservationCurrent(row.budget_operation_id))throw new Error('实际资源/权限/预算或 Work 在原生动作前已变化');
       if(choice&&(choice.model!==input.model||(choice.effort??null)!==input.effort))throw new Error('实际选档与冻结成员模型不符，不允许降级或静默切换');
-      if(!this.db.prepare("SELECT 1 FROM capability_runs WHERE run_id=? AND task_id=? AND owner_instance_id=? AND state='active' AND ended_at IS NULL AND binding_id IS NOT NULL").get(runId,taskId,this.ownerEpoch))
+      const run=this.db.prepare("SELECT binding_id,generation FROM capability_runs WHERE run_id=? AND task_id=? AND owner_instance_id=? AND state='active' AND ended_at IS NULL AND binding_id IS NOT NULL").get(runId,taskId,this.ownerEpoch) as {binding_id:string;generation:number}|undefined;
+      if(!run)
         throw new Error('实际原生 Run 归属不符');
-      if(row.run_id!==null)throw new Error('原回合已有发行意图；只能核原键');
+      if(this.nativeGit){
+        const target=this.nativeGitRequest(row,proof);
+        if(target)this.nativeGit.issue(target,{runId,bindingId:run.binding_id,generation:run.generation});
+      }
       this.budget.markIssued(row.budget_operation_id);
       this.db.prepare('UPDATE bot_admissions SET run_id=? WHERE id=? AND run_id IS NULL').run(runId,row.id);
       workEvent(this.db,row.work_id,row.work_run_id,'native-turn-issue-authorized','host',row.id,{actualRunId:runId,actualTurnId:turnId},this.now());

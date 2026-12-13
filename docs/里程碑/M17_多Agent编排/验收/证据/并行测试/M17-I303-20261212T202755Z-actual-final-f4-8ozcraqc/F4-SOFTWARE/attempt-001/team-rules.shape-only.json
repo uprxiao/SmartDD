@@ -1,0 +1,63 @@
+{
+  "ordinaryBugReview": {
+    "kind": "default-skip"
+  },
+  "rules": [
+    {
+      "id": "10000000-0000-4000-8000-000000000016",
+      "name": "独立业务用例覆盖",
+      "enabled": true,
+      "when": [
+        {
+          "kind": "artifact-type",
+          "value": "a045-cases"
+        }
+      ],
+      "checks": [
+        {
+          "kind": "coverage",
+          "key": "coverage",
+          "memberId": "10000000-0000-4000-8000-000000000006",
+          "dimensions": [
+            "full-contract"
+          ],
+          "independentOf": [
+            "author",
+            "tester"
+          ],
+          "predecessorKeys": []
+        }
+      ]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000017",
+      "name": "专属集成的两次实际终验",
+      "enabled": true,
+      "when": [
+        {
+          "kind": "artifact-type",
+          "value": "a045-integrated"
+        }
+      ],
+      "checks": [
+        {
+          "kind": "test",
+          "key": "final-test",
+          "memberId": "10000000-0000-4000-8000-000000000007",
+          "dimensions": [
+            "final-first",
+            "final-repeat"
+          ],
+          "waitForKinds": [
+            "coverage"
+          ],
+          "independentOf": [
+            "author",
+            "reviewer"
+          ],
+          "predecessorKeys": []
+        }
+      ]
+    }
+  ]
+}

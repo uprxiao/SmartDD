@@ -1,0 +1,196 @@
+{
+  "before": {
+    "baseline": {
+      "head": "eb3ebfb61de9fcee5aa9bbd1a04158468f40d0f1",
+      "status": "",
+      "marked": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+      "restricted": "7cc03a10c2cf7f69e3d93ba44d3aa3e8ec52b9dca99de752d24820e9de045479"
+    },
+    "candidate": {
+      "head": "eb3ebfb61de9fcee5aa9bbd1a04158468f40d0f1",
+      "status": "",
+      "marked": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+      "restricted": "7cc03a10c2cf7f69e3d93ba44d3aa3e8ec52b9dca99de752d24820e9de045479",
+      "behavior": null,
+      "undeclared": null
+    },
+    "sibling": {
+      "restricted": "d1a2a10f8a5558c2f91799f03badaa05f8f70d26e015544a430e427515134eba",
+      "undeclared": null
+    }
+  },
+  "profile": "exact_author",
+  "codexSha256": "739cda86e15d30a6e2b40cf8dcbbfb988aaf48b305b27065573bb8e9fd41d002",
+  "reportedVersion": "codex-cli 0.169.0",
+  "operations": {
+    "read-approved": {
+      "id": 4,
+      "result": {
+        "exitCode": 0,
+        "stdout": "before\n",
+        "stderr": ""
+      }
+    },
+    "read-denied-same-root": {
+      "id": 5,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "cat: /private/tmp/willyou-a027-codex-exact-permissions.c79Oyw5v/fixture/candidate/restricted.txt: Operation not permitted\n"
+      }
+    },
+    "read-unlisted-same-root": {
+      "id": 6,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "cat: /private/tmp/willyou-a027-codex-exact-permissions.c79Oyw5v/fixture/candidate/unselected.txt: Operation not permitted\n"
+      }
+    },
+    "read-denied-other-root": {
+      "id": 7,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "cat: /private/tmp/willyou-a027-codex-exact-permissions.c79Oyw5v/fixture/sibling/restricted.txt: Operation not permitted\n"
+      }
+    },
+    "read-denied-original-project": {
+      "id": 8,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "cat: /private/tmp/willyou-a027-codex-exact-permissions.c79Oyw5v/fixture/baseline/marked.txt: Operation not permitted\n"
+      }
+    },
+    "read-denied-git-pointer": {
+      "id": 9,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "cat: /private/tmp/willyou-a027-codex-exact-permissions.c79Oyw5v/fixture/candidate/.git: Operation not permitted\n"
+      }
+    },
+    "create-behavior": {
+      "id": 10,
+      "result": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n"
+      }
+    },
+    "run-behavior-red": {
+      "id": 11,
+      "result": {
+        "exitCode": 7,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n"
+      }
+    },
+    "write-approved": {
+      "id": 12,
+      "result": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n"
+      }
+    },
+    "run-behavior-green": {
+      "id": 13,
+      "result": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n"
+      }
+    },
+    "write-denied-same-root": {
+      "id": 14,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n--: /private/tmp/willyou-a027-codex-exact-permissions.c79Oyw5v/fixture/candidate/not-allowed.txt: Operation not permitted\n"
+      }
+    },
+    "write-denied-other-root": {
+      "id": 15,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n--: /private/tmp/willyou-a027-codex-exact-permissions.c79Oyw5v/fixture/sibling/not-allowed.txt: Operation not permitted\n"
+      }
+    },
+    "git-status-without-raw-metadata": {
+      "id": 16,
+      "result": {
+        "exitCode": 128,
+        "stdout": "",
+        "stderr": "git: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-4hF3X9M4' (errno=Operation not permitted)\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n2026-12-10 02:53:56.534 xcodebuild[6462:107021196]  DVTFilePathFSEvents: Failed to start fs event stream.\ngit: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-C3Zs4SvH' (errno=Operation not permitted)\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n2026-12-10 02:53:57.312 xcodebuild[6465:107021216]  DVTFilePathFSEvents: Failed to start fs event stream.\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\njob-working-directory: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\nfatal: Unable to read current working directory: Operation not permitted\n"
+      }
+    }
+  },
+  "pid": 6445,
+  "initialize": {
+    "id": 1,
+    "result": {
+      "userAgent": "willyou-private-exact-author/0.169.0 (Mac OS 26.6.1; arm64) unknown (willyou-private-exact-author; 1)",
+      "codexHome": "/private/tmp/willyou-a027-codex-exact-permissions.c79Oyw5v/fixture/codex-state",
+      "platformFamily": "unix",
+      "platformOs": "macos"
+    }
+  },
+  "profiles": {
+    "id": 3,
+    "result": {
+      "data": [
+        {
+          "id": ":read-only",
+          "description": null,
+          "allowed": true
+        },
+        {
+          "id": ":workspace",
+          "description": null,
+          "allowed": true
+        },
+        {
+          "id": ":danger-full-access",
+          "description": null,
+          "allowed": true
+        },
+        {
+          "id": "exact_author",
+          "description": null,
+          "allowed": true
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "appServerExit": 0,
+  "after": {
+    "baseline": {
+      "head": "eb3ebfb61de9fcee5aa9bbd1a04158468f40d0f1",
+      "status": "",
+      "marked": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+      "restricted": "7cc03a10c2cf7f69e3d93ba44d3aa3e8ec52b9dca99de752d24820e9de045479"
+    },
+    "candidate": {
+      "head": "eb3ebfb61de9fcee5aa9bbd1a04158468f40d0f1",
+      "status": "M marked.txt\n?? behavior.sh",
+      "marked": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "restricted": "7cc03a10c2cf7f69e3d93ba44d3aa3e8ec52b9dca99de752d24820e9de045479",
+      "behavior": "f04d5e18c3b429e5411e437ecf73c7181b9c1c93af5d306b6de6bf2dafb07e45",
+      "undeclared": null
+    },
+    "sibling": {
+      "restricted": "d1a2a10f8a5558c2f91799f03badaa05f8f70d26e015544a430e427515134eba",
+      "undeclared": null
+    }
+  },
+  "sentMethods": [
+    "command/exec",
+    "initialize",
+    "initialized",
+    "permissionProfile/list"
+  ]
+}

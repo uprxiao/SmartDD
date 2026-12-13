@@ -1,0 +1,73 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -3228,6 +3228,22 @@
+     expect(lstatSync(worktree.cwd).mode&0o777).toBe(0o700);
+     f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(worktree.cwd,child.taskId);
+     const originalObject=observeRegisteredGitCheckout(worktree.workspace);
++    const observeSystem=(phase:string,v1:string,v2:string|null,receiver:string|null,facts:Record<string,unknown>)=>{
++      const observer=process.env.WILLYOU_A039_OS_OBSERVER,out=process.env.WILLYOU_A039_OS_EVIDENCE;
++      if(!observer&&!out)return;
++      if(!observer||!out)throw Error('System observer requires an owned script and evidence directory');
++      const request={mode,phase,base,v1,v2,receiver,facts,fixture:f.root,project:root.path,author:worktree.cwd};
++      const sampled=spawnSync('/usr/bin/python3',['-I','-B',observer,'--snapshot'],{
++        cwd:f.root,env:{PATH:'/usr/bin:/bin',HOME:process.env.HOME!,TMPDIR:process.env.TMPDIR!,LANG:'C'},
++        input:JSON.stringify(request),encoding:'utf8',timeout:15000,maxBuffer:1024*1024,
++      });
++      const closed={pid:sampled.pid,status:sampled.status,signal:sampled.signal,error:sampled.error?.message??null,parentPid:process.pid};
++      const raw=sampled.stdout??'';
++      const receipt=JSON.stringify({mode,phase,closed,stdout:raw,stdoutSha256:hash(raw),stderr:sampled.stderr??''},null,2);
++      writeFileSync(join(out,mode+'--'+phase+'.json'),receipt+'\n',{mode:0o600,flag:'wx'});
++      expect(closed).toMatchObject({status:0,signal:null,error:null});
++      expect(JSON.parse(raw).observer).toMatchObject({pid:sampled.pid,parentPid:process.pid,shell:false});
++    };
+     const file=(cwd:string,name:string)=>readFileSync(join(cwd,name),'utf8');
+     const exactVersion=(attemptId:string,member:typeof child,ordinal:number)=>{
+       const sha=git(worktree.cwd,'rev-parse','HEAD'),summary=git(worktree.cwd,'diff','--name-only',base,sha).split('\n');
+@@ -3333,6 +3349,7 @@
+     expect(()=>f.reserve('integrate')).toThrow('前置');
+     expect(git(f.dir,'rev-parse','HEAD')).toBe(base);
+     save('.v1-failed',{commit:v1.sha,artifact:v1.candidate.ref,review:r1,retainedAndNotIntegrated:true});
++    observeSystem('v1-failed',v1.sha,null,null,{decisionId:r1.decision.id,verdict:r1.decision.verdict,oracleExit:r1.oracle.exitCode});
+     const originalV1=f.repo.exact(f.runId,v1.candidate.ref);
+     const originalInitial=git(worktree.cwd,'rev-parse',v1.sha+':initial-only.txt');
+ 
+@@ -3359,6 +3376,7 @@
+     expect(f.quality.artifactGates(f.runId,v2.candidate.ref).map(r=>r.receiptId)).toContain(r2.decision.id);
+ 
+     save('.v2-passed',{commit:v2.sha,parent:v1.sha,artifact:v2.candidate.ref,review:r2,realFullDiffRead:true});
++    observeSystem('v2-passed',v1.sha,v2.sha,null,{decisionId:r2.decision.id,verdict:r2.decision.verdict,oracleExit:r2.oracle.exitCode});
+     const integration=f.reserve('integrate'),integrator=f.childFor(integration.id,f.reviewer),integrationActor=f.source(integrator);
+     const dispatch=f.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND causation_id=? AND kind='native-dispatch-intent'").pluck().get(f.runId,integration.id);
+     const selected=JSON.parse(String(dispatch)).gitBase;
+@@ -3418,6 +3436,7 @@
+       expect(git(produce.cwd,'rev-parse','HEAD^{tree}')).toBe(git(worktree.cwd,'rev-parse',v2.sha+'^{tree}'));
+       expect(git(produce.cwd,'rev-list','--reverse',base+'..HEAD')).toBe(omit);
+       const initial={head:git(produce.cwd,'rev-parse','HEAD'),status:git(produce.cwd,'status','--porcelain=v1'),commands:[...physicalCommands]};
++      observeSystem('negative-before',v1.sha,v2.sha,produce.cwd,{syntheticUnapprovedHead:omit});
+       const apply=()=>atCurrentEffect('integrate-git',()=>host.integrate(integrationActor,intent));
+       const refused=await apply().then(()=>{throw Error('Unexpected integration without lineage');},error=>String(error));
+       expect(refused).toMatch(/集成工作副本|原始头|工作分支|谱系|实际 Git|原基线/);
+@@ -3434,6 +3453,7 @@
+       expect(()=>f.reserve('after')).toThrow('前置');
+       expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
+       expect(dirty()).toEqual(originalDirty);
++      observeSystem('negative-after',v1.sha,v2.sha,produce.cwd,{syntheticUnapprovedHead:omit,reason:refused,operationId:retained[0].operationId});
+       save('',{caseId:'M17-A039',layer:'local I with controlled actor and actual Git',base,refused,nonqualifyingHead:omit,
+         currentApprovedCommit:v2.sha,treeEqual:true,retainedIntent:retained[0],actualApplied:0,physicalEffects:0,
+         registeredProjectUnchanged:true,downstreamRejected:true,integrationArtifactAbsent:true});
+@@ -3441,6 +3461,7 @@
+     }
+ 
+     const startEffects=physicalCommands.length;
++    observeSystem('positive-before',v1.sha,v2.sha,produce.cwd,{workRunId:f.runId});
+     const success=await atCurrentEffect('integrate-git',()=>host.integrate(integrationActor,intent));
+     expect(success.gitCandidate).toEqual({workspaceId,commitSha:v2.sha});
+     expect(await atCurrentEffect('integrate-git',()=>host.integrate(integrationActor,intent))).toEqual(success);
+@@ -3465,6 +3486,7 @@
+     expect(dirty()).toEqual(originalDirty);
+     expect(f.repo.exact(f.runId,v1.candidate.ref).markdown).toBe(originalV1.markdown);
+     expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++    observeSystem('positive-after',v1.sha,v2.sha,produce.cwd,{operationId:success.operationId,workRunId:f.runId});
+     save('',{caseId:'M17-A039',layer:'local I with F4 controlled actors and transport',base,
+       versions:[{artifact:v1.candidate.ref,commit:v1.sha},{artifact:v2.candidate.ref,commit:v2.sha}],reviews:[r1,r2],
+       author:{taskId:child.taskId,oldTurn:child.turnId,newTurn:child2.turnId,physical:originalObject},

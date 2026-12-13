@@ -22,8 +22,9 @@ const attachmentName=z.string().trim().min(1).max(120).refine(value=>!/[\u0000-\
 const mime=z.string().regex(/^[\w.+-]+\/[\w.+-]+$/).max(120);
 export const BOT_REQUIREMENT_ATTACHMENT_LIMIT=20*1024*1024;
 const base64=z.string().min(4).max(Math.ceil(BOT_REQUIREMENT_ATTACHMENT_LIMIT/3)*4).regex(/^[A-Za-z0-9+/]+={0,2}$/).refine(value=>value.length%4===0,'附件编码无效');
-const uploadAttachment=z.object({kind:z.literal('upload'),name:attachmentName,mime,base64}).strict();
-export const botRequirementAttachmentSchema=z.object({name:attachmentName,mime,content:botContentRefSchema}).strict();
+const attachmentFields={name:attachmentName,mime,access:z.enum(['verification-only','verification-recipe']).optional()};
+const uploadAttachment=z.object({kind:z.literal('upload'),...attachmentFields,base64}).strict();
+export const botRequirementAttachmentSchema=z.object({...attachmentFields,content:botContentRefSchema}).strict();
 const retainedAttachment=z.object({kind:z.literal('retained'),attachment:botRequirementAttachmentSchema}).strict();
 export const botContractKeySchema=z.string().min(1).max(120).regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/,'合同 ID 格式无效');
 export const botAcceptanceCriteriaSchema=z.array(z.object({id:botContractKeySchema,description:z.string().trim().min(1).max(4000)}).strict())
@@ -78,15 +79,24 @@ export const botLaunchRejectReasonSchema=z.enum([
 export const botLaunchCheckKeys=[
   'goal-and-plan','profile-and-model','required-methods','authorization','enforced-access','resources','independent-review','handoff','role-continuity','budget',
 ] as const;
+export const botPlanDiagnosticSchema=z.object({code:botContractKeySchema,path:z.string().max(4000),message:z.string().max(8000)}).strict();
+export type BotPlanDiagnostic=z.infer<typeof botPlanDiagnosticSchema>;
 export const botLaunchCheckSchema=z.object({
   key:z.enum(botLaunchCheckKeys),state:z.enum(['verified','blocked','needs-confirmation','not-required']),
   expected:z.string().min(1).max(4000),actual:z.string().min(1).max(4000),
   evidence:z.array(z.object({id:botReferenceIdSchema,digest:botDigestSchema}).strict()).max(256),
-}).strict().refine(check=>!['verified','not-required'].includes(check.state)||check.evidence.length>0,'结论缺实际核验依据');
+  planDiagnostics:z.array(botPlanDiagnosticSchema).min(1).max(2048).optional(),
+}).strict().refine(check=>!['verified','not-required'].includes(check.state)||check.evidence.length>0,'结论缺实际核验依据')
+  .refine(check=>!check.planDiagnostics||check.key==='goal-and-plan'&&check.state==='blocked','计划诊断须来自阻塞的计划检查');
+export const botSoftwareRuntimeReceiptSchema=z.object({
+  id:z.string().regex(/^software-runtime:[a-f0-9]{64}$/),digest:botDigestSchema,
+}).strict();
 export const botPreflightProofSchema=z.object({
   // Host's digest of stable, actual execution evidence; never supplied by IPC.
   executionFactsDigest:botDigestSchema,
   checks:z.array(botLaunchCheckSchema).length(botLaunchCheckKeys.length).refine(checks=>new Set(checks.map(c=>c.key)).size===botLaunchCheckKeys.length,'预检检查项不完整'),
+  softwareEnvironment:z.array(botSoftwareRuntimeReceiptSchema).min(1).max(256)
+    .refine(receipts=>new Set(receipts.map(receipt=>receipt.id)).size===receipts.length,'软件验证运行环境收据重复').optional(),
 }).strict().refine(proof=>proof.checks.every(check=>check.state!=='not-required'||check.key==='independent-review'||check.key==='required-methods'),'必要预检不得标为不适用');
 export type BotWorkId=z.infer<typeof botWorkIdSchema>;
 export type BotRequirementRevisionId=z.infer<typeof botRequirementRevisionIdSchema>;

@@ -6,9 +6,16 @@ import Database from 'better-sqlite3';
 import { afterEach,describe,expect,it } from 'vitest';
 import { z } from 'zod';
 import { runBundledMigrations,bundledMigrations,runMigrations } from '../../db/migrations';
+import { AgentStore } from '../agent/agent-store';
+import { AgentRunService } from '../agent/agent-run-service';
+import { AgentTaskService } from '../agent/agent-task-service';
+import { isPersistedWorkOwnedTask } from '../agent/managed-work-boundary';
+import { registeredProjectCwd } from '../agent/wiring';
 import { BotConfigurationService } from './configuration-service';
 import { BotTeamService } from './team-service';
 import { BotWorkService } from './work-service';
+import { BotActorService } from './actor-service';
+import { BotPreparationService } from './preparation-service';
 import { BotLaunchService,botExecutionCandidateSchema,type BotPreflightAuthority } from './launch-service';
 import { botCanonicalDigest } from './content-store';
 import { createBotWorkController } from './work-controller';
@@ -105,6 +112,39 @@ describe('DEV-02 Work and original launch contract (actual SQLite/files; synthet
     expect(()=>f.db.prepare("DELETE FROM tasks WHERE id='task-d-a'").run()).toThrow('FOREIGN KEY');
     expect(f.count('tasks')).toBe(2);expect(f.count('capability_runs')).toBe(0);expect(f.count('agent_turns')).toBe(0);
   });
+  it('A004/B025: the original read-only task links back to its Work during preparation',()=>{
+    const f=fixture(),store=new AgentStore(f.db);
+    const runs=new AgentRunService({store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture',pid:1,startedAt:null}});
+    const tasks=new AgentTaskService({store,runs,resolveLaunch:async()=>{throw Error('fixture does not open a native session');},profileDriver:()=> 'codex-app-server'});
+    tasks.attachManagedWork({isWorkOwnedTask:id=>isPersistedWorkOwnedTask(f.db,id),isManagedTask:id=>isPersistedWorkOwnedTask(f.db,id),
+      claim:()=>false,hasCurrentClaim:()=>false,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false});
+    const cwd=registeredProjectCwd(f.db,'p-a','d-a');
+    const {taskId}=tasks.create({projectId:'p-a',dirId:'d-a',cwd,title:'Original ordinary task',profileId:'profile',model:'synthetic-fixture',effort:'high',tier:'ask'});
+    const original=store.acceptTurn({taskId,clientInputId:'original-ordinary-input',text:'Read-only original text',sourceKind:'user'}).turn;
+    store.endTurn(original.turn_id,'completed');
+    const originalHistory=store.turn(original.turn_id);
+    const origin={kind:'task' as const,taskId},work=f.newWork('transition-preparation',origin),scope=f.scope(work);
+    expect(tasks.snapshot(taskId).workReadOnly).toBeUndefined();
+
+    const actors=new BotActorService(f.works,f.teams);
+    const preparation=new BotPreparationService({store,tasks,works:f.works,teams:f.teams,actors},{inspect:()=>({
+      ready:true,driverId:'codex-app-server',tier:'ask',proof:{id:'controlled-only',digest:botCanonicalDigest('preparation link fixture')},
+    })});
+    const taskCount=f.count('tasks');
+    expect(preparation.start(scope)).toMatchObject({state:'queued',taskId});
+    const duringPreparation=tasks.snapshot(taskId);
+    expect(duringPreparation).toMatchObject({taskId,cwd,workReadOnly:true});
+    expect(duringPreparation.workSourceTeamId).toBe(f.team.id);
+    expect(duringPreparation.items.some(item=>item.type==='user_message'&&item.payload.text==='Read-only original text')).toBe(true);
+    expect(store.turn(original.turn_id)).toEqual(originalHistory);
+    expect(f.works.getWork(scope)).toMatchObject({state:'draft',origin,run:null});
+    expect(f.count('tasks')).toBe(taskCount);
+    expect(f.count('bot_work_runs')).toBe(0);
+    expect(tasks.snapshot('task-d-b').workSourceTeamId).toBeUndefined();
+
+    f.works.cancelDraft({...scope,expectedRevisionId:work.requirement.id});
+    expect(tasks.snapshot(taskId).workSourceTeamId).toBeNull();
+  });
   it('A003/B022: exact confirmation and immutable revision, preserve original uploaded attachment and old receipt',()=>{
     const f=fixture(),draft=f.newWork(),scope=f.scope(draft);
     expect(()=>f.works.confirmRequirement({...scope,revisionId:draft.requirement.id,contentDigest:'a'.repeat(64)})).toThrow('摘要');
@@ -118,6 +158,42 @@ describe('DEV-02 Work and original launch contract (actual SQLite/files; synthet
     expect(f.works.listRequirements(scope).map(r=>r.number)).toEqual([2,1]);
     const again=f.confirm(updated);expect(again.confirmation?.id).not.toBe(confirmed.confirmation?.id);expect(f.count('bot_work_confirmations')).toBe(2);
     expect(f.count('bot_work_runs')).toBe(0);
+  });
+  it('A043 binds independent verification files to the user-confirmed revision and protects ordinary attachment reads',()=>{
+    const f=fixture(),ordinary=f.newWork();
+    const protectedUpload={...upload,access:'verification-only' as const};
+    const draft=f.works.createDraft(f.draftInput(randomUUID(),f.group,{...empty,attachments:[protectedUpload]}));
+    expect(draft.requirement.digest).not.toBe(ordinary.requirement.digest);
+    const confirmed=f.confirm(draft),scope=f.scope(confirmed),revisionId=confirmed.requirement.id;
+    const attachment=confirmed.requirement.attachments[0],lookup={...scope,revisionId,attachmentId:attachment.content.id};
+    expect(attachment.access).toBe('verification-only');
+    expect(confirmed.confirmation).toMatchObject({revisionId,requirementDigest:confirmed.requirement.digest,actorRef:'local-user'});
+    expect(()=>f.works.readAttachment(scope,revisionId,attachment.content.id)).toThrow();
+    const preview=f.works.attachmentPreviewSource(lookup);
+    expect(readFileSync(join(preview.root,preview.relativePath),'utf8')).toBe('exact user attachment\n');
+    const reloaded=f.reopen().works.getWork(scope);
+    expect(reloaded.requirement.attachments).toEqual([attachment]);
+    expect(()=>f.works.reviseRequirement({...scope,expectedRevisionId:revisionId,requirement:{...empty,
+      attachments:[{kind:'retained',attachment:{name:attachment.name,mime:attachment.mime,content:attachment.content}}]}})).toThrow('不属于该 Work 的历史修订');
+    expect(()=>f.works.createDraft(f.draftInput(randomUUID(),f.group,{...empty,attachments:[protectedUpload,{...upload,name:'alias.txt'}]}))).toThrow('相同附件内容');
+    expect(f.works.getWork(scope).confirmation).toEqual(confirmed.confirmation);
+  });
+  it('A043 only reads a manifest explicitly selected in the exact confirmed requirement',()=>{
+    const f=fixture(),json=Buffer.from('{"schema":1,"recipes":[]}'),file={kind:'upload' as const,name:'verify.json',mime:'application/json',base64:json.toString('base64')};
+    const ordinary=f.confirm(f.works.createDraft(f.draftInput(randomUUID(),f.group,{...empty,attachments:[file]})));
+    expect(f.works.readConfirmedVerificationManifest(f.scope(ordinary))).toBeNull();
+    const manifest={...file,access:'verification-recipe' as const};
+    expect(()=>f.works.createDraft(f.draftInput(randomUUID(),f.group,{...empty,attachments:[manifest,{...manifest,name:'second.json'}]}))).toThrow('最多选一份');
+    expect(()=>f.works.createDraft(f.draftInput(randomUUID(),f.group,{...empty,attachments:[{...manifest,mime:'text/plain'}]}))).toThrow('验证配方 JSON');
+    const draft=f.works.createDraft(f.draftInput(randomUUID(),f.group,{...empty,attachments:[manifest]})),scope=f.scope(draft);
+    expect(f.works.readConfirmedVerificationManifest(scope)).toBeNull();
+    const confirmed=f.confirm(draft),stored=f.works.readConfirmedVerificationManifest(scope);
+    expect(stored).toMatchObject({confirmationId:confirmed.confirmation?.id,requirementDigest:confirmed.requirement.digest,bytes:json});
+    expect(()=>f.works.readAttachment(scope,confirmed.requirement.id,stored!.content.id)).toThrow();
+    const changed=f.works.reviseRequirement({...scope,expectedRevisionId:confirmed.requirement.id,
+      requirement:{...empty,attachments:[{...manifest,base64:Buffer.from('{"schema":2}').toString('base64')}]}});
+    expect(changed.requirement.digest).not.toBe(confirmed.requirement.digest);
+    expect(f.works.readConfirmedVerificationManifest(scope)).toBeNull();
   });
   it('B022/R34: attachment owner and original metadata are enforced, no-op cannot erase confirmation',()=>{
     const f=fixture(),a=f.confirm(f.newWork()),b=f.newWork();
@@ -200,6 +276,24 @@ describe('DEV-02 Work and original launch contract (actual SQLite/files; synthet
     const p=f.launches.prepareWork({...f.scope(w),clientRequestId:'forged-confirmation',requirementRevisionId:w.requirement.id,requirementDigest:w.requirement.digest,
       confirmationId:randomUUID(),selectedRoles:[],plan:{id:randomUUID(),digest:'a'.repeat(64)},previousRejectedReceiptId:null});
     expect(p.receipt?.reason).toBe('confirmation-mismatch');expect(p.run).toBeNull();expect(f.count('bot_work_runs')).toBe(0);
+  });
+  it('A011: names the disabled required reviewer in the original preflight rejection',()=>{
+    const f=fixture(),w=f.confirm(f.newWork()),input=f.launchInput(w);
+    const author=f.team.members.find(m=>m.revision.config.roleKeys.includes('author'))!;
+    const reviewer=f.team.members.find(m=>m.revision.config.roleKeys.includes('reviewer'))!;
+    const scope={projectId:w.projectId,teamId:w.teamId};
+    f.teams.updateMember({...scope,instanceId:author.id,expectedRevisionId:author.revision.id,config:author.revision.config,
+      review:{kind:'required',reviewerInstanceId:reviewer.id}});
+    const current=f.teams.getTeam(scope);
+    f.teams.setMemberState({...scope,instanceId:reviewer.id,expectedTeamRevision:current.configRevision,state:'disabled'});
+    const rejected=f.launches.prepareWork(input);
+    const actual=rejected.settlementChecks?.find(check=>check.key==='independent-review')?.actual;
+    expect(actual).toContain(reviewer.revision.config.name);
+    expect(actual).toContain('未启用');
+    expect(rejected.receipt).toMatchObject({reason:'configuration-unavailable',workRunId:null});
+    expect(f.launches.acceptWork(f.settle(w,rejected))).toEqual(rejected);
+    expect(f.count('bot_work_runs')).toBe(0);
+    expect(f.count('fixture_admissions')).toBe(0);
   });
   it('A003/A013/A017: one transaction accepts one original WorkRun/snapshot/initial event; restart/query and accepted withdraw do not reissue',()=>{
     const f=fixture(),w=f.confirm(f.newWork()),d=f.launchInput(w),p=f.launches.prepareWork(d);
@@ -419,10 +513,10 @@ describe('DEV-06 actual preparation identity (no real model)',()=>{
       config:{...lead.revision.config,name:'display rename only'},review:lead.revision.review});
     expect(edited.revision.id).not.toBe(lead.revision.id);
     const request={projectId:w.projectId,teamId:w.teamId,groupId:f.team.groupId,kind:'reply',workId:w.id,requestId:randomUUID(),text:'请从原确认稿继续，不重复原操作。'};
-    const reply=f.syntheticGroups.send(request);
+    const reply=await f.syntheticGroups.send(request);
     expect(reply).toMatchObject({kind:'reply',state:'queued',taskId:task,recipient:{id:lead.id,revisionId:lead.revision.id}});
     expect(reply.turnId).not.toBe(original.turn_id);
-    expect(f.syntheticGroups.send(request)).toEqual(reply);
+    expect(await f.syntheticGroups.send(request)).toEqual(reply);
     expect(f.store.turns(task).map(t=>t.status)).toEqual(['failed','accepted']);
     expect(f.synthetic.status(scope).originalTurn).toMatchObject({id:reply.turnId,status:'accepted'});
     f.store.endTurn(reply.turnId!,'unknown','synthetic provider diagnostic should not be copied into Work status');
@@ -433,25 +527,25 @@ describe('DEV-06 actual preparation identity (no real model)',()=>{
   it('A002/B020: ordinary/ambiguous group messages are original receipts only, never implicitly create Work or native tasks',async()=>{
     const f=await setup(),scope={projectId:f.team.projectId,teamId:f.team.id,groupId:f.team.groupId},requestId=randomUUID();
     const before=f.count('agent_tasks'),input={...scope,requestId,kind:'question',text:'暂时不要修改，先说明情况。'};
-    const a=f.groups.send(input);expect(a).toMatchObject({state:'blocked',workId:null,taskId:null,turnId:null,reply:null,recipient:{id:f.team.leadInstanceId}});
-    expect(f.groups.send(input)).toEqual(a);expect(f.groups.receipt({...scope,requestId})).toEqual(a);
-    expect(()=>f.groups.send({...input,text:'changed original'})).toThrow('其他意图');
+    const a=await f.groups.send(input);expect(a).toMatchObject({state:'blocked',workId:null,taskId:null,turnId:null,reply:null,recipient:{id:f.team.leadInstanceId}});
+    expect(await f.groups.send(input)).toEqual(a);expect(f.groups.receipt({...scope,requestId})).toEqual(a);
+    await expect(f.groups.send({...input,text:'changed original'})).rejects.toThrow('其他意图');
     expect(()=>f.groups.receipt({projectId:'p-b',teamId:f.other.id,groupId:f.team.groupId,requestId})).toThrow('长期群');
     expect(f.groups.receipt({projectId:'p-b',teamId:f.other.id,groupId:f.other.groupId,requestId})).toBeNull();
     expect(f.groups.list(scope).items).toHaveLength(1);expect(f.count('bot_works')).toBe(0);expect(f.count('agent_tasks')).toBe(before);expect(f.count('agent_turns')).toBe(0);
   });
   it('A002/B020/B021: explicit short goal creates one exact draft and attachment atomically, no repeated form/confirmation or fake run',async()=>{
     const f=await setup(),scope={projectId:f.team.projectId,teamId:f.team.id,groupId:f.team.groupId},base={...scope,requestId:randomUUID(),kind:'goal',text:'核对制度文档\n只做摘要',directoryId:'d-a',attachments:[upload]};
-    const before=f.count('agent_tasks'),receipt=f.groups.send(base),second=f.groups.send({...base,requestId:randomUUID(),text:'独立新目标'});
+    const before=f.count('agent_tasks'),receipt=await f.groups.send(base),second=await f.groups.send({...base,requestId:randomUUID(),text:'独立新目标'});
     expect(receipt).toMatchObject({kind:'goal',text:base.text,state:'blocked',taskId:null,reply:null});
     expect(second.workId).not.toBe(receipt.workId);
-    expect(f.groups.send(base)).toEqual(receipt);
+    expect(await f.groups.send(base)).toEqual(receipt);
     const works=f.works.listWorks({projectId:scope.projectId,teamId:scope.teamId}),first=works.find(w=>w.id===receipt.workId)!;
     expect(works).toHaveLength(2);expect(first).toMatchObject({state:'draft',run:null,confirmation:null,requirement:{id:receipt.initialRevisionId,title:'核对制度文档',markdown:base.text,acceptanceCriteria:[]}});
     expect(first.requirement.attachments).toHaveLength(1);expect(f.works.readAttachment(f.scope(first),first.requirement.id,first.requirement.attachments[0].content.id).bytes.toString()).toBe('exact user attachment\n');
     expect(()=>f.confirm(first)).toThrow('验收条件');
     expect(f.groups.list({...scope,workId:receipt.workId}).items.map(m=>m.id)).toEqual([receipt.id]);
-    const reply=f.groups.send({...scope,requestId:randomUUID(),kind:'reply',workId:first.id,text:'只补充现行范围，不开工'});
+    const reply=await f.groups.send({...scope,requestId:randomUUID(),kind:'reply',workId:first.id,text:'只补充现行范围，不开工'});
     expect(reply.state).toBe('blocked');expect(f.works.getWork(f.scope(first))).toEqual(first);expect(f.groups.list({...scope,workId:first.id}).items.map(m=>m.id)).toEqual([receipt.id,reply.id]);
     const reopened=f.reopen();expect(reopened.works.listWorks({projectId:scope.projectId,teamId:scope.teamId})).toEqual(works);
     expect(f.count('bot_work_runs')).toBe(0);expect(f.count('agent_tasks')).toBe(before);expect(f.count('agent_turns')).toBe(0);
@@ -461,16 +555,16 @@ describe('DEV-06 actual preparation identity (no real model)',()=>{
     const f=await setup(),scope={projectId:f.team.projectId,teamId:f.team.id,groupId:f.team.groupId},input={...scope,requestId:randomUUID(),kind:'goal',text:'transaction fixture only',directoryId:'d-a',attachments:[upload]};
     const before=f.count('bot_content_objects');
     f.db.exec("CREATE TRIGGER fixture_group_fail BEFORE INSERT ON bot_group_messages BEGIN SELECT RAISE(ABORT,'fixture message insert failure'); END");
-    expect(()=>f.groups.send(input)).toThrow('fixture message insert failure');
+    await expect(f.groups.send(input)).rejects.toThrow('fixture message insert failure');
     expect(f.count('bot_works')).toBe(0);expect(f.count('bot_requirement_revisions')).toBe(0);expect(f.count('bot_content_objects')).toBe(before);expect(f.groups.receipt({...scope,requestId:input.requestId})).toBeNull();
-    f.db.exec('DROP TRIGGER fixture_group_fail');const restored=f.groups.send(input);expect(restored.workId).toBeTruthy();expect(f.count('bot_works')).toBe(1);
+    f.db.exec('DROP TRIGGER fixture_group_fail');const restored=await f.groups.send(input);expect(restored.workId).toBeTruthy();expect(f.count('bot_works')).toBe(1);
   });
   it('actual local group receipt reuses the same M14 preparation identity and keeps member task out of ordinary lists (synthetic readiness only)',async()=>{
     const f=await setup(),scope={projectId:f.team.projectId,teamId:f.team.id,groupId:f.team.groupId},request={...scope,requestId:randomUUID(),kind:'goal',text:'sample goal',directoryId:'d-a',attachments:[]};
-    const sent=f.syntheticGroups.send(request);
+    const sent=await f.syntheticGroups.send(request);
     expect(sent).toMatchObject({state:'queued',reply:null});
-    expect(f.syntheticGroups.send(request)).toEqual(sent);
-    const reply=f.syntheticGroups.send({...scope,requestId:randomUUID(),kind:'reply',workId:sent.workId,text:'补充原工作消息'});
+    expect(await f.syntheticGroups.send(request)).toEqual(sent);
+    const reply=await f.syntheticGroups.send({...scope,requestId:randomUUID(),kind:'reply',workId:sent.workId,text:'补充原工作消息'});
     expect(reply.state).toBe('queued');expect(reply.taskId).toBe(sent.taskId);expect(reply.turnId).not.toBe(sent.turnId);expect(reply.reply).toBeNull();
     const actual=f.store.inputForTurn(reply.turnId!);expect(JSON.parse(actual!.input_ref).text).toBe(reply.text);expect(actual?.source_kind).toBe('user');
     expect(f.tasks.list().find(t=>t.taskId===sent.taskId)?.managedHidden).toBe(true);expect(f.tasks.list().find(t=>t.taskId==='task-d-a')?.managedHidden).toBeUndefined();

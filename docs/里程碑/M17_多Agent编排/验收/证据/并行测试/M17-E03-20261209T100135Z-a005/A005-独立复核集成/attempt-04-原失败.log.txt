@@ -1,0 +1,42 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-m17-unit-sqbckqok/config-source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a005-i-8TRpOF/vitest.json src/main/core/bots/a005-frozen-review.private.test.ts
+
+[1209/180118.564263:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-m17-unit-sqbckqok/config-source
+
+[1209/180118.683464:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a005-frozen-review.private.test.ts (2 tests | 1 failed) 1251ms
+     × related actual team rule evaluated by Plan/Quality/Work/SQLite 589ms
+     ✓ unrelated actual team rule evaluated by Plan/Quality/Work/SQLite  661ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a005-frozen-review.private.test.ts > A005 R22 frozen independent review versus unrelated rule > related actual team rule evaluated by Plan/Quality/Work/SQLite
+AssertionError: expected null to be undefined
+
+- Expected:
+undefined
+
++ Received:
+null
+
+ ❯ src/main/core/bots/a005-frozen-review.private.test.ts:444:60
+    442|         expect(gates).toEqual([expect.objectContaining({key:'rule:'+tr…
+    443|         expect(readiness.ready).toBe(false);expect(f.plans.hostNode(f.…
+    444|         expect(f.attempts.latestForNode(f.runId,'review')).toBeUndefin…
+       |                                                            ^
+    445|         expect(notices).toHaveLength(0);
+    446|         const closure=dispatch('a005-attempt-bypass-after-author-drain…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  18:01:18
+   Duration  1.85s (transform 422ms, setup 0ms, import 531ms, tests 1.25s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a005-i-8TRpOF/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

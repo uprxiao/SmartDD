@@ -25,6 +25,7 @@ export interface WorkControlAuthority {
   canContinue(runId:string):{ready:true;proof:{receiptId:string;digest:string}}|{ready:false;reason:string};
   verifyCancellation(runId:string,originalDecisionId:string):{receiptId:string;digest:string}|null;
   verifyDelivery(runId:string):{receiptId:string;digest:string}|null;
+  reconcileDelivery?(runId:string,receiptId:string):void;
 }
 export class BotWorkControl {
   private afterDecision?:(receipt:z.infer<typeof decisionReceipt>)=>void;
@@ -119,6 +120,7 @@ export class BotWorkControl {
         throw new Error('当前实际成果/必要质量门/资源未全部安全完成');
       const proof=this.authority?.verifyDelivery(runId);if(!proof)throw new Error('缺真实负责人交付与原运行收尾回执');
       const checked=approvalProof.parse(proof),time=this.now();
+      this.authority?.reconcileDelivery?.(runId,checked.receiptId);
       this.db.prepare("UPDATE bot_work_runs SET state='delivered',ended_at=?,version=version+1 WHERE id=? AND ended_at IS NULL").run(time,runId);
       workEvent(this.db,run.work_id,run.id,'work-delivery-verified','host',checked.receiptId,{proof:checked},time);
       return {state:'delivered' as const,endedAt:time};

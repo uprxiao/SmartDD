@@ -1,0 +1,135 @@
+{
+  "caseId": "M17-A059",
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "asarSha256": "5df34992ff97582e30bba45f23da52104fb3d400aeacabc4d9a81434cc9ebe6c",
+  "sourcePatchSha256": "09fcac61f94e3f5cd6def60cbcaf1154c7d39c2e688c8acc55bdad976ebc3917",
+  "started": "2026-12-09T10:53:57.999Z",
+  "status": "failed",
+  "steps": [
+    {
+      "label": "before actual App SIGKILL",
+      "at": "2026-12-09T10:54:03.191Z",
+      "waitingVisible": true,
+      "matchedTitle": "A059 隔离恢复 · 当前三态合成前置",
+      "runId": "70625ca5-37e8-4130-8523-cc3a91576a6d"
+    }
+  ],
+  "appliedInputs": [
+    {
+      "selector": "[data-testid=\"nav-home\"]"
+    },
+    {
+      "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+    },
+    {
+      "selector": ".wy-bot-work-list button",
+      "childSelector": "strong",
+      "childText": "A059 隔离恢复 · 当前三态合成前置"
+    }
+  ],
+  "owners": [
+    {
+      "label": "first-real-app",
+      "pid": 18285,
+      "startedAt": "darwin-proc-v1:1796813638:28534",
+      "instanceId": "6a91bd7f-3352-4888-b993-f899b943a678",
+      "privateDbDevice": "16777234",
+      "privateDbInode": "81856710",
+      "target": "8CE28B5E49B04E0B075BE5885148C10D"
+    }
+  ],
+  "reports": [
+    {
+      "file": "actual-failure.png",
+      "sha256": "aabd212c48dff7bc5a3d0bd09fd72140a44a6d1f2698d25c92d66b1bc74d24c9"
+    }
+  ],
+  "recoveryRecords": [
+    {
+      "label": "original-fixture",
+      "dbState": {
+        "work_state": "running",
+        "work_version": 1,
+        "y_state": "started",
+        "z_state": "accepted",
+        "b_state": "dispatched",
+        "runs": 1,
+        "decisions": 0,
+        "tasks": 5,
+        "turns": 5,
+        "charged": 2,
+        "admissions": 4,
+        "artifacts": 1,
+        "reviews": 0,
+        "providers": 0,
+        "secrets": 0
+      }
+    },
+    {
+      "label": "first-app-observed-recovered-fixture",
+      "dbState": {
+        "work_state": "awaiting-continue",
+        "work_version": 2,
+        "y_state": "started",
+        "z_state": "accepted",
+        "b_state": "dispatched",
+        "runs": 1,
+        "decisions": 0,
+        "tasks": 5,
+        "turns": 5,
+        "charged": 2,
+        "admissions": 4,
+        "artifacts": 1,
+        "reviews": 0,
+        "providers": 0,
+        "secrets": 0
+      }
+    }
+  ],
+  "originalKeys": {
+    "turns": [
+      {
+        "turn_id": "0991d477-8e98-4e34-884d-6157c2584c6d",
+        "task_id": "b5dd2719-203d-46c5-b250-21a5177306f4",
+        "client_input_id": "original-child-bot-b0c2d7d76893a74c1349a34c19c37e9bae6959559e63ae99cb88609053edc05c",
+        "source_kind": "delegation",
+        "run_id": "b1c932a4-7b99-4814-9c85-9dbdd289d072",
+        "native_turn_id": "fixture-native-turn",
+        "inputSha256": "1d1f10c1d2ffbe437977835f48c6d4a44c7625b5fee333b6093343962a85443d"
+      },
+      {
+        "turn_id": "732263df-6e1d-4264-a7e2-4d7e9b08c586",
+        "task_id": "5a55fe2a-ed86-456b-8923-ecff604ad5b8",
+        "client_input_id": "original-child-bot-79772d753a430fac223168a229ac890f32866eea437f94c51acf90822dcec8e2",
+        "source_kind": "delegation",
+        "run_id": null,
+        "native_turn_id": null,
+        "inputSha256": "0090d6115893a0b12dd4bb52bdc683067e69805e7b7e0c945a89bb49ea74be79"
+      }
+    ],
+    "admissions": [
+      {
+        "id": "5033ddee-959d-4e28-860a-4764aa5c05d5",
+        "sequence": 3,
+        "state": "claimed",
+        "turn_id": "0991d477-8e98-4e34-884d-6157c2584c6d"
+      },
+      {
+        "id": "2132dc8b-796d-422e-a71d-fcd0d42b7431",
+        "sequence": 4,
+        "state": "queued",
+        "turn_id": "732263df-6e1d-4264-a7e2-4d7e9b08c586"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "80633cfa-0860-4c15-b34e-818082196208",
+        "artifact_id": "5052d769-0aff-486c-b15b-5199b73133cb",
+        "digest": "1572753a93e03baa8e121ec747d6cf92e716c30078cf98957db3c78929fa6510"
+      }
+    ]
+  },
+  "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'started'\n- 'unknown'\n",
+  "normalExitError": "Isolated App did not finish its normal exit",
+  "finished": "2026-12-09T10:54:26.243Z"
+}

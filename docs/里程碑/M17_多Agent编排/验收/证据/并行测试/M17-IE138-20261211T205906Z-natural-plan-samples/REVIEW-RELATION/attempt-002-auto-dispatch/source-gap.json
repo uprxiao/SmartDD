@@ -1,0 +1,29 @@
+{
+  "caseId": "M18-B037",
+  "originalRequirement": "A 提交真实 V1 与验证，宿主自动创建指定 B 审核，B 对当前版通过后交付且 B→C 零派发。",
+  "scope": "当前正式私有文档的生产实现，从工作计划封存、A 完成通知到 B 模型的实际首个审核尝试。",
+  "matchingAsarSha256": [
+    "7b87d9da88ae9a2751c4abbf847fcbc455ce172337f95e3711f758acd0ea97dd",
+    "59e3e2854453f35ebaf09877e323ee37d328ea9496bbe45b852d81e3cccdb785"
+  ],
+  "sourceInputSha256s": {
+    "src/main/core/bots/official-seeds.ts": "5589bd18592fb25aee87f7e723d4a63c3ae0e9e9a3e5bb974e93d55e2c622885",
+    "src/main/core/bots/plan-service.ts": "8cc0e2ceed7b7c0a98ecd41d8417462759bdaf532b287c76895d08449120d764",
+    "src/main/core/bots/host-tools.ts": "fc08c2a6a1a192f06b54436ccca5c57ebde88a7c783965f9a6ebfd8ad6ceb0a1",
+    "src/main/core/bots/attempt-service.ts": "5cb7dd02a0d512af3dfe375a143ffa674a94035fabf8bb7014466fb4a6030b64",
+    "src/main/core/bots/quality-service.ts": "6a5d388fb8cccf2aa2673406a0bc2e4e324ddaac32ef0330c38345a0605e96ce",
+    "src/main/core/bots/native-document-work.ts": "137af664d2901e632e489cd73ab91d9f93944725e8a65fcd4b2cccd957e52572",
+    "src/main/core/bots/work-runtime.ts": "def8907eef89b650abcc2e274f5b4dcafb450d9a7cac6951b597ea8f9ab5e503",
+    "src/main/core/agent/delegation-service.ts": "d9f337581792e90aa4b0c1b74d3d5cd4493eb9934f3f1f6f5d9d18260b97483f"
+  },
+  "observedSourcePath": [
+    "封存计划保存精确 B 节点与依赖，状态 pending。",
+    "质量服务核对 A 的同版产物、自验和原生终态，放行已准备的审核前置。",
+    "A 结束后宿主向负责人 L 投递 result-*，仅唤醒已有尝试的终态归账。",
+    "当前首尝试的唯一生产预留由真实负责人调用 wy_work_prepare_attempt，实际原受理由同一负责人调用 wy_work_dispatch。"
+  ],
+  "observableBoundary": "authority=host 标明收据作者。后续实包须追 B 的原 Task、Run、Turn 和 L 的原通知、准备及派发回执。",
+  "gap": "缺宿主在 A 的同版 V1 与自验满足后自行创建并派发指定 B 的路径。",
+  "result": "源代码缺项已定位，实包自动创建及完整原链仍待验。用例保持部分。",
+  "formalPasses": 0
+}

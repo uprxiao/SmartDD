@@ -1,0 +1,86 @@
+  it('A073 reopens the same native session only after the frozen method is projected again',async()=>{
+    const f=setup(),x=exact(f),methods=new OfficialBotMethods(f.db,x.root);
+    const approved=methods.install().find(m=>m.key==='code-review');
+    if(!approved?.available)throw Error('code review method was not installed: '+approved?.reason);
+    const oldPackage=methods.read(approved.id,approved.packageDigest,true);
+    const required=oldPackage.files.filter(file=>['SKILL.md','CHECKS.md'].includes(file.name));
+    expect(required).toHaveLength(2);
+    const receiptFile=process.env.WILLYOU_A073_REOPEN_RECEIPT!;
+    const prepared=new Map<string,{path:string;released:boolean}>();
+    const payload={ref:'approved-code-review',markdown:'Use the selected code review method and checklist.',digest:sha256('Use the selected code review method and checklist.')};
+    const available=()=>methods.read(approved.id,approved.packageDigest,true).files.filter(file=>['SKILL.md','CHECKS.md'].includes(file.name))
+      .map(file=>({ref:'method:'+file.name,digest:file.sha256,mime:'text/markdown',bytes:file.bytes}));
+    const gate=new ManagedContextController(f.store,{
+      capability:i=>f.service.active(i.runId)?.managedContext?.capability??null,
+      staticRole:()=>spec,transport:i=>f.service.active(i.runId)?.managedContext?.transport,
+      current:()=>({...payload,inputs:available().map(({bytes:_bytes,...input})=>input)}),
+      readInput:(_i,ref)=>available().find(m=>m.ref===ref)!,
+      authorize:i=>{const live=f.service.active(i.runId);return !!live&&!live.closing&&live.bindingId===i.bindingId&&live.turnId===i.turnId&&!!live.managedEffectiveLaunch;},
+    });
+    const projected=(includeProjection:boolean):OpenRunInput=>({...x.input,managedContext:{spec,capability:x.capability,
+      verifyEffectiveLaunch:(observation,o)=>{
+        const directory=prepared.get(observation.runId)?.path;
+        if(!directory||o.mcpServers?.private?.args[0]!==directory)return false;
+        return required.every(file=>sha256(readFileSync(join(directory,file.name),'utf8'))===file.sha256);
+      }},integrate:async({runId})=>{
+        if(!includeProjection)return undefined;
+        const path=mkdtempSync(join(x.root,'private-method-'));
+        prepared.set(runId,{path,released:false});
+        const installed=methods.read(approved.id,approved.packageDigest,true);
+        for(const file of installed.files)writeFileSync(join(path,file.name),file.bytes,{mode:0o400});
+        const cleanup=async()=>{rmSync(path,{recursive:true,force:true});prepared.get(runId)!.released=true;};
+        return {mcpServers:{private:{command:'controlled-observer',args:[path]}},cancelBeforeFork:cleanup};
+      }});
+    const next=async(run:RunHandle,key:string)=>{
+      const accepted=f.store.acceptTurn({taskId:f.taskId,clientInputId:key,text:'Review the current approved sample.',sourceKind:'system'});
+      const opened=await f.service.dispatch(run.runId,accepted.turn.turn_id,{clientInputId:key,text:'Review the current approved sample.',...x.choice},async()=>true);
+      if(!opened?.nativeTurnId)throw Error('controlled native turn did not start');
+      return {taskId:f.taskId,bindingId:run.bindingId,generation:run.generation,runId:run.runId,turnId:accepted.turn.turn_id,nativeSessionId:'native-1',nativeTurnId:opened.nativeTurnId};
+    };
+    const observations:Record<string,unknown>={packageDigest:approved.packageDigest,required:required.map(file=>({name:file.name,sha256:file.sha256})),supplier:false};
+    try{
+      const first=await f.service.open(projected(true));
+      const identity1=await next(first,'original-method-integration');
+      const original=gate.readCurrent(identity1);
+      expect(()=>gate.beforeEffect(identity1,'submit-artifact')).toThrow('尚未实际读取');
+      const prior=gate.readInput(identity1,'method:SKILL.md');
+      expect(()=>gate.beforeEffect(identity1,'submit-artifact')).toThrow('method:CHECKS.md');
+      const originalChecklist=gate.readInput(identity1,'method:CHECKS.md');
+      const firstAction=gate.beforeEffect(identity1,'submit-artifact');
+      f.instances.at(-1)!.emit({type:'turn.completed',nativeTurnId:identity1.nativeTurnId,status:'completed'});
+      await f.service.close(first.runId);
+      expect(f.service.active(first.runId)).toBeUndefined();
+      const previousPath=prepared.get(first.runId)!.path;
+      rmSync(previousPath,{recursive:true});prepared.get(first.runId)!.released=true;
+      // The original carrier's work-local copy is now gone. An unrelated
+      // mutable source with the same visible name cannot change the plan.
+      const shadow=join(x.root,'unmanaged-user-source');mkdirSync(shadow);
+      writeFileSync(join(shadow,'SKILL.md'),'New unrelated work-local method bytes.');
+      await expect(f.service.open(projected(false))).rejects.toThrow('尚未核证');
+      expect(f.instances.at(-1)?.opened).toBeUndefined();
+      const second=await f.service.open(projected(true));
+      expect(second.bindingId).toBe(first.bindingId);
+      expect(second.generation).toBeGreaterThan(first.generation);
+      expect(f.instances.at(-1)?.opened?.resumeNativeId).toBe('native-1');
+      const secondPath=prepared.get(second.runId)!.path;
+      expect(secondPath).not.toBe(previousPath);
+      const identity2=await next(second,'reopened-method-integration');
+      expect(()=>gate.readInput(identity2,'method:SKILL.md')).toThrow('缺少本轮真实读取');
+      const fresh=gate.readCurrent(identity2);
+      expect(()=>gate.reuseInput(identity2,'method:SKILL.md',prior.receiptId,prior.digest)).toThrow('缺同一实际绑定');
+      expect(()=>gate.beforeEffect(identity2,'submit-artifact')).toThrow('尚未实际读取');
+      const current=gate.readInput(identity2,'method:SKILL.md');
+      const checklist=gate.readInput(identity2,'method:CHECKS.md');
+      expect(current.digest).toBe(prior.digest);expect(checklist.digest).toBe(originalChecklist.digest);
+      expect(current.base64).toBe(prior.base64);expect(checklist.base64).toBe(originalChecklist.base64);
+      const secondAction=gate.beforeEffect(identity2,'submit-artifact');
+      expect(secondAction).not.toBe(firstAction);
+      f.instances.at(-1)!.emit({type:'turn.completed',nativeTurnId:identity2.nativeTurnId,status:'completed'});
+      await f.service.close(second.runId);
+      expect(f.service.active(second.runId)).toBeUndefined();
+      rmSync(secondPath,{recursive:true});prepared.get(second.runId)!.released=true;
+      Object.assign(observations,{identity1,identity2,originalRead:original.contextReceiptId,currentRead:fresh.contextReceiptId,
+        firstAction,secondAction,previousPath,secondPath,bothFixtureProjectionsReleased:[...prepared.values()].every(p=>p.released),missingRestoreRejected:true,oldReadRejected:true,allRequiredReadBeforeEffects:true,
+        bytePairs:[{prior:prior.digest,current:current.digest},{prior:originalChecklist.digest,current:checklist.digest}]});
+    }finally{await f.service.closeAll();writeFileSync(receiptFile,JSON.stringify(observations,null,2)+'\n');}
+  });

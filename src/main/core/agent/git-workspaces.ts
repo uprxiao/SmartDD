@@ -6,9 +6,9 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { AgentStore } from './agent-store';
 import { DriverError } from './driver';
 import type { WorkspaceCommandOptions } from './owned-command';
-import {isPersistedWorkOwnedTask} from './managed-work-boundary';
+import {assertManagedGitBase,assertManagedGitSource,isPersistedWorkOwnedTask,managedGitBaseSchema,type ManagedGitBase} from './managed-work-boundary';
 import {isProjectTextCandidateRegistration} from './host-artifact-workspace';
-import {cleanupGitArgs,cleanupGitEnv,inspectRegisteredWorkspaceCleanup,observeRegisteredWorkspaceRemoved,type RegisteredCleanupFacts} from './registered-workspace-cleanup';
+import {assertRegisteredGitCheckout,cleanupGitArgs,cleanupGitEnv,inspectRegisteredWorkspaceCleanup,observeRegisteredGitCheckout,observeRegisteredWorkspaceRemoved,type RegisteredCleanupFacts} from './registered-workspace-cleanup';
 import {gitOperationMarkerPresent,unfinishedGitOperationNames} from './git-operation-state';
 export interface WorkspaceRow { workspace_id: string; task_id: string; child_task_id: string | null; kind: 'main' | 'git_worktree'; repo_root: string; path: string; branch: string | null; base_commit: string | null; state: 'preparing' | 'ready' | 'failed' | 'archived'; deps_result: string | null }
 export interface GitResult { stdout: string; stderr: string; code: number }
@@ -24,6 +24,8 @@ interface WorktreePreparation {
   expectedBranch?: string;
   baseCommit?: string;
   expectedRoot?: string;
+  managedSource?: ManagedGitBase['source'];
+  managedIntegration?: ManagedGitBase['integration'];
 }
 export const runWorkspaceCommand: Command = (cwd, command, args, timeoutMs = 120_000, options = {}) => new Promise(resolveCommand => {
   const env=options.strictLocalGit?cleanupGitEnv(process.env):process.env;
@@ -34,10 +36,26 @@ const inside = (root: string, path: string) => { const r = relative(root, path);
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'task';
 export interface MergeCheck { pass: boolean; missingCommits: string[]; inProgress: string[]; conflictMarkers: string; branchOk: boolean; checkedHead?: string; checkedAt?: string; error?: string }
 export class GitWorkspaces {
-  private readonly preparingByRoot = new Map<string, Promise<void>>();
+  private readonly mutationsByRoot = new Map<string, Promise<void>>();
   constructor(private readonly d: { store: AgentStore; home: string; command?: Command; dependencyTimeoutMs?: number; recoverySafe?(taskId: string): Promise<boolean> }) {}
+  private async acquireRepositoryMutation(root:string){
+    const previous=this.mutationsByRoot.get(root);
+    let unlock!:()=>void;
+    const slot=new Promise<void>(resolve=>{unlock=resolve;});
+    this.mutationsByRoot.set(root,slot);
+    await previous;
+    return ()=>{
+      if(this.mutationsByRoot.get(root)===slot)this.mutationsByRoot.delete(root);
+      unlock();
+    };
+  }
   private call(cwd: string, args: readonly string[]) { return (this.d.command ?? runWorkspaceCommand)(cwd, 'git', args); }
-  private async effect(taskId: string, cwd: string, args: string[], signal?: AbortSignal) { const r = await (this.d.command ?? runWorkspaceCommand)(cwd, 'git', args, 120_000, {taskId, signal}); if(r.code !== 0) throw new DriverError('STATE', `Git ${args[0]} 失败：${r.stderr.slice(-1800)}`); return r.stdout.trim(); }
+  private async effect(taskId:string,cwd:string,args:string[],signal?:AbortSignal,strictLocalGit=false) {
+    const flags=strictLocalGit?[...cleanupGitArgs,...args]:args;
+    const r=await (this.d.command??runWorkspaceCommand)(cwd,'git',flags,120_000,{taskId,signal,...(strictLocalGit?{strictLocalGit:true}: {})});
+    if(r.code!==0)throw new DriverError('STATE',`Git ${args[0]} 失败：${r.stderr.slice(-1800)}`);
+    return r.stdout.trim();
+  }
   private async git(cwd: string, ...args: string[]) { const r = await this.call(cwd, args); if (r.code !== 0) throw new DriverError('STATE', `Git ${args[0]} 失败：${r.stderr.slice(-1800) || r.stdout.slice(-1800)}`); return r.stdout.trim(); }
   async detect(cwd: string): Promise<{ root: string; cwd: string; branch: string } | null> {
     const actual = realpathSync(cwd);
@@ -47,9 +65,14 @@ export class GitWorkspaces {
     const root = realpathSync(r.stdout.trim()); if (!inside(root, actual)) return null;
     return { root, cwd: actual, branch: await this.git(root, 'rev-parse', '--abbrev-ref', 'HEAD') };
   }
-  async sourceSnapshot(repo: NonNullable<Awaited<ReturnType<GitWorkspaces['detect']>>>) {
-    const baseCommit = await this.git(repo.root, 'rev-parse', 'HEAD');
-    const status = await this.call(repo.root, ['--no-optional-locks', 'status', '--porcelain=v1', '-z', '-uall', '--no-renames']);
+  async sourceSnapshot(repo: NonNullable<Awaited<ReturnType<GitWorkspaces['detect']>>>,strictLocalGit=false) {
+    const read=(args:readonly string[])=>strictLocalGit
+      ?(this.d.command??runWorkspaceCommand)(repo.root,'git',[...cleanupGitArgs,...args],undefined,{strictLocalGit})
+      :this.call(repo.root,args);
+    const head=await read(['rev-parse','HEAD']);
+    if(head.code!==0)throw new DriverError('STATE','无法核对主目录当前 Git 提交');
+    const baseCommit=head.stdout.trim();
+    const status = await read(['--no-optional-locks', 'status', '--porcelain=v1', '-z', '-uall', '--no-renames']);
     if (status.code !== 0) throw new DriverError('STATE', '无法核对主目录尚未提交的文件');
     return { baseCommit, uncommittedFiles: status.stdout.split('\0').filter(Boolean).length };
   }
@@ -63,12 +86,55 @@ export class GitWorkspaces {
     }
     return rows[0];
   }
+  async applyManagedFastForward(input:{taskId:string;workspaceId:string;before:string;after:string;operationId:string;authorize:()=>void;signal?:AbortSignal}){
+    const {taskId,workspaceId,before,after,operationId,authorize,signal}=input;
+    const workspace=this.workspace(taskId),db=this.d.store.sqlite;
+    if(!workspace||workspace.workspace_id!==workspaceId||workspace.child_task_id!==taskId||!this.managedGit(taskId)||
+      ![before,after].every(value=>/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(value))||!/^[a-f0-9-]{36}$/.test(operationId)||
+      !db.prepare("SELECT 1 FROM agent_intents WHERE action='worktree_add' AND state='done' AND json_extract(result_json,'$.workspaceId')=?").get(workspaceId))
+      throw Error('实际集成缺原已登记受管工作副本');
+    const inspect=()=>{
+      assertRegisteredGitCheckout(db,workspace);
+      return inspectRegisteredWorkspaceCleanup(workspace,realpathSync(resolve(this.d.home,'.willyou/worktrees')));
+    };
+    const release=await this.acquireRepositoryMutation(realpathSync(workspace.repo_root));
+    try{
+      const original=inspect();
+      if(original.head!==before)throw Error('实际集成工作副本未位于原批准基线');
+      const read=(args:string[])=>{
+        signal?.throwIfAborted();
+        return (this.d.command??runWorkspaceCommand)(workspace.path,'git',[...cleanupGitArgs,...args],5000,{taskId,signal,strictLocalGit:true});
+      };
+      const ancestry=await read(['merge-base','--is-ancestor',before,after]);
+      if(ancestry.code!==0)throw Error('实际 Git 集成输入无法从原基线快进');
+      const tree=await read(['ls-tree','-r','-z',after]);
+      if(tree.code!==0||(tree.stdout!==''&&!tree.stdout.endsWith('\0'))||tree.stdout.split('\0').some(entry=>entry.startsWith('160000 ')))
+        throw Error('实际集成候选快照或子模块边界不可核');
+      authorize();
+      if(JSON.stringify(inspect())!==JSON.stringify(original))throw Error('实际集成动作前原工作副本已变化');
+      if(before!==after){
+        await this.effect(taskId,workspace.path,['-c','core.sparseCheckout=false','read-tree','-u','-m',before,after],signal,true);
+        assertRegisteredGitCheckout(db,workspace);
+        const branch=await read(['symbolic-ref','--quiet','HEAD']);
+        if(branch.code!==0||branch.stdout.trim()!==original.branch)throw Error('实际集成原分支在写入期间已变化');
+        authorize();
+        await this.effect(taskId,workspace.path,['update-ref','--no-deref','-m','WillYou-Integration: '+operationId,original.branch,after,before],signal,true);
+      }
+      const finished=inspect();
+      if(finished.head!==after||JSON.stringify({...finished,head:before})!==JSON.stringify(original))
+        throw Error('实际集成终态或其他工作副本登记已变化');
+      return {before,after,branch:finished.branch,checkout:finished.checkout,repo:finished.repo,common:finished.common,gitDir:finished.gitDir};
+    }finally{
+      release();
+    }
+  }
   snapshotExclusions(taskId: string, cwd: string, userData: string) {
     const stateRoot = resolve(this.d.home, '.willyou');
     const root = join(stateRoot, 'worktrees'), workspace = this.workspace(taskId);
     if (workspace?.state !== 'ready' || workspace.path === root || !inside(root, workspace.path) || !inside(workspace.path, cwd)) {
       return [userData, stateRoot];
     }
+    assertRegisteredGitCheckout(this.d.store.sqlite,workspace);
     if (realpathSync(workspace.path) !== workspace.path || realpathSync(cwd) !== cwd) {
       throw new DriverError('STATE', '差异捕获时已登记工作副本的路径发生变化');
     }
@@ -119,31 +185,40 @@ export class GitWorkspaces {
   }
   async create(input: WorktreePreparation) {
     if(this.hasHostTextArtifactClaim(input.childTaskId))throw new DriverError('STATE','原宿主成果候选不是原生执行工作副本，不能另建普通工作副本');
+    if(input.managedSource){
+      if(!input.baseCommit)throw new DriverError('STATE','原受管工作副本缺少受理 Git 基线');
+      assertManagedGitSource(this.d.store.sqlite,input.projectId,input.managedSource);
+    }
+    if(input.managedIntegration&&!input.managedSource)throw new DriverError('STATE','原受管工作副本缺少专属集成来源');
     const repo = await this.detect(input.cwd);
     if (!repo) return null;
     if (input.expectedBranch !== undefined && repo.branch !== input.expectedBranch) throw new DriverError('STATE', '接受委派后主分支已经变化，未创建工作副本');
     if (input.expectedRoot && repo.root !== input.expectedRoot) throw new DriverError('STATE', '接受委派后仓库身份已变化');
-    // Coordinate host branch allocation only. Native turns in the source remain independent.
-    const previous = this.preparingByRoot.get(repo.root);
-    let unlock!: () => void;
-    const slot = new Promise<void>(resolve => { unlock = resolve; });
-    this.preparingByRoot.set(repo.root, slot);
-    const release = () => {
-      if (this.preparingByRoot.get(repo.root) === slot) this.preparingByRoot.delete(repo.root);
-      unlock();
-    };
-    await previous;
+    // Only host metadata mutation shares this slot. Native turns remain independent.
+    const release=await this.acquireRepositoryMutation(repo.root);
     try {
+      if(input.managedSource)assertManagedGitSource(this.d.store.sqlite,input.projectId,input.managedSource);
       if(this.hasHostTextArtifactClaim(input.childTaskId))throw new DriverError('STATE','原宿主候选登记已存在，不能另建普通工作副本');
       const existing = this.workspace(input.childTaskId);
       if (existing) {
         if (existing.state !== 'ready') throw new DriverError('STATE', '工作副本准备待核实，未重复执行');
+        assertRegisteredGitCheckout(this.d.store.sqlite,existing);
+        if(input.managedSource){
+          const acceptedBase=input.baseCommit;
+          if(!acceptedBase||existing.base_commit!==acceptedBase)throw new DriverError('STATE','原工作副本与受理 Git 基线不符');
+          this.assertManagedBase(input,repo.root,acceptedBase);
+        }
         return { workspace: existing, cwd: this.worktreeCwd(existing, input.cwd) };
       }
       input.signal?.throwIfAborted();
       return await this.prepareWorktree(input, repo, release);
     }
     finally { release(); }
+  }
+  private assertManagedBase(input:WorktreePreparation,repoRoot:string,commitSha:string){
+    if(!input.managedSource)return;
+    const base={repoRoot,commitSha,source:input.managedSource,integration:input.managedIntegration};
+    assertManagedGitBase(this.d.store.sqlite,input.projectId,base,{parentTaskId:input.parentTaskId,childTaskId:input.childTaskId});
   }
   private async prepareWorktree(input: WorktreePreparation, repo: NonNullable<Awaited<ReturnType<GitWorkspaces['detect']>>>, release: () => void) {
     const { signal } = input;
@@ -159,16 +234,42 @@ export class GitWorkspaces {
     if (inside(repo.root, path)) throw new DriverError('REJECTED', '工作副本不能放进主仓库内部，请使用不包含用户工作副本登记根的项目目录');
     if (!inside(ownedRoot, path) || /\s/.test(path)) throw new DriverError('REJECTED', '工作副本路径越界或含空格，不能按已确认规则创建');
     if (existsSync(path)) throw new DriverError('STATE', '工作副本路径已存在，未覆盖');
+    this.assertManagedBase(input,repo.root,base);
     mkdirSync(dirname(path), { recursive: true });
     if (!inside(realpathSync(ownedRoot), realpathSync(dirname(path)))) throw new DriverError('REJECTED', '工作副本父目录已被链接到登记根以外');
-    const id = randomUUID(), intent = this.intent(input.parentTaskId, 'worktree_add', path, base, { childTaskId: input.childTaskId, branch });
+    const id=randomUUID();
+    const managedBase=input.managedIntegration?{repoRoot:repo.root,commitSha:base,source:input.managedSource,integration:input.managedIntegration}:undefined;
+    const intent=this.intent(input.parentTaskId,'worktree_add',path,base,{
+      workspaceId:id,childTaskId:input.childTaskId,branch,...(managedBase?{managedBase}:{}),
+    });
     this.d.store.sqlite.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?,'preparing',?,?)").run(id, input.parentTaskId, input.childTaskId, repo.root, path, branch, base, at(), at());
     try {
       signal?.throwIfAborted();
-      await this.effect(input.childTaskId, repo.root, ['worktree', 'add', '-b', branch, path, base], signal);
+      if(input.managedIntegration)this.assertManagedBase(input,repo.root,base);
+      else if(input.managedSource)assertManagedGitSource(this.d.store.sqlite,input.projectId,input.managedSource);
+      // Git normally creates the checkout using the process umask. Reserve a
+      // private root before it writes files so a host-only role can use it.
+      // Never chmod an existing worktree or change the application-wide umask.
+      if(input.managedSource)mkdirSync(path,{mode:0o700});
+      const reserved=input.managedSource?lstatSync(path,{bigint:true}):undefined;
+      await this.effect(input.childTaskId, repo.root, ['worktree', 'add', '-b', branch, path, base], signal, !!input.managedSource);
+      if(reserved){
+        const current=lstatSync(path,{bigint:true});
+        if(!current.isDirectory()||current.dev!==reserved.dev||current.ino!==reserved.ino||(Number(current.mode)&0o077))
+          throw new DriverError('STATE','受管 Git 工作副本的私有根目录或权限已变化');
+      }
+      const workspace=this.workspace(input.childTaskId);
+      if(!workspace||workspace.workspace_id!==id)throw new DriverError('STATE','原 Git 工作副本登记在准备期间发生变化');
+      const physicalCheckout=observeRegisteredGitCheckout(workspace);
+      if(this.d.store.sqlite.prepare("UPDATE agent_intents SET result_json=json_set(result_json,'$.physicalCheckout',json(?)),updated_at=? WHERE intent_id=? AND state='intended'")
+        .run(JSON.stringify(physicalCheckout),at(),intent).changes!==1)throw new DriverError('STATE','原 Git 工作副本物理身份收据登记失败');
       release(); // Dependency installation writes only to the new worktree.
       const childCwd = this.worktreeCwd({ path, repo_root: repo.root }, repo.cwd, true);
-      const dependencies = await this.installDependencies(childCwd, path, {signal: input.signal, taskId: input.childTaskId});
+      const dependencies = input.managedSource
+        ?{state:'skipped',reason:'受管软件工作副本使用独立核证的验证环境'}
+        :await this.installDependencies(childCwd, path, {signal: input.signal, taskId: input.childTaskId});
+      this.assertManagedBase(input,repo.root,base);
+      assertRegisteredGitCheckout(this.d.store.sqlite,workspace,undefined,'intended');
       this.d.store.tx(emit => { this.d.store.sqlite.prepare("UPDATE agent_workspaces SET state='ready',deps_result=?,updated_at=? WHERE workspace_id=?").run(JSON.stringify(dependencies), at(), id); this.finish(intent, 'done', { path, branch, base }); emit(input.childTaskId, 'workspace.ready', { path, branch }); });
       return { workspace: this.workspace(input.childTaskId)!, cwd: childCwd };
     } catch (e) { this.d.store.sqlite.prepare("UPDATE agent_workspaces SET state='failed',updated_at=? WHERE workspace_id=?").run(at(), id); this.finish(intent, 'needs_review', { error: (e as Error).message }); throw e; }
@@ -249,7 +350,7 @@ export class GitWorkspaces {
       // terminal metadata. Ordinary restart recovery must not change it.
       if(r.action==='child_result_commit'&&isProjectTextCandidateRegistration(this.d.store.sqlite,r.intent_id)&&this.d.store.sqlite.prepare('SELECT 1 FROM agent_workspaces WHERE workspace_id=?').get(r.intent_id))continue;
       try {
-        const meta = JSON.parse(r.result_json ?? '{}') as { attemptId?: string | null; workspaceId?: string; message?: string; kind?: string; childTaskId?: string; managedProjectText?:boolean };
+        const meta = JSON.parse(r.result_json ?? '{}') as { attemptId?: string | null; workspaceId?: string; message?: string; kind?: string; childTaskId?: string; managedProjectText?:boolean; managedBase?:unknown };
         if(meta.managedProjectText===true||meta.workspaceId&&isProjectTextCandidateRegistration(this.d.store.sqlite,meta.workspaceId))continue;
         if (r.action === 'worktree_add') {
           const w = this.workspace(meta.childTaskId ?? ''); if (!w || w.path !== r.target_ref) throw new Error('工作副本登记缺失');
@@ -257,6 +358,18 @@ export class GitWorkspaces {
           const records = list.split('\n\n').map(t => Object.fromEntries(t.split('\n').map(l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1)]; })));
           if (!records.some(x => resolve(x.worktree ?? '') === resolve(w.path) && x.branch === 'refs/heads/' + w.branch && x.HEAD === w.base_commit)) throw new Error('登记路径、分支或基准不同，未重复创建');
           if (!await this.d.recoverySafe?.(r.task_id)) throw new Error('原运行或业务尚未核实排空，保留准备状态');
+          assertRegisteredGitCheckout(this.d.store.sqlite,w,undefined,'intended');
+          const row=this.d.store.sqlite.prepare('SELECT target_json FROM agent_delegations WHERE parent_task_id=? AND child_task_id=?')
+            .get(r.task_id,w.child_task_id) as {target_json:string}|undefined;
+          const target=row?JSON.parse(row.target_json):undefined;
+          if(meta.managedBase||target?.gitIntegration){
+            const base=managedGitBaseSchema.parse(meta.managedBase);
+            const delegated=managedGitBaseSchema.parse({repoRoot:target?.repoRoot,commitSha:target?.baseCommit,
+              source:target?.gitSource,integration:target?.gitIntegration});
+            if(!base.integration||!w.child_task_id||base.repoRoot!==w.repo_root||base.commitSha!==w.base_commit||
+              JSON.stringify(base)!==JSON.stringify(delegated))throw Error('原工作副本的专属 Git 集成授权不符');
+            assertManagedGitBase(this.d.store.sqlite,this.d.store.task(r.task_id)?.project_id??null,base,{parentTaskId:r.task_id,childTaskId:w.child_task_id});
+          }
           this.d.store.tx(() => { this.d.store.sqlite.prepare("UPDATE agent_workspaces SET state='ready',deps_result=COALESCE(deps_result,?),updated_at=? WHERE workspace_id=?").run(JSON.stringify({ state: 'unknown', reason: '宿主退出中断依赖准备，未自动重装；启动时须报告此限制' }), at(), w.workspace_id); this.finish(r.intent_id, 'done', { recovered: true, path: w.path }); });
         } else {
           if (!r.expected_parent || r.expected_parent !== r.head_before) throw new Error('意图的预期父提交缺失或不同');
@@ -290,6 +403,7 @@ export class GitWorkspaces {
     const list = await this.git(w.repo_root, 'worktree', 'list', '--porcelain');
     if (!list.split('\n\n').some(s => s.includes(`worktree ${w.path}\n`) && s.includes(`branch refs/heads/${w.branch}`))) throw new DriverError('STATE', 'Git 登记与工作副本不符，未清理');
     if (await this.git(w.path, 'merge-base', w.base_commit!, 'HEAD') !== w.base_commit) throw new DriverError('STATE', '工作副本基准已变化，未清理');
+    assertRegisteredGitCheckout(this.d.store.sqlite,w);
     await this.effect(w.child_task_id ?? w.task_id,w.repo_root,['worktree','remove',w.path]); // No --force, no branch deletion.
     this.d.store.sqlite.prepare("UPDATE agent_workspaces SET state='archived',updated_at=? WHERE workspace_id=?").run(at(), workspaceId);
   }
@@ -299,13 +413,13 @@ export class GitWorkspaces {
     if(isProjectTextCandidateRegistration(this.d.store.sqlite,workspaceId))throw new DriverError('REJECTED','宿主文本成果候选不属于普通工作副本清理范围');
     const row=this.d.store.sqlite.prepare('SELECT * FROM agent_workspaces WHERE workspace_id=?').get(workspaceId) as WorkspaceRow|undefined;
     if(!row)throw new DriverError('REJECTED','原已登记工作副本不存在');
-    return inspectRegisteredWorkspaceCleanup(row,resolve(this.d.home,'.willyou/worktrees'));
+    const observed=inspectRegisteredWorkspaceCleanup(row,resolve(this.d.home,'.willyou/worktrees'));
+    assertRegisteredGitCheckout(this.d.store.sqlite,row,observed);
+    return observed;
   }
   async removeConfirmedCheckout(expected:RegisteredCleanupFacts,assertAuthorized:()=>void){
-    const root=expected.repo.path,previous=this.preparingByRoot.get(root);
-    let unlock!:()=>void;const slot=new Promise<void>(resolve=>{unlock=resolve;});this.preparingByRoot.set(root,slot);
+    const root=expected.repo.path,release=await this.acquireRepositoryMutation(root);
     try{
-      await previous;
       if(JSON.stringify(this.inspectConfirmedRemoval(expected.workspaceId))!==JSON.stringify(expected))
         throw new DriverError('STATE','工作副本与原确认事实变化，保留原材料');
       assertAuthorized();
@@ -318,7 +432,7 @@ export class GitWorkspaces {
       // Work-aware caller commits the original archive and receipt together.
       return {removed:true as const,workspaceId:expected.workspaceId};
     }finally{
-      if(this.preparingByRoot.get(root)===slot)this.preparingByRoot.delete(root);unlock();
+      release();
     }
   }
 }

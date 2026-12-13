@@ -1,0 +1,80 @@
+diff --git a/src/main/core/agent/agent-task-service.ts b/src/main/core/agent/agent-task-service.ts
+index 419a0cea5..8a0d8e0e0 100644
+--- a/src/main/core/agent/agent-task-service.ts
++++ b/src/main/core/agent/agent-task-service.ts
+@@ -1633,7 +1633,15 @@ export class AgentTaskService {
+   snapshot(taskId: string) {
+     const { task, selection, revision } = this.selection(taskId, true);
+     const workReadOnly=this.isWorkOwnedTask(taskId);
+-    const workSourceTeamId=workReadOnly&&task.project_id?(this.d.store.sqlite.prepare("SELECT team_id FROM bot_works WHERE source_task_id=? AND project_id=? AND state='accepted'").get(taskId,task.project_id) as {team_id:string}|undefined)?.team_id??null:null;
++    const workSource=workReadOnly&&task.project_id ? this.d.store.sqlite.prepare(`
++      SELECT w.team_id FROM bot_works w
++      WHERE w.source_task_id=? AND w.project_id=? AND (
++        w.state='accepted' OR (w.state IN ('draft','confirmed') AND EXISTS (
++          SELECT 1 FROM bot_work_actor_bindings b
++          WHERE b.work_id=w.id AND b.task_id=w.source_task_id AND b.phase='preparation' AND b.state='active'
++        ))
++      )`).get(taskId,task.project_id) as {team_id:string}|undefined : undefined;
++    const workSourceTeamId=workSource?.team_id??null;
+     const run = this.switching.has(taskId) ? undefined : this.d.runs.runForTask(taskId);
+     const draft = this.d.store.draft(taskId);
+     const pending = this.d.store.pendingRequests(taskId, true);
+diff --git a/src/main/core/bots/work-launch.test.ts b/src/main/core/bots/work-launch.test.ts
+index 1f96d67c3..9fb36e509 100644
+--- a/src/main/core/bots/work-launch.test.ts
++++ b/src/main/core/bots/work-launch.test.ts
+@@ -6,9 +6,15 @@ import Database from 'better-sqlite3';
+ import { afterEach,describe,expect,it } from 'vitest';
+ import { z } from 'zod';
+ import { runBundledMigrations,bundledMigrations,runMigrations } from '../../db/migrations';
++import { AgentStore } from '../agent/agent-store';
++import { AgentRunService } from '../agent/agent-run-service';
++import { AgentTaskService } from '../agent/agent-task-service';
++import { isPersistedWorkOwnedTask } from '../agent/managed-work-boundary';
+ import { BotConfigurationService } from './configuration-service';
+ import { BotTeamService } from './team-service';
+ import { BotWorkService } from './work-service';
++import { BotActorService } from './actor-service';
++import { BotPreparationService } from './preparation-service';
+ import { BotLaunchService,botExecutionCandidateSchema,type BotPreflightAuthority } from './launch-service';
+ import { botCanonicalDigest } from './content-store';
+ import { createBotWorkController } from './work-controller';
+@@ -105,6 +111,38 @@ describe('DEV-02 Work and original launch contract (actual SQLite/files; synthet
+     expect(()=>f.db.prepare("DELETE FROM tasks WHERE id='task-d-a'").run()).toThrow('FOREIGN KEY');
+     expect(f.count('tasks')).toBe(2);expect(f.count('capability_runs')).toBe(0);expect(f.count('agent_turns')).toBe(0);
+   });
++  it('A004/B025: the original read-only task links back to its Work during preparation',()=>{
++    const f=fixture(),store=new AgentStore(f.db);
++    const runs=new AgentRunService({store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture',pid:1,startedAt:null}});
++    const tasks=new AgentTaskService({store,runs,resolveLaunch:async()=>{throw Error('fixture does not open a native session');},profileDriver:()=> 'codex-app-server'});
++    tasks.attachManagedWork({isWorkOwnedTask:id=>isPersistedWorkOwnedTask(f.db,id),isManagedTask:id=>isPersistedWorkOwnedTask(f.db,id),
++      claim:()=>false,hasCurrentClaim:()=>false,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false});
++    const {taskId}=tasks.create({projectId:'p-a',dirId:'d-a',cwd:f.directory,title:'Original ordinary task',profileId:'profile',model:'synthetic-fixture',effort:'high',tier:'ask'});
++    const original=store.acceptTurn({taskId,clientInputId:'original-ordinary-input',text:'Read-only original text',sourceKind:'user'}).turn;
++    store.endTurn(original.turn_id,'completed');
++    const originalHistory=store.turn(original.turn_id);
++    const origin={kind:'task' as const,taskId},work=f.newWork('transition-preparation',origin),scope=f.scope(work);
++    expect(tasks.snapshot(taskId).workReadOnly).toBeUndefined();
++
++    const actors=new BotActorService(f.works,f.teams);
++    const preparation=new BotPreparationService({store,tasks,works:f.works,teams:f.teams,actors},{inspect:()=>({
++      ready:true,driverId:'codex-app-server',tier:'ask',proof:{id:'controlled-only',digest:botCanonicalDigest('preparation link fixture')},
++    })});
++    const taskCount=f.count('tasks');
++    expect(preparation.start(scope)).toMatchObject({state:'queued',taskId});
++    const duringPreparation=tasks.snapshot(taskId);
++    expect(duringPreparation).toMatchObject({taskId,cwd:f.directory,workReadOnly:true});
++    expect(duringPreparation.workSourceTeamId).toBe(f.team.id);
++    expect(duringPreparation.items.some(item=>item.type==='user_message'&&item.payload.text==='Read-only original text')).toBe(true);
++    expect(store.turn(original.turn_id)).toEqual(originalHistory);
++    expect(f.works.getWork(scope)).toMatchObject({state:'draft',origin,run:null});
++    expect(f.count('tasks')).toBe(taskCount);
++    expect(f.count('bot_work_runs')).toBe(0);
++    expect(tasks.snapshot('task-d-b').workSourceTeamId).toBeUndefined();
++
++    f.works.cancelDraft({...scope,expectedRevisionId:work.requirement.id});
++    expect(tasks.snapshot(taskId).workSourceTeamId).toBeNull();
++  });
+   it('A003/B022: exact confirmation and immutable revision, preserve original uploaded attachment and old receipt',()=>{
+     const f=fixture(),draft=f.newWork(),scope=f.scope(draft);
+     expect(()=>f.works.confirmRequirement({...scope,revisionId:draft.requirement.id,contentDigest:'a'.repeat(64)})).toThrow('摘要');

@@ -1,0 +1,90 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -1131,13 +1131,64 @@
+   return {...f,runId,checked,content,repo,attempts,artifacts,evidence,additional,documentEvidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome,textCandidate};
+ }
+ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority)',()=>{
+-  it('A026: direct member data proposals keep origin and current inputs without creating attempts or replacing the real dispatcher',async()=>{
+-    const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),art=f.publish(a.id,author),source=f.source(author);
++  it('A026: active bound author cannot submit or apply a real Work plan revision; dispatcher can apply the same valid proposal',()=>{
++    const f=executionFixture(),assignment=f.reserve('one'),child=f.childFor(assignment.id,f.author);
++    const author=f.source(child),lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
++    expect(f.actors.resolve(author)).toMatchObject({phase:'accepted',nodeKey:'one',memberId:f.author.id,workRunId:f.runId});
++    expect(f.actors.resolve(lead)).toMatchObject({phase:'accepted',nodeKey:null,memberId:f.leader.id,workRunId:f.runId});
++    const document={...f.checked.document!,baseRevisionId:f.checked.id,revisionReason:'Clarify plan summary only',purpose:'Clarified scope summary'};
++    const candidate=f.plans.submitPlan(lead,{workId:f.work.id,clientRequestId:'authorized-summary',document});
++    expect(candidate.state,JSON.stringify(candidate.diagnostics)).toBe('validated');
++    const watched=['bot_plan_revisions','bot_plan_heads','bot_plan_nodes','bot_work_runs','bot_work_events',
++      'bot_execution_attempts','bot_handoffs','agent_delegations','agent_delegation_attempts','agent_tasks','agent_turns','bot_admissions'];
++    const snapshot=()=>watched.map(table=>botCanonicalDigest(f.db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()));
++    const before=snapshot();
++    expect(()=>f.plans.submitPlan(author,{workId:f.work.id,clientRequestId:'unauthorized-summary',document}))
++      .toThrow('只有冻结负责人实际协调会话可以修订正式计划');
++    expect(snapshot()).toEqual(before);
++    const ref={id:candidate.id,digest:candidate.digest!};
++    expect(()=>f.plans.applyRevision(author,ref)).toThrow('只有冻结负责人实际协调会话可以修订正式计划');
++    expect(snapshot()).toEqual(before);
++    expect(f.plans.applyRevision(lead,ref)).toMatchObject({id:candidate.id,state:'sealed',workRunId:f.runId});
++    expect(f.plans.hostRun(f.runId).run.current_plan_revision_id).toBe(candidate.id);
++  });
++  it('A026: literal @ annotations stay data and only the original authorized dispatcher issues the structured handoff',async()=>{
++    const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),source=f.source(author);
++    const annotation='@'+f.reviewer.revision.config.name+' @'+f.tester.revision.config.name+' 仅说明该候选的核对要点。';
++    const art=f.artifacts.submit(source,{attemptId:a.id,clientRequestId:'original-output',outputKey:'out',
++      sections:{...f.sections('generic'),result:annotation},gitCandidate:null});
++    expect(f.repo.exact(f.runId,art.ref).markdown).toContain(annotation);
++    expect(renderBotDocument(annotation)).toContain(annotation);
++    const guarded=['bot_execution_attempts','bot_handoffs','bot_admissions','bot_budget_operations','bot_plan_revisions','bot_plan_heads',
++      'bot_plan_nodes','bot_work_runs','bot_work_events','agent_tasks','agent_delegations','agent_delegation_attempts','capability_runs'];
++    const snapshot=()=>guarded.map(table=>botCanonicalDigest(f.db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()));
++    const group=f.db.prepare('SELECT count(*) FROM bot_group_messages').pluck();
++    const turns=f.db.prepare('SELECT count(*) FROM agent_turns').pluck();
++    const beforeAnnotating=snapshot(),totalTurns=turns.get(),groupMessages=group.get();
++
+     const targets=f.attempts.handoffTargets(f.actors.resolve(source));
+     expect(targets).toEqual(expect.arrayContaining([{node:{itemId:'review'},memberId:f.reviewer.id,outputKeys:['out']},{node:{itemId:'after'},memberId:f.tester.id,outputKeys:['out']}]));
+     expect(targets).toHaveLength(2);
+     const {BotContextRuntime}=await import('./context-runtime');
+     const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture-host',pid:process.pid,startedAt:null}});
++    const resolveLaunch=vi.fn(async()=>{throw Error('Controlled integration has no native provider');});
++    const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch});
++    tasks.attachManagedWork({isManagedTask:id=>f.actors.isManagedTask(id),isWorkOwnedTask:id=>f.actors.isManagedTask(id),
++      claim:()=>false,hasCurrentClaim:()=>false,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false});
++    const groups=new BotGroupService(f.works,f.teams,f.store,new BotPreparationService({store:f.store,tasks,works:f.works,teams:f.teams,actors:f.actors}));
++    const original={projectId:f.scope.projectId,teamId:f.team.id,groupId:f.team.groupId,kind:'reply' as const,
++      workId:f.work.id,requestId:randomUUID(),text:annotation};
++    const reply=await groups.send(original);
++    expect(reply,reply.detail).toMatchObject({kind:'reply',state:'queued',text:annotation,workId:f.work.id,
++      recipient:{id:f.leader.id,revisionId:f.leader.revision.id},taskId:f.actor.taskId});
++    expect(reply.turnId).not.toBe(f.actor.turnId);
++    expect(await groups.send(original)).toEqual(reply);
++    const receivedTurn=f.db.prepare('SELECT task_id,status,source_kind,input_ref FROM agent_turns WHERE turn_id=?').get(reply.turnId) as
++      {task_id:string;status:string;source_kind:string;input_ref:string};
++    expect(receivedTurn).toMatchObject({task_id:f.actor.taskId,status:'accepted',source_kind:'user'});
++    expect(JSON.parse(receivedTurn.input_ref).text).toBe(annotation);
++    expect(turns.get()).toBe(Number(totalTurns)+1);expect(group.get()).toBe(Number(groupMessages)+1);
++    expect(snapshot()).toEqual(beforeAnnotating);expect(resolveLaunch).not.toHaveBeenCalled();
+     const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'fixture-host');
+     const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts:f.attempts,artifacts:f.repo,admissions});
+     const document=runtime.current(runtime.identity(source));
+@@ -1165,6 +1216,9 @@
+     expect(()=>f.attempts.proposeHandoff(source,input('review','member-b'))).toThrow();
+     const b=f.reserve('review'),leadSource={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId},lead={actorBindingId:f.actors.resolve(leadSource).bindingId,...leadSource};
+     expect(b.source).toEqual(lead);
++    const beforeWrongDispatch=snapshot();
++    expect(()=>f.attempts.beginDispatch(source,b.id)).toThrow('只允许原实际派发者核原意图');
++    expect(snapshot()).toEqual(beforeWrongDispatch);
+     const bHandoff=f.attempts.handoffForUser(f.runId,b.id).markdown;
+     expect(bHandoff).toContain(bProposal.id);expect(bHandoff).toContain(art.ref.versionId);expect(bHandoff).not.toContain(cProposal.id);
+     expect(bHandoff).not.toContain('member-b');
+@@ -1180,6 +1234,10 @@
+     const worker=f.childFor(c.id,f.tester),delivered=f.attempts.readHandoff(f.source(worker),c.id);
+     expect(delivered.markdown).toEqual(cHandoff);expect(delivered.content.digest).toBe(c.handoff.content.digest);
+     expect(f.db.prepare("SELECT causation_id FROM bot_work_events WHERE work_run_id=? AND kind='member-handoff-linked' ORDER BY seq").pluck().all(f.runId)).toEqual([bProposal.id,cProposal.id]);
++    const physical=f.db.prepare('SELECT parent_task_id,child_task_id FROM agent_delegations WHERE child_task_id IN (?,?) ORDER BY child_task_id').all(reviewer.taskId,worker.taskId);
++    expect(physical).toEqual([reviewer.taskId,worker.taskId].sort().map(taskId=>({parent_task_id:f.actor.taskId,child_task_id:taskId})));
++    expect(resolveLaunch).not.toHaveBeenCalled();
++    await runs.closeAll();
+   });
+   it('A026: a proposal for the original candidate stays historical after real quality rework',()=>{
+     const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),v1=f.publish(a.id,author),lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};

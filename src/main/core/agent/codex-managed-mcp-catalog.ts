@@ -11,6 +11,13 @@ export const codexManagedMcpCatalogVersion='0.173.0';
 // local MCP servers and plugins. Keep it closed on governed host-only paths;
 // the full actual catalogue must still independently confirm absence.
 export const codexHostOnlyAppsDisabledConfig='features.apps=false';
+export const codexHostOnlyBridgeEnvironment=Object.freeze({
+  ELECTRON_RUN_AS_NODE:'1',ANTHROPIC_API_KEY:'',ANTHROPIC_AUTH_TOKEN:'',OPENAI_API_KEY:'',GEMINI_API_KEY:'',
+});
+export function codexHostOnlyBridgeConfig(name:string,command:string,args:readonly string[]){
+  const environment=Object.entries(codexHostOnlyBridgeEnvironment).map(([key,value])=>key+'='+JSON.stringify(value)).join(',');
+  return `mcp_servers.${name}={command=${JSON.stringify(command)},args=${JSON.stringify(args)},env={${environment}},enabled=true,required=true,default_tools_approval_mode="approve",startup_timeout_sec=30,tool_timeout_sec=120}`;
+}
 const toolName=z.string().regex(/^wy_[a-z0-9_]+$/).max(128);
 const serverName=z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
 const names=(xs:readonly string[])=>[...xs].sort();
@@ -22,14 +29,15 @@ export type CodexManagedMcpExpectation={serverName:string;toolNames:readonly str
  * the exact one registered local server and its own restricted tool list.
  * Ordinary Codex and managed static-transport-only observations are not
  * turned into this path by merely having an MCP server configured. */
-export function codexManagedMcpExpectation(o:DriverOpenOptions):CodexManagedMcpExpectation|undefined{
+export function codexManagedMcpExpectation(o:DriverOpenOptions,writer=false):CodexManagedMcpExpectation|undefined{
   if(o.managedMcpTools===undefined)return undefined;
   const tools=z.array(toolName).min(2).max(128).safeParse(o.managedMcpTools),required=z.array(serverName).length(1).safeParse(o.requiredMcpServers);
   const keys=Object.keys(o.mcpServers??{}),s=required.success?o.mcpServers?.[required.data[0]]:undefined;
-  if(!o.managedContext||o.readOnly!==true||o.executable.version!==codexManagedMcpCatalogVersion||!tools.success||!required.success||
+  if(!o.managedContext||(!writer&&o.readOnly!==true)||(writer&&(o.readOnly===true||!o.nativeGitAuthor?.codex))||
+    o.executable.version!==codexManagedMcpCatalogVersion||!tools.success||!required.success||
     !unique(tools.data)||!['wy_work_context','wy_work_input'].every(t=>tools.data.includes(t))||!same(keys,required.data)||
     !s||typeof s.command!=='string'||!isAbsolute(s.command)||!Array.isArray(s.args)||!s.args.every(a=>typeof a==='string')||
-    o.projectContextMcp||o.browserMcp||o.claudeMcp||o.skillRoots?.length||o.plugins?.length||o.hostBusinessCli||o.codexCliPermissions)
+    o.projectContextMcp||o.browserMcp||o.claudeMcp||o.skillRoots?.length||o.plugins?.length||o.hostBusinessCli||(!writer&&o.codexCliPermissions))
     throw new DriverError('REJECTED','Codex 受管专用工具目录合同未核；不进入原生回合');
   return {serverName:required.data[0],toolNames:Object.freeze(names(tools.data))};
 }

@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {lstatSync, readFileSync, readdirSync, realpathSync} from 'node:fs';
+import {join} from 'node:path';
+
+const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const sum=bytes=>createHash('sha256').update(bytes).digest('hex');
+const isoNumber=value=>new Date(value).getTime();
+
+export function workFacts(read,runId){
+  assert(uuid.test(runId));
+  const work = read(`SELECT work_id,id,state,version,launch_receipt_id,confirmation_id,snapshot_id
+    FROM bot_work_runs WHERE id='${runId}'`);
+  assert.equal(work.length,1);
+  const attempts = read(`SELECT id,member_id,ordinal,reason,state,previous_attempt_id,agent_task_id,
+    delegation_id,agent_attempt_id,agent_run_id,agent_turn_id,source_turn_id,source_run_id,settled_at,
+    terminal_json IS NOT NULL AS terminal FROM bot_execution_attempts WHERE work_run_id='${runId}' ORDER BY rowid`);
+  const decisions = read(`SELECT d.id,d.action,d.created_at,e.seq,e.authority FROM bot_work_decisions d
+    JOIN bot_work_events e ON e.work_run_id=d.work_run_id AND e.causation_id=d.id AND e.kind='work-user-decision'
+    WHERE d.work_run_id='${runId}' ORDER BY e.seq`);
+  const live = read(`SELECT id,state FROM bot_admissions WHERE work_run_id='${runId}' AND state IN ('queued','claimed','unknown')
+    UNION ALL SELECT turn_id,status FROM agent_turns t JOIN bot_work_actor_bindings b ON t.task_id=b.task_id
+    WHERE b.work_run_id='${runId}' AND b.phase='accepted' AND t.status IN ('accepted','dispatching','started','unknown')`);
+  const reviews = read(`SELECT id,attempt_id,reviewer_id,target_version_id,target_digest,verdict FROM bot_review_receipts
+    WHERE work_run_id='${runId}' ORDER BY rowid`);
+  return {work:work[0],attempts,decisions,live,reviews};
+}
+
+export function roleFacts(read,attempt){
+  assert(uuid.test(attempt.id));
+  const rows=read(`
+    SELECT a.id, ba.id AS admissionId, actor.id AS actorId, actor.instance_id AS memberId,
+      actor.instance_revision_id AS memberRevisionId, a.delegation_id AS delegationId, d.request_key AS delegationKey,
+      da.attempt_id AS actualAttempt, a.request_key AS originalKey, t.task_id AS taskId, t.client_input_id AS nativeInputKey,
+      t.status AS turnStatus, t.native_turn_id AS nativeTurnId, t.turn_id AS turnId,
+      t.started_at AS startedAt, t.ended_at AS endedAt,
+      r.run_id AS runId, r.state AS runStatus, r.started_at AS runStartedAt, r.ended_at AS runEndedAt,
+      r.owner_instance_id AS hostEpoch, r.capability_session_id AS capabilitySession,
+      r.pid AS nativePid, r.process_started_at AS nativeBirth, r.generation,
+      b.binding_id AS bindingId, b.driver_id AS driver, b.native_id AS nativeSession, b.native_confirmed_at AS confirmedAt,
+      b.state_root AS stateRoot, b.cwd_identity AS cwdIdentity, d.delivery_state AS deliveryState,
+      ar.id AS resultId, ar.state AS resultState, ar.result_revision AS resultRevision, da.notified_at AS notifiedAt,
+      n.turn_id AS notificationTurn, n.status AS notificationStatus, n.started_at AS notificationStartedAt,
+      n.ended_at AS notificationEndedAt, n.run_id AS notificationRun, nr.owner_instance_id AS notificationOwner,
+      ba.state AS admissionState, ba.owner_epoch AS admissionOwner, ba.drain_proof_digest AS drainDigest
+    FROM bot_execution_attempts a
+    JOIN bot_work_actor_bindings actor ON actor.phase='accepted' AND actor.task_id=a.agent_task_id
+      AND actor.work_id=a.work_id AND actor.work_run_id=a.work_run_id AND actor.instance_id=a.member_id
+    JOIN capability_runs r ON r.run_id=a.agent_run_id AND r.task_id=actor.task_id
+    JOIN agent_bindings b ON b.binding_id=r.binding_id AND b.task_id=r.task_id
+    JOIN agent_turns t ON t.turn_id=a.agent_turn_id AND t.run_id=r.run_id AND t.task_id=r.task_id
+    JOIN agent_delegations d ON d.delegation_id=a.delegation_id AND d.child_task_id=t.task_id
+    JOIN agent_delegation_attempts da ON da.attempt_id=a.agent_attempt_id AND da.delegation_id=d.delegation_id AND da.child_turn_id=t.turn_id
+    JOIN bot_admissions ba ON ba.work_run_id=a.work_run_id AND ba.task_id=t.task_id AND ba.run_id=r.run_id AND ba.turn_id=t.turn_id
+    LEFT JOIN bot_actual_results ar ON ar.attempt_id=a.id AND ar.task_id=t.task_id AND ar.actual_attempt_id=da.attempt_id
+    LEFT JOIN agent_turns n ON n.task_id=d.parent_task_id AND n.client_input_id='result-'||da.attempt_id AND n.source_kind='notification'
+    LEFT JOIN capability_runs nr ON nr.run_id=n.run_id AND nr.task_id=d.parent_task_id
+    WHERE a.id='${attempt.id}'`);
+  assert(rows.length<=1,'One exact original retained result/notice only');
+  return rows[0];
+}
+
+export function terminalRole(role){
+  return !!(role && role.turnStatus==='completed' && role.endedAt && ['stopped','failed'].includes(role.runStatus)
+   && role.runEndedAt && role.deliveryState==='delivered' && role.resultState==='consumed'
+   && role.resultRevision>0 && role.notifiedAt && role.notificationTurn && role.notificationStartedAt
+   && role.notificationStatus==='completed' && role.notificationEndedAt && role.admissionState==='released' && role.drainDigest);
+}
+
+function historyFile(author,userData){
+  assert(uuid.test(author.nativeSession)&&author.driver==='claude-sdk'&&author.confirmedAt);
+  assert(realpathSync(author.stateRoot)===author.stateRoot&&author.stateRoot.startsWith(join(userData,'agents','claude')+'/'));
+  const folder=join(author.stateRoot,'projects');
+  const name=author.nativeSession+'.jsonl';
+  const hits=[];
+  for(const entry of readdirSync(folder,{withFileTypes:true})){
+    if(!entry.isDirectory())continue;
+    const current=join(folder,entry.name);
+    assert(realpathSync(current)===current);
+    const match=readdirSync(current,{withFileTypes:true}).find(candidate=>candidate.name===name);
+    if(match){assert(match.isFile()&&!match.isSymbolicLink());hits.push(join(current,name));}
+  }
+  assert.equal(hits.length,1,'Only one physical native session transcript may match');
+  const path=hits[0],info=lstatSync(path);
+  assert(info.size>0&&info.size<64*1024*1024&&realpathSync(path)===path);
+  const bytes=readFileSync(path);
+  assert(bytes.at(-1)===10,'Actual stopped CLI must have fully flushed its original JSONL');
+  const rows=bytes.toString('utf8').trimEnd().split('\n').map(line=>JSON.parse(line));
+  const messages=rows.filter(row=>['user','assistant'].includes(row.type)&&row.sessionId===author.nativeSession&&!row.isSidechain);
+  assert(messages.every(row=>uuid.test(row.uuid)));
+  assert(messages.some(row=>row.type==='user')&&messages.some(row=>row.type==='assistant'));
+  return {bytes,rows,messages,disk:{path,device:info.dev,inode:info.ino},facts:{
+    length:bytes.length,sha256:sum(bytes),users:messages.filter(row=>row.type==='user').length,
+    assistants:messages.filter(row=>row.type==='assistant').length,
+  }};
+}
+
+export function snapshotHistory(author,userData){return historyFile(author,userData);}
+
+export function historyContinuation(author,userData,original){
+  const current=historyFile(author,userData);
+  assert.equal(current.disk.path,original.disk.path);
+  assert(current.bytes.length>original.bytes.length,'No new transcript content');
+  assert.equal(sum(current.bytes.subarray(0,original.bytes.length)),original.facts.sha256,'Original native transcript bytes changed');
+  const priorIds=new Set(original.messages.map(row=>row.uuid));
+  const firstContinuation=current.messages.find(row=>!priorIds.has(row.uuid));
+  assert(firstContinuation?.type==='user'&&firstContinuation.promptSource==='sdk'
+    &&firstContinuation.turnPosition?.promptIndex===0
+    &&isoNumber(firstContinuation.timestamp)>=isoNumber(author.runStartedAt),
+    'Require a fresh physical SDK prompt following the new run start');
+  const link=proveOriginalParent(original.rows,firstContinuation.parentUuid,author.nativeSession);
+  assert(current.messages.some(row=>row.type==='assistant'&&!priorIds.has(row.uuid)));
+  return {...current.facts,prefixSha256:original.facts.sha256,linkedSdkPrompt:true,link};
+}
+
+export function proveOriginalParent(originalRows, parentUuid, session) {
+  const rows = originalRows.filter(row => uuid.test(row.uuid ?? '') && row.sessionId === session && row.isSidechain === false);
+  const byId = new Map(rows.map(row => [row.uuid, row]));
+  assert.equal(byId.size, rows.length, 'Ambiguous UUID of old native transcript');
+  const visited = new Set();
+  const records = [];
+  while (true) {
+    const row = byId.get(parentUuid);
+    assert(row && !visited.has(parentUuid), 'Old-session history link missing or cyclic');
+    records.push({ uuid: row.uuid, type: row.type, subtype: row.subtype ?? null, parentUuid: row.parentUuid });
+    if (row.type === 'user' || row.type === 'assistant') return records;
+    assert(row.type === 'system' && row.subtype === 'stop_hook_summary', 'Unexpected intermediary in old native history link');
+    visited.add(parentUuid);
+    parentUuid = row.parentUuid;
+  }
+}
+
+export function continueWake(read,runId,decisionId){
+  assert(uuid.test(runId)&&uuid.test(decisionId));
+  const rows=read(`SELECT t.turn_id,t.run_id,t.client_input_id,t.source_kind,t.started_at,t.ended_at,t.status,
+    r.owner_instance_id AS hostEpoch FROM agent_turns t
+    JOIN bot_work_actor_bindings b ON b.task_id=t.task_id AND b.phase='accepted' AND b.node_key IS NULL
+    JOIN capability_runs r ON r.run_id=t.run_id AND r.task_id=t.task_id
+    WHERE b.work_run_id='${runId}' AND t.client_input_id='bot-continue:${decisionId}' AND t.source_kind='system'`);
+  assert(rows.length<=1,'Only one exact original-Work Continue may be issued');
+  return rows[0];
+}

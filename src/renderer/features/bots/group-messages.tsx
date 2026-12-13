@@ -35,22 +35,30 @@ export function GroupMessages({project,team,active,onWork,onAll,readOnly}:{proje
     void action.run(()=>rpc.botGroup.send(input),finish);
   };
   const messageList=[...new Map([...older,...(query.data?.items??[])].map(v=>[v.id,v])).values()].sort((a,b)=>a.sequence-b.sequence),next=older.length?cursor:query.data?.before;
+  const faultReports=query.data?.faultReports??[];
   return <section className="wy-bot-card wy-bot-group-messages" data-testid="bot-group-messages">
     <div className="wy-bot-inline"><MessageCircle size={16}/><h3>{active?'当前 Work 消息':'长期群全部消息'}</h3><small>只显示真实已保存消息和原会话回执</small></div>
     {next&&<Button size="sm" variant="ghost" disabled={action.busy} onClick={()=>void action.run(()=>rpc.botGroup.list({...listInput,before:next}),v=>{setOlder(old=>[...v.items,...old]);setCursor(v.before);})}>较早消息</Button>}
-    {!messageList.length&&!query.isLoading&&<p className="wy-bot-muted">先与负责人沟通，明确工作目标后开始一个独立 Work。普通问答不会创建执行 Run。</p>}
+    {!messageList.length&&!faultReports.length&&!query.isLoading&&<p className="wy-bot-muted">先与负责人沟通，明确工作目标后开始一个独立 Work。普通问答不会创建执行 Run。</p>}
     <div className="wy-bot-group-feed">{messageList.map(m=><article className="wy-bot-real-message" key={m.id}>
       <div className="wy-bot-inline"><b>你</b><small>{new Date(m.createdAt).toLocaleString()}</small>{m.workId&&!active&&<Button size="sm" variant="ghost" onClick={()=>onWork(m.workId!)}>查看原 Work</Button>}<Status value={m.turnState??m.state}/></div>
       <DocumentMarkdown markdown={m.text} document={{kind:'group',scope:{...scope,requestId:m.requestId},role:'user'}} className="wy-bot-message-text"/><small>原接收目标：{m.recipient.name} · {m.detail}</small>
       {m.reply&&<div className="wy-bot-real-reply"><b>{m.recipient.name} · 原会话回复预览</b><DocumentMarkdown markdown={m.reply.text} document={{kind:'group',scope:{...scope,requestId:m.requestId},role:'reply'}} className="wy-bot-message-text"/></div>}
       {m.taskId&&<Button size="sm" variant="outline" onClick={()=>navigation.openAgentTask(m.taskId!,true)}>查看原负责人会话</Button>}
-    </article>)}</div>
+    </article>)}
+      {faultReports.map(report=><article className="wy-bot-real-message" key={report.faultId} data-testid="bot-work-fault-report">
+        <div className="wy-bot-inline"><b>{report.memberName} · 执行故障汇报</b><small>{new Date(report.createdAt).toLocaleString()}</small></div>
+        <pre className="wy-bot-message-text">{report.text}</pre>
+        <small>原复核收据 {report.reviewReceiptId}</small>
+        <Button size="sm" variant="outline" onClick={()=>navigation.openAgentTask(report.taskId,true)}>查看原负责人会话</Button>
+      </article>)}
+    </div>
     {!readOnly&&<><div className="wy-bot-inline" aria-label="消息类型">
       <Button size="sm" variant={mode==='question'?'default':'outline'} onClick={()=>{setMode('question');setAttachments([]);}}>普通问答</Button>
       <Button size="sm" variant={mode==='goal'?'default':'outline'} onClick={()=>setMode('goal')}>发起独立工作</Button>
       {active&&<Button size="sm" variant={mode==='reply'?'default':'outline'} onClick={()=>{setMode('reply');setAttachments([]);}}>回复当前工作</Button>}
     </div>
-    {pending?<div className="wy-bot-inline"><Notice>原消息发送结果待核，禁止另发新键。</Notice><Button variant="outline" disabled={action.busy} onClick={()=>void action.run(()=>rpc.botGroup.receipt({...scope,requestId:pending}),result=>{if(result)finish(result);})}>查询原消息</Button></div>:
+    {pending?<div className="wy-bot-inline"><Notice>原消息发送结果待核，禁止另发新键。</Notice><Button variant="outline" disabled={action.busy} onClick={()=>void action.run(()=>rpc.botGroup.receipt({...scope,requestId:pending}),result=>{if(result&&result.state!=='recorded')finish(result);})}>查询原消息</Button></div>:
       <Textarea aria-label="给团队发消息" rows={3} value={text} placeholder={mode==='goal'?'说明一个新的独立目标，不必重复输入':mode==='reply'?'补充当前工作，范围变化仍须确认':'向当前负责人提出普通问题'} onChange={e=>setText(e.target.value)}
         onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/>}
     {mode==='goal'&&!pending&&<div className="wy-bot-inline"><label>参考资料 <input aria-label="添加本次目标参考资料" type="file" multiple onChange={e=>{

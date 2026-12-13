@@ -2,10 +2,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { access, stat } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { isAbsolute } from 'node:path';
+import { delimiter, isAbsolute, join } from 'node:path';
 import { codeAgentKindSchema, type CliLogin, type CodeAgentKind, type CodeAgentTool } from '@shared/ai-agents';
 import { loginShell, PARENT_AGENT_VARS, planLaunchEnv } from '../../launch-env';
-import { detectRunner, type DetectOptions } from './runner-detect';
+import { detectExactCodexCli, detectRunner, nativeExecutableIdentity, type DetectOptions } from './runner-detect';
+import { codexFileCredentials, scopedCodexLogin } from './scoped-codex-login';
 import type { AgentService } from './agent-service';
 import { probeDriver, type DriverProbe } from '../agent/discovery';
 import { RUNNERS } from '@shared/ai-profiles';
@@ -85,6 +86,7 @@ type Dependencies = {
   env: () => Record<string, string>;
   /** In an explicitly isolated CLI home, detect installations without querying the host account. */
   probeLoginStatus?:boolean;
+  scopedCliHome?: string;
   onChanged?: () => void;
   discover?: typeof detectRunner;
   probe?: typeof probeNativeCli;
@@ -169,6 +171,9 @@ export class AgentToolService {
 
   private async inspect(request: CodeAgentTool, env: Record<string, string>): Promise<InspectedTool> {
     const kind = codeAgentKindSchema.parse(request.kind);
+    const scoped = kind === 'codex' && this.dependencies.scopedCliHome
+      ? scopedCodexLogin(this.dependencies.scopedCliHome, env) : null;
+    if (scoped) return this.inspectScopedCodex(request, scoped);
     if (kind === 'antigravity') {
       const options = { env, executable: request.customPath };
       const result = await (this.dependencies.antigravityProbe?.(options) ?? probeDriver('antigravity-acp', {
@@ -192,9 +197,36 @@ export class AgentToolService {
     const versionText = plain(`${version.stdout}\n${version.stderr}`).split(/\r?\n/).find(Boolean) ?? '';
     const numericVersion = /\b\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?\b/.exec(versionText)?.[0];
     if (!numericVersion) return missing('无法识别 Code Agent 版本');
-    if(this.dependencies.probeLoginStatus===false)return {tool:{...request,executable:discovered.path,version:numericVersion,installed:true,login:'none',loginSourceEnv:undefined},error:null};
+    if(this.dependencies.probeLoginStatus===false||this.dependencies.scopedCliHome)return {tool:{...request,executable:discovered.path,version:numericVersion,installed:true,login:'none',loginSourceEnv:undefined},error:null};
     const login = parseCliLogin(kind, await probe(discovered.path, kind === 'claude' ? ['auth', 'status'] : ['login', 'status'], env));
     const tool = { ...request, executable: discovered.path, version: numericVersion, installed: true, login: login.login, loginSourceEnv: login.loginSourceEnv };
     return { tool, error: login.error, catalogAccount: login.catalogAccount };
+  }
+
+  private async inspectScopedCodex(request: CodeAgentTool, scoped: NonNullable<ReturnType<typeof scopedCodexLogin>>): Promise<InspectedTool> {
+    const candidates = request.customPath ? [request.customPath]
+      : scoped.env.PATH.split(delimiter).filter(isAbsolute).map(directory => join(directory, RUNNERS.codex.command));
+    const command = candidates.find(nativeExecutableIdentity);
+    const discovered = await detectExactCodexCli('codex', command ?? null, { env: scoped.env });
+    const noLogin = { ...request, executable: discovered.path ?? request.executable, version: discovered.version,
+      installed: !!discovered.path, login: 'none' as const, loginSourceEnv: undefined };
+    if (!discovered.path) return { tool: noLogin, error: discovered.error };
+    try {
+      scoped.assertCurrent();
+      const executable = discovered.path, identity = nativeExecutableIdentity(executable);
+      const result = await new Promise<CliProbeResult>(resolve => {
+        execFile(executable, ['-c', codexFileCredentials, 'login', 'status'],
+          { cwd: scoped.stateRoot, env: scoped.env, timeout: 10_000, maxBuffer: 64 * 1024 }, (error, stdout, stderr) => {
+            resolve({ code: error ? (typeof error.code === 'number' ? error.code : null) : 0,
+              stdout: String(stdout), stderr: String(stderr), timedOut: Boolean(error?.killed) });
+          });
+      });
+      scoped.assertCurrent();
+      if (!identity || nativeExecutableIdentity(executable) !== identity) throw new Error('执行器已变化');
+      const login = parseCliLogin('codex', result);
+      return { tool: { ...noLogin, login: login.login === 'subscription' ? 'subscription' : 'none' }, error: login.error };
+    } catch {
+      return { tool: noLogin, error: '独立 Codex 登录或执行器已变化，请重新检测' };
+    }
   }
 }

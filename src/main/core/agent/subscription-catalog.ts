@@ -36,21 +36,25 @@ function fileStamp(path: string) {
 }
 
 /** Use a local file identity for immediate display only when Codex uses file-backed login. */
-export function subscriptionCatalogScope(profileId: string, launch: ProfileLaunch, tool: CodeAgentTool, cwd: string) {
+export function subscriptionCatalogScope(profileId: string, launch: ProfileLaunch, tool: CodeAgentTool, cwd: string, scope: 'launch'|'profile' = 'launch') {
   const home = launch.env.HOME ?? homedir();
   const auth = fileStamp(join(launch.stateRoot, 'auth.json'));
+  const profileOnly=scope==='profile';
+  const args=profileOnly?launch.codexSubscriptionProfileArgs:launch.extraArgs;
+  if(!args)throw new DriverError('REJECTED','无法核对受管订阅的原 Profile 启动配置');
   const paths = ['/etc/codex/config.toml', join(launch.stateRoot, 'config.toml'),
-    ...projectLayers(cwd, home).map(dir => join(dir, '.codex', 'config.toml'))];
+    ...(profileOnly?[]:projectLayers(cwd, home).map(dir => join(dir, '.codex', 'config.toml')))];
   const configs = [...new Set(paths)].flatMap(path => {
     const stamp = fileStamp(path);
     return stamp ? [{ path, stamp }] : [];
   });
   const otherStorage = /cli_auth_credentials_store["']?\s*=\s*["']?(?:keyring|auto|ephemeral)/i;
-  const localLoginBound = !!auth && !launch.extraArgs.some(arg => otherStorage.test(arg)) && configs.every(({ path, stamp }) => {
+  const localLoginBound = !!auth && !args.some(arg => otherStorage.test(arg)) && configs.every(({ path, stamp }) => {
     if (stamp[2] > 1024 * 1024) return false;
     try { return !otherStorage.test(readFileSync(path, 'utf8')); } catch { return false; }
   });
-  const key = cacheKey('', profileId, JSON.stringify([launch.stateRoot, launch.compatibility, launch.extraArgs, launch.command,
+  const {gitAuthorConfiguration: _authorConfiguration,...profileCompatibility}=launch.compatibility;
+  const key = cacheKey('', profileId, JSON.stringify([...(profileOnly?['governed-subscription-profile-v1']:[]),launch.stateRoot, profileOnly?profileCompatibility:launch.compatibility, args, launch.command,
     fileStamp(launch.command), tool.version, tool.login, isAbsolute(launch.command) ? null : launch.env.PATH,
     launch.env.OPENAI_BASE_URL, launch.env.CHATGPT_BASE_URL, auth, configs]));
   return { key, localLoginBound };

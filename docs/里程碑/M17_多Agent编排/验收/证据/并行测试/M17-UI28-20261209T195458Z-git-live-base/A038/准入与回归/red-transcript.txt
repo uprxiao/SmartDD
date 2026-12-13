@@ -1,0 +1,38 @@
+[1210/035431.242711:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a038-live-source-y0pNs3ym/source
+
+[1210/035432.273850:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+2026-12-10 03:54:34.932 xcodebuild[89528:107237492]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-10 03:54:35.137 xcodebuild[89528:107237491] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+Preparing worktree (new branch 'first-candidate')
+Preparing worktree (new branch 'second-candidate')
+ ❯ src/main/core/bots/plan-service.test.ts (128 tests | 1 failed | 127 skipped) 4570ms
+     × A021/A038 real integrated Git input through an independent review cannot issue an old base; original prepared attempt waits and actual child admission rechecks 4570ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV10 real local original document, admission and authority boundaries > A021/A038 real integrated Git input through an independent review cannot issue an old base; original prepared attempt waits and actual child admission rechecks
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/main/core/bots/plan-service.test.ts:1813:40
+    1811|     git(f.dir,'update-ref','refs/heads/main',originalBase,verifiedSha);
+    1812|     expect(git(tree.root,'rev-parse','HEAD')).toBe(verifiedSha);
+    1813|     expect(()=>guard.admission(input)).toThrow('原项目当前 Git 版本已不包含原受理基线'…
+       |                                        ^
+    1814|     expect(resource.verifyCurrent(input,admitted.proof)).toBe(false);
+    1815|     git(f.dir,'update-ref','refs/heads/main',verifiedSha,originalBase);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 127 skipped (128)
+   Start at  03:54:32
+   Duration  5.54s (transform 652ms, setup 0ms, import 888ms, tests 4.57s, environment 0ms)

@@ -39,6 +39,12 @@ function planDigest(document:BotPlanDocument,requirementRevisionId:string,requir
 }
 const requestDigest=(workId:string,document:unknown)=>botCanonicalDigest({workId,document});
 
+class PlanContractError extends Error {
+  constructor(readonly diagnostics:BotPlanDiagnostic[]){
+    super(`当前计划有 ${diagnostics.length} 项合同需要修订`);
+  }
+}
+
 export class BotPlanService {
   constructor(private readonly works:BotWorkService,private readonly teams:BotTeamService,private readonly actors:BotActorService,
     private readonly now:()=>number=Date.now,private readonly officialMethods?:OfficialBotMethods){}
@@ -217,7 +223,7 @@ export class BotPlanService {
       throw new Error('计划确认稿/团队配置或计划摘要已漂移');
     this.actors.checkPreparationSource(row.source_actor_id,row.work_id);
     const result=this.contracts(plan.document,{team:context.configuration.team,requirement:context.work.requirement});
-    if(result.diagnostics.length)throw new Error('当前计划合同不再可核');
+    if(result.diagnostics.length)throw new PlanContractError(result.diagnostics);
     for(const selected of context.input.selectedRoles){
       if(result.items.some(n=>n.contract.task.roleKey===selected.roleKey&&n.contract.task.ownerInstanceId!==selected.instanceId))
         throw new Error('计划未使用实际显式选定成员');
@@ -227,7 +233,10 @@ export class BotPlanService {
   checkForLaunch(context:BotPreflightContext):BotLaunchCheck{
     try{const p=this.verifiedPlan(context);
       return {key:'goal-and-plan',state:'verified',expected:'实际负责人当前计划、精确确认稿与实际组/票/约束',actual:'宿主结构核验已通过，尚非正式派发',evidence:[{id:p.plan.id,digest:context.input.plan.digest}]};
-    }catch(error){return {key:'goal-and-plan',state:'blocked',expected:'实际负责人当前已核计划',actual:error instanceof Error?error.message:'计划不可核',evidence:[]};}
+    }catch(error){
+      return {key:'goal-and-plan',state:'blocked',expected:'实际负责人当前已核计划',actual:error instanceof Error?error.message:'计划不可核',evidence:[],
+        ...(error instanceof PlanContractError?{planDiagnostics:error.diagnostics}:{})};
+    }
   }
   private insertNodes(runId:string,revisionId:string,items:ReturnType<BotPlanService['contracts']>['items'],previous:ReturnType<BotPlanService['nodes']>=[],affected=new Set<string>()){
     const time=this.now(),put=this.db.prepare('INSERT INTO bot_plan_nodes(plan_revision_id,node_key,work_run_id,instance_id,contract_json,contract_digest,dependencies_json,state,version,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
@@ -289,6 +298,9 @@ export class BotPlanService {
     const current=this.hostRun(workRunId),node=current.nodes.find(n=>n.row.node_key===nodeKey);
     if(!node)throw new Error('节点不属于当前正式 Work 计划');
     return {...current,node};
+  }
+  frozenDirectory(workRunId:string,workId:string){
+    return this.actors.snapshot(workRunId,workId).directory;
   }
   listCurrentNodes(input:unknown){
     const d=latestRunScope.parse(input);this.works.hostWork(d);const run=this.run(d.workId,d.workRunId);

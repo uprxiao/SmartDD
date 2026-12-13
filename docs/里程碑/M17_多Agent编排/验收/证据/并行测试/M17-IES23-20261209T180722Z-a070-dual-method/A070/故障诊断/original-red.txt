@@ -1,0 +1,42 @@
+
+ RUN  v4.1.11 /Users/hx/hx/hxWork/SmartDD
+
+ ❯ src/main/core/agent/timeline.test.ts (39 tests | 1 failed | 38 skipped) 5ms
+     × Claude 失败回执保留原错误并按失败映射 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/timeline.test.ts > Claude 投影 > Claude 失败回执保留原错误并按失败映射
+AssertionError: expected [ { key: 'error:r', …(3) } ] to deeply equal [ { key: 'error:r', …(3) } ]
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  [
+    {
+      "key": "error:r",
+      "payload": {
+-       "code": "unknown",
++       "code": "success",
+        "message": "API Error: 400 ValidationException: Malformed input request",
+      },
+      "terminal": "failed",
+      "type": "error",
+    },
+
+ ❯ src/main/core/agent/timeline.test.ts:393:11
+    391|     expect(p.project({ type: 'native', name: 'result', payload: {
+    392|       type: 'result', subtype: 'success', is_error: true, uuid: 'r', r…
+    393|     } })).toEqual([{ key: 'error:r', type: 'error', payload: { code: '…
+       |           ^
+    394|     expect(p.project({ type: 'native', name: 'result', payload: {
+    395|       type: 'result', subtype: 'success', is_error: false, uuid: 'ok',…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 38 skipped (39)
+   Start at  02:40:09
+   Duration  129ms (transform 50ms, setup 0ms, import 60ms, tests 5ms, environment 0ms)

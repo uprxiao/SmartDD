@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "recipes": [
+    {
+      "node": {
+        "itemId": "author"
+      },
+      "roleKey": "writer",
+      "target": {
+        "node": {
+          "itemId": "author"
+        },
+        "outputKey": "candidate"
+      },
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "criterionIds": [
+        "AC1",
+        "AC2"
+      ],
+      "recipe": {
+        "runtime": "bundled-node",
+        "entry": "author-check.mjs",
+        "requiredFiles": [
+          "counter.mjs"
+        ],
+        "workingDirectory": "private-scratch",
+        "cases": [
+          {
+            "id": "local",
+            "stdin": "",
+            "args": [],
+            "expectedStdout": "author-local-pass\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "itemId": "integrate"
+      },
+      "roleKey": "integrator",
+      "target": {
+        "node": {
+          "itemId": "integrate"
+        },
+        "outputKey": "release"
+      },
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "criterionIds": [
+        "AC1",
+        "AC2"
+      ],
+      "recipe": {
+        "runtime": "bundled-node",
+        "entry": "author-check.mjs",
+        "requiredFiles": [
+          "counter.mjs"
+        ],
+        "workingDirectory": "private-scratch",
+        "cases": [
+          {
+            "id": "local",
+            "stdin": "",
+            "args": [],
+            "expectedStdout": "author-local-pass\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "itemId": "qa-final"
+      },
+      "roleKey": "independent-qa",
+      "target": {
+        "node": {
+          "itemId": "integrate"
+        },
+        "outputKey": "release"
+      },
+      "check": {
+        "kind": "actual-test",
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "10000000-0000-4000-8000-000000000017",
+          "checkKey": "final-test"
+        },
+        "dimension": "final-first"
+      },
+      "criterionIds": [
+        "AC1",
+        "AC2"
+      ],
+      "recipe": {
+        "runtime": "bundled-node",
+        "entry": "qa-final.mjs",
+        "requiredFiles": [
+          "counter.mjs"
+        ],
+        "workingDirectory": "private-scratch",
+        "cases": [
+          {
+            "id": "AC1",
+            "stdin": "",
+            "args": [
+              "AC1"
+            ],
+            "expectedStdout": "AC1-verified-and-clean\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          },
+          {
+            "id": "AC2",
+            "stdin": "",
+            "args": [
+              "AC2"
+            ],
+            "expectedStdout": "AC2-verified-and-clean\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "node": {
+        "itemId": "qa-final"
+      },
+      "roleKey": "independent-qa",
+      "target": {
+        "node": {
+          "itemId": "integrate"
+        },
+        "outputKey": "release"
+      },
+      "check": {
+        "kind": "actual-test",
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "10000000-0000-4000-8000-000000000017",
+          "checkKey": "final-test"
+        },
+        "dimension": "final-repeat"
+      },
+      "criterionIds": [
+        "AC1",
+        "AC2"
+      ],
+      "recipe": {
+        "runtime": "bundled-node",
+        "entry": "qa-final.mjs",
+        "requiredFiles": [
+          "counter.mjs"
+        ],
+        "workingDirectory": "private-scratch",
+        "cases": [
+          {
+            "id": "AC1",
+            "stdin": "",
+            "args": [
+              "AC1"
+            ],
+            "expectedStdout": "AC1-verified-and-clean\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          },
+          {
+            "id": "AC2",
+            "stdin": "",
+            "args": [
+              "AC2"
+            ],
+            "expectedStdout": "AC2-verified-and-clean\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          }
+        ]
+      }
+    }
+  ]
+}

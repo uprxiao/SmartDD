@@ -17,6 +17,7 @@ import {ClaudeClientEstimateObserver} from './claude-client-estimate';
 import {readClaudeEstimateForTurn} from './claude-client-estimate-ledger';
 import {readCodexUsageForTurn} from './codex-thread-usage-ledger';
 import {normalizeCodexUsage} from './codex-thread-usage';
+import {codexSubscriptionContinuationBinding,type CodexSubscriptionBinding} from './codex-subscription-binding';
 
 // M14-A04 启动门闩与实际 owner、A13 新绑定、A16 发送前失败与接收未知、A64 运行身份接口（阶段 1：U／I 层）。
 class ScriptedInstance implements DriverInstance {
@@ -779,6 +780,46 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
       expect(await f.service.dispatch(run.runId,queued.turn.turn_id,input,async()=>true)).toMatchObject({nativeTurnId:'nt-1'});
     }finally{await f.service.close(run.runId);}
   });
+  it('A004 sends an exact read-only Codex subscription through the original Task and private directory checks',async()=>{
+    const f=setup();
+    const binding:CodexSubscriptionBinding={schema:1,version:'0.173.0',profileId:f.base.profileId,
+      scopeDigest:sha256('scope'),profileScopeDigest:sha256('profile'),accountDigest:sha256('account'),
+      model:'fixture-model',requestedEffort:'high',effectiveEffort:'high',offeringDigest:sha256('offering')};
+    const x=exact(f,{executable:{...f.base.executable,version:binding.version},readOnly:true,assertCurrent:vi.fn(),
+      codexSubscriptionBinding:binding,compatibility:{source:'login',governedWorkIsolation:1,codexSubscriptionBinding:codexSubscriptionContinuationBinding(binding)}});
+    const workDirectory={workId:'unrelated-work',bindingId:'not-the-original-binding',receiptDigest:sha256('receipt'),
+      execution:x.observation.cwd,source:{...x.observation.cwd,directoryId:'unrelated-directory'}};
+    await expect(f.service.open({...x.input,workDirectory})).rejects.toThrow('原任务和实际私有运行目录无法同时核对');
+    await expect(f.service.open({...x.input,workDirectory,readOnly:false})).rejects.toThrow();
+    await expect(f.service.open({...x.input,workDirectory,assertCurrent:undefined})).rejects.toThrow('原任务的独立运行目录仅限已核宿主只读会话');
+    expect(f.instances).toHaveLength(0);
+    expect(f.db.prepare('SELECT count(*) FROM capability_runs').pluck().get()).toBe(0);
+  });
+  it('retains the exact run and safe reason when a Codex subscription is rejected before thread open',async()=>{
+    const f=setup();
+    const binding:CodexSubscriptionBinding={schema:1,version:'0.173.0',profileId:f.base.profileId,
+      scopeDigest:sha256('scope'),accountDigest:sha256('account'),model:'fixture-model',requestedEffort:'high',
+      effectiveEffort:'high',offeringDigest:sha256('offering')};
+    const x=exact(f,{executable:{...f.base.executable,version:binding.version},codexSubscriptionBinding:binding,
+      compatibility:{source:'login',codexSubscriptionBinding:codexSubscriptionContinuationBinding(binding)}});
+    const drivers=(f.service as any).deps.drivers as Map<DriverId,AgentDriver>;
+    drivers.set('codex-app-server',{id:'codex-app-server',command:'controlled-only',create:()=>{
+      const instance=new ScriptedInstance('codex-app-server');
+      instance.open=async()=>{
+        instance.emit({type:'native',name:'host/codex-subscription-binding',payload:{phase:'open',matched:false,reason:'account-mismatch'}});
+        instance.emit({type:'codex-subscription-check',observation:{phase:'open',matched:false,reason:'account-read-timeout'}});
+        throw new DriverError('REJECTED','fixture account verification rejected');
+      };
+      return instance;
+    }});
+    await expect(f.service.open(x.input)).rejects.toThrow('fixture account verification rejected');
+    const run=f.db.prepare('SELECT run_id,binding_id,generation FROM capability_runs WHERE task_id=?').get(f.taskId) as
+      {run_id:string;binding_id:string;generation:number};
+    const rows=f.db.prepare("SELECT payload FROM agent_events WHERE task_id=? AND event_type='run.codex_subscription_checked'").pluck().all(f.taskId) as string[];
+    expect(rows.map(row=>JSON.parse(row))).toEqual([{schema:1,runId:run.run_id,bindingId:run.binding_id,generation:run.generation,
+      turnId:null,phase:'open',matched:false,reason:'account-read-timeout'}]);
+    expect(f.db.prepare('SELECT count(*) FROM agent_turns').pluck().get()).toBe(0);
+  });
   it('rejects unverified native version and incompatible actual role channel',async()=>{
     const f=setup(),x=exact(f);
     await expect(f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,version:'other-version'}}})).rejects.toThrow('能力凭据');
@@ -862,6 +903,52 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
     await expect(f.service.open({...x.input,managedContext:{spec,capability:x.capability,verifyEffectiveLaunch:(_obs,options)=>{options.env.FIXTURE_DRIFT='changed';return true;}}})).rejects.toThrow('核证期间已变化');
     expect(f.instances[0].opened).toBeUndefined();
   });
+  it('A027 gives host approval precedence for the native writer profile and rejects conflicting integration permissions',async()=>{
+    const f=setup(),x=exact(f),nativeGitAuthor={receiptDigest:sha256('prepared'),commandDigest:sha256('fixed-command'),
+      codex:{profile:'wy_author_fixture',configSha256:sha256('local-profile'),filesystem:{[x.root]:'write' as const}}};
+    const input={...x.input,managedContext:{...x.input.managedContext!,nativeGitAuthor}};
+    const cancelBeforeFork=vi.fn(async()=>{});
+    await expect(f.service.open({...input,integrate:async()=>({codexCliPermissions:'unrelated_cli_scope',cancelBeforeFork})}))
+      .rejects.toThrow('作者具名权限');
+    expect(x.verified).not.toHaveBeenCalled();
+    expect(cancelBeforeFork).toHaveBeenCalledOnce();
+    expect(f.instances[0].opened).toBeUndefined();
+
+    const run=await f.service.open(input);
+    try{
+      expect(x.verified).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({codexCliPermissions:nativeGitAuthor.codex.profile,nativeGitAuthor}));
+      expect(f.instances.at(-1)?.opened).toMatchObject({codexCliPermissions:nativeGitAuthor.codex.profile,nativeGitAuthor});
+    }finally{await f.service.close(run.runId);}
+  });
+  it('A027 prepares the author executor with the host-owned accepted turn and original native session before issuance',async()=>{
+    const f=setup(),x=exact(f),nativeGitAuthor={receiptDigest:sha256('prepared'),commandDigest:sha256('fixed-command'),
+      codex:{profile:'wy_author_fixture',configSha256:sha256('local-profile'),filesystem:{[x.root]:'write' as const}}};
+    const lease={url:'ws://127.0.0.1:42317',token:'controlled_lease_fixture_only_0123456',
+      assertCurrent:vi.fn(),activate:vi.fn(),revoke:vi.fn()};
+    const acquire=vi.fn<NonNullable<ManagedRunLaunchContext['prepareNativeGitExecutor']>>(async()=>lease);
+    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,nativeGitAuthor,prepareNativeGitExecutor:acquire}});
+    const instance=f.instances.at(-1)!;
+    const prepare=vi.fn<NonNullable<DriverInstance['prepareNativeGitAuthorTurn']>>(async(_choice,original)=>{
+      expect(await original()).toBe(lease);
+      return {assertCurrent:lease.assertCurrent,discard:lease.revoke};
+    });
+    Object.assign(instance,{prepareNativeGitAuthorTurn:prepare});
+    try{
+      const input={clientInputId:'approved-host-writer',text:'read fixed current context',...x.choice};
+      const {turn}=f.store.acceptTurn({taskId:f.taskId,...input,sourceKind:'system'});
+      const issue=vi.fn(async(assertCurrent?:()=>void)=>{
+        expect(prepare).toHaveBeenCalledOnce();
+        expect(acquire).toHaveBeenCalledExactlyOnceWith({taskId:f.taskId,runId:run.runId,bindingId:run.bindingId,generation:run.generation,
+          turnId:turn.turn_id,clientInputId:input.clientInputId,nativeSessionId:f.store.binding(run.bindingId)?.native_id,permit:nativeGitAuthor});
+        expect(instance.turns).toHaveLength(0);
+        assertCurrent?.();
+        return false;
+      });
+      await expect(f.service.dispatch(run.runId,turn.turn_id,input,issue)).resolves.toBeNull();
+      expect(f.store.turn(turn.turn_id)?.status).toBe('accepted');
+      expect(lease.revoke).toHaveBeenCalledOnce();
+    }finally{await f.service.close(run.runId);}
+  });
   it('A088 same-version executable replacement between qualification and open cannot start a different physical file',async()=>{
     const f=setup(),x=exact(f),replacement=join(x.root,'replacement');
     writeFileSync(replacement,'#!/bin/sh\nexit 1\n',{mode:0o700});
@@ -892,9 +979,14 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
   });
   it('A088 exact same managed binding resumes while ordinary history/goal/steer and permission-change paths do not bypass',async()=>{
     const f=setup(),x=exact(f),first=await f.service.open(x.input);
+    const previous=f.store.acceptTurn({taskId:f.taskId,clientInputId:'prior',text:'prior',sourceKind:'system'}).turn;
+    const started=await f.service.dispatch(first.runId,previous.turn_id,{clientInputId:'prior',text:'prior',...x.choice},async()=>true);
+    expect(started?.nativeTurnId).toBeTruthy();
+    f.instances[0].emit({type:'turn.completed',nativeTurnId:started!.nativeTurnId,status:'completed'});
     await f.service.close(first.runId);const second=await f.service.open(x.input),instance=f.instances.at(-1)!;
     try{
       expect(second.bindingId).toBe(first.bindingId);expect(instance.opened?.resumeNativeId).toBe('native-1');
+      expect(instance.opened?.managedResumeTurnId).toBe(started!.nativeTurnId);
       await expect(f.service.injectHistory(second.runId,'old data')).rejects.toThrow('受管');
       await expect(f.service.command(second.runId,'compact')).rejects.toThrow('受管');
       await expect(f.service.configureGoalModel(second.runId,'other')).rejects.toThrow('受管');
@@ -909,6 +1001,99 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
       await expect(f.service.respond(req.request_id,{taskId:f.taskId,runId:second.runId,generation:second.generation,revision:req.revision},{decision:'accept'})).rejects.toThrow('原工作授权入口');
       expect(instance.responses).toHaveLength(0);expect(f.store.request(req.request_id)?.status).toBe('pending');
     }finally{await f.service.close(second.runId);}
+  });
+  it('A031 resumes the original Codex writer with a freshly qualified attempt permit',async()=>{
+    const f=setup();
+    const selection:CodexSubscriptionBinding={schema:1,version:'0.173.0',profileId:f.base.profileId,
+      scopeDigest:sha256('first attempt scope'),profileScopeDigest:sha256('same isolated profile'),accountDigest:sha256('same account'),
+      model:'fixture-model',requestedEffort:'high',effectiveEffort:'high',offeringDigest:sha256('same offering')};
+    const x=exact(f,{executable:{...f.base.executable,version:selection.version},tier:'ask'});
+    const drivers=(f.service as unknown as {deps:{drivers:Map<DriverId,AgentDriver>}}).deps.drivers;
+    drivers.set('codex-app-server',{id:'codex-app-server',command:'fixture-only',create:()=>{
+      const instance=new ScriptedInstance('codex-app-server');
+      const open=instance.open.bind(instance);
+      instance.open=async options=>({...await open(options),nativeSelection:{model:selection.model,effort:selection.effectiveEffort}});
+      f.instances.push(instance);
+      return instance;
+    }});
+    const launch=(account:CodexSubscriptionBinding,attempt:string)=>{
+      const permit={receiptDigest:sha256(attempt+' receipt'),commandDigest:sha256(attempt+' command'),
+        codex:{profile:'wy_author_'+attempt,configSha256:sha256(attempt+' config'),filesystem:{[x.root]:'write' as const}}};
+      const input={...x.input,codexSubscriptionBinding:account,compatibility:{source:'login',governedWorkIsolation:1,
+        codexSubscriptionBinding:codexSubscriptionContinuationBinding(account),gitAuthorConfiguration:permit.codex.configSha256}};
+      const observation=observeManagedNativeLaunch(input);
+      return {...input,managedContext:{spec,nativeGitAuthor:permit,verifyEffectiveLaunch:x.verified,
+        capability:{...x.capability,configurationDigest:observation.configurationDigest,
+          proofId:'synthetic-'+attempt,proofDigest:sha256(attempt+' qualification')}}};
+    };
+    const firstInput=launch(selection,'first');
+    const first=await f.service.open(firstInput);
+    const {turn}=f.store.acceptTurn({taskId:f.taskId,clientInputId:'first-author-turn',text:'First version',sourceKind:'delegation'});
+    f.store.dispatchTurn(turn.turn_id,first.runId);
+    f.store.startTurn(turn.turn_id,'original-native-author-turn');
+    f.store.endTurn(turn.turn_id,'completed');
+    await f.service.close(first.runId);
+    const original=JSON.parse(f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.launch_observed'").pluck().get() as string);
+    const authorReworkResume={runId:first.runId,turnId:turn.turn_id,bindingId:first.bindingId,generation:first.generation,
+      effectiveDigest:original.effectiveConfigurationDigest,preparedDigest:firstInput.managedContext.nativeGitAuthor.receiptDigest};
+    const next={...selection,scopeDigest:sha256('fresh rework scope')},retry={...launch(next,'second'),authorReworkResume};
+    const expectNotIssued=async (input:typeof retry)=>{
+      await expect(f.service.open(input,'resume-only',first.bindingId)).resolves.toBeUndefined();
+      expect(f.instances).toHaveLength(1);
+    };
+    await expectNotIssued({...retry,authorReworkResume:{...authorReworkResume,turnId:'wrong turn'}});
+    await expectNotIssued({...launch({...next,accountDigest:sha256('other account')},'second'),authorReworkResume});
+    await expectNotIssued({...retry,authorReworkResume:{...authorReworkResume,effectiveDigest:sha256('wrong original effect')}});
+    const resumed=await f.service.open(retry,'resume-only',first.bindingId);
+    expect(resumed).toMatchObject({bindingId:first.bindingId,generation:2});
+    try{
+      expect(f.instances[1].opened).toMatchObject({resumeNativeId:'native-1',managedResumeTurnId:'original-native-author-turn',
+        nativeGitAuthor:retry.managedContext.nativeGitAuthor});
+      const ready=JSON.parse(f.db.prepare("SELECT payload FROM agent_events WHERE event_type='run.session_ready' ORDER BY seq DESC LIMIT 1").pluck().get() as string);
+      expect(ready).toMatchObject({runId:resumed!.runId,bindingId:first.bindingId,resumed:true});
+      expect(f.db.prepare('SELECT count(*) FROM agent_bindings').pluck().get()).toBe(1);
+    }finally{if(resumed)await f.service.close(resumed.runId);}
+  });
+  it.each(['idle', 'unknown'] as const)('A062 holds the original managed binding when native history is unproven (%s)', async scenario => {
+    const f = setup(), x = exact(f), first = await f.service.open(x.input);
+    const original = f.store.binding(first.bindingId);
+    expect(original).toMatchObject({ native_id: 'native-1', native_confirmed_at: expect.any(String) });
+    const input = { taskId: f.taskId, clientInputId: 'original-key', text: 'Original private input', sourceKind: 'system' as const };
+    let turnId: string | undefined;
+    if (scenario === 'unknown') {
+      const { turn } = f.store.acceptTurn(input);
+      turnId = turn.turn_id;
+      await f.service.dispatch(first.runId, turnId, { ...input, ...x.choice }, async () => true);
+    }
+    await f.service.close(first.runId);
+    await expect(f.service.open(x.input)).rejects.toMatchObject({ code: 'REJECTED', message: expect.stringContaining('原生历史') });
+    expect(f.instances).toHaveLength(1);
+    expect(f.store.binding(first.bindingId)).toEqual(original);
+    if (turnId) {
+      expect(f.store.acceptTurn(input)).toMatchObject({ duplicate: true, turn: { turn_id: turnId, status: 'unknown' } });
+    }
+  });
+  it('A089 uses only the prior business anchor after a verified manual terminal and holds unknown compaction on recovery',async()=>{
+    const f=setup(),x=exact(f),run=await f.service.open(x.input),driver=f.instances.at(-1)!;
+    try{
+      const business=f.store.acceptTurn({taskId:f.taskId,clientInputId:'business-original',text:'Original private input',sourceKind:'system'}).turn;
+      const first=await f.service.dispatch(run.runId,business.turn_id,{clientInputId:'business-original',text:'Original private input',...x.choice},async()=>true);
+      expect(first?.nativeTurnId).toBeTruthy();
+      driver.emit({type:'turn.completed',nativeTurnId:first!.nativeTurnId,status:'completed'});
+      const accepted=(id:string)=>f.store.acceptTurn({taskId:f.taskId,clientInputId:id,text:'压缩上下文',sourceKind:'system',managedContextCompaction:true}).turn;
+      Object.assign(driver,{compactManagedContext:async(issue:()=>void)=>{
+        issue();
+        return {outcome:'completed',nativeThreadId:'native-1',nativeTurnId:'compaction-original',nativeCompactionId:'exact-manual-item'};
+      }});
+      const manual=accepted('manual-original');
+      await expect(f.service.dispatchManagedCompaction(run.runId,manual.turn_id,()=>{})).resolves.toMatchObject({outcome:'completed'});
+      expect(f.store.latestDispatchedTurnForBinding(f.taskId,run.bindingId)).toEqual({native_turn_id:first!.nativeTurnId,status:'completed'});
+      Object.assign(driver,{compactManagedContext:async(issue:()=>void)=>{issue();throw Error('Original compact terminal unknown');}});
+      const lost=accepted('manual-unknown');
+      await expect(f.service.dispatchManagedCompaction(run.runId,lost.turn_id,()=>{})).rejects.toThrow('Original compact terminal unknown');
+      expect(f.store.latestDispatchedTurnForBinding(f.taskId,run.bindingId)).toEqual({native_turn_id:null,status:'unknown'});
+      await expect(f.service.open(x.input)).rejects.toMatchObject({code:'REJECTED',message:expect.stringContaining('原生历史')});
+    }finally{await f.service.close(run.runId);}
   });
   it('R35 verified native discontinuity synchronously invalidates only its actual session and turn',async()=>{
     const f=setup(),x=exact(f),invalidate=vi.fn();
@@ -951,6 +1136,12 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
         nativeEventKey:`${nativeCompactionId}:${phase}`,trigger:'unknown' as const,nativeCompactionId,phase});
       const native=f.instances.at(-1)!;
       gate.readCurrent(identity);const original=gate.readInput(identity,input.ref);
+      let resume!:()=>void;
+      const barrier=new Promise<void>(resolve=>{resume=resolve;});
+      const outstanding=gate.withEffect(identity,'submit-fixture',async()=>{
+        await barrier;
+        return [gate.hasEffect(identity,'submit-fixture'),gate.hasEffectBinding(identity,'submit-fixture')];
+      });
       native.emit(event('first','started'));
       expect(f.service.active(run.runId)?.managedContextCompacting).toBe(true);
       expect(()=>gate.readCurrent(identity)).toThrow('授权未验证');
@@ -966,6 +1157,8 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
       gate.readCurrent(identity);
       expect(()=>gate.reuseInput(identity,input.ref,original.receiptId,original.digest)).toThrow('有效原全文');
       gate.readInput(identity,input.ref);
+      resume();
+      expect(await outstanding).toEqual([false,false]);
       native.emit(event('first','started'));native.emit(event('first','completed'));
       expect(f.service.active(run.runId)?.managedContextCompacting).toBe(false);
       expect(holdAtInvalidation).toHaveLength(4);

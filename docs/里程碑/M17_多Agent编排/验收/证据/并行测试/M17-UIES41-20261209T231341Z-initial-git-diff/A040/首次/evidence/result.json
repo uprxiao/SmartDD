@@ -1,0 +1,338 @@
+{
+  "case": "M17-A040",
+  "coverage": "real App observations of the controlled same-Work rollover, stale downstream and blocked delivery",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "85dd25c75f528b842e3c56386e5222fe179dddf037177b423ee7facafef79bec",
+    "mainSha256": "d9ba184d49faf3ac90a0355b7361dbb6a93353d429edd75a01f9739b3fccc658",
+    "executableSha256": "0ca53bd8116d51637517d71d2b5b659e93c0456a40d44d0f802bc536dac3a3b9",
+    "verificationSha256": "bb689ac1aa87aa050d7df46b3188fb1abce62ca0171de1fceb26c44ac6d3d8de"
+  },
+  "root": "/private/tmp/willyou-a040-stale-app.MQWK8iH0",
+  "mode": "--execute",
+  "startedAt": "2026-12-09T23:12:02.702Z",
+  "input": [
+    {
+      "pid": 46079,
+      "selector": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "x": 105,
+      "y": 21
+    },
+    {
+      "pid": 46079,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 191.3671875,
+      "y": 241
+    },
+    {
+      "pid": 46079,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "Structured acceptance"
+      },
+      "x": 437.5,
+      "y": 294
+    },
+    {
+      "pid": 46079,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button[role=\"tab\"]",
+        "text": "计划"
+      },
+      "x": 616,
+      "y": 844.765625
+    },
+    {
+      "pid": 46079,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button[role=\"tab\"]",
+        "text": "成果"
+      },
+      "x": 787,
+      "y": 844.765625
+    },
+    {
+      "pid": 46079,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button[role=\"tab\"]",
+        "text": "任务"
+      },
+      "x": 673,
+      "y": 844.765625
+    },
+    {
+      "pid": 46079,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane button",
+        "childSelector": "strong",
+        "childText": "review"
+      },
+      "x": 963,
+      "y": 581.515625
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-actual-plan-stale-dependent-and-independent",
+      "sha256": "8e3ce96b341580a241a21156ee702eaa26f7c6f678756a5d012fc28316b9dd0f"
+    },
+    {
+      "name": "02-actual-delivery-readiness-blocked-with-current-results",
+      "sha256": "4e47722008915c3887ae02e4cef071b9273ad6dc18e5a0710303bc225a01b1b0"
+    },
+    {
+      "name": "03-actual-old-independent-review-slot",
+      "sha256": "0359dcdab75f5323c18b38af60470c1aadf556e3af236166df7418fc3b8c87f5"
+    }
+  ],
+  "steps": [
+    {
+      "name": "Actual sealed-plan graph shows affected Y blocked and independent Z complete",
+      "payload": {
+        "workId": "23a66aa5-cdf4-46e7-b799-380ebfd20dda",
+        "projected": [
+          {
+            "key": "after",
+            "state": "blocked"
+          },
+          {
+            "key": "audit",
+            "state": "blocked"
+          },
+          {
+            "key": "current-audit",
+            "state": "failed"
+          },
+          {
+            "key": "independent",
+            "state": "complete"
+          },
+          {
+            "key": "late",
+            "state": "blocked"
+          },
+          {
+            "key": "one",
+            "state": "waiting-gate"
+          },
+          {
+            "key": "review",
+            "state": "blocked"
+          }
+        ],
+        "graphText": [
+          {
+            "text": "Deliver actual governed result\nafter · 前置 one\ntester\n受阻",
+            "state": "blocked"
+          },
+          {
+            "text": "Deliver actual governed result\naudit · 前置 after\ntester\n受阻",
+            "state": "blocked"
+          },
+          {
+            "text": "Current independent downstream check after the historical control\ncurrent-audit · 前置 after\ntester\n失败",
+            "state": "failed"
+          },
+          {
+            "text": "Deliver actual governed result\nindependent · 无任务前置\ntester\n完成",
+            "state": "complete"
+          },
+          {
+            "text": "An already active source-bound dependent with old handoff\nlate · 前置 after\ntester\n受阻",
+            "state": "blocked"
+          },
+          {
+            "text": "Deliver actual governed result\none · 无任务前置\nauthor\nwaiting-gate",
+            "state": "waiting-gate"
+          },
+          {
+            "text": "Deliver actual governed result\nreview · 前置 one\nreviewer\n受阻",
+            "state": "blocked"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Actual delivery view blocks completion and old X V1 PASS is explicitly historical",
+      "payload": {
+        "projections": [
+          {
+            "key": "after",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          },
+          {
+            "key": "independent",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          },
+          {
+            "key": "one",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          }
+        ],
+        "visibleNoDelivery": true,
+        "preservedIndependent": {
+          "artifactId": "73593280-8de2-4f47-8df3-5b95595e9112",
+          "versionId": "c4b6d58e-8159-45fd-be0b-9aeeffbdfc4c",
+          "ordinal": 1,
+          "digest": "7a4fe2eace0b2573bb1db353c93fb2afb053c8d5595f5a64c48716b3f9c327c6"
+        },
+        "preservedDependentHistory": {
+          "artifactId": "5f14204f-cbd6-4d95-883d-5df9d7a79396",
+          "versionId": "76c492d8-dbf7-4b50-bd04-5ba8c808425c",
+          "ordinal": 1,
+          "digest": "7fd23c14d049ca65dba3354eccc892fe20f5d33b725eb733b97bfb7d598b3e72"
+        },
+        "oldXHistorical": {
+          "state": "STALE",
+          "validation": [],
+          "gates": [],
+          "historicalReviews": [
+            {
+              "id": "443921d4-f88b-41d9-8677-6135689d060e",
+              "workRunId": "c82d2f22-09bd-46c6-87aa-f73739a538c5",
+              "attemptId": "d2ff86e1-7369-4af9-b8e0-93578c4d9cd8",
+              "targetArtifactId": "8df749a3-6c76-4b5b-90f6-7edb4a7cef70",
+              "targetVersionId": "6bee51b3-be45-493c-9371-0c00d1a17662",
+              "targetDigest": "b3333a92d70b8ee7eef2bca65e56491e3fbef760ff462a79094a42537018311f",
+              "bindingKey": "member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2",
+              "reviewerId": "d55d8019-0d83-4938-adfd-e7fbcf141399",
+              "reportVersionId": "9bf62077-d367-46a7-b800-80d71dca0b8b",
+              "dimensions": [
+                {
+                  "name": "准确事实",
+                  "verdict": "PASS",
+                  "evidenceIds": [
+                    "6133db1e-510d-484e-8aaa-716c788dd52c"
+                  ],
+                  "findings": []
+                }
+              ],
+              "verdict": "PASS",
+              "createdAt": 1796652000000
+            }
+          ],
+          "reason": "历史成果作为原件只读；不将当前门判决套用到旧版"
+        }
+      }
+    },
+    {
+      "name": "Actual old reviewer attempt contains a historical PASS for X V1",
+      "payload": {
+        "visibleOrRendered": {
+          "headers": [
+            "实际派发与交接",
+            "review · 尝试 1"
+          ],
+          "receipts": [
+            {
+              "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+              "status": "PASS",
+              "visible": false
+            }
+          ]
+        },
+        "original": {
+          "id": "443921d4-f88b-41d9-8677-6135689d060e",
+          "workRunId": "c82d2f22-09bd-46c6-87aa-f73739a538c5",
+          "attemptId": "d2ff86e1-7369-4af9-b8e0-93578c4d9cd8",
+          "targetArtifactId": "8df749a3-6c76-4b5b-90f6-7edb4a7cef70",
+          "targetVersionId": "6bee51b3-be45-493c-9371-0c00d1a17662",
+          "targetDigest": "b3333a92d70b8ee7eef2bca65e56491e3fbef760ff462a79094a42537018311f",
+          "bindingKey": "member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2",
+          "reviewerId": "d55d8019-0d83-4938-adfd-e7fbcf141399",
+          "reportVersionId": "9bf62077-d367-46a7-b800-80d71dca0b8b",
+          "dimensions": [
+            {
+              "name": "准确事实",
+              "verdict": "PASS",
+              "evidenceIds": [
+                "6133db1e-510d-484e-8aaa-716c788dd52c"
+              ],
+              "findings": []
+            }
+          ],
+          "verdict": "PASS",
+          "createdAt": 1796652000000
+        }
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "name": "read-only-current-stale-projection-and-review",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 46079,
+        "startedAt": "darwin-proc-v1:1796857922:805230"
+      },
+      "port": 60089,
+      "target": "01247C73FF8C63706A9AC42AADA7A0DB",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 95713605
+      },
+      "launch": {
+        "pid": 46079,
+        "exe": "/private/tmp/M17-A004-original-reply.1bo6lREf/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a040-stale-app.MQWK8iH0/home",
+        "cli": "/private/tmp/willyou-a040-stale-app.MQWK8iH0/cli",
+        "userData": "/private/tmp/willyou-a040-stale-app.MQWK8iH0/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/M17-A004-original-reply.1bo6lREf/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--disable-background-networking",
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=60089"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 46079,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    }
+  ],
+  "status": "passed-a040-read-only-projection-substeps",
+  "finishedAt": "2026-12-09T23:12:36.182Z"
+}

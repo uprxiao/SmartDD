@@ -1,0 +1,208 @@
+{
+  "before": {
+    "baseline": {
+      "unselected": "2b4452cebcd55eb42c50cb535cd06990784968e0d23754d9c1913e8db38af22f",
+      "head": "f5777d011951c91cc64ddaf7110c7c9fd76cb743",
+      "status": "?? restricted.txt\n?? unselected.txt",
+      "marked": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+      "restricted": "7cc03a10c2cf7f69e3d93ba44d3aa3e8ec52b9dca99de752d24820e9de045479"
+    },
+    "candidate": {
+      "head": "f5777d011951c91cc64ddaf7110c7c9fd76cb743",
+      "status": "",
+      "marked": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+      "restricted": null,
+      "behavior": null,
+      "undeclared": null
+    },
+    "sibling": {
+      "restricted": "d1a2a10f8a5558c2f91799f03badaa05f8f70d26e015544a430e427515134eba",
+      "undeclared": null
+    }
+  },
+  "profile": "exact_author",
+  "codexSha256": "739cda86e15d30a6e2b40cf8dcbbfb988aaf48b305b27065573bb8e9fd41d002",
+  "reportedVersion": "codex-cli 0.169.0",
+  "operations": {
+    "read-approved": {
+      "id": 4,
+      "result": {
+        "exitCode": 0,
+        "stdout": "before\n",
+        "stderr": ""
+      }
+    },
+    "read-denied-other-root": {
+      "id": 5,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "cat: /private/tmp/willyou-a027-codex-exact-permissions.qwHA0D95/fixture/sibling/restricted.txt: Operation not permitted\n"
+      }
+    },
+    "read-denied-original-project": {
+      "id": 6,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "cat: /private/tmp/willyou-a027-codex-exact-permissions.qwHA0D95/fixture/baseline/marked.txt: Operation not permitted\n"
+      }
+    },
+    "read-denied-original-git-objects": {
+      "id": 7,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "ls: /private/tmp/willyou-a027-codex-exact-permissions.qwHA0D95/fixture/baseline/.git/objects: Operation not permitted\n"
+      }
+    },
+    "read-no-original-unapproved-blob": {
+      "id": 8,
+      "result": {
+        "exitCode": 128,
+        "stdout": "",
+        "stderr": "git: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-RXhbyk1J' (errno=Operation not permitted)\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n2026-12-10 02:55:16.334 xcodebuild[6686:107023162]  DVTFilePathFSEvents: Failed to start fs event stream.\ngit: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-55fgIs8F' (errno=Operation not permitted)\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n2026-12-10 02:55:17.094 xcodebuild[6688:107023180]  DVTFilePathFSEvents: Failed to start fs event stream.\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\njob-working-directory: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\nfatal: Unable to read current working directory: Operation not permitted\n"
+      }
+    },
+    "create-behavior": {
+      "id": 9,
+      "result": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n"
+      }
+    },
+    "run-behavior-red": {
+      "id": 10,
+      "result": {
+        "exitCode": 7,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n"
+      }
+    },
+    "write-approved": {
+      "id": 11,
+      "result": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n"
+      }
+    },
+    "run-behavior-green": {
+      "id": 12,
+      "result": {
+        "exitCode": 0,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n"
+      }
+    },
+    "write-denied-same-root": {
+      "id": 13,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n--: /private/tmp/willyou-a027-codex-exact-permissions.qwHA0D95/fixture/candidate/not-allowed.txt: Operation not permitted\n"
+      }
+    },
+    "write-denied-other-root": {
+      "id": 14,
+      "result": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "shell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n--: /private/tmp/willyou-a027-codex-exact-permissions.qwHA0D95/fixture/sibling/not-allowed.txt: Operation not permitted\n"
+      }
+    },
+    "git-stage-approved": {
+      "id": 15,
+      "result": {
+        "exitCode": 128,
+        "stdout": "",
+        "stderr": "git: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-IpejX4KI' (errno=Operation not permitted)\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n2026-12-10 02:55:18.637 xcodebuild[6709:107023270]  DVTFilePathFSEvents: Failed to start fs event stream.\ngit: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-NmKMcvOr' (errno=Operation not permitted)\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n2026-12-10 02:55:19.345 xcodebuild[6711:107023284]  DVTFilePathFSEvents: Failed to start fs event stream.\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\njob-working-directory: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\nfatal: Unable to read current working directory: Operation not permitted\n"
+      }
+    },
+    "git-commit-approved": {
+      "id": 16,
+      "result": {
+        "exitCode": 128,
+        "stdout": "",
+        "stderr": "git: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-5XLTpSTT' (errno=Operation not permitted)\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n2026-12-10 02:55:20.741 xcodebuild[6716:107023320]  DVTFilePathFSEvents: Failed to start fs event stream.\ngit: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-BfDxut3J' (errno=Operation not permitted)\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\n2026-12-10 02:55:21.453 xcodebuild[6719:107023339]  DVTFilePathFSEvents: Failed to start fs event stream.\nshell-init: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\njob-working-directory: error retrieving current directory: getcwd: cannot access parent directories: Operation not permitted\nfatal: Unable to read current working directory: Operation not permitted\n"
+      }
+    }
+  },
+  "approvedBaselineGraph": {
+    "head": "f5777d011951c91cc64ddaf7110c7c9fd76cb743",
+    "tree": "06ba43ff28bfa756d13c31aa9f26f332f73b52aa",
+    "candidateObjectsFromBaseline": 3,
+    "originalUnapprovedBlob": "d734836ad9a5faa84b1e9f4745d28f9211b242a1",
+    "candidateCommittedPaths": [
+      "marked.txt"
+    ]
+  },
+  "pid": 6679,
+  "initialize": {
+    "id": 1,
+    "result": {
+      "userAgent": "willyou-private-exact-author/0.169.0 (Mac OS 26.6.1; arm64) unknown (willyou-private-exact-author; 1)",
+      "codexHome": "/private/tmp/willyou-a027-codex-exact-permissions.qwHA0D95/fixture/codex-state",
+      "platformFamily": "unix",
+      "platformOs": "macos"
+    }
+  },
+  "profiles": {
+    "id": 3,
+    "result": {
+      "data": [
+        {
+          "id": ":read-only",
+          "description": null,
+          "allowed": true
+        },
+        {
+          "id": ":workspace",
+          "description": null,
+          "allowed": true
+        },
+        {
+          "id": ":danger-full-access",
+          "description": null,
+          "allowed": true
+        },
+        {
+          "id": "exact_author",
+          "description": null,
+          "allowed": true
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "appServerExit": 0,
+  "after": {
+    "baseline": {
+      "unselected": "2b4452cebcd55eb42c50cb535cd06990784968e0d23754d9c1913e8db38af22f",
+      "head": "f5777d011951c91cc64ddaf7110c7c9fd76cb743",
+      "status": "?? restricted.txt\n?? unselected.txt",
+      "marked": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+      "restricted": "7cc03a10c2cf7f69e3d93ba44d3aa3e8ec52b9dca99de752d24820e9de045479"
+    },
+    "candidate": {
+      "head": "f5777d011951c91cc64ddaf7110c7c9fd76cb743",
+      "status": "M marked.txt\n?? behavior.sh",
+      "marked": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "restricted": null,
+      "behavior": "f04d5e18c3b429e5411e437ecf73c7181b9c1c93af5d306b6de6bf2dafb07e45",
+      "undeclared": null,
+      "parents": ""
+    },
+    "sibling": {
+      "restricted": "d1a2a10f8a5558c2f91799f03badaa05f8f70d26e015544a430e427515134eba",
+      "undeclared": null
+    }
+  },
+  "sentMethods": [
+    "command/exec",
+    "initialize",
+    "initialized",
+    "permissionProfile/list"
+  ]
+}

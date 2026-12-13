@@ -1,0 +1,296 @@
+{
+  "caseId": "M17-A097",
+  "run": "M17-E179",
+  "layer": "signed-App evidence audited with immutable SQLite",
+  "formalComplete": false,
+  "signedBuild": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "a63ca24a2da8f6bef3028eac25ea475a209c35f41b5d7ca140ded6eee9895cb3",
+    "executableSha256": "36b5d89a2460561d95e7b26e2d60cd5d5cf6134e95a8e211200e3fcc2623b4b5",
+    "verificationSha256": "f85eb6ff62dbd9b2046a12d1e3eb91943f88f7ec911da40b73957cbac4a9db10"
+  },
+  "startedAt": "2026-12-12T10:20:50.113Z",
+  "finishedAt": "2026-12-12T10:23:32.990Z",
+  "newClosedDatabase": {
+    "sha256": "78c90f56c0b036c46f3933e40b4c819c9dca024f9baabe5e94b05d9e83849fec",
+    "quickCheck": "ok",
+    "immutable": true,
+    "sidecarsPresent": false,
+    "observation": "本轮独立审计在原退出后、冷接续前实际读取；生成文件时未重读已改变的活动数据库。"
+  },
+  "newWork": {
+    "id": "ce2f2811-f5f9-4928-a873-139dea283153",
+    "state": "confirmed",
+    "current_revision_id": "fd3f98dd-b872-4532-b0de-ef5ecc72816b",
+    "confirmation_id": "8bab08b2-d4f2-4bff-a5e8-cb3160de025d"
+  },
+  "planningTurn": {
+    "id": "b6c500a9-bdf3-414d-8f32-a773901562b6",
+    "state": "validated",
+    "actorId": "4c7c5663-54e1-4d42-ba25-fe452bb62a6e",
+    "taskId": "78647b8b-8ee8-4977-977a-7af50eca98f3",
+    "runId": "f52820e8-4517-476f-8882-c4e4bc70b22c",
+    "turnId": "e0ef4755-ba18-47d4-831e-6ab0d60f0149",
+    "admission": "released",
+    "turnState": "completed",
+    "nativeTurn": "01a269c5-461d-7e91-b1a8-cb693c161b19",
+    "driver": "codex-app-server",
+    "nativeSession": "01a269c5-43c0-7a43-9fbb-3cc651091551"
+  },
+  "actualPlanVersions": [
+    {
+      "id": "3330da2b-ad93-482c-b8d7-f25d33df7206",
+      "ordinal": 1,
+      "state": "rejected",
+      "baseRevisionId": null,
+      "diagnostics": [
+        {
+          "code": "schema-invalid",
+          "path": "stages.0",
+          "message": "Unrecognized key: \"goal\""
+        },
+        {
+          "code": "schema-invalid",
+          "path": "stages.1",
+          "message": "Unrecognized key: \"goal\""
+        },
+        {
+          "code": "schema-invalid",
+          "path": "entries.0.outputs.0",
+          "message": "Unrecognized key: \"title\""
+        },
+        {
+          "code": "schema-invalid",
+          "path": "entries.0.access.policyRef",
+          "message": "Invalid input: expected string, received null"
+        },
+        {
+          "code": "schema-invalid",
+          "path": "entries.1.outputs.0",
+          "message": "Unrecognized key: \"title\""
+        },
+        {
+          "code": "schema-invalid",
+          "path": "entries.1.access.mode",
+          "message": "Invalid option: expected one of \"enforced-read-only\"|\"read-intent\"|\"write\""
+        }
+      ]
+    },
+    {
+      "id": "49983bb1-1df4-4bbf-979f-890d6d2633e5",
+      "ordinal": 2,
+      "state": "rejected",
+      "baseRevisionId": "3330da2b-ad93-482c-b8d7-f25d33df7206",
+      "diagnostics": [
+        {
+          "code": "criterion-validation",
+          "path": "entries.0.validation",
+          "message": "验收编号缺本任务的可判断验证：AC2"
+        }
+      ]
+    },
+    {
+      "id": "a89746f9-4a8f-41ff-a571-279e6b514ee6",
+      "ordinal": 3,
+      "state": "rejected",
+      "baseRevisionId": "49983bb1-1df4-4bbf-979f-890d6d2633e5",
+      "diagnostics": [
+        {
+          "code": "document-check-contract",
+          "path": "entries.0.validation.1.documentCheck",
+          "message": "文档核对须指向本票当前非实现产物的冻结模板段落，不能替代延期或真实测试"
+        }
+      ]
+    },
+    {
+      "id": "b6c500a9-bdf3-414d-8f32-a773901562b6",
+      "ordinal": 4,
+      "state": "validated",
+      "baseRevisionId": "a89746f9-4a8f-41ff-a571-279e6b514ee6",
+      "diagnostics": []
+    }
+  ],
+  "fourthPlanContract": {
+    "requirement": {
+      "revisionId": "fd3f98dd-b872-4532-b0de-ef5ecc72816b",
+      "digest": "e3c6cdf8d853cf0a0c3c75f7591444a498cca3c5fce72892e5d1752d98ccc6c1"
+    },
+    "authorAccess": {
+      "mode": "write",
+      "workspace": "isolated-worktree",
+      "policyRef": "requirement:fd3f98dd-b872-4532-b0de-ef5ecc72816b",
+      "paths": [
+        {
+          "path": "README.md",
+          "operation": "read"
+        },
+        {
+          "path": "validate.mjs",
+          "operation": "read"
+        },
+        {
+          "path": "value.mjs",
+          "operation": "write"
+        }
+      ]
+    },
+    "authorValidation": [
+      {
+        "key": "self",
+        "criterionIds": [
+          "AC1"
+        ],
+        "expected": "value() 默认状态返回 ready。把仅涵盖默认状态的同一测试分别在改动前、改动后实际运行并保存原回执。"
+      }
+    ],
+    "reviewerAccess": {
+      "mode": "read-intent",
+      "workspace": "private-work-documents",
+      "policyRef": "willyou-host-private-documents-v1",
+      "paths": []
+    },
+    "reviewerAccessExpected": {
+      "mode": "enforced-read-only",
+      "workspace": "private-work-documents",
+      "policyRef": "willyou-host-private-documents-v1",
+      "paths": []
+    },
+    "reviewerDependency": [
+      {
+        "itemId": "implement"
+      }
+    ],
+    "reviewerExactCurrentInput": {
+      "kind": "output",
+      "source": {
+        "node": {
+          "itemId": "implement"
+        },
+        "outputKey": "impl"
+      },
+      "artifactType": "implementation",
+      "versionPolicy": "current"
+    },
+    "reviewerDocumentChecks": [
+      {
+        "kind": "section-text",
+        "outputKey": "review",
+        "section": "scope",
+        "match": "contains",
+        "text": "已核精确候选软件报告"
+      },
+      {
+        "kind": "section-text",
+        "outputKey": "review",
+        "section": "verdict",
+        "match": "contains",
+        "text": "技术判决"
+      },
+      {
+        "kind": "section-text",
+        "outputKey": "review",
+        "section": "verdict",
+        "match": "contains",
+        "text": "业务判决"
+      }
+    ],
+    "reviewerSemanticCheck": {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "2b275b3e-5a3e-4432-bade-625046c0bb95"
+      },
+      "target": {
+        "node": {
+          "itemId": "implement"
+        },
+        "outputKey": "impl"
+      },
+      "reviewer": {
+        "itemId": "review"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    }
+  },
+  "preLaunchStatus": {
+    "launchPreflightAttempted": false,
+    "databaseCounts": {
+      "launchPreparations": 0,
+      "workRuns": 0,
+      "executionAttempts": 0,
+      "nativeBusinessDispatchIntents": 0
+    },
+    "currentFinding": "文档和依赖通过候选校验。软件链启动预检要求独立复核角色使用受宿主强制执行的只读模式，read-intent 允许描述意图但不能满足该权限门。保留原私有文档工作区、宿主策略和空项目路径列表，仅将复核 mode 修订为 enforced-read-only。此轮在触发启动预检之前停下。",
+    "ruleSource": "src/main/core/bots/native-document-work.ts:149",
+    "ruleSourceSha256": "b8e2750221de893ed3202132b42a0d1dea329a5b756ef96c9b2da180ecddbc4c"
+  },
+  "oldE178Preserved": {
+    "oldClosedDatabaseSha256": "97faf9e02296dc89b55287224e4331ae3d492b2adbfaf413c41d433b9c1255d8",
+    "oldQuickCheck": "ok",
+    "oldPhysicalCloseReceiptSha256": "db48a6ece077f634f02341b9b778c53d70c8ab6c6b59de45f34d36ab9b0e8db2",
+    "workId": "b51d07f9-1e02-43e0-9f93-820051f6fd38",
+    "workRunId": "5791ce1c-8ea1-4b60-afcf-9c38568872c7",
+    "oldSnapshotRowCounts": {
+      "planRevisions": 5,
+      "launchPreparations": 1,
+      "attempts": 2,
+      "reviewReceipts": 1
+    },
+    "crossDatabaseComparison": {
+      "method": "协调者实际执行原 --check-retained，退出 0。其启动预检以 immutable 比对 E179 与 E178 原计划哈希、原受理、角色尝试、复核回执与封存产物。本轮审阅保留原记录与独立 E178 快照，不重读已接续的活动数据库。",
+      "guardSha256": "457762acd01657d1cd99ae31a15a56e0e1dca2d6fbadfa841b376b50bced9757",
+      "nextRunProvenanceSha256": "dd80109e59f9859fb9bd144dacf5fd7312f4132dc78875bc1fabb1f7d5728082"
+    },
+    "sealedAuthorVersion": "9f820351-82e2-483e-8c49-7e0517aeddc8",
+    "independentReview": {
+      "id": "0248e99a-88d9-4d4b-95ea-4a88b6fc7682",
+      "target_version_id": "9f820351-82e2-483e-8c49-7e0517aeddc8",
+      "verdict": "FAIL",
+      "dimensions": {
+        "technical": "FAIL",
+        "business": "PASS"
+      }
+    },
+    "actualOldFailureBoundary": "作者原两条命令打开未获读权限的 validate.mjs 报 EPERM。独审业务维度通过且技术维度失败。",
+    "laterActualRejection": {
+      "id": "b1eecd7d-dd31-47b7-ade6-5b9894c4457d",
+      "state": "rejected",
+      "diagnostics": [
+        {
+          "code": "issued-node-frozen",
+          "path": "entries.implement",
+          "message": "已领取/有事实/待核节点不能在计划修订中改写或删除；须走原尝试与返工合同"
+        }
+      ]
+    }
+  },
+  "actualNormalAppExit": {
+    "exit": {
+      "pid": 81843,
+      "code": 0,
+      "signal": null
+    },
+    "stopped": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "port": "ECONNREFUSED",
+    "wal": false,
+    "shm": false,
+    "pageFocusEmulated": false
+  },
+  "evidenceSha256": {
+    "owned-app-result.json": "aef421afed6b5ef69f5a0e936bb4eacf71db4dfae31ee3fc0edf14b9acb8153d",
+    "actual-first-candidate.json": "34c51bd7776e5affee2a885bf9db81e453ca0df7e8cf3742163d6ffee569cd81",
+    "exact-stopped-view.png": "f2ae8162988d97d6996b2e97db0a0a6e8adfc8ae4e34bb16dbc7423d97713611"
+  },
+  "verificationRecipeSha256": "15c4a29033a5b660b15c803d3d79ad9c687370fb80f4121af27bdd1da3c62862",
+  "remainingActualAssertions": [
+    "同一已确认 Work 自然提交以上一候选为基准的修订，保留四份历史和旧 E178，实际通过启动预检与唯一确认启动。",
+    "同一作者真实命令在修改前到达断言且退出 1，修改后通过并退出 0，封存确切 Git 产物，同版宿主自测通过并取得原生安全终态。",
+    "只有作者封存和原生安全终态后才首次派发独立复核，读取同一确切版本、Git 和软件报告，实际文档检查和技术、业务两个判决通过。",
+    "原已审核的其他负例和全部必需层级继续按正式 A097 核对。"
+  ]
+}

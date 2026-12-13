@@ -1,0 +1,286 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync,realpathSync,statSync,writeFileSync} from 'node:fs';
+import {createConnection} from 'node:net';
+import {dirname,join} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {assertFinalStablePoint,expression,locate,stableHoverPoint} from './geometry.mjs';
+
+const root=dirname(realpathSync(fileURLToPath(import.meta.url)));
+assert.match(root,/^\/private\/tmp\/willyou-a004-prep-link\.[A-Za-z0-9]{8}$/);
+assert.equal(root,'/private/tmp/willyou-a004-prep-link.3HbDOD4s');
+const repo=join(root,'source'), evidence=join(root,'evidence');
+const [mode,pinnedAsar,verificationArg]=process.argv.slice(2);
+assert(['--preflight','--execute'].includes(mode));
+const oldAsar='3b41576f1c4a326678e2688a817cb12d57ef8993b38b2e804e8218373bb31df7';
+const baseline=pinnedAsar===oldAsar;
+const artifact=name=>(baseline?'baseline-':'candidate-')+name;
+assert.match(pinnedAsar,/^[a-f0-9]{64}$/);
+const verificationPath=realpathSync(verificationArg);
+assert(verificationPath.startsWith('/private/tmp/'));
+const verified=JSON.parse(readFileSync(verificationPath));
+const exe=realpathSync(join(verified.appPath,'Contents/MacOS/WillYou'));
+const asar=realpathSync(join(verified.appPath,'Contents/Resources/app.asar'));
+const helper=realpathSync(join(verified.appPath,'Contents/Resources/native/willyou-process-identity'));
+const sha=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+const executableSha256=sha(exe);
+assert(exe.startsWith('/private/tmp/'));
+assert.equal(verified.asarSha256,pinnedAsar);
+assert.equal(sha(asar),verified.asarSha256);
+assert.equal(sha(exe),executableSha256);
+assert.equal(sha(helper),verified.native['native/willyou-process-identity']);
+const {openElectron,pause}=await import(pathToFileURL(join(repo,'scripts/lib/electron-harness.mjs')).href);
+const trusted=pathToFileURL(join(asar,'out/renderer/index.html')).href;
+const home=join(root,'home'), cli=join(root,'cli'), userData=join(root,'userData'), tmp=join(root,'tmp');
+for(const path of [home,cli,userData,tmp])assert.equal(realpathSync(path),path);
+assert.equal(process.env.HOME,home);
+assert.equal(process.env.TMPDIR,tmp);
+assert.equal(process.env.WY_A004_RUN,'isolated-only');
+assert(Object.keys(process.env).every(k=>['PATH','HOME','TMPDIR','LANG','LC_ALL','__CF_USER_TEXT_ENCODING','WY_A004_RUN'].includes(k)));
+const verificationSha256=sha(verificationPath);
+const seed=JSON.parse(readFileSync(join(evidence,'seed.json')));
+const {projectId,teamId,groupId}=seed;
+assert.equal(seed.root,root);assert.equal(seed.data,userData);assert.equal(realpathSync(seed.project),join(root,'project'));
+assert.equal(seed.endpoint,'http://127.0.0.1:1');assert.notEqual(seed.source.taskId,seed.control.taskId);
+const database=join(userData,'smartdd.db');
+const identity=path=>{const s=statSync(path);return {device:s.dev,inode:s.ino};};
+const saveJSON=(name,payload)=>writeFileSync(join(evidence,artifact(name)+'.json'),JSON.stringify(payload,null,2)+'\n',{mode:0o600});
+const guardedEnv={
+ WY_A004_EXECUTABLE:exe,HOME:home,CFFIXED_USER_HOME:home,USERPROFILE:cli,SMARTDD_CLI_HOME:cli,SMARTDD_USER_DATA:userData,TMPDIR:tmp,
+ XDG_CONFIG_HOME:join(cli,'config'),XDG_DATA_HOME:join(cli,'data'),XDG_CACHE_HOME:join(cli,'cache'),
+ CODEX_HOME:join(cli,'.codex'),CLAUDE_CONFIG_DIR:join(cli,'.claude'),ZDOTDIR:cli,DISABLE_AUTOUPDATER:'1',
+ GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',
+ HTTP_PROXY:'http://127.0.0.1:1',HTTPS_PROXY:'http://127.0.0.1:1',ALL_PROXY:'http://127.0.0.1:1',NO_PROXY:'localhost,127.0.0.1',
+};
+const result={case:'M17-A004',coverage:'real current original history ↔ exact dormant preparation Work with an independently seeded actor binding',build:{commit:verified.commit,asarSha256:verified.asarSha256,executableSha256,verificationSha256},
+ root,mode:process.argv[2],startedAt:new Date().toISOString(),input:[],shots:[],steps:[],sessions:[]};
+const save=()=>saveJSON('result',result);
+const step=(name,payload)=>{result.steps.push({name,payload});save();console.log(name);};
+const inspect=()=>JSON.parse(execFileSync('/usr/bin/python3',[join(root,'audit.py')],{encoding:'utf8',timeout:8000}));
+const preflight=inspect();
+assert.equal(seed.dbSha256,sha(database));assert.equal(preflight.works.length,2);
+assert.equal(preflight.originalTasks.length,2);assert.equal(preflight.turns.length,2);assert.equal(preflight.items.length,2);
+assert(preflight.noCredentials);assert(Object.values(preflight.productionCounts).every(n=>n===0));
+const pin={root,build:result.build,database:identity(database),databaseSha256:sha(database),baseline:preflight,startedApp:false};
+if(mode==='--preflight'){
+ writeFileSync(join(evidence,artifact('verified-exe')+'.txt'),exe+'\n',{mode:0o600});
+ saveJSON('preflight',pin);
+ console.log(JSON.stringify({root,build:result.build,databaseSha256:sha(database),source:seed.source.taskId,work:seed.work.id,startedApp:false}));process.exit(0);
+}
+assert.deepEqual(pin,JSON.parse(readFileSync(join(evidence,artifact('preflight')+'.json'))));
+assert(!existsSync(join(evidence,artifact('result')+'.json')),'One run per fresh source');
+let app, owner, target, dbIdentity, current;
+const who=pid=>JSON.parse(execFileSync(helper,[String(pid)],{encoding:'utf8',timeout:4000}));
+async function guard(){
+ assert(app&&owner&&current);
+ assert.equal(app.processId,owner.pid);assert.deepEqual(who(owner.pid),owner);
+ assert.deepEqual(identity(database),dbIdentity);
+ const now=(await app.cdp('Target.getTargetInfo')).targetInfo;
+ assert.equal(now.targetId,target);assert.equal(now.type,'page');assert.equal(now.url,trusted);
+}
+async function obs(fn,...args){await guard();return app.evaluate(expression(fn,...args));}
+async function input(name,args){await guard();return app.cdp('Input.'+name,args);}
+async function until(read,predicate,why,ms=12000){
+ let value;const end=Date.now()+ms;
+ while(Date.now()<end){value=await read();if(predicate(value))return value;await pause(85);}
+ throw Error(why+' timed out: '+JSON.stringify(value)?.slice(0,1800));
+}
+async function click(spec){
+ const initial=await until(async()=>{
+  const p=await obs(locate,spec);
+  if(!p.clickable&&p.scroll)await input('dispatchMouseEvent',{type:'mouseWheel',x:p.scroll.x,y:p.scroll.y,deltaX:0,deltaY:p.scroll.delta});
+  if(p.hover)await input('dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y});
+  return p;
+ },p=>p.clickable,'Visible enabled control '+JSON.stringify(spec));
+ const stable=await stableHoverPoint({initial,measure:p=>obs(locate,spec,p),move:p=>input('dispatchMouseEvent',{type:'mouseMoved',x:p.x,y:p.y})});
+ assertFinalStablePoint(stable,await obs(locate,spec,stable.point));
+ const {x,y}=stable.point;
+ for(const type of ['mousePressed','mouseReleased'])await input('dispatchMouseEvent',{type,x,y,button:'left',clickCount:1});
+ result.input.push({pid:owner.pid,selector:spec,x,y});save();
+}
+const btn=(text,selector='button')=>click({selector,text});
+async function textAt(selector,part){return until(()=>obs(s=>document.querySelector(s)?.innerText??'',selector),value=>value.includes(part),'Visible '+part);}
+async function screenshot(name){
+ await guard();
+ const file=join(evidence,artifact(name)+'.png');await app.screenshot(file);
+ result.shots.push({name,sha256:sha(file)});save();
+}
+const readOnlyNames=new Set(['agentTasks.list','agentTasks.snapshot','botTeams.team','botWorks.list','botWorks.get',
+ 'botWorks.planningStatus','botWorks.launchHistory','botPlans.current','botNativeProfile.status']);
+async function readOnly(name,...args){assert(readOnlyNames.has(name));await guard();return app.invoke(name,...args);}
+async function start(name){
+ const wrapper=realpathSync(join(root,'launch.sh'));
+ assert.equal(readFileSync(join(evidence,artifact('verified-exe')+'.txt'),'utf8').trim(),exe);
+ app=await openElectron({userData,executable:wrapper,cwd:repo,inspectMain:true,env:guardedEnv});
+ owner=who(app.processId);assert.equal(owner.state,'running');
+ target=(await app.cdp('Target.getTargetInfo')).targetInfo.targetId;
+ dbIdentity=identity(database);
+ const launch=await app.mainEvaluate(expression(targetId=>{
+  const E=process.getBuiltinModule('module').createRequire(process.cwd()+'/package.json')('electron');
+  return {pid:process.pid,exe:process.execPath,home:process.env.HOME,cli:process.env.SMARTDD_CLI_HOME,userData:E.app.getPath('userData'),
+   packaged:E.app.isPackaged,url:E.webContents.fromDevToolsTargetId(targetId)?.getURL(),
+   switches:process.argv.filter(a=>/^--(?:proxy|host-resolver|remote-debugging)/.test(a)),updateDisabled:process.env.DISABLE_AUTOUPDATER,
+   displays:E.screen.getAllDisplays().map(d=>d.bounds),windows:E.BaseWindow.getAllWindows().map(w=>({visible:w.isVisible(),bounds:w.getBounds()}))};
+ },target),{label:'a004-verified-private-instance',synchronous:true});
+ assert.equal(launch.pid,owner.pid);assert.equal(realpathSync(launch.exe),exe);assert.equal(launch.home,home);assert.equal(launch.cli,cli);
+ assert.equal(launch.userData,userData);assert.equal(launch.packaged,true);assert.equal(launch.url,trusted);assert.equal(launch.updateDisabled,'1');
+ assert(launch.switches.includes('--proxy-server=http://127.0.0.1:1'));
+ assert(launch.switches.includes('--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'));
+ assert(launch.switches.includes('--remote-debugging-address=127.0.0.1'));
+ const port=Number(launch.switches.find(a=>a.startsWith('--remote-debugging-port='))?.split('=')[1]);
+ assert(Number.isSafeInteger(port)&&port>1024);
+ assert(launch.windows.some(w=>w.visible&&launch.displays.some(d=>w.bounds.x<d.x+d.width&&d.x<w.bounds.x+w.bounds.width&&w.bounds.y<d.y+d.height&&d.y<w.bounds.y+w.bounds.height)));
+ current={name,owner,port,target,dbIdentity,launch,http:[]};result.sessions.push(current);save();
+ console.log('ACTUAL',JSON.stringify({name,pid:owner.pid,port,target,root,launch:launch.windows}));
+ await guard();await app.cdp('Network.enable');
+ app.onCDP('Network.requestWillBeSent',event=>{
+  const u=new URL(event.request.url);
+  if(u.protocol==='http:'||u.protocol==='https:')current.http.push({origin:u.origin,method:event.request.method});
+ });
+ await app.waitFor('Boolean(document.querySelector("[data-testid=nav-home]") && window.electronAPI)',12000);
+}
+const closedPort=port=>new Promise((resolve,reject)=>{
+ const s=createConnection({host:'127.0.0.1',port});
+ s.setTimeout(2000,()=>{s.destroy();reject(Error('Port close audit timed out'));});
+ s.on('connect',()=>{s.destroy();reject(Error('Original debug port still listening'));});
+ s.on('error',error=>error.code==='ECONNREFUSED'?resolve(error.code):reject(error));
+});
+async function stop(){
+ if(!app)return;
+ const a=app, session=current, pid=a.processId;
+ try{
+  assert(session);await guard();
+  const tasks=await readOnly('agentTasks.list');
+  assert.equal(tasks.filter(t=>['working','waiting'].includes(t.status)).length,0,'Never confirm native quit against active task');
+  session.quit=await a.mainEvaluate(expression(owned=>{
+   const E=process.getBuiltinModule('module').createRequire(process.cwd()+'/package.json')('electron');
+   if(E.app.getPath('userData')!==owned)throw Error('Wrong own test instance');
+   setTimeout(()=>E.app.quit(),80);return true;
+  },userData),{label:'a004-quit-only-owned-instance',synchronous:true});
+  session.exit=await a.waitForExit(25000);
+  assert.deepEqual(session.exit,{pid,code:0,signal:null});
+ }finally{
+  writeFileSync(join(evidence,artifact('instance-'+pid)+'.log'),a.logs(),{mode:0o600});
+  const targetErrors=a.rendererErrors;
+  await a.close();
+  app=undefined;
+  if(session){
+   session.rendererErrors=targetErrors;
+   session.processAfter=who(pid);
+   assert.equal(session.processAfter.state,'stopped');
+   session.portAfter=await closedPort(session.port);assert.equal(session.portAfter,'ECONNREFUSED');
+   session.noWal=!existsSync(database+'-wal')&&!existsSync(database+'-shm');
+   assert(session.noWal);
+   assert.deepEqual(session.http,[]);
+   save();
+  }
+  current=undefined;
+ }
+}
+
+const group='[data-testid="bot-group"]';
+const taskHeader='.agent-task-head';
+const scope={projectId,teamId,workId:seed.work.id,origin:seed.work.origin};
+
+async function observeTask(expected,other,governed,navigate,hasReturn=governed){
+ if(navigate){
+  const row='[data-testid="sidebar-agent-task"][data-task-id='+JSON.stringify(expected.taskId)+']';
+  const collapsed='[data-testid="sidebar-project"][data-project-id='+JSON.stringify(projectId)+'] [data-testid="sidebar-project-toggle"][aria-expanded="false"]';
+  if(await obs(s=>!!document.querySelector(s),collapsed))await click({selector:collapsed});
+  await click({selector:row});
+ }
+ const view=await until(()=>obs((task,foreignText)=>{
+   const title=document.querySelector('.agent-task-head h1')?.textContent?.trim();
+   const message=[...document.querySelectorAll('.agent-task-view .agent-user-message')].map(x=>x.innerText);
+   const composer=document.querySelector('.agent-task-view form.agent-composer textarea');
+   const link=document.querySelector('.agent-task-head button[aria-label="查看团队工作"]');
+   return {title,hasOriginal:message.some(x=>x.includes(task.originalText)),foreign:message.some(x=>x.includes(foreignText)),
+      composerEditable:!!composer&&!composer.disabled&&!composer.readOnly,hasTeamRoute:!!link&&!link.disabled};
+ },expected,other.originalText),state=>state.title===expected.title&&state.hasOriginal&&
+   state.composerEditable===!governed,'original Task identity/history/composer '+expected.title);
+ assert.equal(view.foreign,false);
+ const snap=await readOnly('agentTasks.snapshot',expected.taskId);
+ assert.equal(snap.taskId,expected.taskId);assert.equal(snap.projectId,projectId);assert.equal(snap.cwd,seed.project);
+ assert.equal(snap.run,null);assert.equal(snap.queuedTotal,0);assert.equal(snap.workReadOnly===true,governed);
+ assert.equal(snap.workSourceTeamId??null,hasReturn?teamId:null);
+ assert.equal(view.hasTeamRoute,hasReturn);
+ const user=snap.items.filter(x=>x.type==='user_message');assert.equal(user.length,1);
+ const [item]=user,turn=snap.turns.find(x=>x.turn_id===expected.turnId);
+ assert.equal(item.itemId,expected.itemId);assert.equal(item.turnId,expected.turnId);
+ assert.equal(item.payload.text,expected.originalText);assert.equal(item.revision,expected.revision);
+ assert(turn);assert.equal(turn.status,'completed');assert.equal(turn.run_id,null);assert.equal(turn.started_at,null);
+ return {view,facts:{taskId:snap.taskId,team:snap.workSourceTeamId??null,cwd:snap.cwd,item,turn}};
+}
+
+async function enterWork(throughTask=true){
+ if(throughTask)await click({selector:taskHeader+' button[aria-label="查看团队工作"]'});
+ else{
+  const groupLink='[data-testid="sidebar-project"][data-project-id='+JSON.stringify(projectId)+'] [data-testid="sidebar-project-team"]';
+  await click({selector:groupLink});await textAt(group+' header h1',seed.teamName);
+  await click({selector:group+' .wy-bot-work-list button',childSelector:'strong',childText:seed.work.requirement.title});
+ }
+ const actual=await until(()=>obs((selector,target,counter)=>{
+  const component=document.querySelector(selector);
+  return {title:component?.querySelector('h2')?.textContent,identity:component?.querySelector('.wy-bot-detail-head')?.innerText.includes(target.id.slice(0,12))??false,
+      decoy:component?.querySelector('h2')?.textContent===counter.requirement.title,newDraft:!!document.querySelector('[data-testid="bot-work-draft"]')};
+ },group+' .wy-bot-work-detail',seed.work,seed.decoy),value=>value.identity&&value.title===seed.work.requirement.title,'exact existing preparation Work');
+ assert(!actual.decoy&&!actual.newDraft);
+ const work=await readOnly('botWorks.get',scope);
+ assert.deepEqual(work,seed.work);assert.equal(work.run,null);assert.equal(work.confirmation,null);
+ const prep=await readOnly('botWorks.planningStatus',scope);
+ assert.equal(prep.taskId,seed.source.taskId);assert.equal(prep.state,'blocked');assert.equal(prep.originalTurn,null);
+ const sameTeam=await readOnly('botWorks.list',{projectId,teamId});
+ assert.deepEqual(new Set(sameTeam.map(x=>x.id)),new Set([seed.work.id,seed.decoy.id]));
+ return {actual,work,prep};
+}
+
+async function runRound(label,withCounter){
+ await click({selector:'[data-testid="nav-home"]'});
+ const task=await observeTask(seed.source,seed.control,true,true);
+ await screenshot(label+'-task-readonly');
+ const opened=await enterWork();
+ await screenshot(label+'-same-exact-work');
+ await btn('查看原准备任务',group+' .wy-bot-work-pane button');
+ const back=await observeTask(seed.source,seed.control,true,false);
+ assert.deepEqual(back,task);
+ if(withCounter){
+  const foreign=await observeTask(seed.control,seed.source,false,true);
+  assert.deepEqual(await readOnly('botWorks.list',{projectId,teamId,origin:{kind:'task',taskId:seed.control.taskId}}),[]);
+  await screenshot(label+'-other-task-still-editable');
+  return {task,opened,back,foreign};
+ }
+ return {task,opened,back};
+}
+
+save();
+try{
+ await start('actual-preparation-route-in-isolated-real-app');
+ if(baseline){
+  await click({selector:'[data-testid="nav-home"]'});
+  const task=await observeTask(seed.source,seed.control,true,true,false);await screenshot('01-original-readonly-no-return-link');
+  const viaSidebar=await enterWork(false);
+  await btn('查看原准备任务',group+' .wy-bot-work-pane button');
+  const reverse=await observeTask(seed.source,seed.control,true,false,false);assert.deepEqual(reverse,task);
+  await screenshot('02-after-via-group-only');
+  const foreign=await observeTask(seed.control,seed.source,false,true);
+  await stop();
+  const closed=inspect();assert.deepEqual(closed,preflight);saveJSON('closed',closed);
+  step('Old package reproduces original Task readonly with null team field and absent button while same Work retains reverse route',{task,viaSidebar,reverse,foreign});
+  result.status='reproduced-preparation-return-link-absence';
+ }else{
+ const first=await runRound('01-warm',true);await stop();step('Original Task T → same Work → original Task T; unrelated O unaffected',first);
+ const afterWarm=inspect();assert.deepEqual(afterWarm,preflight);saveJSON('closed-warm',afterWarm);
+ await start('cold-restore-original-preparation-route');
+ const again=await runRound('02-cold',false);await stop();step('Cold restart retained original T, its old user item, and exact preparation Work identity',again);
+ const afterCold=inspect();assert.deepEqual(afterCold,preflight);saveJSON('closed-cold',afterCold);
+ result.status='passed-preparation-history-route-only';
+ }
+}catch(error){
+ result.status='failed';result.failure={message:String(error),stack:error.stack};
+ if(app&&current)try{await screenshot('failure');}catch(e){result.screenshotError=String(e);}
+ throw error;
+}finally{
+ if(app)try{await stop();}catch(e){result.cleanupError=String(e);process.exitCode=1;}
+ result.finishedAt=new Date().toISOString();save();
+}

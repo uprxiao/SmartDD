@@ -1,0 +1,42 @@
+{
+  "cases": [
+    "M17-A027",
+    "M17-A038",
+    "M17-A021"
+  ],
+  "phase": "partial",
+  "layers": [
+    "U",
+    "I",
+    "S"
+  ],
+  "worktreeBase": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "sourceSha256": {
+    "src/main/core/agent/drivers/codex-app-server.ts": "752211030cb7167e8ec47c98e90ebf9203942770d5f892508b5cf6b878664552",
+    "src/main/core/agent/codex-managed-writer-policy.test.ts": "f2258ded02ef1a8d44847a0a4ef6293c418302374ffa63654c69b7a3e5ca52e7"
+  },
+  "red": {
+    "selectedFailures": [
+      "leaves thread/start unissued if the bound account changes during the writer configuration read",
+      "leaves thread/resume unissued if the bound account changes during the writer configuration read"
+    ],
+    "count": 2,
+    "actualThreadCallsBeforeRejectionPerCase": 1,
+    "testReportSha256": "8cb90afdd7be9d6b0eb6dffcf608fb7ae188a9247ad0c0bba0e6ef58252b7e91"
+  },
+  "green": {
+    "files": 5,
+    "passing": 180,
+    "failed": 0,
+    "testReportSha256": "fe708b1e8c90575915d76f61fddfa0ef7c25a166cf49a1df45e9900a67b82c42",
+    "staleThreadCalls": 0,
+    "staleWriterExecutorRegistrations": 0,
+    "staleTurns": 0
+  },
+  "scope": "受控原生协议核对同一会话配备订阅身份和原作者许可时，合并配置观察期间账号变化后的实际出站请求数。未签发正式软件作者资格。",
+  "typecheck": {
+    "project": "tsconfig.node.json",
+    "exitCode": 0
+  },
+  "newFormalPasses": 0
+}

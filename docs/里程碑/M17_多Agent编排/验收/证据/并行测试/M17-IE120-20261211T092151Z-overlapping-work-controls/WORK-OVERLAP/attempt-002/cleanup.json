@@ -1,0 +1,54 @@
+{
+  "qualification": {
+    "exit": {
+      "pid": 74510,
+      "code": 0,
+      "signal": null
+    },
+    "stopped": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "port": "ECONNREFUSED",
+    "wal": false,
+    "shm": false
+  },
+  "businessOriginal": "Cannot prove exact allowed queue; preserve owned App for coordinator repro.",
+  "originalTimeout": "Error: exact owned turns drained or proven original unissued timed out; preserving original key without resending.",
+  "finalStopped": {
+    "74739": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "77812": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "78778": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "79529": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "80895": {
+      "schema": 1,
+      "state": "stopped"
+    }
+  },
+  "portsClosed": [
+    65272,
+    3425
+  ],
+  "scopedCleanup": "Verified four private Claude workers before SIGTERM. All stopped. Exact isolated App did not exit after SIGTERM; verified original PID and private database with zero in-flight turns again, then used SIGKILL only against the App. An initial loopback probe just after the signal observed a transient open port; the subsequent independent probe observed both ports closed.",
+  "database": {
+    "quickCheck": "ok",
+    "foreignKeyViolations": 0,
+    "fileHashes": {
+      "smartdd.db": "259ed4bbb642b41a15f9fbb6c42662474b760025b52f916284a601aec0c03aa6",
+      "smartdd.db-wal": "9bd911febb40fc498da8db897d136d90fc734021128c2269d19bb8e926652adc",
+      "smartdd.db-shm": "96daa665c414600ce3b321820e175071f50699cda12f6af4de9d6566130a4b17"
+    }
+  }
+}

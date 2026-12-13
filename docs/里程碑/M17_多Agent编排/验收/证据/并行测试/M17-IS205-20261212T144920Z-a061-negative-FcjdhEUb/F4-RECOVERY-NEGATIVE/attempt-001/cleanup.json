@@ -1,0 +1,125 @@
+{
+  "processSafety": "每次仅经原进程句柄，在本轮 PID、父 PID、启动随机标识和所有私有路径全部核对后终止该进程。四个原子进程均已回收。",
+  "databaseScope": "操作者仅改私有 Git 仓目录，扰动前后业务库 SHA 相同。重新启动时只调用原产品业务启动恢复。",
+  "cases": {
+    "reflog": {
+      "old": {
+        "pid": 71694,
+        "ppid": 71688,
+        "startedAt": "2026-12-12T14:50:28.707Z",
+        "endedAt": "2026-12-12T14:50:38.316Z",
+        "code": null,
+        "signal": "SIGKILL",
+        "args": [
+          "node_modules/vitest/vitest.mjs",
+          "run",
+          "src/main/core/bots/plan-service.test.ts",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--pool=threads",
+          "-t",
+          "a061-after-git"
+        ],
+        "role": "cut-process"
+      },
+      "replacement": {
+        "pid": 72289,
+        "ppid": 71688,
+        "startedAt": "2026-12-12T14:50:38.434Z",
+        "endedAt": "2026-12-12T14:50:42.781Z",
+        "code": 0,
+        "signal": null,
+        "args": [
+          "node_modules/vitest/vitest.mjs",
+          "run",
+          "src/main/core/bots/plan-service.test.ts",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--pool=threads",
+          "-t",
+          "a061-production-integration-reopen"
+        ],
+        "role": "reopen-process"
+      },
+      "db": {
+        "path": "/private/tmp/willyou-a061-negative.FcjdhEUb/evidence/run1/reflog/cut-process/tmp/wy-plan-ITUsSm/state.sqlite",
+        "device": "16777234",
+        "inode": "122004128"
+      },
+      "closedDbSha256": "a9b00265b3407598c94f0c00def1e83a633fd5dc45d936ea22c7ba9fc1f03a82",
+      "journalSidecars": [],
+      "originalBudgetStillOutstanding": [
+        [
+          "1e4a29ec-579d-47d2-b0e8-5bfe3e544877",
+          "unknown",
+          1797087035506,
+          null
+        ]
+      ],
+      "immutableSqliteIntegrity": "ok",
+      "foreignKeys": [],
+      "physicalRecordRetained": true,
+      "gitAndBytesUnchangedByRecovery": true
+    },
+    "dirty": {
+      "old": {
+        "pid": 72506,
+        "ppid": 71688,
+        "startedAt": "2026-12-12T14:50:42.782Z",
+        "endedAt": "2026-12-12T14:50:50.331Z",
+        "code": null,
+        "signal": "SIGKILL",
+        "args": [
+          "node_modules/vitest/vitest.mjs",
+          "run",
+          "src/main/core/bots/plan-service.test.ts",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--pool=threads",
+          "-t",
+          "a061-after-git"
+        ],
+        "role": "cut-process"
+      },
+      "replacement": {
+        "pid": 73096,
+        "ppid": 71688,
+        "startedAt": "2026-12-12T14:50:50.416Z",
+        "endedAt": "2026-12-12T14:50:54.362Z",
+        "code": 0,
+        "signal": null,
+        "args": [
+          "node_modules/vitest/vitest.mjs",
+          "run",
+          "src/main/core/bots/plan-service.test.ts",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--pool=threads",
+          "-t",
+          "a061-production-integration-reopen"
+        ],
+        "role": "reopen-process"
+      },
+      "db": {
+        "path": "/private/tmp/willyou-a061-negative.FcjdhEUb/evidence/run1/dirty/cut-process/tmp/wy-plan-odnlR5/state.sqlite",
+        "device": "16777234",
+        "inode": "122004653"
+      },
+      "closedDbSha256": "aa76d6b0337bdbee9522d8fbd219c517d1bb6dc41c64b1e8c341193f272dc656",
+      "journalSidecars": [],
+      "originalBudgetStillOutstanding": [
+        [
+          "078ede63-4630-4fea-945f-967942ed285d",
+          "unknown",
+          1797087047836,
+          null
+        ]
+      ],
+      "immutableSqliteIntegrity": "ok",
+      "foreignKeys": [],
+      "physicalRecordRetained": true,
+      "gitAndBytesUnchangedByRecovery": true
+    }
+  },
+  "liveChildren": 0
+}

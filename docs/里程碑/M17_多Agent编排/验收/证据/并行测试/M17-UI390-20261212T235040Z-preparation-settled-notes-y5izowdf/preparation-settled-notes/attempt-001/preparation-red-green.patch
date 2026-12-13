@@ -1,0 +1,164 @@
+--- a/src/main/core/bots/specialist-preparation.test.ts
++++ b/src/main/core/bots/specialist-preparation.test.ts
+@@ -8,6 +8,10 @@
+ import {runBundledMigrations} from '../../db/migrations';
+ import {AgentStore} from '../agent/agent-store';
+ import {AgentRunService} from '../agent/agent-run-service';
++import {DirectoryQueue} from '../agent/directory-queue';
++import {BotAdmissionService,type AdmissionResourceAuthority} from './admission-service';
++import {BotBudgetService} from './budget-service';
++import {M14ManagedTurnBudget,originalM14TurnTerminal} from './m14-budget-authority';
+ import type {AgentTaskService} from '../agent/agent-task-service';
+ import {BotConfigurationService} from './configuration-service';
+ import {BotTeamService} from './team-service';
+@@ -36,7 +40,7 @@
+   db.prepare('INSERT INTO projects(id,name,created_at,updated_at) VALUES(?,?,?,?)').run(projectId,'Only synthetic project',1,1);
+   db.prepare('INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES(?,?,?,?,?)').run(directoryId,projectId,project,1,1);
+   db.exec("INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES('draft-lead','Synthetic lead','codex',1,1),('draft-pm','Synthetic PM','codex',1,1)");
+-  const store=new AgentStore(db),works=new BotWorkService(db,join(root,'content'),{now:clock});
++  const store=new AgentStore(db),works=new BotWorkService(db,join(root,'content'),{now:clock,monotonic:()=>Math.floor(performance.now())});
+   const config=new BotConfigurationService(db,join(root,'members'),{now:clock}),teams=new BotTeamService(config,clock,undefined,works.clock);
+   const slots=['lead','product','design'].map((role,i)=>{
+     const template=config.createTemplate({config:{name:role,description:'Synthetic scoped test only',avatar:{kind:'initials',color:'#226677'},
+@@ -275,15 +279,136 @@
+   expect(()=>f.prep.preparationNote(notify,{...question,targetRequestId:product.requestId,requestId:randomUUID()})).toThrow();
+   const reply=f.prep.preparationNote(notify,{requestId:randomUUID(),kind:'answer',replyTo:q.requestId,targetRequestId:product.requestId,text:'已支持关闭。'});
+   expect(f.store.turn(reply.managerTurnId!)?.task_id).toBe(source.taskId);
+-  const updated=f.prep.prepareConfirmation(source,summary);
+-  expect(updated.confirmed).toBe(false);
+-  expect(f.store.turn(reply.managerTurnId!)?.status).toBe('canceled');
+-  expect(f.store.turn(reply.notificationTurnId)?.status).toBe('canceled');
++  expect(()=>f.prep.prepareConfirmation(source,summary)).toThrow();
++  expect(f.works.getWork(entry.scope).requirement.id).toBe(entry.work.requirement.id);
++  expect(f.store.turn(reply.managerTurnId!)?.status).toBe('accepted');
++  expect(f.store.turn(reply.notificationTurnId)?.status).toBe('accepted');
+   expect(f.store.turn(notify.turnId)?.status).toBe('started');
+-  expect(f.prep.materialViews(entry.scope).every(v=>v.summaryRevisions.includes(updated.revisionId))).toBe(true);
++  expect(f.prep.materialViews(entry.scope).every(v=>v.summaryRevisions.length===0)).toBe(true);
+   expect(f.audit()).toMatchObject({agent_tasks:3,bot_work_runs:0,agent_workspaces:0});
+ });
++
++const originalPeerNotes=async()=>{
++  const {f,entry,source,product,design,pm,designer,question,productDoc}=await peerSetup();
++  const q=f.prep.preparationNote(pm,question),one=f.prep.submitMaterials(pm,productDoc);
++  const a=f.prep.preparationNote(designer,{requestId:randomUUID(),kind:'answer',replyTo:q.requestId,targetRequestId:product.requestId,text:'已支持关闭。'});
++  const two=f.prep.submitMaterials(designer,{requestId:design.requestId,sections:{coverage:'开关',flows:'关闭',assets:'草图',limits:'确认前',decisions:'默认值'}});
++  const h=f.prep.preparationNote(pm,{requestId:randomUUID(),kind:'handoff',targetRequestId:design.requestId,text:'以这份同版需求核对原型。'});
++  const notes=[{note:q,target:designer},{note:a,target:pm},{note:h,target:designer}];
++  const input={requirementRevisionId:entry.work.requirement.id,markdown:'请确认关闭提醒范围。',acceptanceCriteria:[{id:'AC1',description:'关闭后生效'}],
++    materials:[one,two].map(r=>({versionId:r.versionId,digest:r.content.digest}))};
++  const statuses=()=>notes.map(({note})=>f.store.inputForTurn(note.notificationTurnId));
++  const revisions=()=>f.db.prepare("SELECT seq,causation_id,payload_json FROM bot_work_events WHERE work_id=? AND kind='requirement-revised' ORDER BY seq").all(entry.workId);
++  return {f,entry,source,pm,designer,a,notes,input,statuses,revisions};
++};
+ 
++function controlledPeerAdmission(sample:Awaited<ReturnType<typeof originalPeerNotes>>){
++  const {f,entry,notes,pm,designer,source}=sample;
++  const paths=new Map([pm.taskId,designer.taskId,source.taskId].map(taskId=>[taskId,f.store.task(taskId)!.cwd]));
++  for(const actor of [pm,designer])f.store.endTurn(actor.turnId,'completed');
++  const resources:AdmissionResourceAuthority={
++    inspect:input=>{
++      const cwd=paths.get(input.taskId);
++      if(input.workId!==entry.workId||input.workRunId!==null||input.attemptId!==null||!cwd||realpathSync(cwd)!==cwd||lstatSync(cwd).mode%512!==0o700)
++        return {ready:false,reason:'Outside exact private preparation fixture'};
++      return {ready:true,proof:{kind:'private-documents',actualQueueId:null,resourceIdentity:null,evidenceId:'controlled-preparation-root',evidenceDigest:sha(cwd)}};
++    },
++    verifyCurrent:(input,proof)=>{const cwd=paths.get(input.taskId);return !!cwd&&input.workId===entry.workId&&proof.evidenceDigest===sha(cwd);},
++    resolveDrain:(input,_proof,runId,receiptId)=>{
++      const terminal=originalM14TurnTerminal(f.store,input.taskId,input.turnId);
++      if(!terminal||terminal.receiptId!==receiptId||terminal.turn.run_id!==runId||terminal.turn.status!=='completed'||!terminal.turn.native_turn_id)
++        throw Error('Controlled drain needs the same issued completed turn');
++      return {originalReceiptId:receiptId,originalDigest:terminal.digest,actualQueueReleased:true,nativeSafe:true,descendantsSafe:true,businessSafe:true,admissionFrozen:true};
++    }
++  };
++  const queue=new DirectoryQueue(f.store),budget=new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store));
++  // Preparation has no WorkRun or execution attempt; those services are never called.
++  const admission=new BotAdmissionService(f.store,queue,f.actors,null as never,null as never,null as never,budget,'fixture',resources);
++  function start(target:{taskId:string;runId:string},turnId:string){
++    const {taskId,runId}=target;
++    expect(f.store.turn(turnId)).toMatchObject({task_id:taskId,status:'accepted',run_id:null});
++    const claimed=admission.tryClaim(taskId,turnId);
++    expect(claimed).toMatchObject({granted:true,admission:{state:'claimed',input:{workId:entry.workId,taskId,turnId,workRunId:null}}});
++    expect(admission.beforeNativeIssue(taskId,turnId,runId,{model:'fixture-model',effort:'high',tier:'ask'})).toBe(true);
++    f.store.dispatchTurn(turnId,runId);f.store.startTurn(turnId,randomUUID());
++    return claimed.admission!;
++  }
++  function settle(index:number,how:'released'|'claimed'|'unknown'){
++    const {note,target}=notes[index],turnId=note.notificationTurnId,taskId=target.taskId;
++    const claim=start(target,turnId);
++    f.store.endTurn(turnId,how==='unknown'?'unknown':'completed',how==='unknown'?'CONTROLLED_UNVERIFIED':null);
++    const receipt=originalM14TurnTerminal(f.store,taskId,turnId)!;
++    expect(receipt.turn).toMatchObject({task_id:taskId,run_id:target.runId,status:how==='unknown'?'unknown':'completed'});
++    if(how==='unknown')admission.markUnknown(taskId,turnId,'controlled-unknown-terminal');
++    if(how==='released'){
++      expect(budget.settle(claim.budgetOperationId!,receipt.receiptId).state).toBe('settled');
++      expect(admission.release(taskId,turnId,receipt.receiptId)).toMatchObject({state:'released',runId:target.runId,drain:{originalReceiptId:receipt.receiptId}});
++    }
++    return receipt;
++  }
++  return {settle,start};
++}
++
++it.each(['never issued','answer alone never issued','completed awaiting release','unknown'] as const)('I390 refuses manager summation while a peer note is %s',async stage=>{
++  const sample=await originalPeerNotes();
++  const {f,entry,source,input,statuses,revisions}=sample;
++  if(stage!=='never issued'){
++    const issue=controlledPeerAdmission(sample);
++    issue.settle(0,'released');
++    if(stage==='answer alone never issued')issue.settle(2,'released');
++    else{issue.settle(1,'released');issue.settle(2,stage==='unknown'?'unknown':'claimed');}
++  }
++  const before=statuses(),beforeRevisions=revisions(),project=f.projectFact(),counts=f.audit();
++  if(stage==='never issued')expect(before.map(t=>[t?.status,t?.run_id,t?.native_turn_id])).toEqual(Array.from({length:3},()=>['accepted',null,null]));
++  const attempted=()=>f.prep.prepareConfirmation(source,input);
++  let unexpected:null|ReturnType<typeof attempted>=null,error:unknown;
++  try{unexpected=attempted();}catch(e){error=e;}
++  expect({wroteManagerRevision:unexpected!==null,statuses:statuses().map(t=>[t?.status,t?.error_code]),original:before.map(t=>[t?.status,t?.error_code])})
++    .toEqual({wroteManagerRevision:false,statuses:before.map(t=>[t?.status,t?.error_code]),original:before.map(t=>[t?.status,t?.error_code])});
++  expect(error).toBeInstanceOf(Error);
++  expect(String(error)).not.toMatch(/uv_uptime|EPERM/);
++  expect(statuses()).toEqual(before);expect(revisions()).toEqual(beforeRevisions);
++  expect(f.works.getWork(entry.scope)).toMatchObject({state:'draft',requirement:{id:input.requirementRevisionId},run:null,confirmation:null});
++  expect(f.audit()).toEqual(counts);expect(f.projectFact()).toEqual(project);
++  expect(f.prep.materialViews(entry.scope).every(v=>v.summaryRevisions.length===0)).toBe(true);
++});
++
++it('I390 accepts completed and released peer notes from the active original manager answer notification',async()=>{
++  const sample=await originalPeerNotes();
++  const {f,entry,source,input,statuses,revisions,a}=sample;
++  const issue=controlledPeerAdmission(sample);
++  for(const index of [0,1,2])issue.settle(index,'released');
++  const originalTurns=statuses();
++  expect(originalTurns.map(t=>t?.status)).toEqual(['completed','completed','completed']);
++  f.store.endTurn(source.turnId,'completed');
++  const manager={...source,turnId:a.managerTurnId!};
++  issue.start(manager,manager.turnId);
++  expect(f.store.turn(manager.turnId)).toMatchObject({task_id:source.taskId,status:'started',client_input_id:'preparation-answer:'+a.requestId});
++  const updated=f.prep.prepareConfirmation(manager,input);
++  expect(updated).toMatchObject({confirmed:false,workId:entry.workId});
++  expect(statuses()).toEqual(originalTurns);
++  expect(f.store.turn(manager.turnId)?.status).toBe('started');
++  expect(f.works.getWork(entry.scope)).toMatchObject({state:'draft',run:null,confirmation:null,requirement:{id:updated.revisionId}});
++  expect(revisions()).toHaveLength(1);
++  expect(()=>f.prep.prepareConfirmation(manager,input)).toThrow('需求稿已过版');
++  expect(f.prep.materialViews(entry.scope).every(v=>v.summaryRevisions.includes(updated.revisionId))).toBe(true);
++  expect(f.audit()).toMatchObject({agent_tasks:3,bot_work_runs:0,bot_execution_attempts:0,agent_workspaces:0});
++});
++
++it('I390 explicit user revision retires only historical unissued notes and leaves the new draft usable',async()=>{
++  const {f,entry,source,input,statuses,revisions}=await originalPeerNotes();
++  const next=f.works.reviseRequirement({...entry.scope,expectedRevisionId:input.requirementRevisionId,
++    requirement:{title:'调整提醒范围',markdown:'本次由用户主动修订。',workTypeId:null,acceptanceCriteria:[],attachments:[]}});
++  expect(next).toMatchObject({state:'draft',confirmation:null,run:null});
++  expect(statuses().map(t=>[t?.status,t?.error_code])).toEqual(Array.from({length:3},()=>['canceled','BOT_PREPARATION_CLOSED_BEFORE_ISSUE']));
++  expect(()=>f.prep.prepareConfirmation(source,input)).toThrow('需求稿已过版');
++  const newDraft=f.prep.prepareConfirmation(source,{...input,requirementRevisionId:next.requirement.id,materials:[]});
++  expect(newDraft).toMatchObject({confirmed:false,workId:entry.workId});
++  expect(revisions()).toHaveLength(2);
++  expect(f.prep.materials(entry.scope).every(job=>!job.current&&job.result)).toBe(true);
++  expect(f.audit()).toMatchObject({bot_work_runs:0,bot_execution_attempts:0,agent_workspaces:0});
++});
++
+ it('retains the original failure and waits for safe release before notifying the manager',async()=>{
+   const f=fixture(),{entry,source,input}=await f.open('group');
+   const issued=f.prep.requestMaterials(source,input);

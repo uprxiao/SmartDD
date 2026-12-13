@@ -1,0 +1,84 @@
+{
+  "caseId": "M17-A005",
+  "attempts": [
+    {
+      "driverAttempt": "001",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "startedAt": "2026-12-11T13:28:35.957Z",
+      "finishedAt": "2026-12-11T13:28:38.415Z",
+      "build": "f3f3e749a4f9309fd8b421b49d046b8b67f8a236e7e38d3ad0382865b0a72c65",
+      "productBusinessInputs": 0,
+      "stage": "original-managed-role-qualification",
+      "observations": [
+        {
+          "name": "original-managed-role-qualification",
+          "data": {
+            "state": "unverified",
+            "detail": "先核对真实 Codex 订阅账号及所选模型档位，再运行私有合成资格验证",
+            "requestId": null,
+            "updatedAt": null,
+            "proofDigest": null
+          }
+        }
+      ],
+      "driverFailure": "Connection SSE and managed role qualification are distinct live gates",
+      "cleanExit": true,
+      "privateResultSha256": "81582b649c522aec8e3461f12bb778ec22dc343e2df1257a975b1a4bba9d5849"
+    },
+    {
+      "driverAttempt": "002",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "startedAt": "2026-12-11T13:29:07.140Z",
+      "finishedAt": "2026-12-11T13:29:09.422Z",
+      "build": "f3f3e749a4f9309fd8b421b49d046b8b67f8a236e7e38d3ad0382865b0a72c65",
+      "productBusinessInputs": 0,
+      "stage": "owner-and-isolated-background-target-bound",
+      "observations": [],
+      "driverFailure": "Expected values to be strictly equal:",
+      "cleanExit": true,
+      "privateResultSha256": "4ea52763ce21138b11a65375eaf50a190159611d417488ea0d99eeddeba97b44"
+    },
+    {
+      "driverAttempt": "003",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "startedAt": "2026-12-11T13:29:38.820Z",
+      "finishedAt": "2026-12-11T13:29:43.078Z",
+      "build": "f3f3e749a4f9309fd8b421b49d046b8b67f8a236e7e38d3ad0382865b0a72c65",
+      "productBusinessInputs": 0,
+      "stage": "original-managed-role-qualification",
+      "observations": [
+        {
+          "name": "isolated-model-catalog-first-observation",
+          "data": {
+            "status": "refreshing"
+          }
+        },
+        {
+          "name": "isolated-model-catalog-refreshed-without-new-qualification",
+          "data": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "offerings": 8
+          }
+        },
+        {
+          "name": "original-managed-role-qualification",
+          "data": {
+            "state": "unverified",
+            "detail": "先核对真实 Codex 订阅账号及所选模型档位，再运行私有合成资格验证",
+            "requestId": null,
+            "updatedAt": null,
+            "proofDigest": null
+          }
+        }
+      ],
+      "driverFailure": "Connection SSE and managed role qualification are distinct live gates",
+      "cleanExit": true,
+      "privateResultSha256": "e4682672ef7bfeb9806afda755ff8951e1ed9b1629fc5777731ded8b5a9ea238"
+    }
+  ],
+  "rootCause": "在冷开主进程仅核可见模型目录。当前进程的目标账号与档位绑定在受管解析前由内存保存，目录刷新不会建立该目标绑定。旧 6.2 资格原行仍 verified。业务项目、成员、群请求及 Work 均未创建。"
+}

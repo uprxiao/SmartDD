@@ -1,0 +1,116 @@
+{
+  "requests": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-03-26",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "isolated schema observer",
+          "version": "1"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized"
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/list",
+      "params": {}
+    }
+  ],
+  "replies": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-03-26",
+        "capabilities": {
+          "tools": {}
+        },
+        "serverInfo": {
+          "name": "willyou-native-qualification",
+          "version": "1"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "tools": [
+          {
+            "name": "wy_work_context",
+            "description": "Read the current isolated synthetic inventory contract.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "wy_work_input",
+            "description": "Read the exact current synthetic source bytes by ref, as base64.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "offset": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "ref"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "wy_work_submit_fixture",
+            "description": "Record the current synthetic arithmetic verdict in the private self-test only.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "contract_ref": {
+                  "type": "string"
+                },
+                "role_code": {
+                  "type": "string"
+                },
+                "delta": {
+                  "type": "integer",
+                  "description": "Signed delta is observed count minus expected count (observed - expected). Keep the sign."
+                },
+                "verdict": {
+                  "enum": [
+                    "match",
+                    "mismatch"
+                  ],
+                  "description": "Use match exactly when the observed count equals the expected count; otherwise use mismatch."
+                }
+              },
+              "required": [
+                "contract_ref",
+                "role_code",
+                "delta",
+                "verdict"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "entry": "nativeProbeMcpSource",
+  "electronCodesignDiagnosticLines": 1
+}

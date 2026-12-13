@@ -1,0 +1,848 @@
+{
+  "origin": {
+    "projectId": "b1910459-ba7b-4f68-bf8a-60c9dc0e769f",
+    "teamId": "5f365c20-3ca1-4a61-aea7-fe079042cf3f",
+    "workId": "7801019f-b6a4-4c49-9ad9-bfbbf0054555",
+    "origin": {
+      "kind": "group",
+      "groupId": "3b0a2b4d-df1a-4293-87d9-0dae8c50f993"
+    }
+  },
+  "status": {
+    "id": "aa53ad6f-6252-4d21-9185-68e17254129c",
+    "status": "completed",
+    "errorCode": null
+  },
+  "latest": {
+    "id": "01cfb368-1912-45ad-9de0-90eeb201bd92",
+    "workId": "7801019f-b6a4-4c49-9ad9-bfbbf0054555",
+    "ordinal": 2,
+    "state": "validated",
+    "document": {
+      "requirement": {
+        "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+        "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+      },
+      "stages": [
+        {
+          "id": "w1-synthesis",
+          "title": "W1 原记录合成与独立复核"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "stageId": "w1-synthesis",
+          "id": "author-note",
+          "ownerInstanceId": "3732b011-bd2d-4a56-a939-e7ba68186f16",
+          "roleKey": "author",
+          "goal": "按确认稿逐条核对 W1-001 至 W1-072，完整保留编号和原两列件数，并逐条给出一致或不一致结论。仅提交 test-report V1 的 out/deliverable，results 明细后写原标记 B041_W1_独立原记录已核。覆盖全部 test-report 模板段落，记录实际核查及限制。",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+              "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "test-report",
+              "template": {
+                "kind": "test-report",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "author-record-marker",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "完整列出 72 条原两列及逐条结论，results 明细后含 B041_W1_独立原记录已核。",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        },
+        {
+          "kind": "task",
+          "stageId": "w1-synthesis",
+          "id": "independent-review",
+          "ownerInstanceId": "98f18b83-b433-4fc1-a9a0-803ba86ce12b",
+          "roleKey": "reviewer",
+          "goal": "独立读取当前 author-note/out 及确认需求，逐条核对 72 条原两列、结论和完整性，分别给出技术及业务判决。输出 review V1 的 review/review-evidence，scope 写 B041 当轮当前版独立复核范围，并执行本人确定性文档核对和两个独立目标文档核对，登记实际证据。不得以作者自证代替独立判决。",
+          "dependsOn": [
+            {
+              "itemId": "author-note"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+              "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "author-note"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "test-report",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "review",
+              "artifactType": "review",
+              "template": {
+                "kind": "review",
+                "version": 1
+              },
+              "purpose": "review-evidence"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "review-scope-marker",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "审核报告 scope 含 B041 当轮当前版独立复核范围。",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "review",
+                "section": "scope",
+                "match": "contains",
+                "text": "B041 当轮当前版独立复核范围"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "binding": {
+            "kind": "member-review",
+            "authorInstanceId": "3732b011-bd2d-4a56-a939-e7ba68186f16"
+          },
+          "target": {
+            "node": {
+              "itemId": "author-note"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "independent-review"
+          },
+          "dimensions": [
+            "technical",
+            "business"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "technical",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            },
+            {
+              "dimension": "business",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            }
+          ]
+        }
+      ],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "author-note"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "仅完成 W1 独立本机合成资料：准确列出 W1-001 至 W1-072 的原记录甲、记录乙及逐条结论，经当前独立 B 审核后交付 author-note/out。正式实施须经宿主预检和受理。",
+      "revisionReason": "根据宿主原拒绝诊断修正阶段字段为 title，并将独立审核依赖改为准确节点引用；需求、成员、权限和交付范围不变。",
+      "baseRevisionId": "fbe64d0c-52e4-463d-abf3-5efdcbcd9e60"
+    },
+    "original": {
+      "baseRevisionId": "fbe64d0c-52e4-463d-abf3-5efdcbcd9e60",
+      "revisionReason": "根据宿主原拒绝诊断修正阶段字段为 title，并将独立审核依赖改为准确节点引用；需求、成员、权限和交付范围不变。",
+      "requirement": {
+        "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+        "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+      },
+      "purpose": "仅完成 W1 独立本机合成资料：准确列出 W1-001 至 W1-072 的原记录甲、记录乙及逐条结论，经当前独立 B 审核后交付 author-note/out。正式实施须经宿主预检和受理。",
+      "stages": [
+        {
+          "id": "w1-synthesis",
+          "title": "W1 原记录合成与独立复核"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "id": "author-note",
+          "stageId": "w1-synthesis",
+          "ownerInstanceId": "3732b011-bd2d-4a56-a939-e7ba68186f16",
+          "roleKey": "author",
+          "goal": "按确认稿逐条核对 W1-001 至 W1-072，完整保留编号和原两列件数，并逐条给出一致或不一致结论。仅提交 test-report V1 的 out/deliverable，results 明细后写原标记 B041_W1_独立原记录已核。覆盖全部 test-report 模板段落，记录实际核查及限制。",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+              "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "test-report",
+              "purpose": "deliverable",
+              "template": {
+                "kind": "test-report",
+                "version": 1
+              }
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "workspace": "private-work-documents",
+            "policyRef": "willyou-host-private-documents-v1",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "author-record-marker",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "完整列出 72 条原两列及逐条结论，results 明细后含 B041_W1_独立原记录已核。",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        },
+        {
+          "kind": "task",
+          "id": "independent-review",
+          "stageId": "w1-synthesis",
+          "ownerInstanceId": "98f18b83-b433-4fc1-a9a0-803ba86ce12b",
+          "roleKey": "reviewer",
+          "goal": "独立读取当前 author-note/out 及确认需求，逐条核对 72 条原两列、结论和完整性，分别给出技术及业务判决。输出 review V1 的 review/review-evidence，scope 写 B041 当轮当前版独立复核范围，并执行本人确定性文档核对和两个独立目标文档核对，登记实际证据。不得以作者自证代替独立判决。",
+          "dependsOn": [
+            {
+              "itemId": "author-note"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+              "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "author-note"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "test-report",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "review",
+              "artifactType": "review",
+              "purpose": "review-evidence",
+              "template": {
+                "kind": "review",
+                "version": 1
+              }
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "workspace": "private-work-documents",
+            "policyRef": "willyou-host-private-documents-v1",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "review-scope-marker",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "审核报告 scope 含 B041 当轮当前版独立复核范围。",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "review",
+                "section": "scope",
+                "match": "contains",
+                "text": "B041 当轮当前版独立复核范围"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "binding": {
+            "kind": "member-review",
+            "authorInstanceId": "3732b011-bd2d-4a56-a939-e7ba68186f16"
+          },
+          "target": {
+            "node": {
+              "itemId": "author-note"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "independent-review"
+          },
+          "dimensions": [
+            "technical",
+            "business"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "technical",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            },
+            {
+              "dimension": "business",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            }
+          ]
+        }
+      ],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "author-note"
+          },
+          "outputKey": "out"
+        }
+      ]
+    },
+    "diagnostics": [],
+    "digest": "1a024754b27fe0785eb0ba189c91001790c30b75fd10b1458dbc175774ce7abb",
+    "requirementRevisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+    "requirementDigest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca",
+    "configDigest": "34906104d0107bcdeb183fb15b75d3b6657f3501f7f5d01255b43646f8b1d957",
+    "baseRevisionId": "fbe64d0c-52e4-463d-abf3-5efdcbcd9e60",
+    "source": {
+      "actorBindingId": "f651a404-37de-41b6-807f-a05003c80184",
+      "taskId": "fa53f51d-14b0-451c-8d6d-ae725b918d0e",
+      "runId": "cee3cca6-b496-4df1-8bee-23c3576a34f8",
+      "turnId": "aa53ad6f-6252-4d21-9185-68e17254129c",
+      "clientRequestId": "w1-candidate-7ae33686-v2"
+    },
+    "createdAt": 1797131939129,
+    "sealedAt": null,
+    "workRunId": null
+  },
+  "candidate": {
+    "id": "01cfb368-1912-45ad-9de0-90eeb201bd92",
+    "workId": "7801019f-b6a4-4c49-9ad9-bfbbf0054555",
+    "ordinal": 2,
+    "state": "validated",
+    "document": {
+      "requirement": {
+        "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+        "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+      },
+      "stages": [
+        {
+          "id": "w1-synthesis",
+          "title": "W1 原记录合成与独立复核"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "stageId": "w1-synthesis",
+          "id": "author-note",
+          "ownerInstanceId": "3732b011-bd2d-4a56-a939-e7ba68186f16",
+          "roleKey": "author",
+          "goal": "按确认稿逐条核对 W1-001 至 W1-072，完整保留编号和原两列件数，并逐条给出一致或不一致结论。仅提交 test-report V1 的 out/deliverable，results 明细后写原标记 B041_W1_独立原记录已核。覆盖全部 test-report 模板段落，记录实际核查及限制。",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+              "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "test-report",
+              "template": {
+                "kind": "test-report",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "author-record-marker",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "完整列出 72 条原两列及逐条结论，results 明细后含 B041_W1_独立原记录已核。",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        },
+        {
+          "kind": "task",
+          "stageId": "w1-synthesis",
+          "id": "independent-review",
+          "ownerInstanceId": "98f18b83-b433-4fc1-a9a0-803ba86ce12b",
+          "roleKey": "reviewer",
+          "goal": "独立读取当前 author-note/out 及确认需求，逐条核对 72 条原两列、结论和完整性，分别给出技术及业务判决。输出 review V1 的 review/review-evidence，scope 写 B041 当轮当前版独立复核范围，并执行本人确定性文档核对和两个独立目标文档核对，登记实际证据。不得以作者自证代替独立判决。",
+          "dependsOn": [
+            {
+              "itemId": "author-note"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+              "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "author-note"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "test-report",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "review",
+              "artifactType": "review",
+              "template": {
+                "kind": "review",
+                "version": 1
+              },
+              "purpose": "review-evidence"
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "review-scope-marker",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "审核报告 scope 含 B041 当轮当前版独立复核范围。",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "review",
+                "section": "scope",
+                "match": "contains",
+                "text": "B041 当轮当前版独立复核范围"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "binding": {
+            "kind": "member-review",
+            "authorInstanceId": "3732b011-bd2d-4a56-a939-e7ba68186f16"
+          },
+          "target": {
+            "node": {
+              "itemId": "author-note"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "independent-review"
+          },
+          "dimensions": [
+            "technical",
+            "business"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "technical",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            },
+            {
+              "dimension": "business",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            }
+          ]
+        }
+      ],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "author-note"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "仅完成 W1 独立本机合成资料：准确列出 W1-001 至 W1-072 的原记录甲、记录乙及逐条结论，经当前独立 B 审核后交付 author-note/out。正式实施须经宿主预检和受理。",
+      "revisionReason": "根据宿主原拒绝诊断修正阶段字段为 title，并将独立审核依赖改为准确节点引用；需求、成员、权限和交付范围不变。",
+      "baseRevisionId": "fbe64d0c-52e4-463d-abf3-5efdcbcd9e60"
+    },
+    "original": {
+      "baseRevisionId": "fbe64d0c-52e4-463d-abf3-5efdcbcd9e60",
+      "revisionReason": "根据宿主原拒绝诊断修正阶段字段为 title，并将独立审核依赖改为准确节点引用；需求、成员、权限和交付范围不变。",
+      "requirement": {
+        "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+        "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+      },
+      "purpose": "仅完成 W1 独立本机合成资料：准确列出 W1-001 至 W1-072 的原记录甲、记录乙及逐条结论，经当前独立 B 审核后交付 author-note/out。正式实施须经宿主预检和受理。",
+      "stages": [
+        {
+          "id": "w1-synthesis",
+          "title": "W1 原记录合成与独立复核"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "id": "author-note",
+          "stageId": "w1-synthesis",
+          "ownerInstanceId": "3732b011-bd2d-4a56-a939-e7ba68186f16",
+          "roleKey": "author",
+          "goal": "按确认稿逐条核对 W1-001 至 W1-072，完整保留编号和原两列件数，并逐条给出一致或不一致结论。仅提交 test-report V1 的 out/deliverable，results 明细后写原标记 B041_W1_独立原记录已核。覆盖全部 test-report 模板段落，记录实际核查及限制。",
+          "dependsOn": [],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+              "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "test-report",
+              "purpose": "deliverable",
+              "template": {
+                "kind": "test-report",
+                "version": 1
+              }
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "workspace": "private-work-documents",
+            "policyRef": "willyou-host-private-documents-v1",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "author-record-marker",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "完整列出 72 条原两列及逐条结论，results 明细后含 B041_W1_独立原记录已核。",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        },
+        {
+          "kind": "task",
+          "id": "independent-review",
+          "stageId": "w1-synthesis",
+          "ownerInstanceId": "98f18b83-b433-4fc1-a9a0-803ba86ce12b",
+          "roleKey": "reviewer",
+          "goal": "独立读取当前 author-note/out 及确认需求，逐条核对 72 条原两列、结论和完整性，分别给出技术及业务判决。输出 review V1 的 review/review-evidence，scope 写 B041 当轮当前版独立复核范围，并执行本人确定性文档核对和两个独立目标文档核对，登记实际证据。不得以作者自证代替独立判决。",
+          "dependsOn": [
+            {
+              "itemId": "author-note"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+              "digest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "author-note"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "test-report",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "review",
+              "artifactType": "review",
+              "purpose": "review-evidence",
+              "template": {
+                "kind": "review",
+                "version": 1
+              }
+            }
+          ],
+          "access": {
+            "mode": "enforced-read-only",
+            "workspace": "private-work-documents",
+            "policyRef": "willyou-host-private-documents-v1",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "review-scope-marker",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "审核报告 scope 含 B041 当轮当前版独立复核范围。",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "review",
+                "section": "scope",
+                "match": "contains",
+                "text": "B041 当轮当前版独立复核范围"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "binding": {
+            "kind": "member-review",
+            "authorInstanceId": "3732b011-bd2d-4a56-a939-e7ba68186f16"
+          },
+          "target": {
+            "node": {
+              "itemId": "author-note"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "independent-review"
+          },
+          "dimensions": [
+            "technical",
+            "business"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "technical",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            },
+            {
+              "dimension": "business",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "results",
+                "match": "contains",
+                "text": "B041_W1_独立原记录已核"
+              }
+            }
+          ]
+        }
+      ],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "author-note"
+          },
+          "outputKey": "out"
+        }
+      ]
+    },
+    "diagnostics": [],
+    "digest": "1a024754b27fe0785eb0ba189c91001790c30b75fd10b1458dbc175774ce7abb",
+    "requirementRevisionId": "7ae33686-b804-42d0-b515-cfba862ed774",
+    "requirementDigest": "7997e53b93e7b7ed5cf140ba6ff7f1e76fbd84bb9336c25fcb73d13ede8478ca",
+    "configDigest": "34906104d0107bcdeb183fb15b75d3b6657f3501f7f5d01255b43646f8b1d957",
+    "baseRevisionId": "fbe64d0c-52e4-463d-abf3-5efdcbcd9e60",
+    "source": {
+      "actorBindingId": "f651a404-37de-41b6-807f-a05003c80184",
+      "taskId": "fa53f51d-14b0-451c-8d6d-ae725b918d0e",
+      "runId": "cee3cca6-b496-4df1-8bee-23c3576a34f8",
+      "turnId": "aa53ad6f-6252-4d21-9185-68e17254129c",
+      "clientRequestId": "w1-candidate-7ae33686-v2"
+    },
+    "createdAt": 1797131939129,
+    "sealedAt": null,
+    "workRunId": null
+  }
+}

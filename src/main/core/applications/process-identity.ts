@@ -15,6 +15,8 @@ export interface ProcessIdentityReader {
   sqliteFiles?(identity:ProcessIdentity,executable:string):NativeSqliteFile[]|null;
   /** Exact group created by our own detached spawn, never a caller-selected group. */
   ownedGroup?(root: ProcessIdentity): { state: 'running' | 'stopped'; processes: ProcessIdentity[] } | null;
+  /** Snapshot a live explicit root's descendants, even across process groups. */
+  ownedTree?(root: ProcessIdentity): ProcessIdentity[]|null;
 }
 const response = z.discriminatedUnion('state',[
   z.object({ schema: z.literal(1),state: z.literal('running'),pid: z.number().int().positive().max(2147483647),startedAt: z.string().regex(/^darwin-proc-v1:[1-9][0-9]*:[0-9]+$/) }).strict(),
@@ -22,6 +24,8 @@ const response = z.discriminatedUnion('state',[
 ]);
 const birthSchema=z.string().regex(/^darwin-proc-v1:[1-9][0-9]*:[0-9]+$/);
 const pidSchema=z.number().int().positive().max(2147483647);
+const ownedTreeSchema=z.object({schema:z.literal(7),state:z.literal('observed'),rootPid:pidSchema,rootStartedAt:birthSchema,
+  descendants:z.array(z.object({pid:pidSchema,startedAt:birthSchema}).strict()).max(255)}).strict();
 const batchResponse=z.object({schema:z.literal(6),state:z.literal('observed'),entries:z.array(z.object({pid:pidSchema,startedAt:birthSchema,state:z.enum(['running','stopped','unknown'])}).strict()).max(64)}).strict();
 const pathSchema=z.string().startsWith('/').max(4096).regex(/^[^\x00\r\n]+$/);
 const sqliteResponse=z.object({schema:z.literal(3),state:z.literal('running'),pid:pidSchema,startedAt:birthSchema,executable:pathSchema,files:z.array(z.object({path:pathSchema,dev:z.string().regex(/^[0-9]{1,24}$/),ino:z.string().regex(/^[0-9]{1,24}$/)}).strict()).max(256)}).strict();
@@ -43,6 +47,17 @@ export class MacProcessIdentityReader implements ProcessIdentityReader {
       if (value.rootPid !== root.pid || value.rootStartedAt !== root.startedAt || (value.state === 'stopped') !== !value.processes.length) return null;
       return { state: value.state, processes: value.processes };
     } catch { return null; }
+  }
+  ownedTree(root:ProcessIdentity){
+    if(process.platform!=='darwin'||!pidSchema.safeParse(root.pid).success||!birthSchema.safeParse(root.startedAt).success)return null;
+    try{
+      const observed=ownedTreeSchema.parse(JSON.parse(execFileSync(this.helper,['--owned-process-tree',String(root.pid),root.startedAt],{
+        timeout:2000,maxBuffer:64*1024,encoding:'utf8',windowsHide:true,stdio:['ignore','pipe','ignore'],
+      })));
+      if(observed.rootPid!==root.pid||observed.rootStartedAt!==root.startedAt||
+        new Set([root.pid,...observed.descendants.map(child=>child.pid)]).size!==observed.descendants.length+1)return null;
+      return observed.descendants;
+    }catch{return null;}
   }
   state(identity: ProcessIdentity): ProcessState {
     if (!/^darwin-proc-v1:[1-9][0-9]*:[0-9]+$/.test(identity.startedAt)) return 'unknown';

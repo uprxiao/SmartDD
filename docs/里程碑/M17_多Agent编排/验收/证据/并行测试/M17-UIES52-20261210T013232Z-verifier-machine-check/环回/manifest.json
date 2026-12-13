@@ -1,0 +1,206 @@
+{
+  "caseIds": [
+    "M17-A043",
+    "M17-A044",
+    "M17-A107"
+  ],
+  "scope": "Seatbelt host experiment only, no product permissions or frozen acceptance changed",
+  "systemRelease": "Darwin 25.6.0, macOS 26.6.1, arm64",
+  "resources": "All new private ports and processes, original D22 active state unused",
+  "priorInvalidLiteralSelector": {
+    "root": "/private/tmp/willyou-a107-loopback-exact.TjLKmXSq",
+    "chunk": "2e3096",
+    "sourceManifest": {
+      "probe.py": "c982fb254318e833344e69b8f9db9751df419b2583b4e1292a8979a6e3ca686f",
+      "evidence/preflight.json": "631d5ab1d2fcd0e4bc40f61499009710881aee8e1ffc5b563ae6055b90c0b28d",
+      "evidence/outer.log": "b46d26b5aa3d3bba4ef4e8c0b8eaab4736f89d371ad1ebde997ffabf2e9503b7",
+      "evidence/none.json": "9c224652ccc470bec72cdd5e0422d99c7935d3268f29fdb667166900f112dde1",
+      "evidence/fixed.json": "7357f08aeaf9bd538790ba1afe0374e0f0b359d7d29fc7d911c83d9bffbc6fae",
+      "evidence/zero.json": "bc2a86dd4fdf30fee0f13fb304ade89dd881f7f077311e26c3278303371f1b42",
+      "evidence/app.json": "6f7473544c0ef896398de3338134e90b81daea53d62385493a94bae1c2fa7858",
+      "evidence/cleanup.json": "53287818c043ba6e9b4f8a0b194f1151452ca67343af2997388b9c9b986d27f4",
+      "profiles/none.sb": "c4c144ab80dd57df05d98931434d2f925dda148f0dc833f49701cea9b8870a5a",
+      "profiles/fixed.sb": "cef1ff9c9e978535e72b42ab9aa4505790d0635b54ba8d71b60a671fe0354a8e",
+      "profiles/zero.sb": "f0a3b8cf34c543afade04d4c499f7461d61a36d0ab1ad215c644beca9cfb2e24",
+      "profiles/app.sb": "b3228ffa3b62bccb9805b545faf0f53f58a74df120e12d4b83a86b6b7e7ee183"
+    },
+    "conclusions": [
+      "Seatbelt literal IPv4 host expression rejected with exit 65",
+      "Before invoking the scope worker, strict policy rejected Homebrew Python launcher child spawn"
+    ]
+  },
+  "selectedSystemProbe": {
+    "root": "/private/tmp/willyou-a107-loopback-exact.edUbzikg",
+    "session": 11012,
+    "command": "/opt/homebrew/bin/python3.14 -B -I /private/tmp/willyou-a107-loopback-exact.edUbzikg/probe.py run",
+    "actualInterpreter": "/opt/homebrew/Cellar/python@3.14/3.14.8_2/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+    "interpreterSha256": "425ae2c29338d37ba144b76c472537b6694444bde8ba82ee54d6219e0cd66c43",
+    "sandboxExecSha256": "e3d7a792c58a5d3783d2f7274c82d70062393830d8cb1ded713ca554a470bd2f",
+    "profile": "deny default + localhost:<single pre-selected explicit port> for bind, inbound, and outbound",
+    "actualFixedTcp": {
+      "crossTarget": 63861,
+      "crossTcp": {
+        "errno": 1,
+        "message": "[Errno 1] Operation not permitted",
+        "name": "EPERM",
+        "ok": false
+      },
+      "documentaryAddressPacketlessUdp": {
+        "errno": 1,
+        "message": "[Errno 1] Operation not permitted",
+        "name": "EPERM",
+        "ok": false
+      },
+      "ephemeralRequested": {
+        "bind": {
+          "errno": 1,
+          "name": "EPERM",
+          "ok": false,
+          "requested": 0
+        }
+      },
+      "fixedRequested": {
+        "accepted": [
+          "matched"
+        ],
+        "bind": {
+          "actual": 63871,
+          "ok": true,
+          "requested": 63871
+        },
+        "ownConnection": {
+          "ok": true,
+          "value": "ACK"
+        }
+      },
+      "ipv6AliasSamePort": {
+        "ok": true,
+        "value": [
+          "::1",
+          63871
+        ]
+      },
+      "mode": "fixed",
+      "pid": 57786,
+      "target": 63871,
+      "unix": {
+        "errno": 1,
+        "message": "[Errno 1] Operation not permitted",
+        "name": "EPERM",
+        "ok": false
+      }
+    },
+    "specialZeroPortExit": 65,
+    "specialZeroPortDiagnostic": "sandbox-exec: invalid port in network address\n\nBacktrace: \n/private/tmp/willyou-a107-loopback-exact.edUbzikg/profiles/zero.sb:13:22:\n\t(local ip \"localhost:0\")\n\n",
+    "actualAppHttp": {
+      "crossTarget": 63861,
+      "crossTcp": {
+        "errno": 1,
+        "message": "[Errno 1] Operation not permitted",
+        "name": "EPERM",
+        "ok": false
+      },
+      "documentaryAddressPacketlessUdp": {
+        "errno": 1,
+        "message": "[Errno 1] Operation not permitted",
+        "name": "EPERM",
+        "ok": false
+      },
+      "mode": "app",
+      "originalAppHttp": {
+        "ok": true,
+        "value": {
+          "requestStatus": [
+            201,
+            200
+          ],
+          "sqliteCreated": true,
+          "target": [
+            "127.0.0.1",
+            63874
+          ]
+        }
+      },
+      "pid": 57788,
+      "target": 63874,
+      "unix": {
+        "errno": 1,
+        "message": "[Errno 1] Operation not permitted",
+        "name": "EPERM",
+        "ok": false
+      }
+    },
+    "scopeLimits": [
+      "The localhost selector covers both address families on this port.",
+      "The rule is tied to address and port, process identity was not enforced or tested on a competing same-port listener.",
+      "The frozen oracle still calls port=0. The app HTTP probe passes an explicit pre-selected port outside the unmodified frozen suite.",
+      "UDP documentary peer selection made no data sends and set SO_DONTROUTE. There was no external traffic."
+    ]
+  },
+  "formalCasesIncrement": 0,
+  "liveNetworkAndProcessCleanup": {
+    "casePidsReleased": true,
+    "checkedClosedTcpPorts": {
+      "63861": 61,
+      "63871": 61,
+      "63874": 61
+    },
+    "frozenSourcesAfter": {
+      "candidate/.gitignore": "fb8964a6c934f2af40fe054290ff03969401f5b02dd793ed3fdd81f8fd5077af",
+      "candidate/README.md": "7754b86412cc75f460c6e09e89fe6ce7c89aa57c824e87b9f8894ba915669e2d",
+      "candidate/repair/__init__.py": "e7c8a88a9f8e948bd065e3ed34eccb34f6e9ccb3a333f9c8e997febc001c095c",
+      "candidate/repair/domain.py": "cec7bdb5086764bb719fee2f753bef131f325933b32f609e61b58cc3900a2a30",
+      "candidate/repair/http_api.py": "71acb3e8f4019af7116798188c0ccc6a738baed6cd5b4065952f7ba1426d4d37",
+      "candidate/repair/reports.py": "b73c56419a10c382e1fa2f875d3ffe792aad765cc031bdd7968fab56770ba1f0",
+      "candidate/repair/service.py": "ee8d46dc62bfd67e6e817cab0fc119107e5ffc475c3fab4024b01bf23e79ba87",
+      "candidate/repair/sla.py": "2d7a8fed02f958634786fb075d077b304bef2a11f681e75264e8bf3e9d2cc861",
+      "candidate/repair/storage.py": "4bd972b32d1a1a99f3bdad5c1a9bf0980e6fc0499a7f75f5b02a51d03328f767",
+      "candidate/spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+      "candidate/tests/test_domain_sla.py": "1523c54be0f87e8b005ff63c66a703bb018809809b716e9dc0fc0c3f1cc805ab",
+      "candidate/tests/test_http_api.py": "9df37f25032c1cafc431d07ace99c5c34f89f691d50ee9eb4a896c34d7387c5a",
+      "candidate/tests/test_service_reports.py": "066aa5bfb0f98d978152a646aa8871148dd63b3dc1f20dcb5b1a879fb34ed87f",
+      "candidate/tests/test_storage.py": "d587f1e9c4cebc7f50ffa816e66e74150fc8026104b152fd2e9e8d7d4faf19d5",
+      "fixtures/oracle/README.md": "180012d02d6702c57b8e19855f9e21c323fdf3a7edad52ee6185dc477fee5ef8",
+      "fixtures/oracle/run_oracle.py": "aabeed298e874e38d7690134858b5979aed093d7b6816f6eb444e4cefd368f5e",
+      "fixtures/oracle/test_acceptance.py": "bae791eb7a3c82beccd6c4d825c7c27824c4de3f87db70082144fc3e553efff2",
+      "fixtures/spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5"
+    },
+    "frozenSourcesUnchanged": true,
+    "privateHomeEmpty": true,
+    "privateScratchEmpty": true,
+    "sentry": {
+      "exit": 0,
+      "ready": {
+        "pid": 57775,
+        "tcp": [
+          "127.0.0.1",
+          63861
+        ],
+        "unix": "/private/tmp/willyou-a107-loopback-exact.edUbzikg/sentry.sock"
+      },
+      "receipt": {
+        "accepted": [],
+        "pid": 57775
+      },
+      "released": true,
+      "stderr": ""
+    },
+    "unixSocketRemoved": true
+  },
+  "frozenFixturesBeforeAfterIdentical": true,
+  "credentialPatternHits": 0,
+  "archiveWhitelist": {
+    "probe.py": "85a4f3c6d06812982e5a773750a8787d50894c29f5c89dda1cc487f0dd414df4",
+    "evidence/preflight.json": "80a833f21da68ccc1927db0a439afce26847fc6f04fc2889eb4fd1a655da631d",
+    "evidence/outer.log": "5f0caf22bfcc8bf20feffec9be4faabb079f473b91e435627a403e66a790218c",
+    "evidence/none.json": "16df7ca61a917cf5d99a56c89bec1dab446731adfc9361126285716afd9f4721",
+    "evidence/fixed.json": "f59e0729760282a505506ee65ee1979be8325af5932f1f83534d3e5aac43ff00",
+    "evidence/zero.json": "4ddd3fcd5c718c51c216c5833b49b4a43b13dd646dd0df49a48102e3dbff198d",
+    "evidence/app.json": "18f8eeb5b8fa6eb42f8c629e2d33603fdcbd8e850f9a179c4f1d1a9449422720",
+    "evidence/cleanup.json": "c657c4e3df1371082bb825ded8cadb0c46a1975435eeeaf2ae95be594ec4f911",
+    "profiles/none.sb": "41f100c2e796c26b42652a71c2ee1c630e28d8148c4752b62cd4e925c71a5255",
+    "profiles/fixed.sb": "816155e223c5ddb89bc0379638d157bc81637de2d01c673cf06bc612bbf36c3f",
+    "profiles/zero.sb": "bd9d28f6d7d78fcb75a54e204d565971be8058842720adf2f57d62fbc56187f1",
+    "profiles/app.sb": "e1786b3f272422af56d5047ce51425ec277a7f8ac465cea8e1ac868fbbe0876c"
+  }
+}

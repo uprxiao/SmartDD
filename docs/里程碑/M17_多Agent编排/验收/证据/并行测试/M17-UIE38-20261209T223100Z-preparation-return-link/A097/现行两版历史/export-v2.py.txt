@@ -1,0 +1,76 @@
+from pathlib import Path
+import hashlib, json, os, sqlite3, subprocess
+
+root = Path('/private/tmp/willyou-a097-ui36-v2.0n84VENl')
+assert Path(__file__).resolve().parent == root
+evidence = root/'evidence'
+report = json.loads((evidence/'vitest.json').read_text())
+assert report['numPassedTests'] == 1 and report['numFailedTests'] == 0 and (evidence/'run.exit').read_text().strip() == '0'
+facts = json.loads((evidence/'actual.json').read_text())
+assert facts['stage'] == 'finished'
+assert all(facts['closed'][k] == 0 for k in ('nativeActive','openUnknownTurns','queuedUnknownAdmissions','pendingPrepared','queuedDelegations','providers','secrets','directoryQueue'))
+pids = {facts['pid'], int((evidence/'runner.pid').read_text())}
+for pid in pids:
+    try: os.kill(pid,0)
+    except ProcessLookupError: continue
+    raise AssertionError(f'Active fixture child {pid}')
+seed=facts['seed']
+db = Path(seed['db'])
+assert db == root/'userData/smartdd.db' and db.resolve() == db
+assert not any(db.parent.glob('smartdd.db-*'))
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+before=sha(db)
+holder = subprocess.run(['/usr/sbin/lsof', str(db)],capture_output=True,text=True)
+assert holder.returncode == 1 and not holder.stdout
+assert seed['rejected']['ordinal'] == 1 and seed['current']['ordinal'] == 2
+old, now, scope = seed['rejected'], seed['current'], seed['main']
+assert now['baseRevisionId']==old['id'] and now['workId']==old['workId']==scope['workId']
+audit={}
+with sqlite3.connect(db.as_uri()+'?mode=ro&immutable=1',uri=True) as c:
+    c.row_factory=sqlite3.Row
+    assert [r[0] for r in c.execute('pragma quick_check')] == ['ok']
+    assert list(c.execute('pragma foreign_key_check')) == []
+    for table,expected in seed['counts'].items():
+        assert c.execute('SELECT count(*) FROM '+table).fetchone()[0] == expected
+    assert all(c.execute('SELECT count(*) FROM '+table).fetchone()[0] == 0 for table in ('bot_execution_attempts','agent_delegations','ai_providers','app_secrets'))
+    assert c.execute('SELECT count(*) FROM capability_runs WHERE ended_at IS NULL').fetchone()[0] == 0
+    for plan,state in [(old,'rejected'),(now,'sealed')]:
+        row=c.execute('SELECT * FROM bot_plan_revisions WHERE id=?',(plan['id'],)).fetchone()
+        assert row['state']==state and row['work_id']==scope['workId']
+        assert json.loads(row['original_json'])==plan['original'] and json.loads(row['diagnostics_json'])==plan['diagnostics']
+        source=plan['source']
+        assert (row['source_task_id'],row['source_run_id'],row['source_turn_id'],row['client_request_id'])==tuple(source[n] for n in ('taskId','runId','turnId','clientRequestId'))
+    original=c.execute('SELECT state, receipt_id, reject_reason, work_run_id FROM bot_launch_preparations WHERE client_request_id=?',(seed['preflight']['clientRequestId'],)).fetchone()
+    assert tuple(original)==('rejected',seed['preflight']['receipt']['id'],'preflight-blocked',None)
+    w=c.execute('SELECT * FROM bot_work_runs').fetchone()
+    assert w['id']==seed['runId'] and w['current_plan_revision_id']==now['id'] and w['current_plan_digest']==now['digest']
+    snapshot=c.execute('SELECT * FROM bot_team_execution_snapshots WHERE work_run_id=?',(w['id'],)).fetchone()
+    data=json.loads(snapshot['snapshot_json'])
+    rule=data['team']['ruleRevision']
+    assert rule['id']==seed['ruleRevisionId']
+    members={m['id']:m['config']['name'] for m in data['team']['allMemberBindings']}
+    nodes=[]
+    for row in c.execute('SELECT * FROM bot_plan_nodes ORDER BY rowid'):
+        assert row['work_run_id']==w['id'] and row['plan_revision_id']==now['id']
+        contract=json.loads(row['contract_json'])
+        nodes.append(dict(id=row['node_key'],goal=contract['task']['goal'],dependencies=json.loads(row['dependencies_json']),memberId=row['instance_id'],member=members[row['instance_id']],state=row['state']))
+    assert {n['id']:n['dependencies'] for n in nodes}=={'one':[],'review':['one'],'after':['one','review']}
+    assert all(n['state']=='pending' for n in nodes)
+    seed['fixedNodes']=nodes
+    seed['frozenRule']=rule
+    audit={'quickCheck':'ok','fixturePidsStopped':sorted(pids),'activeDbHolders':0,'seedDatabase':str(db),'seedDatabaseSha256':before,
+           'workId':scope['workId'],'runId':w['id'],'preAppRunState':w['state'],'sealedPlan':now['id'],'oldRejectedPlan':old['id'],
+           'preFlightReceipt':seed['preflight']['receipt']['id'],'frozenRule':rule['id'],'oldOriginalSha256':hashlib.sha256(row['contract_json'].encode()).hexdigest(),
+           'nodes':nodes,'beforeCounts':seed['counts'],'hostClosure':facts['closed']}
+    audit['oldOriginalSha256']=hashlib.sha256(c.execute('SELECT original_json FROM bot_plan_revisions WHERE id=?',(old['id'],)).fetchone()[0].encode()).hexdigest()
+assert before==sha(db)
+target=Path('/private/tmp/M17-UI36-20261209T220035Z-67b549-method-version-author-evidence')
+package = json.loads((evidence/'package-verification.json').read_text())
+assert package['asarSha256']==sha(Path(package['appPath'])/'Contents/Resources/app.asar')=='3b41576f1c4a326678e2688a817cb12d57ef8993b38b2e804e8218373bb31df7'
+for tail in ('plan-service.ts','plan-validation.ts','launch-service.ts','host-tools.ts'):
+    rel=Path('src/main/core/bots')/tail
+    assert sha(root/'source'/rel)==sha(target/'build-source'/rel)
+seed.update(dbSha256=before,targetAsarSha256=package['asarSha256'])
+(evidence/'repaired/seed.json').write_text(json.dumps(seed,indent=2,ensure_ascii=False)+'\n')
+(evidence/'closed-audit.json').write_text(json.dumps(audit,indent=2,ensure_ascii=False)+'\n')
+print(json.dumps(audit,ensure_ascii=False))

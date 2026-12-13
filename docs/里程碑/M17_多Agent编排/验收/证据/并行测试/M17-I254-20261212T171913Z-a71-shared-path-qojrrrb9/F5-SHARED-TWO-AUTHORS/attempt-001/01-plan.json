@@ -1,0 +1,101 @@
+{
+  "frozenOriginalGit": "a2175c3c3cc8b9801e1bd48b342d8dccea39190b",
+  "scope": "production validator, offline only",
+  "cases": [
+    {
+      "node": "first",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "cases": [
+        "AC1"
+      ]
+    },
+    {
+      "node": "integrate-first",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "cases": [
+        "AC1"
+      ]
+    },
+    {
+      "node": "second",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "cases": [
+        "AC2"
+      ]
+    },
+    {
+      "node": "integrate-second",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "cases": [
+        "AC2"
+      ]
+    }
+  ],
+  "runtime": {
+    "node": "/private/tmp/willyou-supplement-package.ms1rdqtf/package/mac-arm64/WillYou.app/Contents/Resources/native/software-node/arm64/node",
+    "executableDigest": "83f766c7d54f39f0f8f99bf6ae4364c1db505399c2fb270155d3d975d2789c37",
+    "libraries": []
+  },
+  "acceptedEquivalentReadRoots": true,
+  "rejectedMissingReviewerDocumentCheck": true,
+  "failures": {
+    "overlap": [
+      {
+        "code": "input-dependency",
+        "path": "entries.3.inputs.1",
+        "message": "引用的上游产出缺真实依赖"
+      },
+      {
+        "code": "write-overlap",
+        "path": "entries.3.access.paths",
+        "message": "无依赖的写范围与 first 冲突"
+      },
+      {
+        "code": "write-overlap",
+        "path": "entries.5.access.paths",
+        "message": "无依赖的写范围与 first 冲突"
+      },
+      {
+        "code": "write-overlap",
+        "path": "entries.3.access.paths",
+        "message": "无依赖的写范围与 integrate-first 冲突"
+      },
+      {
+        "code": "write-overlap",
+        "path": "entries.5.access.paths",
+        "message": "无依赖的写范围与 integrate-first 冲突"
+      },
+      {
+        "code": "unreachable-delivery",
+        "path": "entries.2",
+        "message": "任务未连接到最终交付或必要质量核验"
+      }
+    ],
+    "outside": [
+      {
+        "code": "custom",
+        "path": [
+          "entries",
+          0,
+          "access",
+          "paths",
+          0,
+          "path"
+        ],
+        "message": "路径必须为已登记资源内的规范相对路径"
+      }
+    ]
+  }
+}

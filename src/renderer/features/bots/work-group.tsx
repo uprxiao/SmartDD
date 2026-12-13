@@ -24,6 +24,8 @@ type OriginInput=Parameters<typeof rpc.botWorks.get>[0];
 type RunScope=Parameters<typeof rpc.botExecution.attempts>[0];
 type Requirement=z.input<typeof botRequirementInputSchema>;
 type Attachment=Requirement['attachments'][number];
+const attachmentAccessLabel=(access?:'verification-only'|'verification-recipe')=>
+  access==='verification-recipe'?'验证配方':access==='verification-only'?'独立验证专用':null;
 type LaunchReceipt=Awaited<ReturnType<typeof rpc.botWorks.prepare>>;
 type Artifact=Awaited<ReturnType<typeof rpc.botExecution.artifact>>;
 type Attempt=Awaited<ReturnType<typeof rpc.botExecution.attempts>>[number];
@@ -43,6 +45,16 @@ function DraftEditor({project,team,work,sourceTaskId,onSaved,onClose}:{
     [directoryId,setDirectoryId]=useState<string|null>(work?work.directoryId:sourceTaskId?sourceTask?.dirId??null:project.dirs.find(d=>d.isDefault)?.id??project.dirs[0]?.id??null),
     [attachments,setAttachments]=useState<Attachment[]>(base?.attachments.map(attachment=>({kind:'retained',attachment}))??[]),
     [error,setError]=useState<string|null>(null),action=useBotAction(),types=useBotTypes();
+  const addAttachments=(input:HTMLInputElement,access?:'verification-only'|'verification-recipe')=>{
+    const files=Array.from(input.files??[]);input.value='';
+    if(files.some(f=>f.size>20*1024*1024||!f.size)){setError('单个附件大小必须在 0–20 MiB');return;}
+    if(access==='verification-recipe'&&files.some(f=>!f.name.toLowerCase().endsWith('.json')||f.size>512*1024)){
+      setError('验证配方须为 512 KiB 内的 JSON 文件');return;
+    }
+    void Promise.all(files.map(async file=>({kind:'upload' as const,name:file.name,mime:access==='verification-recipe'?'application/json':file.type||'application/octet-stream',
+      ...(access?{access}:{}),base64:await fileBase64(file)}))).then(v=>setAttachments(a=>[...a,...v])).catch(()=>setError('附件读取失败'));
+  };
+  const hasRecipe=attachments.some(a=>(a.kind==='upload'?a:a.attachment).access==='verification-recipe');
   const save=()=>{
     const requirement=botRequirementInputSchema.safeParse({title,markdown,workTypeId:typeId,acceptanceCriteria:criteria,attachments});
     if(!requirement.success){setError(requirement.error.issues[0]?.message??'需求不完整');return;}
@@ -72,17 +84,24 @@ function DraftEditor({project,team,work,sourceTaskId,onSaved,onClose}:{
         <Button size="sm" variant="ghost" disabled={criteria.length===1} onClick={()=>setCriteria(v=>v.filter((_,j)=>j!==i))}>移除</Button></div>)}
         <Button size="sm" variant="outline" onClick={()=>setCriteria(v=>{let n=1;while(v.some(c=>c.id==='AC'+n))n++;return [...v,{id:'AC'+n,description:''}];})}><Plus size={14}/>添加验收条件</Button>
       </div>
-      <div><h3>附件</h3>{attachments.map((a,i)=><div className="wy-bot-inline" key={i}><FileText size={14}/><span>{a.kind==='upload'?a.name:a.attachment.name}</span><Button variant="ghost" size="sm" onClick={()=>setAttachments(v=>v.filter((_,j)=>i!==j))}>移除</Button></div>)}
-        <input type="file" multiple aria-label="添加需求附件" onChange={e=>{
-          const files=Array.from(e.target.files??[]);if(files.some(f=>f.size>20*1024*1024||!f.size)){setError('单个附件大小必须在 0–20 MiB');return;}
-          void Promise.all(files.map(async file=>({kind:'upload' as const,name:file.name,mime:file.type||'application/octet-stream',base64:await fileBase64(file)}))).then(v=>setAttachments(a=>[...a,...v])).catch(()=>setError('附件读取失败'));
-        }}/></div>
+      <div><h3>附件</h3>{attachments.map((a,i)=>{
+        const file=a.kind==='upload'?a:a.attachment;
+        return <div className="wy-bot-inline" key={i}><FileText size={14}/><span>{file.name}</span>{file.access&&<small>{attachmentAccessLabel(file.access)}</small>}
+          <Button variant="ghost" size="sm" onClick={()=>setAttachments(v=>v.filter((_,j)=>i!==j))}>移除</Button></div>;
+      })}
+        <Field label="需求附件"><input type="file" multiple aria-label="添加需求附件" onChange={e=>addAttachments(e.currentTarget)}/></Field>
+        <Field label="独立验证材料"><input type="file" multiple aria-label="添加独立验证材料" onChange={e=>addAttachments(e.currentTarget,'verification-only')}/></Field>
+        <Field label="验证配方"><input type="file" accept=".json,application/json" disabled={hasRecipe} aria-label="添加验证配方" onChange={e=>addAttachments(e.currentTarget,'verification-recipe')}/></Field>
+      </div>
     </fieldset>
     <ErrorLine error={error||action.error}/><SaveButton label={work?.state==='accepted'?'提交待确认范围变更':'保存需求草稿'} busy={action.busy} onClick={save}/>
   </div>;
 }
 function RequirementCard({work,project,team,readOnly,onUpdate}:{work:BotWork;project:ProjectDetail;team:ProjectTeam;readOnly:boolean;onUpdate:(w:BotWork)=>void}){
   const [edit,setEdit]=useState(false),[openRevision,setOpenRevision]=useState(false),[historyId,setHistoryId]=useState<string|null>(null),action=useBotAction(),scope=workScope(work);
+  const materials=useQuery({queryKey:['bots','preparation-materials',work.projectId,work.teamId,work.id],
+    queryFn:()=>rpc.botWorks.preparationMaterials(scope),retry:false,
+    refetchInterval:work.state==='draft'?2500:false});
   const history=useQuery({queryKey:['bots','requirement-history',work.id],queryFn:()=>rpc.botWorks.requirementHistory(scope),enabled:openRevision,retry:false});
   const change=useQuery({queryKey:['bots','pending-requirement-change',work.id],queryFn:()=>rpc.botWorks.pendingRequirementChange(scope),enabled:work.state==='accepted'&&typeof rpc.botWorks.pendingRequirementChange==='function',refetchInterval:2000,retry:false});
   const shown=historyId?history.data?.find(r=>r.id===historyId):work.requirement;
@@ -94,6 +113,19 @@ function RequirementCard({work,project,team,readOnly,onUpdate}:{work:BotWork;pro
       <Button size="sm" variant="ghost" onClick={()=>{setOpenRevision(v=>!v);setHistoryId(null);}}>历史</Button></div>
     {openRevision&&<Field label="需求修订"><select value={historyId??''} onChange={e=>setHistoryId(e.target.value||null)}><option value="">当前 V{work.requirement.number}</option>{history.data?.filter(r=>r.id!==work.requirement.id).map(r=><option key={r.id} value={r.id}>V{r.number}</option>)}</select></Field>}
     {!shown?<Notice error>原需求版本暂不可读，不以当前版本代替。</Notice>:<><h4>{shown.title}</h4><DocumentMarkdown markdown={shown.markdown} document={{kind:'requirement',scope:{...scope,revisionId:shown.id}}}/>
+    <ErrorLine error={materials.error?.message}/>
+    {!materials.isError&&materials.data?.filter(m=>m.requirementRevisionId===shown.id||m.summaryRevisions?.includes(shown.id)).map(m=>
+      <details className="wy-bot-card" key={m.requestId}>
+        <summary>{m.memberName} · {m.template==='requirements'?'需求建议稿':'原型建议稿'}</summary>
+        <p>{m.instruction}</p>
+        {m.sent?.map(n=><div key={n.requestId}>
+          <small>{n.kind==='question'?'补问':n.kind==='answer'?'答复':'交接给'} {n.recipient}{n.material&&' · '+n.material.digest.slice(0,14)}</small>
+          <p>{n.text}</p>
+        </div>)}
+        {m.result?<><small>原件摘要 {m.result.digest.slice(0,14)} · 仅供确认参考</small>
+          <pre className="wy-bot-document">{m.result.markdown}</pre></>:<p className="wy-bot-muted">{m.state==='failed'?'准备任务已结束，未提交建议稿':m.state==='blocked'?'执行结果待核实，请查看原准备会话':'尚无提交的建议稿'}</p>}
+        <Button size="sm" variant="ghost" onClick={()=>navigation.openAgentTask(m.taskId,true)}>查看准备会话</Button>
+      </details>)}
     <div className="wy-bot-ac-list"><strong>实际验收条件</strong>{shown.acceptanceCriteria.map(c=><div key={c.id}><b>{c.id}</b><span>{c.description}</span></div>)}</div>
     {!!shown.attachments.length&&<div className="wy-bot-file-list">{shown.attachments.map(a=><div key={a.content.id}>
       <Button size="sm" variant="ghost" aria-label={'打开需求 V'+shown.number+' 附件 '+a.name+'（只读）'} onClick={()=>{
@@ -102,7 +134,7 @@ function RequirementCard({work,project,team,readOnly,onUpdate}:{work:BotWork;pro
         panelsFor(taskId?{kind:'task',taskId}:{kind:'project',projectId:work.projectId}).showAttachment({
           kind:'bot-requirement',request:{...scope,revisionId:shown.id,attachmentId:a.content.id},name:a.name,revisionNumber:shown.number,digest:a.content.digest,selectionKey:newId(),
         });
-      }}><FileText size={14}/>{a.name}</Button><small>{(a.content.bytes/1024).toFixed(1)} KiB · {a.content.digest.slice(0,12)}</small></div>)}</div>}
+      }}><FileText size={14}/>{a.name}</Button><small>{a.access&&attachmentAccessLabel(a.access)+' · '}{(a.content.bytes/1024).toFixed(1)} KiB · {a.content.digest.slice(0,12)}</small></div>)}</div>}
     <small className="wy-bot-muted">精确版本：{shown.digest.slice(0,14)} · {new Date(shown.savedAt).toLocaleString()}</small></>}
     {!historyId&&canEdit&&<div className="wy-bot-inline">
       <Button variant="outline" disabled={action.busy} onClick={()=>setEdit(true)}>修改需求</Button>
@@ -119,6 +151,23 @@ function RequirementCard({work,project,team,readOnly,onUpdate}:{work:BotWork;pro
   </div>;
 }
 type LaunchPlan=NonNullable<Awaited<ReturnType<typeof rpc.botPlans.current>>['candidate']>;
+function LaunchChecks({checks}:{checks:LaunchReceipt['checks']}){
+  return <div className="wy-bot-checklist">{checks.map(check=><div key={check.key}>
+    <Status value={check.state}/>
+    <div className="wy-bot-check-details">
+      <b>{check.key}</b>
+      <small>期望行为 <span>{check.expected}</span></small>
+      <small>实际结果 <span>{check.actual}</span></small>
+      {check.planDiagnostics&&<details>
+        <summary>计划诊断（{check.planDiagnostics.length} 项）</summary>
+        <ul>{check.planDiagnostics.map(({code,path,message},index)=><li key={index}>
+          <code>{code}</code>{path&&<> <code>{path}</code></>}
+          <small>{message}</small>
+        </li>)}</ul>
+      </details>}
+    </div>
+  </div>)}</div>;
+}
 function LaunchPanel({work,team,plan,readOnly,onUpdate}:{work:BotWork;team:ProjectTeam;plan?:LaunchPlan|null;readOnly:boolean;onUpdate:()=>void}){
   const scope=workScope(work),action=useBotAction(),history=useQuery({queryKey:['bots','launches',work.id],queryFn:()=>rpc.botWorks.launchHistory(scope),refetchInterval:2000,retry:false}),
     storageKey='wy-bot-launch-original:'+work.projectId+':'+work.teamId+':'+work.id,
@@ -168,8 +217,8 @@ function LaunchPanel({work,team,plan,readOnly,onUpdate}:{work:BotWork;team:Proje
     {receipt&&<div><div className="wy-bot-inline"><Status value={receipt.state}/><small title={receipt.clientRequestId}>原请求 {receipt.clientRequestId.slice(0,10)}</small></div>
       {receipt.state==='rejected'&&<Notice error>{rejectionLabel[receipt.receipt?.reason??'']??'原预检已终结拒绝；未建立正式 Run'}</Notice>}
       <h4>{receipt.state==='rejected'?'终结时实际诊断':'原准备检查'}</h4>
-      <div className="wy-bot-checklist">{(receipt.state==='rejected'?receipt.settlementChecks??[]:receipt.checks).map(c=><div key={c.key}><Status value={c.state}/><span><b>{c.key}</b><small>{c.actual}</small></span></div>)}</div>
-      {receipt.state==='rejected'&&<details><summary>原准备检查（历史，不代表当前已核）</summary><div className="wy-bot-checklist">{receipt.checks.map(c=><div key={c.key}><Status value={c.state}/><span>{c.key}<small>{c.actual}</small></span></div>)}</div></details>}
+      <LaunchChecks checks={receipt.state==='rejected'?receipt.settlementChecks??[]:receipt.checks}/>
+      {receipt.state==='rejected'&&<details><summary>原准备检查（历史，不代表当前已核）</summary><LaunchChecks checks={receipt.checks}/></details>}
       {receipt.receipt&&<small title={receipt.receipt.id}>原终结回执 {receipt.receipt.id.slice(0,12)} · {receipt.receipt.reason??receipt.receipt.state}</small>}
     </div>}
     {!readOnly&&work.state==='confirmed'&&plan?.state==='validated'&&!historicalKey&&!pendingKey&&receipt?.state!=='prepared'&&receipt?.state!=='accepted'&&<div className="wy-bot-fields">
@@ -451,8 +500,10 @@ function RecordedReview({receipt:r}:{receipt:ReviewRecord}){
   </details>;
 }
 function GateDetails({gate:g}:{gate:CurrentGate}){
-  return <div><Status value={g.status}/><span>{g.key}<small>{g.reason} · {g.receiptId??'尚无独立判决'}{g.evidenceIds.length?' · '+g.evidenceIds.join('、'):''}</small>
+  const reviewBlocked=g.status==='BLOCKED'&&g.clearFailureCount!==undefined;
+  return <div><Status value={g.status} label={reviewBlocked?'待处理 · 审核受阻':undefined}/><span>{g.key}<small>{g.reason} · {g.receiptId??'尚无独立判决'}{g.evidenceIds.length?' · '+g.evidenceIds.join('、'):''}</small>
     {g.reviewerInstanceId&&<small>实际独立成员 {g.reviewerInstanceId} · 目标版本 {g.targetVersionId} · 原报告 {g.reportVersionId}</small>}
+    {reviewBlocked&&<small>连续明确失败：{g.clearFailureCount} 次</small>}
     {g.dimensions?.map(d=><span className="wy-bot-review-dimension" key={d.name}><b>{d.name}</b><Status value={d.verdict}/>
       <small>本维度证据：{d.evidenceIds.join('、')||'未执行'}</small>{d.findings.map(f=><small key={f.id}>{f.id} · {f.location}：{f.description}</small>)}</span>)}
   </span></div>;
@@ -574,7 +625,8 @@ function WorkOverview({work,project,team,readOnly,onUpdate}:{work:BotWork;projec
     {supplements.data?.map(item=><div className="wy-bot-card" data-testid="bot-missing-output-supplement" key={item.previousAttemptId}>
       <Notice>原任务已安全终态，但缺结构化成果，当前质量仍受阻。{item.nodeKey} · 缺项 {item.missingOutputKeys.join('、')}。</Notice>
       <small>原尝试 {item.previousAttemptId} · 原结果修订 {item.resultRevision}；不计明确审核 FAIL，不覆盖旧收据。</small>
-      {item.state==='authorized'?<p>已授权一次原任务补证。不会自动执行；按原工作继续入口推进，仍须提交当前真实成果及通过必要质量门。</p>:
+      {item.state==='blocked'?<p>原任务当前的续接权限未核实，暂不能授权补证。</p>:
+        item.state==='authorized'?<p>已授权一次原任务补证。不会自动执行；按原工作继续入口推进，仍须提交当前真实成果及通过必要质量门。</p>:
         !readOnly&&work.run&&!['delivered','cancelled','failed'].includes(work.run.state)&&(supplementing!==item.previousAttemptId?
           <Button size="sm" variant="outline" onClick={()=>{setSupplementing(item.previousAttemptId);setSupplementReason('');}}>授权一次原任务补证</Button>:
           <div className="wy-bot-fields"><Notice>仅允许原实际成员在同一任务核对完整原结果并登记当前缺失成果；不重做实现、另建任务、改权限或直接通过。</Notice>

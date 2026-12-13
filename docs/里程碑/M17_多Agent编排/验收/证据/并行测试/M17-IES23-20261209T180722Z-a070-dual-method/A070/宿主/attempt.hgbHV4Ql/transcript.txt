@@ -1,0 +1,36 @@
+[1210/021130.179170:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a070-a073-double-method.wrVsdHXU/source
+
+[1210/021130.300351:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+stderr | src/main/core/bots/a070-a073-dual-reopen.test.ts > A070/A073 original rework reopens the same task and native session with exact mandatory files of two approved methods
+Controlled document regression diagnostics retained: /private/tmp/willyou-a070-a073-double-method.wrVsdHXU/scratch/willyou-missing-output-supplement-LkIjXO
+
+ ❯ src/main/core/bots/a070-a073-dual-reopen.test.ts (1 test | 1 failed) 4306ms
+   × A070/A073 original rework reopens the same task and native session with exact mandatory files of two approved methods 4306ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a070-a073-dual-reopen.test.ts > A070/A073 original rework reopens the same task and native session with exact mandatory files of two approved methods
+AssertionError: expected 'PASS' to be 'complete' // Object.is equality
+
+Expected: "complete"
+Received: "PASS"
+
+ ❯ src/main/core/bots/a070-a073-dual-reopen.test.ts:648:50
+    646|   await wait(()=>expect(f.runs.runForTask(child)).toBeUndefined());
+    647|   await wait(()=>expect(existsSync(newProject.bootstrap!)).toBe(false)…
+    648|   expect(f.quality.nodeGate(runId,'one').status).toBe('complete');
+       |                                                  ^
+    649|   facts.restored={reserved,dispatched,identity,shape:physicalCheck,pro…
+    650|     sameSelectedMethods:metadata(fresh).methods,unchangedDespiteShadow…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  02:11:30
+   Duration  5.24s (transform 646ms, setup 0ms, import 865ms, tests 4.31s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a070-a073-double-method.wrVsdHXU/attempt.hgbHV4Ql/vitest.json

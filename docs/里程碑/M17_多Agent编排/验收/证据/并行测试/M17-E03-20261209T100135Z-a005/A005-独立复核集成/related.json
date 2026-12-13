@@ -1,0 +1,205 @@
+{
+  "case": "M17-A005/R22",
+  "scenario": "related",
+  "scope": "Current production local services, controlled preconditions and M14 emission/terminal/drain fixtures only",
+  "noNativeDriverOrExternalModel": true,
+  "noProjectCommand": true,
+  "noRealQualificationOrNativeExecutionReceipt": true,
+  "workId": "b3299cbf-8aa0-4235-9be0-7172041ca259",
+  "workRunId": "42f3cf50-8bc4-4cef-94b2-d7d85631304a",
+  "planId": "aecd5418-f95c-48e7-a7b9-97144f6d02ce",
+  "controlledRunStateSetBySharedFixture": true,
+  "rule": {
+    "id": "cfcdff12-3b0a-42a2-b44b-44cbb359a6dd",
+    "number": 2,
+    "savedAt": 1796652000000,
+    "rules": {
+      "ordinaryBugReview": {
+        "kind": "default-skip"
+      },
+      "rules": [
+        {
+          "id": "6dd0b00b-2272-4579-ae1f-60e55090f28b",
+          "name": "Independent literal review only for the chosen artifact type",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "artifact-type",
+              "value": "document"
+            }
+          ],
+          "checks": [
+            {
+              "key": "frozen-second-person",
+              "kind": "review",
+              "memberId": "e41e5ddb-583b-4458-b01c-a525d47c1a38",
+              "dimensions": [
+                "exact-text"
+              ],
+              "independentOf": [
+                "author"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        }
+      ]
+    },
+    "digest": "f9d9957dc23863c379414a057a2cad300bb5702921eee2139db4e1d39cfbce14"
+  },
+  "planChecks": [
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "6dd0b00b-2272-4579-ae1f-60e55090f28b",
+        "checkKey": "frozen-second-person"
+      },
+      "target": {
+        "node": {
+          "itemId": "one"
+        },
+        "outputKey": "out"
+      },
+      "reviewer": {
+        "itemId": "review"
+      },
+      "dimensions": [
+        "exact-text"
+      ],
+      "documentChecks": [
+        {
+          "dimension": "exact-text",
+          "check": {
+            "kind": "section-text",
+            "outputKey": "out",
+            "section": "result",
+            "match": "equals",
+            "text": "Actual fixture text for result"
+          }
+        }
+      ]
+    }
+  ],
+  "leadId": "bd6cb4b0-2eb3-486f-8e5f-52ee4a9a3271",
+  "reviewerId": "e41e5ddb-583b-4458-b01c-a525d47c1a38",
+  "preSealNegative": {
+    "omitted": [
+      {
+        "code": "rule-check-required",
+        "path": "entries.0.outputs.out",
+        "message": "缺当前可能适用的冻结检查：Independent literal review only for the chosen artifact type / frozen-second-person"
+      }
+    ],
+    "selfSigned": [
+      {
+        "code": "review-document-independent",
+        "path": "checks.0.documentChecks",
+        "message": "独立确定性文档观察不能由原作者代办"
+      },
+      {
+        "code": "rule-reviewer",
+        "path": "checks.0",
+        "message": "实际复核者与规则绑定不符"
+      },
+      {
+        "code": "independent-review",
+        "path": "checks.0",
+        "message": "独立检查不能由作者自审"
+      }
+    ]
+  },
+  "artifact": {
+    "artifactId": "dc5dc9a5-4001-415e-b3ee-dd1ff36ef50a",
+    "versionId": "38d85482-6d0c-4456-b70f-d75153f31388",
+    "ordinal": 1,
+    "digest": "b65a3dd10123ec484a834a904c1c1f8d8b99256c9cf9edb6160540bbeefc98fc"
+  },
+  "authorValidation": {
+    "originalOperationId": "document-check:bf53eeff-f432-420c-99b1-72ad44c08b57",
+    "originalDigest": "fb62eea4e0e48b708431c6069b08261dac5e6571ec15f9103d163438c64de7f4",
+    "observedAt": 1796652000000,
+    "fullOutput": {
+      "ref": "document-check:bf53eeff-f432-420c-99b1-72ad44c08b57",
+      "digest": "b3be55105aaaf019b7dc7ac795f830be0f23df773167876a78147f3ce764f0ee",
+      "complete": true
+    },
+    "observations": [
+      {
+        "kind": "validation",
+        "key": "check",
+        "target": {
+          "artifactId": "dc5dc9a5-4001-415e-b3ee-dd1ff36ef50a",
+          "versionId": "38d85482-6d0c-4456-b70f-d75153f31388",
+          "ordinal": 1,
+          "digest": "b65a3dd10123ec484a834a904c1c1f8d8b99256c9cf9edb6160540bbeefc98fc"
+        },
+        "status": "pass",
+        "changeFact": null,
+        "detail": "宿主核对原封存当前段落与冻结文本判据相符；不外推业务语义"
+      }
+    ]
+  },
+  "registeredEvidence": "10576afd-e233-454e-a902-00df7de29052",
+  "early": "当前必要成果或复核/验收未完，不得交付",
+  "attemptedSelfSign": "实际复核者与冻结独立合同不符",
+  "authorEnd": {
+    "terminal": {
+      "receiptId": "m14-turn-terminal:2918d442-ab09-4ad4-a739-93c7eaf574e7:19",
+      "digest": "0cf77a18e18cf7345fa5fd40565d9500f17aed3be51e4367726af533875f7c93"
+    },
+    "admissionId": "66cf4764-37ee-469f-b0b0-48c704930eab",
+    "budgetOperationId": "9b86ae48-259b-4585-bf40-b8b2d881d89f"
+  },
+  "quality": {
+    "nodeStatus": "WAITING",
+    "validation": [
+      {
+        "key": "check",
+        "status": "PASS",
+        "evidenceIds": [
+          "10576afd-e233-454e-a902-00df7de29052"
+        ]
+      }
+    ],
+    "gates": [
+      {
+        "key": "rule:6dd0b00b-2272-4579-ae1f-60e55090f28b:frozen-second-person",
+        "applicability": "applicable",
+        "receiptId": null,
+        "evidenceIds": [],
+        "status": "NOT_EXECUTED",
+        "reason": "当前目标缺独立检查原收据"
+      }
+    ],
+    "ready": false
+  },
+  "state": "running",
+  "closureTrace": {
+    "lateRejection": "当前必要成果或复核/验收未完，不得交付",
+    "directFinalizeRejection": "当前实际成果/必要质量门/资源未全部安全完成"
+  },
+  "originalTables": {
+    "run": {
+      "state": "running",
+      "ended_at": null
+    },
+    "nodes": [
+      {
+        "node_key": "one",
+        "instance_id": "bd6cb4b0-2eb3-486f-8e5f-52ee4a9a3271",
+        "state": "waiting-gate"
+      },
+      {
+        "node_key": "review",
+        "instance_id": "e41e5ddb-583b-4458-b01c-a525d47c1a38",
+        "state": "pending"
+      }
+    ],
+    "reviews": 0,
+    "requested": [],
+    "verified": []
+  },
+  "independentReadOnlyDatabaseProjectionMatched": true,
+  "modelLaunchAttempts": 0,
+  "projectCommandAttempts": 0
+}

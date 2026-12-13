@@ -1,0 +1,163 @@
+--- evidence/base.test.ts	2026-12-09 18:44:39
++++ evidence/final.test.ts	2026-12-09 18:46:12
+@@ -3043,4 +3043,160 @@
+     sideWork:sideWork.id,sideType:sideWork.requirement.workTypeId,sideTeam:sideTeam.id,sideRunId,sideBefore,ruleRevision:revision.ruleRevision.id,
+     actualDispatch:[{attempt:author.id,task:authorChild.taskId},{attempt:reviewer.id,task:reviewChild.taskId},{attempt:final.id,task:finalChild.taskId}],
+     exactArtifact:doc.ref,exactReport:report.ref,finalInputs,verdict:verdict.verdict,finalCounts:counts()}));
++});
++
++describe('A096 independent I: real gate consumption with reusable distinct-review proofs',()=>{
++  const target={node:{itemId:'one'},outputKey:'out'};
++  const checkBinding=(ruleId:string)=>({kind:'team-rule' as const,ruleId,checkKey:'review'});
++  type RuleSpec={name:string;dimension:string;who:'reviewer'|'tester';condition?:'new'};
++  function setup(specs:RuleSpec[]){
++    const f=fixture({typeName:'Independent governed report'});
++    f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
++      config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
++    const team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.scope.teamId});
++    const rules=specs.map(spec=>{
++      const when:({kind:'artifact-type';value:string}|{kind:'change-kind';value:'new'})[]=[{kind:'artifact-type',value:'document'}];
++      if(spec.condition)when.push({kind:'change-kind',value:spec.condition});
++      return {id:randomUUID(),name:spec.name,enabled:true,when,checks:[{key:'review',kind:'review' as const,memberId:f[spec.who].id,
++        dimensions:[spec.dimension],independentOf:['author' as const],predecessorKeys:[]}]};
++    });
++    f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
++      rules:{ordinaryBugReview:{kind:'default-skip'},rules}});
++    const author=f.task('one',f.author),rule=(index:number,reviewNode:string)=>({...target,target,binding:checkBinding(rules[index].id),
++      reviewer:{itemId:reviewNode},dimensions:rules[index].checks[0].dimensions});
++    const ruled=(index:number,reviewNode:string)=>{
++      const {node:_,outputKey:__,...check}=rule(index,reviewNode);
++      return check;
++    };
++    const explicit=(reviewNode:string)=>({target,binding:{kind:'member-review' as const,authorInstanceId:f.author.id},reviewer:{itemId:reviewNode},dimensions:['成员复核']});
++    const review=(id:string,member:Member)=>f.task(id,member,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],
++      inputs:[{kind:'output',source:target,artifactType:'document',versionPolicy:'current'}],
++      outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],
++      validation:[{key:'check',criterionIds:[],expected:'明确当前复核报告'}]});
++    const key=(index:number)=>'rule:'+rules[index].id+':review';
++    return {f,author,ruled,explicit,review,key};
++  }
++  type Runtime=ReturnType<typeof executionFixture>;
++  type RuntimeChild=ReturnType<Runtime['childFor']>;
++  type BuyerCheck=NonNullable<PlanInput['checks']>[number];
++  function publishAuthor(f:Runtime,changeFact?:'read-only'){
++    const attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author),artifact=f.publish(attempt.id,child);
++    f.validation(attempt.id,child,artifact.ref);
++    if(changeFact)f.record(attempt.id,child,[{kind:'change-fact',key:'fixture-classification',target:artifact.ref,status:'pass',changeFact,detail:'受控原件证明只读'}]);
++    const gate=f.finish(attempt.id,child);
++    return {attempt,child,artifact,gate};
++  }
++  function outcome(f:Runtime,attemptId:string,child:RuntimeChild,artifact:BotArtifactRef,report:BotArtifactRef,check:BuyerCheck,dimension:string,requestId:string){
++    const evidence=f.record(attemptId,child,[{kind:'review-observation',key:dimension,target:artifact,status:'pass',changeFact:null,detail:'受控原确切维度证据'}]);
++    return f.quality.submitReview(f.source(child),{attemptId,clientRequestId:requestId,target:artifact,binding:check.binding,report,
++      dimensions:[{name:dimension,verdict:'PASS',evidenceIds:[evidence.id],findings:[]}]});
++  }
++  const counts=(f:Runtime)=>Object.fromEntries(['bot_execution_attempts','agent_delegations','bot_review_receipts'].map(name=>
++    [name,f.db.prepare('SELECT count(*) FROM '+name).pluck().get()]));
++
++  it('shares one real local reviewer attempt for equivalent member gate while retaining two differently scoped rule receipts and rejecting old PASS for V2',()=>{
++    const p=setup([{name:'事实准确',dimension:'事实维度',who:'reviewer'},{name:'业务限制',dimension:'业务限制维度',who:'reviewer'}]);
++    const reviewer=p.review('review',p.f.reviewer),otherNode=p.review('duplicate',p.f.reviewer),c0=p.ruled(0,'review'),c1=p.ruled(1,'review');
++    const duplicate=p.f.submit(p.f.doc([p.author,reviewer,otherNode],{checks:[c0,c1,p.explicit('duplicate')]}));
++    expect(duplicate.state).toBe('rejected');
++    expect(duplicate.diagnostics).toContainEqual(expect.objectContaining({code:'duplicate-review-dispatch',path:'entries.0.outputs.out'}));
++    expect(p.f.count('bot_plan_nodes')).toBe(0);
++    const f=executionFixture({withReview:false,preparedFixture:p.f,makeDocument:()=>p.f.doc([p.author,reviewer],
++      {checks:[c0,c1],baseRevisionId:duplicate.id,revisionReason:'两个含义不同的规则由同一已配置独立复核者执行一次'})});
++    const v1=publishAuthor(f);
++    const reviewerAttempt=f.reserve('review'),child=f.childFor(reviewerAttempt.id,f.reviewer);
++    const report=f.publish(reviewerAttempt.id,child,'report','review');
++    f.validation(reviewerAttempt.id,child,report.ref);
++    expect(f.attempts.inputs(f.attempts.row(reviewerAttempt.id))).toContainEqual(expect.objectContaining({kind:'artifact',artifact:v1.artifact.ref}));
++    const firstPass=outcome(f,reviewerAttempt.id,child,v1.artifact.ref,report.ref,c0,'事实维度','first-semantic-gate');
++    expect(firstPass.verdict).toBe('PASS');
++    const onlyOne=f.quality.artifactGates(f.runId,v1.artifact.ref);
++    expect(onlyOne).toEqual(expect.arrayContaining([expect.objectContaining({key:p.key(0),status:'WAITING'}),expect.objectContaining({key:p.key(1),status:'NOT_EXECUTED'})]));
++    const secondPass=outcome(f,reviewerAttempt.id,child,v1.artifact.ref,report.ref,c1,'业务限制维度','second-semantic-gate');
++    expect(firstPass.id).not.toBe(secondPass.id);
++    f.finish(reviewerAttempt.id,child);
++    const v1Gates=f.quality.artifactGates(f.runId,v1.artifact.ref),once=counts(f);
++    expect(v1Gates).toMatchObject([{key:p.key(0),status:'PASS',receiptId:firstPass.id},{key:p.key(1),status:'PASS',receiptId:secondPass.id}]);
++    expect(v1Gates).toHaveLength(2);
++    expect(f.quality.refreshNode(f.runId,'one').status).toBe('PASS');
++    expect(f.reserve('review').id).toBe(reviewerAttempt.id);
++    expect(once).toEqual({bot_execution_attempts:2,agent_delegations:2,bot_review_receipts:2});
++    expect(counts(f)).toEqual(once);
++
++    const current=f.works.getWork(f.originScope),key=randomUUID();
++    const proposal=f.works.proposeAcceptedRequirementChange({...f.originScope,clientRequestId:key,expectedRevisionId:current.requirement.id,expectedRunVersion:current.run!.version,
++      requirement:{title:'新增已确认文档事实',markdown:'按新增的明确事实重新产生当前成果。',workTypeId:current.requirement.workTypeId,
++        acceptanceCriteria:current.requirement.acceptanceCriteria,attachments:[]}});
++    expect(proposal.state).toBe('pending');
++    const changed=f.works.decideAcceptedRequirementChange({...f.originScope,clientRequestId:key,candidateRevisionId:proposal.candidateRevisionId,candidateDigest:proposal.candidateDigest,decision:'confirm'});
++    expect(changed.state).toBe('confirmed');
++    const nextRequirement=f.works.getWork(f.originScope).requirement;
++    const requirement={revisionId:nextRequirement.id,digest:nextRequirement.digest};
++    const correction=f.submit(f.doc([{...p.author,inputs:[{kind:'requirement',...requirement}]},reviewer],
++      {requirement,checks:[c0,c1],baseRevisionId:f.checked.id,revisionReason:'已确认新稿，需要重新验证同一目标'}));
++    expect(correction.state).toBe('validated');
++    const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
++    expect(f.plans.applyRevision(lead,{id:correction.id,digest:correction.digest}).state).toBe('sealed');
++    f.db.prepare("UPDATE bot_work_runs SET state='running' WHERE id=?").run(f.runId);
++    const redo=f.attempts.reserveReattempt(lead,f.input('one','准确新需求的同一产物'),v1.attempt.id,'business-rework');
++    const newAuthor=f.childFor(redo.id,f.author,v1.child),v2=f.publish(redo.id,newAuthor);
++    expect(v2.ref.artifactId).toBe(v1.artifact.ref.artifactId);
++    expect(v2.ref.versionId).not.toBe(v1.artifact.ref.versionId);
++    f.validation(redo.id,newAuthor,v2.ref);
++    expect(f.finish(redo.id,newAuthor).status).toBe('WAITING');
++    const v2Gates=f.quality.artifactGates(f.runId,v2.ref);
++    expect(v2Gates.map(g=>[g.key,g.status,g.receiptId])).toEqual([[p.key(0),'NOT_EXECUTED',null],[p.key(1),'NOT_EXECUTED',null]]);
++    expect(()=>f.quality.artifactGates(f.runId,v1.artifact.ref)).toThrow();
++    expect(f.db.prepare('SELECT id,target_version_id,verdict FROM bot_review_receipts ORDER BY rowid').all()).toEqual(
++      [firstPass,secondPass].map(receipt=>({id:receipt.id,target_version_id:v1.artifact.ref.versionId,verdict:'PASS'})));
++    console.info('a096-independent-evidence '+JSON.stringify({case:'equivalent-shared-with-current-version-recheck',workRunId:f.runId,duplicateDiagnostics:duplicate.diagnostics,
++      onlyOne,once,reviewer:f.reviewer.id,reviewerTask:child.taskId,reviewerAttempt:reviewerAttempt.id,v1:v1.artifact.ref,v1Gates,
++      v2:v2.ref,v2Gates,authorTaskRetained:newAuthor.taskId===v1.child.taskId}));
++  });
++
++  it('requires the configured reviewer even when an independent different member has a current frozen-rule PASS',()=>{
++    const p=setup([{name:'另类独立核验',dimension:'替代门事实',who:'tester'}]);
++    const otherReview=p.review('other-review',p.f.tester),memberReview=p.review('review',p.f.reviewer),other=p.ruled(0,'other-review'),member=p.explicit('review');
++    const wrong=p.f.submit(p.f.doc([p.author,otherReview],{checks:[other]}));
++    expect(wrong.state).toBe('rejected');
++    expect(wrong.diagnostics.some(d=>d.code==='member-review-required')).toBe(true);
++    const f=executionFixture({withReview:false,preparedFixture:p.f,makeDocument:()=>p.f.doc([p.author,otherReview,memberReview],
++      {checks:[other,member],baseRevisionId:wrong.id,revisionReason:'保留真实配置的另一个必需独立复核者'})});
++    const v1=publishAuthor(f);
++    const alternative=f.reserve('other-review'),otherChild=f.childFor(alternative.id,f.tester);
++    const altReport=f.publish(alternative.id,otherChild,'report','review');
++    f.validation(alternative.id,otherChild,altReport.ref);
++    const alternativePass=outcome(f,alternative.id,otherChild,v1.artifact.ref,altReport.ref,other,'替代门事实','other-member-pass');
++    f.finish(alternative.id,otherChild);
++    const gatesWithOtherPass=f.quality.artifactGates(f.runId,v1.artifact.ref);
++    expect(gatesWithOtherPass).toMatchObject([{key:p.key(0),status:'PASS',receiptId:alternativePass.id},
++      {key:'member:'+f.author.id,status:'NOT_EXECUTED',receiptId:null}]);
++    expect(f.quality.refreshNode(f.runId,'one').status).toBe('WAITING');
++    const required=f.reserve('review'),requiredChild=f.childFor(required.id,f.reviewer);
++    const requiredReport=f.publish(required.id,requiredChild,'report','review');
++    f.validation(required.id,requiredChild,requiredReport.ref);
++    const requiredPass=outcome(f,required.id,requiredChild,v1.artifact.ref,requiredReport.ref,member,'成员复核','required-member-pass');
++    f.finish(required.id,requiredChild);
++    const complete=f.quality.artifactGates(f.runId,v1.artifact.ref);
++    expect(complete).toMatchObject([{key:p.key(0),status:'PASS',receiptId:alternativePass.id},{key:'member:'+f.author.id,status:'PASS',receiptId:requiredPass.id}]);
++    expect(f.quality.refreshNode(f.runId,'one').status).toBe('PASS');
++    expect(otherChild.taskId).not.toBe(requiredChild.taskId);
++    console.info('a096-independent-evidence '+JSON.stringify({case:'different-reviewer-pass-does-not-waive',workRunId:f.runId,wrongDiagnostics:wrong.diagnostics,
++      configuredReviewer:f.reviewer.id,alternateReviewer:f.tester.id,gatesWithOtherPass,complete,counts:counts(f)}));
++  });
++
++  it('keeps an unconditional member gate blocked when proven read-only facts make the only matching rule NOT_REQUIRED',()=>{
++    const p=setup([{name:'仅新成果核验',dimension:'新成果事实',who:'reviewer',condition:'new'}]),candidate=p.review('review',p.f.reviewer);
++    const f=executionFixture({withReview:false,preparedFixture:p.f,makeDocument:()=>p.f.doc([p.author,candidate],{checks:[p.ruled(0,'review')]})});
++    const v1=publishAuthor(f,'read-only');
++    const gates=f.quality.artifactGates(f.runId,v1.artifact.ref);
++    expect(gates).toMatchObject([{key:p.key(0),status:'NOT_REQUIRED',receiptId:null},
++      {key:'member:'+f.author.id,status:'BLOCKED',receiptId:null,reason:'条件门不适用不能豁免成员必需复核'}]);
++    expect(v1.gate.status).toBe('BLOCKED');
++    expect(f.quality.nodeGate(f.runId,'review').status).toBe('NOT_REQUIRED');
++    expect(()=>f.reserve('review')).toThrow();
++    expect(counts(f)).toEqual({bot_execution_attempts:1,agent_delegations:1,bot_review_receipts:0});
++    console.info('a096-independent-evidence '+JSON.stringify({case:'not-required-does-not-waive-unconditional-member-review',workRunId:f.runId,
++      target:v1.artifact.ref,gates,quality:v1.gate.status,counts:counts(f)}));
++  });
+ });

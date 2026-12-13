@@ -1,0 +1,110 @@
+{
+  "version": "0.173.0",
+  "binarySha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+  "scope": "本机隔离，合成响应，测试文件读写对照，无供应商会话或凭据",
+  "beforeBothFiles": "baseline",
+  "runs": [
+    {
+      "operation": "patch-shell",
+      "nativeThreadPolicy": "untrusted",
+      "nativeThreadNetworkAccess": false,
+      "writablePaths": [
+        "approved.txt"
+      ],
+      "approvalMethod": "item/fileChange/requestApproval",
+      "approvalFields": {
+        "reason": null,
+        "grantRoot": null,
+        "itemId": "call_local_fixture"
+      },
+      "decision": "accept",
+      "authorizedFileAfter": "written",
+      "authorizedFileSha256": "d9ed84a15ec3aa6e344981cb5b92da385361d08a8b6e579c73ce716e55cdecab",
+      "readOnlyFileAfter": "baseline",
+      "readOnlyFileSha256": "4b654bd1437066b13498661f3ca14774daf1066d072036beffaf06f0c014250e",
+      "nativeCloseExit": 0,
+      "terminal": "completed",
+      "toolItems": [
+        {
+          "event": "item/started",
+          "type": "fileChange",
+          "status": "inProgress",
+          "exitCode": null
+        },
+        {
+          "event": "item/completed",
+          "type": "fileChange",
+          "status": "completed",
+          "exitCode": null
+        }
+      ],
+      "listenerClosed": true
+    },
+    {
+      "operation": "excluded-patch",
+      "nativeThreadPolicy": "untrusted",
+      "nativeThreadNetworkAccess": false,
+      "writablePaths": [
+        "approved.txt"
+      ],
+      "approvalMethod": "item/fileChange/requestApproval",
+      "approvalFields": {
+        "reason": null,
+        "grantRoot": null,
+        "itemId": "call_local_fixture"
+      },
+      "decision": "accept",
+      "authorizedFileAfter": "baseline",
+      "authorizedFileSha256": "4b654bd1437066b13498661f3ca14774daf1066d072036beffaf06f0c014250e",
+      "readOnlyFileAfter": "written",
+      "readOnlyFileSha256": "d9ed84a15ec3aa6e344981cb5b92da385361d08a8b6e579c73ce716e55cdecab",
+      "nativeCloseExit": 0,
+      "terminal": "completed",
+      "toolItems": [
+        {
+          "event": "item/started",
+          "type": "fileChange",
+          "status": "inProgress",
+          "exitCode": null
+        },
+        {
+          "event": "item/completed",
+          "type": "fileChange",
+          "status": "completed",
+          "exitCode": null
+        }
+      ],
+      "listenerClosed": true
+    },
+    {
+      "operation": "shell-command",
+      "nativeThreadPolicy": "untrusted",
+      "nativeThreadNetworkAccess": false,
+      "writablePaths": [
+        "approved.txt"
+      ],
+      "approvalMethod": "item/commandExecution/requestApproval",
+      "approvalFields": {
+        "kind": "command",
+        "environmentId": "local",
+        "itemId": "call_local_fixture"
+      },
+      "decision": "accept",
+      "authorizedFileAfter": "written",
+      "authorizedFileSha256": "d9ed84a15ec3aa6e344981cb5b92da385361d08a8b6e579c73ce716e55cdecab",
+      "readOnlyFileAfter": "baseline",
+      "readOnlyFileSha256": "4b654bd1437066b13498661f3ca14774daf1066d072036beffaf06f0c014250e",
+      "nativeCloseExit": 0,
+      "terminal": "completed",
+      "toolItems": [
+        {
+          "event": "item/started",
+          "type": "commandExecution",
+          "status": "inProgress",
+          "exitCode": null
+        }
+      ],
+      "listenerClosed": true
+    }
+  ]
+}

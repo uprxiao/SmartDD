@@ -25,6 +25,10 @@ export const botReserveAttemptSchema=z.object({
   workRunId:botWorkRunIdSchema,node:botPlanNodeRefSchema,contractDigest:botDigestSchema,
   instruction:z.string().trim().min(1).max(16000),
 }).strict();
+export const botUpstreamReworkSchema=z.object({
+  downstreamAttemptId:botAttemptIdSchema,evidenceId:botEvidenceIdSchema,
+}).strict();
+export type BotUpstreamRework=z.infer<typeof botUpstreamReworkSchema>;
 export const botHandoffProposalOutputSchema=z.object({
   outputKey:botContractKeySchema,artifact:botArtifactRefSchema,
   focusSections:z.array(botContractKeySchema).max(32).refine(keys=>new Set(keys).size===keys.length,'交接段落重复'),
@@ -35,14 +39,19 @@ export const botProposeHandoffSchema=z.object({
   attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema,target:botPlanNodeRefSchema,
   outputs:z.array(botHandoffProposalOutputSchema).min(1).max(64).refine(outputs=>new Set(outputs.map(o=>o.outputKey)).size===outputs.length,'交接产物重复'),
 }).strict();
+export const botGitCandidateSchema=z.object({
+  workspaceId:botReferenceIdSchema,commitSha:z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/),
+  operationRef:botReferenceIdSchema.refine(v=>v.startsWith('m14-item:')&&z.uuid().safeParse(v.slice(9)).success).optional(),
+}).strict();
+export type BotGitCandidate=z.infer<typeof botGitCandidateSchema>;
 export const botSubmitArtifactSchema=z.object({
   attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema,outputKey:botContractKeySchema,
   sections:z.record(botContractKeySchema,z.string().min(1).max(128*1024)),
-  gitCandidate:z.object({workspaceId:botReferenceIdSchema,commitSha:z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/)}).strict().nullable(),
+  gitCandidate:botGitCandidateSchema.nullable(),
 }).strict();
 export const botEvidenceStatusSchema=z.enum(['pass','fail','blocked','unknown']);
 export const botEvidenceKindSchema=z.enum([
-  'validation','validation-deferred','review-observation','author-self-test','actual-test','change-fact','input-read','git-state','runtime-terminal','other',
+  'validation','validation-deferred','review-observation','author-self-test','actual-test','final-integration-test','change-fact','input-read','git-state','runtime-terminal','other',
 ]);
 export const botEvidenceObservationSchema=z.object({
   kind:botEvidenceKindSchema,key:botReferenceIdSchema,target:botArtifactRefSchema.nullable(),status:botEvidenceStatusSchema,
@@ -50,9 +59,15 @@ export const botEvidenceObservationSchema=z.object({
   deferredMissing:z.array(botDeferredMissingSchema).min(1).max(64).optional(),
   detail:z.string().min(1).max(8000),
 }).strict().refine(p=>p.changeFact===null||p.kind==='change-fact','变更事实必须由专用核验回执提供').refine(p=>p.kind==='validation-deferred'?p.status==='blocked'&&p.target!==null&&!!p.deferredMissing:p.deferredMissing===undefined,'延期必须由准确缺失依赖的阻塞证据提供');
+export const botReviewBindingRefSchema=z.discriminatedUnion('kind',[
+  z.object({kind:z.literal('team-rule'),ruleId:z.string().uuid(),checkKey:z.string().min(1).max(128)}).strict(),
+  z.object({kind:z.literal('member-review'),authorInstanceId:botInstanceIdSchema}).strict(),
+  z.object({kind:z.literal('ordinary-bug-review'),reviewerInstanceId:botInstanceIdSchema}).strict(),
+]);
 export const botEvidenceProofSchema=z.object({
   originalOperationId:botReferenceIdSchema,originalDigest:botDigestSchema,observedAt:z.number().int().nonnegative(),
   fullOutput:z.object({ref:botReferenceIdSchema,digest:botDigestSchema,complete:z.boolean()}).strict().nullable(),
+  reviewScope:z.object({binding:botReviewBindingRefSchema,report:botArtifactRefSchema}).strict().optional(),
   // One original actual operation may contain separately verified observations
   // for multiple logical checks. Store/count the original operation only once.
   observations:z.array(botEvidenceObservationSchema).min(1).max(256),
@@ -63,16 +78,28 @@ export const botReviewDimensionSchema=z.object({
   evidenceIds:z.array(botEvidenceIdSchema).min(1).max(128).refine(ids=>new Set(ids).size===ids.length),
   findings:z.array(z.object({id:botContractKeySchema,location:z.string().min(1).max(4000),description:z.string().min(1).max(8000)}).strict()).max(256),
 }).strict();
-export const botReviewBindingRefSchema=z.discriminatedUnion('kind',[
-  z.object({kind:z.literal('team-rule'),ruleId:z.string().uuid(),checkKey:z.string().min(1).max(128)}).strict(),
-  z.object({kind:z.literal('member-review'),authorInstanceId:botInstanceIdSchema}).strict(),
-  z.object({kind:z.literal('ordinary-bug-review'),reviewerInstanceId:botInstanceIdSchema}).strict(),
-]);
+export const botObserveCodeReviewSchema=z.object({
+  attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema,target:botArtifactRefSchema,binding:botReviewBindingRefSchema,report:botArtifactRefSchema,
+  dimensions:z.array(z.object({
+    name:botReviewDimensionSchema.shape.name,verdict:botReviewDimensionSchema.shape.verdict,
+    excerpt:z.string().min(4).max(3000).refine(value=>value.trim().length>=4,'须引用已读原差异的明确片段'),
+    analysis:z.string().trim().min(1).max(4000),
+  }).strict()).min(1).max(16).refine(d=>new Set(d.map(v=>v.name)).size===d.length),
+}).strict();
 const documentVerificationSource={attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema};
 export const botVerifyDocumentSchema=z.discriminatedUnion('kind',[
   z.object({...documentVerificationSource,kind:z.literal('validation'),validationKey:botContractKeySchema}).strict(),
   z.object({...documentVerificationSource,kind:z.literal('review'),target:botArtifactRefSchema,binding:botReviewBindingRefSchema,dimension:z.string().trim().min(1).max(2000)}).strict(),
 ]);
+export const botSoftwareVerificationCheckSchema=z.discriminatedUnion('kind',[
+  z.object({kind:z.literal('author-self-test'),key:botContractKeySchema}).strict(),
+  z.object({kind:z.literal('actual-test'),binding:botReviewBindingRefSchema.options[0],dimension:z.string().trim().min(1).max(2000)}).strict(),
+  z.object({kind:z.literal('final-integration-test'),key:botContractKeySchema}).strict(),
+]);
+export const botVerifySoftwareSchema=z.object({...documentVerificationSource,target:botArtifactRefSchema,check:botSoftwareVerificationCheckSchema}).strict();
+export const botReadSoftwareReportSchema=z.object({attemptId:botAttemptIdSchema,target:botArtifactRefSchema,
+  operationRef:botReferenceIdSchema.optional(),offset:z.number().int().nonnegative().max(2*1024*1024).optional(),
+}).strict().refine(input=>input.offset===undefined||input.operationRef!==undefined,'读取原报告分页须指定准确操作引用');
 export const botSubmitReviewSchema=z.object({
   attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema,target:botArtifactRefSchema,
   binding:botReviewBindingRefSchema,report:botArtifactRefSchema,

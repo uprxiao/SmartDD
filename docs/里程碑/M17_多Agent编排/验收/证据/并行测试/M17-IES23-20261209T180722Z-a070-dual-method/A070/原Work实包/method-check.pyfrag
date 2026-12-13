@@ -1,0 +1,69 @@
+ entries=json.loads((ev/'pinned-methods.json').read_text())['entries']
+ selected=['code-review','principle-prove-it-works']
+ excluded='diagnosing-bugs'
+ original_native=one("""SELECT r.binding_id,r.generation,r.driver_id,b.native_id,t.native_turn_id,t.status,r.ended_at
+ FROM capability_runs r JOIN agent_bindings b ON b.binding_id=r.binding_id AND b.task_id=r.task_id
+ JOIN agent_turns t ON t.run_id=r.run_id AND t.task_id=r.task_id WHERE r.run_id=? AND r.task_id=? AND t.turn_id=?""",
+ target['source_run_id'],target['source_task_id'],target['source_turn_id'])
+ assert original_native['status']=='completed' and original_native['ended_at'] is not None
+ assert target['metadata']['nativeBindingId']==original_native['binding_id'] and target['metadata']['nativeSessionId']==original_native['native_id']
+ assert target['metadata']['nativeTurnId']==original_native['native_turn_id']
+ doc=json.loads(plan['document_json'])
+ nodes={}
+ for e in doc['entries']:
+  if e['kind']=='group':
+   nodes.update({e['id']+'/'+t['id']:t for t in e['tickets']})
+  else:
+   nodes[e['id']]=e
+ evaluator_node=nodes[target['node_key']]
+ assert evaluator_node['ownerInstanceId']==target['author_id']
+ selected_by_id={v['capabilityId']:v['packageDigest'] for v in evaluator_node['methods']}
+ assert selected_by_id=={entries[k]['id']:entries[k]['packageDigest'] for k in selected}
+ events_in_original_turn=[]
+ for seq,value,at in c.execute("""SELECT seq,payload,created_at FROM agent_events
+ WHERE task_id=? AND event_type='managed_context.receipt'
+ AND json_extract(payload,'$.runId')=? AND json_extract(payload,'$.turnId')=? ORDER BY seq""",
+ (target['source_task_id'],target['source_run_id'],target['source_turn_id'])):
+  j=json.loads(value)
+  assert (j['taskId'],j['runId'],j['turnId'],j['bindingId'],j['generation'],j['nativeSessionId'],j['nativeTurnId'])==(
+   target['source_task_id'],target['source_run_id'],target['source_turn_id'],original_native['binding_id'],original_native['generation'],
+   original_native['native_id'],original_native['native_turn_id'])
+  events_in_original_turn.append({'seq':seq,'timestamp':at,**j})
+ contexts={j['receiptId']:j for j in events_in_original_turn if j['source']=='current-read'}
+ assert contexts
+ assert all(entries[excluded]['id'] not in json.dumps(j) for j in events_in_original_turn)
+ expected_reads=[]
+ original_package_hashes={}
+ for method in selected:
+  metadata=entries[method]
+  directory=old_data/'bot-methods'/method/metadata['packageDigest']
+  assert directory.resolve()==directory
+  asserted={x.name:hash_file(x) for x in sorted(directory.iterdir()) if x.is_file() and x.resolve()==x}
+  assert asserted==metadata['files']
+  for name,sha in asserted.items():
+   original_package_hashes[str((directory/name).relative_to(OLD))]=sha
+  for filename in ('SKILL.md','CHECKS.md'):
+   ref='method:'+metadata['id']+':'+metadata['packageDigest']+':'+filename
+   original_file=directory/filename
+   length=original_file.stat().st_size
+   full=[j for j in events_in_original_turn if j['source']=='input-read' and j.get('inputRef')==ref and j.get('inputDigest')==metadata['files'][filename]
+      and j.get('mode')=='full-read' and j.get('complete') is True and j.get('offset',-1)+j.get('bytes',-1)==length and j.get('totalBytes')==length]
+   assert full,ref
+   entry=next((j for j in full if j.get('offset')==0 and j.get('bytes')==length),full[0])
+   ctx=contexts[entry['contextReceiptId']]
+   required=[p for p in ctx['requiredInputs'] if p['ref']==ref]
+   assert len(required)==1 and required[0]['digest']==metadata['files'][filename],ref
+   related=[j for j in events_in_original_turn if j['source']=='input-read' and j.get('inputRef')==ref and j.get('contextReceiptId')==ctx['receiptId'] and j['seq']<=entry['seq']]
+   assert any(j['offset']==0 for j in related)
+   confirmed=0
+   for piece in related:
+    if piece['offset']<=confirmed:
+     confirmed=max(confirmed,piece['offset']+piece['bytes'])
+   assert confirmed==length,ref
+   expected_reads.append({'method':method,'filename':filename,'ref':ref,'fileDigest':metadata['files'][filename],
+    'receiptId':entry['receiptId'],'offset':entry['offset'],'bytes':entry['bytes'],'totalBytes':length,'contextReceiptId':ctx['receiptId'],'seq':entry['seq']})
+ assert len(expected_reads)==4 and len({x['receiptId'] for x in expected_reads})==4
+ report_mentions={k:{'key':k in target['file']['text'].lower(),'stableId':entries[k]['id'] in target['file']['text'],
+  'packageDigest':entries[k]['packageDigest'] in target['file']['text'],
+  'hashPrefix':entries[k]['packageDigest'][:12] in target['file']['text'],'rawReceiptIds':[x['receiptId'] for x in expected_reads if x['method']==k and x['receiptId'] in target['file']['text']]}
+  for k in selected}

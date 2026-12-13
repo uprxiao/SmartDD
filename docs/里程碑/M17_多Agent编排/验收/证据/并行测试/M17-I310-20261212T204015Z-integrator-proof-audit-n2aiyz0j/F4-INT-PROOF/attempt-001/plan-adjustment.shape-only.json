@@ -1,0 +1,729 @@
+{
+  "scope": "Frozen-source-derived planned shape; synthetic IDs; never submit as a real model plan",
+  "productionValidatorsReexecutedForThisAmendment": false,
+  "document": {
+    "requirement": {
+      "revisionId": "10000000-0000-4000-8000-000000000014",
+      "digest": "5f21ffcd726404fd2c8a01b385f49a1fe73c5de3ed48c375ff6ae5beffebe3f7"
+    },
+    "purpose": "F4 clean two-pass QA on one exact dedicated integration",
+    "stages": [
+      {
+        "id": "stage",
+        "title": "F4 当前 Git 集成及独立终验"
+      }
+    ],
+    "entries": [
+      {
+        "kind": "task",
+        "id": "author",
+        "stageId": "stage",
+        "ownerInstanceId": "10000000-0000-4000-8000-000000000002",
+        "roleKey": "writer",
+        "goal": "author",
+        "dependsOn": [],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "10000000-0000-4000-8000-000000000014",
+            "digest": "5f21ffcd726404fd2c8a01b385f49a1fe73c5de3ed48c375ff6ae5beffebe3f7"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "candidate",
+            "artifactType": "a045-candidate",
+            "template": {
+              "kind": "implementation",
+              "version": 1
+            },
+            "purpose": "support"
+          }
+        ],
+        "access": {
+          "mode": "write",
+          "workspace": "isolated-worktree",
+          "policyRef": "fixture-author-write",
+          "paths": [
+            {
+              "path": "counter.mjs",
+              "operation": "write"
+            },
+            {
+              "path": "author-check.mjs",
+              "operation": "read"
+            }
+          ]
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "self",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "验证冻结确切当前资料和 AC"
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "id": "review-code",
+        "stageId": "stage",
+        "ownerInstanceId": "10000000-0000-4000-8000-000000000003",
+        "roleKey": "reviewer",
+        "goal": "review-code",
+        "dependsOn": [
+          {
+            "itemId": "author"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "10000000-0000-4000-8000-000000000014",
+            "digest": "5f21ffcd726404fd2c8a01b385f49a1fe73c5de3ed48c375ff6ae5beffebe3f7"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "author"
+              },
+              "outputKey": "candidate"
+            },
+            "artifactType": "a045-candidate",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "a045-review",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "workspace": "private-work-documents",
+          "policyRef": "willyou-host-private-documents-v1",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "review-structure",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "验证冻结确切当前资料和 AC",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "scope",
+              "match": "contains",
+              "text": "当前代码范围"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "id": "integrate",
+        "stageId": "stage",
+        "ownerInstanceId": "10000000-0000-4000-8000-000000000004",
+        "roleKey": "integrator",
+        "goal": "integrate",
+        "dependsOn": [
+          {
+            "itemId": "author"
+          },
+          {
+            "itemId": "review-code"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "10000000-0000-4000-8000-000000000014",
+            "digest": "5f21ffcd726404fd2c8a01b385f49a1fe73c5de3ed48c375ff6ae5beffebe3f7"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "author"
+              },
+              "outputKey": "candidate"
+            },
+            "artifactType": "a045-candidate",
+            "versionPolicy": "current"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "review-code"
+              },
+              "outputKey": "report"
+            },
+            "artifactType": "a045-review",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "release",
+            "artifactType": "a045-integrated",
+            "template": {
+              "kind": "implementation",
+              "version": 1
+            },
+            "purpose": "deliverable"
+          }
+        ],
+        "access": {
+          "mode": "write",
+          "workspace": "isolated-worktree",
+          "policyRef": "fixture-author-write",
+          "paths": [
+            {
+              "path": "counter.mjs",
+              "operation": "write"
+            },
+            {
+              "path": "author-check.mjs",
+              "operation": "read"
+            }
+          ]
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "self",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "验证冻结确切当前资料和 AC"
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        },
+        "integration": {
+          "outputKey": "release",
+          "sources": [
+            {
+              "node": {
+                "itemId": "author"
+              },
+              "outputKey": "candidate"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "task",
+        "id": "cases",
+        "stageId": "stage",
+        "ownerInstanceId": "10000000-0000-4000-8000-000000000005",
+        "roleKey": "test-designer",
+        "goal": "cases",
+        "dependsOn": [],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "10000000-0000-4000-8000-000000000014",
+            "digest": "5f21ffcd726404fd2c8a01b385f49a1fe73c5de3ed48c375ff6ae5beffebe3f7"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "cases",
+            "artifactType": "a045-cases",
+            "template": {
+              "kind": "test-cases",
+              "version": 1
+            },
+            "purpose": "support"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "workspace": "private-work-documents",
+          "policyRef": "willyou-host-private-documents-v1",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "case-shape",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "验证冻结确切当前资料和 AC",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "cases",
+              "section": "cases",
+              "match": "contains",
+              "text": "willyou-software-cases"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "id": "product-coverage",
+        "stageId": "stage",
+        "ownerInstanceId": "10000000-0000-4000-8000-000000000006",
+        "roleKey": "product-coverage",
+        "goal": "product-coverage",
+        "dependsOn": [
+          {
+            "itemId": "cases"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "10000000-0000-4000-8000-000000000014",
+            "digest": "5f21ffcd726404fd2c8a01b385f49a1fe73c5de3ed48c375ff6ae5beffebe3f7"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "cases"
+              },
+              "outputKey": "cases"
+            },
+            "artifactType": "a045-cases",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "a045-coverage",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "workspace": "private-work-documents",
+          "policyRef": "willyou-host-private-documents-v1",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "coverage-structure",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "验证冻结确切当前资料和 AC",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "scope",
+              "match": "contains",
+              "text": "当前完整用例"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "id": "review-release",
+        "stageId": "stage",
+        "ownerInstanceId": "10000000-0000-4000-8000-000000000003",
+        "roleKey": "reviewer",
+        "goal": "核对本次专属集成实际当前 Git 版本的工程及业务两维，并独立安全收尾",
+        "dependsOn": [
+          {
+            "itemId": "integrate"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "10000000-0000-4000-8000-000000000014",
+            "digest": "5f21ffcd726404fd2c8a01b385f49a1fe73c5de3ed48c375ff6ae5beffebe3f7"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "integrate"
+              },
+              "outputKey": "release"
+            },
+            "artifactType": "a045-integrated",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "a045-release-review",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "workspace": "private-work-documents",
+          "policyRef": "willyou-host-private-documents-v1",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "review-structure",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "验证冻结确切当前资料和 AC",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "scope",
+              "match": "contains",
+              "text": "本次专属集成实际范围"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "id": "qa-final",
+        "stageId": "stage",
+        "ownerInstanceId": "10000000-0000-4000-8000-000000000007",
+        "roleKey": "independent-qa",
+        "goal": "qa-final",
+        "dependsOn": [
+          {
+            "itemId": "integrate"
+          },
+          {
+            "itemId": "cases"
+          },
+          {
+            "itemId": "product-coverage"
+          },
+          {
+            "itemId": "review-release"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "10000000-0000-4000-8000-000000000014",
+            "digest": "5f21ffcd726404fd2c8a01b385f49a1fe73c5de3ed48c375ff6ae5beffebe3f7"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "integrate"
+              },
+              "outputKey": "release"
+            },
+            "artifactType": "a045-integrated",
+            "versionPolicy": "current"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "cases"
+              },
+              "outputKey": "cases"
+            },
+            "artifactType": "a045-cases",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "a045-test-report",
+            "template": {
+              "kind": "test-report",
+              "version": 1
+            },
+            "purpose": "test-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "workspace": "private-work-documents",
+          "policyRef": "willyou-host-private-documents-v1",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "qa-report-structure",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "验证冻结确切当前资料和 AC",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "results",
+              "match": "contains",
+              "text": "已分别核对两次"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "10000000-0000-4000-8000-000000000002"
+        },
+        "target": {
+          "node": {
+            "itemId": "author"
+          },
+          "outputKey": "candidate"
+        },
+        "reviewer": {
+          "itemId": "review-code"
+        },
+        "dimensions": [
+          "technical",
+          "business"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "10000000-0000-4000-8000-000000000016",
+          "checkKey": "coverage"
+        },
+        "target": {
+          "node": {
+            "itemId": "cases"
+          },
+          "outputKey": "cases"
+        },
+        "reviewer": {
+          "itemId": "product-coverage"
+        },
+        "dimensions": [
+          "full-contract"
+        ],
+        "documentChecks": [
+          {
+            "dimension": "full-contract",
+            "check": {
+              "kind": "section-text",
+              "outputKey": "cases",
+              "section": "cases",
+              "match": "contains",
+              "text": "\"id\": \"AC2\""
+            }
+          }
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "10000000-0000-4000-8000-000000000017",
+          "checkKey": "final-test"
+        },
+        "target": {
+          "node": {
+            "itemId": "integrate"
+          },
+          "outputKey": "release"
+        },
+        "reviewer": {
+          "itemId": "qa-final"
+        },
+        "dimensions": [
+          "final-first",
+          "final-repeat"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "10000000-0000-4000-8000-000000000004"
+        },
+        "target": {
+          "node": {
+            "itemId": "integrate"
+          },
+          "outputKey": "release"
+        },
+        "reviewer": {
+          "itemId": "review-release"
+        },
+        "dimensions": [
+          "technical",
+          "business"
+        ]
+      }
+    ],
+    "delivery": [
+      {
+        "node": {
+          "itemId": "integrate"
+        },
+        "outputKey": "release"
+      }
+    ],
+    "baseRevisionId": null,
+    "revisionReason": null
+  },
+  "teamRules": {
+    "ordinaryBugReview": {
+      "kind": "default-skip"
+    },
+    "rules": [
+      {
+        "id": "10000000-0000-4000-8000-000000000016",
+        "name": "独立业务用例覆盖",
+        "enabled": true,
+        "when": [
+          {
+            "kind": "artifact-type",
+            "value": "a045-cases"
+          }
+        ],
+        "checks": [
+          {
+            "kind": "coverage",
+            "key": "coverage",
+            "memberId": "10000000-0000-4000-8000-000000000006",
+            "dimensions": [
+              "full-contract"
+            ],
+            "independentOf": [
+              "author",
+              "tester"
+            ],
+            "predecessorKeys": []
+          }
+        ]
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000017",
+        "name": "专属集成的两次实际终验",
+        "enabled": true,
+        "when": [
+          {
+            "kind": "artifact-type",
+            "value": "a045-integrated"
+          }
+        ],
+        "checks": [
+          {
+            "kind": "test",
+            "key": "final-test",
+            "memberId": "10000000-0000-4000-8000-000000000007",
+            "dimensions": [
+              "final-first",
+              "final-repeat"
+            ],
+            "waitForKinds": [
+              "coverage",
+              "review"
+            ],
+            "independentOf": [
+              "author",
+              "reviewer"
+            ],
+            "predecessorKeys": []
+          }
+        ]
+      }
+    ]
+  },
+  "additionalRequiredMemberReview": {
+    "memberId": "10000000-0000-4000-8000-000000000004",
+    "review": {
+      "kind": "required",
+      "reviewerInstanceId": "10000000-0000-4000-8000-000000000003"
+    }
+  },
+  "sameMembersPolicy": "Can reuse B only after release of own upstream attempt; Q and integrator are distinct"
+}

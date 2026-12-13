@@ -1,0 +1,43 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-m17-unit-sqbckqok/config-source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a005-i-8TRpOF/vitest.json src/main/core/bots/a005-frozen-review.private.test.ts
+
+[1209/180045.549824:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-m17-unit-sqbckqok/config-source
+
+[1209/180045.971492:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a005-frozen-review.private.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a005-frozen-review.private.test.ts [ src/main/core/bots/a005-frozen-review.private.test.ts ]
+Error: Transform failed with 1 error:
+/private/tmp/willyou-m17-unit-sqbckqok/config-source/src/main/core/bots/a005-frozen-review.private.test.ts:505:17: ERROR: Unterminated string literal
+  Plugin: vite:esbuild
+  File: /private/tmp/willyou-m17-unit-sqbckqok/config-source/src/main/core/bots/a005-frozen-review.private.test.ts:505:17
+
+  Unterminated string literal
+  503|          early,attemptedSelfSign,authorEnd,quality:{nodeStatus:nodeGate.status,validation:nodeGate.validation,gates,ready:readiness.ready},state,closureTrace,originalTables,
+  504|          independentReadOnlyDatabaseProjectionMatched:true,modelLaunchAttempts:nativeLaunchRequests,projectCommandAttempts:projectCommands
+  505|        },null,2)+'
+     |                   ^
+  506|  ',{mode:0o600});
+  507|      }finally{await runtime.close();await delegations.close();await runs.closeAll();}
+
+ ❯ failureErrorWithLog node_modules/.pnpm/esbuild@0.25.12/node_modules/esbuild/lib/main.js:1467:15
+ ❯ node_modules/.pnpm/esbuild@0.25.12/node_modules/esbuild/lib/main.js:736:50
+ ❯ responseCallbacks.<computed> node_modules/.pnpm/esbuild@0.25.12/node_modules/esbuild/lib/main.js:603:9
+ ❯ handleIncomingPacket node_modules/.pnpm/esbuild@0.25.12/node_modules/esbuild/lib/main.js:658:12
+ ❯ Socket.readFromStdout node_modules/.pnpm/esbuild@0.25.12/node_modules/esbuild/lib/main.js:581:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  18:00:45
+   Duration  78ms (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a005-i-8TRpOF/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

@@ -7,7 +7,7 @@ import type {BotArtifactRepository,BotArtifactView} from './artifact-repository'
 import type {BotPlanService} from './plan-service';
 import type {EvidenceAuthority} from './evidence-service';
 import {botCanonicalDigest} from './content-store';
-import {markdownTemplate} from './work-markdown';
+import {markdownTemplate,readArtifactSection} from './work-markdown';
 import {workEvent} from './work-ledger';
 
 type VerifyInput=z.infer<typeof botVerifyDocumentSchema>;
@@ -24,18 +24,8 @@ const prefix='document-check:';
  * is deliberately NOT a validator of general professional correctness.
  * Ambiguous, missing or injected headings do not produce a false PASS. */
 export function observeDocumentText(artifact:Pick<BotArtifactView,'template'|'markdown'>,check:Check){
-  const boundary=artifact.markdown.indexOf('\n---\n',4);
-  const headings=markdownTemplate(artifact.template.kind).sections.map(([key,title])=>({key,marker:'\n## '+title+'\n\n'}));
-  const body=boundary<0?'':artifact.markdown.slice(boundary+5),positions=headings.map(h=>body.indexOf(h.marker));
-  const valid=artifact.markdown.startsWith('---\n')&&boundary>=0&&positions[0]===0&&positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])&&
-    body.indexOf(headings[i].marker,p+1)===-1);
-  const i=headings.findIndex(h=>h.key===check.section);
-  if(!valid||i<0)return {actual:null,status:'fail' as const,detail:'原冻结文档段落缺失、重复或顺序不可唯一核对'};
-  const sectionBytes=body.slice(positions[i]+headings[i].marker.length,positions[i+1]??body.length);
-  // renderArtifact ensures a terminal LF for the section framing. Remove
-  // exactly that one framing LF; whitespace that belongs to the actual
-  // document must not be silently trimmed into an equality PASS.
-  const actual=sectionBytes.endsWith('\n')?sectionBytes.slice(0,-1):sectionBytes;
+  const actual=readArtifactSection(artifact.template.kind,artifact.markdown,check.section);
+  if(actual===null)return {actual:null,status:'fail' as const,detail:'原冻结文档段落缺失、重复或顺序不可唯一核对'};
   const literal=check.text.replace(/\r\n?/g,'\n'),matches=check.match==='equals'?actual===literal:actual.includes(literal);
   return {actual,status:matches?'pass' as const:'fail' as const,detail:matches?'宿主核对原封存当前段落与冻结文本判据相符；不外推业务语义':'宿主核对原封存当前段落与冻结文本判据不符'};
 }

@@ -40,7 +40,9 @@ export const selectedTaskTier = (selectionJson: string, parentSelectionJson?: st
 };
 
 /** Verified native protocol for selecting the host CLI profile in turn/start. */
-export const codexSupportsTurnPermissions = (version: string): boolean => version === '0.169.0';
+export const codexPermissionProfileReceiptVersion = '0.173.0';
+export const codexSupportsTurnPermissions = (version: string): boolean =>
+  version === '0.169.0' || version === codexPermissionProfileReceiptVersion;
 
 /** 不在三档内的输入（含旧 edits）拒绝；执行器不支持的档位降为请求批准并给出原因。 */
 export function resolveTier(driverId: DriverId | string, permission: unknown): TierResolution {

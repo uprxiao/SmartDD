@@ -1,0 +1,90 @@
+{
+  "caseId": "M17-A049",
+  "work": {
+    "workId": "bab91c15-467d-4c65-994e-870ca50eee7f",
+    "runId": "4f2621c8-dca3-4100-9328-ca9cd9e590fc",
+    "planId": "bf3ec71f-fd5c-4b90-9c5d-9effc7a8427c"
+  },
+  "asarSha256": "cbca659c2c4244a5efd6220ab8800a3313154d89d268442731334bfd29c052bf",
+  "formalStatus": "partial",
+  "firstAuthor": {
+    "attempt": {
+      "id": "967b6f6c-e39f-45c4-97ca-7e697f8a169b",
+      "node_key": "implement-a",
+      "state": "failed",
+      "agent_task_id": "70c4e8e1-6237-408d-95eb-93a57466d6de",
+      "agent_turn_id": "449b5ca3-964d-4aba-9295-e02fbdecab45",
+      "agent_run_id": null
+    },
+    "turn": {
+      "turn_id": "449b5ca3-964d-4aba-9295-e02fbdecab45",
+      "status": "failed",
+      "source_kind": "delegation",
+      "started_at": null,
+      "ended_at": "2026-12-12T03:30:57.657Z",
+      "native_turn_id": null,
+      "run_id": null,
+      "error_code": "REJECTED"
+    },
+    "originalError": {
+      "seq": 16,
+      "created_at": "2026-12-12T03:30:57.659Z",
+      "message": "原实际订阅账号身份、路由或当前绑定不可核；不会改用其他账号"
+    },
+    "worktree": {
+      "workspace_id": "68ae1ada-9437-4fd5-a383-3e3c204ac638",
+      "base_commit": "510d5344d5675ffb024275562bb6d6166baa96d4",
+      "state": "ready"
+    },
+    "events": [
+      {
+        "seq": 38,
+        "kind": "native-git-registration-prepared",
+        "authority": "host"
+      },
+      {
+        "seq": 41,
+        "kind": "native-not-issued-terminal-verified",
+        "authority": "host"
+      }
+    ]
+  },
+  "secondAuthor": {
+    "id": "40a0852e-e9e4-475b-9cea-6de29403aa66",
+    "node_key": "implement-c",
+    "state": "prepared",
+    "agent_task_id": null,
+    "agent_turn_id": null,
+    "agent_run_id": null
+  },
+  "observedOriginalDispatch": [
+    {
+      "attemptId": "967b6f6c-e39f-45c4-97ca-7e697f8a169b",
+      "status": "queued",
+      "childTaskId": "70c4e8e1-6237-408d-95eb-93a57466d6de",
+      "workspaceMode": "worktree"
+    }
+  ],
+  "driverFinishedAt": "2026-12-12T03:31:17.956Z",
+  "bothNativeAuthorsOverlapped": false,
+  "originalUnissuedNotification": {
+    "turn_id": "026ee4f1-99da-495a-974e-3447ae4b3ff0",
+    "source_kind": "notification",
+    "status": "accepted"
+  },
+  "fixtureAndLeadPositive": {
+    "qualifiedProfileAndWriter": true,
+    "acceptedPlan": true,
+    "actualLeadDispatchedFirstAuthor": true
+  },
+  "exactAccountFailureDetail": "现行页面和闭库只核到原固定拒绝。账号刷新、路由、读取超时或绑定漂移子原因仍未经证实。",
+  "focusedLocalRegression": {
+    "passed": 25,
+    "failed": 0,
+    "reportSha256": "9b4a5580b16bdeaf43903571f8837e69da45d702ef8bda3dabc25cb1d2c98d74",
+    "files": [
+      "src/main/core/agent/codex-subscription-binding.test.ts",
+      "src/main/core/agent/codex-managed-writer-policy.test.ts"
+    ]
+  }
+}

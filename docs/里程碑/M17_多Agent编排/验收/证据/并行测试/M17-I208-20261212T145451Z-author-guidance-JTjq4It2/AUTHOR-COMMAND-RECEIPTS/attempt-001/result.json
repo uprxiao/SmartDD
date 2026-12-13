@@ -1,0 +1,41 @@
+{
+  "relatedCase": "A085",
+  "suites": {
+    "red": {
+      "sources": {
+        "src/main/core/bots/context-runtime.ts": "403ca4529dfbfda6cbd029f72b55b337ce9d3ea7645f613ad306bde551c5e7f4",
+        "src/main/core/bots/plan-service.test.ts": "a9d5f85ac27aa118092f06af49aac815e94477464922da9f78c4dc370104219f"
+      },
+      "outputSha256": "8d485880d3b6cb89d6634296fca8e9363281040e6914ec9962a9bc3fd49027f3",
+      "summary": "ires only an exact late, never-issued result notice for an already cancelled Work (committed-live)\n     ↓ retires only an exact late, never-issued result notice for an already cancelled Work (recover-existing)\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/main/core/bots/plan-service.test.ts > DEV10 real local original document, admission and authority boundaries > A085: an issued Git author receives the exact historical candidate and downstream failure for rework\nAssertionError: expected undefined to match object { …(5) }\n\n- Expected:\n{\n  \"attemptId\": \"c6653af5-a7ef-46bb-9468-d8e091a1fc50\",\n  \"list\": \"wy_work_operation_receipts\",\n  \"register\": \"wy_work_register_evidence\",\n  \"section\": \"selftest\",\n  \"validation\": \"wy_work_verify_software\",\n}\n\n+ Received:\nundefined\n\n ❯ src/main/core/bots/plan-service.test.ts:3082:47\n    3080|     expect(authorMaterial()).not.toHaveProperty('selfTestEvidence');\n    3081|     nativeGit.authorInput.mockReturnValue({...gitInput,softwareRuntime…\n    3082|     expect(authorMaterial().selfTestEvidence).toMatchObject({\n       |                                               ^\n    3083|       list:'wy_work_operation_receipts',section:'selftest',register:'w…\n    3084|       validation:'wy_work_verify_software',attemptId:rework.id,\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 2 passed | 156 skipped (159)\n   Start at  22:55:10\n   Duration  11.52s (transform 930ms, setup 0ms, import 1.30s, tests 10.16s, environment 0ms)\n\n"
+    },
+    "green": {
+      "sources": {
+        "src/main/core/bots/context-runtime.ts": "1b281215b718a0a968ffd0ede50d9c3294df54222bf834b80a0315b74dc00c4b",
+        "src/main/core/bots/plan-service.test.ts": "a9d5f85ac27aa118092f06af49aac815e94477464922da9f78c4dc370104219f"
+      },
+      "outputSha256": "2c2bbedd596f449e98cba6958cd3c31727f028bf3f3221663079910815c04721",
+      "summary": ") failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\nPreparing worktree (new branch 'author-evidence')\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\n ✓ src/main/core/bots/plan-service.test.ts (159 tests | 156 skipped) 9971ms\n     ✓ A061: a recovered fast-forward needs the original ref move and clean checkout, even at the same SHA  4689ms\n     ✓ A085: an issued Git author receives the exact historical candidate and downstream failure for rework  2856ms\n     ✓ A041/A085: authorized independent reviewer sees sealed author command observations beside the frozen software report  2425ms\n\n Test Files  1 passed (1)\n      Tests  3 passed | 156 skipped (159)\n   Start at  22:56:02\n   Duration  11.42s (transform 926ms, setup 0ms, import 1.40s, tests 9.97s, environment 0ms)\n\n"
+    },
+    "regression": {
+      "sources": {
+        "src/main/core/bots/context-runtime.ts": "1b281215b718a0a968ffd0ede50d9c3294df54222bf834b80a0315b74dc00c4b",
+        "src/main/core/bots/plan-service.test.ts": "6a02b923290a89a496e2449a890b019b1506fb9924c896ac23974fc4ca452fbe"
+      },
+      "outputSha256": "d588d1075d3c88ee54685aa919e4bb62b9a3b23d87afe6adc583288a1d1409db",
+      "summary": "() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\nPreparing worktree (new branch 'author-evidence')\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\ngit: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\n ✓ src/main/core/bots/plan-service.test.ts (159 tests | 156 skipped) 8275ms\n     ✓ A061: a recovered fast-forward needs the original ref move and clean checkout, even at the same SHA  3788ms\n     ✓ A085: an issued Git author receives the exact historical candidate and downstream failure for rework  2142ms\n     ✓ A041/A085: authorized independent reviewer sees sealed author command observations beside the frozen software report  2343ms\n\n Test Files  1 passed (1)\n      Tests  3 passed | 156 skipped (159)\n   Start at  22:58:51\n   Duration  9.43s (transform 759ms, setup 0ms, import 1.09s, tests 8.28s, environment 0ms)\n\n"
+    }
+  },
+  "initialTypecheck": "src/main/core/bots/plan-service.test.ts(3075,43): error TS2345: Argument of type '{ readonly workspaceId: `${string}-${string}-${string}-${string}-${string}`; readonly checkout: string; readonly privateGit: string; readonly baseCommit: string; readonly writePaths: readonly [\"local.txt\"]; ... 4 more ...; readonly cwdDigest: string; }' is not assignable to parameter of type '{ softwareRuntime?: { command: string; digest: string; } | undefined; commandDigest: string; cwdDigest: ",
+  "finalNodeTscExit": 0,
+  "runScriptSha256": "1355a1d374e722e23d377275301078c01f9081fa628fabfc41833b1e83b848d1",
+  "runtime": "23e2ab67f974cbb1ec3579097c73bef7a04279fedbbbd137005e060cbe4d5c3a",
+  "runId": "M17-I208-20261212T145451Z-author-guidance-JTjq4It2",
+  "groupId": "AUTHOR-COMMAND-RECEIPTS",
+  "caseIds": [
+    "M17-A085"
+  ],
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "recordedAt": "2026-12-12T15:08:47.170675+00:00",
+  "formalComplete": false
+}

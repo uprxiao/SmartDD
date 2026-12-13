@@ -1,0 +1,753 @@
+{
+  "requests": [
+    {
+      "method": "initialize",
+      "params": {
+        "clientInfo": {
+          "name": "willyou_permission_observation",
+          "title": "Synthetic local permission check",
+          "version": "1.0.0"
+        },
+        "capabilities": {
+          "experimentalApi": true
+        }
+      },
+      "id": 1
+    },
+    {
+      "method": "initialized"
+    },
+    {
+      "method": "config/read",
+      "params": {
+        "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+        "includeLayers": true
+      },
+      "id": 3
+    },
+    {
+      "method": "permissionProfile/list",
+      "params": {
+        "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate"
+      },
+      "id": 4
+    },
+    {
+      "method": "thread/start",
+      "params": {
+        "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+        "permissions": "fixture_selected",
+        "approvalPolicy": "never"
+      },
+      "id": 5
+    },
+    {
+      "method": "thread/start",
+      "params": {
+        "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+        "permissions": "fixture_read",
+        "approvalPolicy": "never"
+      },
+      "id": 6
+    },
+    {
+      "method": "thread/start",
+      "params": {
+        "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+        "permissions": "fixture_missing",
+        "approvalPolicy": "never"
+      },
+      "id": 7
+    },
+    {
+      "method": "thread/resume",
+      "params": {
+        "threadId": "01a25d13-9e03-7e82-a8c6-82d1926eca38",
+        "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+        "permissions": "fixture_selected",
+        "approvalPolicy": "never",
+        "excludeTurns": true
+      },
+      "id": 8
+    }
+  ],
+  "replies": [
+    {
+      "id": 1,
+      "result": {
+        "userAgent": "willyou_permission_observation/0.173.0 (Mac OS 26.6.1; arm64) unknown (willyou_permission_observation; 1.0.0)",
+        "codexHome": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings",
+        "platformFamily": "unix",
+        "platformOs": "macos"
+      }
+    },
+    {
+      "method": "remoteControl/status/changed",
+      "params": {
+        "status": "disabled",
+        "serverName": "lhxs-Mac-mini.local",
+        "installationId": "a4b55f41-306f-40ce-8b6f-f839d2790a11",
+        "environmentId": null
+      },
+      "emittedAtMs": 1796857896448
+    },
+    {
+      "id": 3,
+      "result": {
+        "config": {
+          "model": null,
+          "review_model": null,
+          "model_context_window": null,
+          "model_auto_compact_token_limit": null,
+          "model_auto_compact_token_limit_scope": null,
+          "model_provider": null,
+          "approval_policy": "never",
+          "approvals_reviewer": null,
+          "sandbox_mode": null,
+          "sandbox_workspace_write": null,
+          "forced_chatgpt_workspace_id": null,
+          "forced_login_method": null,
+          "web_search": null,
+          "tools": null,
+          "instructions": null,
+          "developer_instructions": null,
+          "compact_prompt": null,
+          "model_reasoning_effort": null,
+          "model_reasoning_summary": null,
+          "model_verbosity": null,
+          "service_tier": null,
+          "analytics": {
+            "enabled": false
+          },
+          "apps": null,
+          "browser_use": null,
+          "computer_use": null,
+          "desktop": null,
+          "js_repl_node_path": null,
+          "chatgpt_base_url": "https://chatgpt.com/backend-api/",
+          "marketplaces": {},
+          "auto_review": null,
+          "model_post_turn_compact_threshold_percent": null,
+          "projects": null,
+          "project_doc_max_bytes": 32768,
+          "daybreak": null,
+          "include_apps_instructions": true,
+          "model_catalog_json": null,
+          "plugins": {},
+          "notice": null,
+          "oss_provider": null,
+          "profile": null,
+          "background_terminal_max_timeout": 300000,
+          "rollout_trace": null,
+          "otel": null,
+          "hide_agent_reasoning": false,
+          "tui": null,
+          "include_permissions_instructions": true,
+          "experimental_realtime_ws_model": null,
+          "experimental_realtime_start_instructions": null,
+          "permissions": {
+            "fixture_read": {
+              "description": null,
+              "extends": null,
+              "workspace_roots": null,
+              "filesystem": {
+                "glob_scan_max_depth": null,
+                "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate": "read",
+                ":root": "deny"
+              },
+              "network": {
+                "enabled": false,
+                "proxy_url": null,
+                "enable_socks5": null,
+                "transparent_tcp": null,
+                "socks_url": null,
+                "enable_socks5_udp": null,
+                "allow_upstream_proxy": null,
+                "dangerously_allow_non_loopback_proxy": null,
+                "dangerously_allow_all_unix_sockets": null,
+                "mode": null,
+                "domains": null,
+                "unix_sockets": null,
+                "allow_local_binding": null,
+                "mitm": null
+              },
+              "credentials": null
+            },
+            "fixture_selected": {
+              "description": null,
+              "extends": null,
+              "workspace_roots": null,
+              "filesystem": {
+                "glob_scan_max_depth": null,
+                "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate": "read",
+                ":root": "deny"
+              },
+              "network": {
+                "enabled": false,
+                "proxy_url": null,
+                "enable_socks5": null,
+                "transparent_tcp": null,
+                "socks_url": null,
+                "enable_socks5_udp": null,
+                "allow_upstream_proxy": null,
+                "dangerously_allow_non_loopback_proxy": null,
+                "dangerously_allow_all_unix_sockets": null,
+                "mode": null,
+                "domains": null,
+                "unix_sockets": null,
+                "allow_local_binding": null,
+                "mitm": null
+              },
+              "credentials": null
+            }
+          },
+          "ghost_snapshot": null,
+          "experimental_use_unified_exec_tool": null,
+          "default_permissions": "fixture_read",
+          "file_opener": "vscode",
+          "allow_login_shell": true,
+          "experimental_compact_prompt_file": null,
+          "experimental_realtime_ws_backend_prompt": null,
+          "apps_mcp_product_sku": null,
+          "profiles": {},
+          "tool_suggest": null,
+          "agents": null,
+          "include_collaboration_mode_instructions": true,
+          "include_environment_context_time": true,
+          "cloud": null,
+          "mcp_servers": {},
+          "mcp_optional_startup_grace_ms": null,
+          "thread_unload_delay_secs": null,
+          "experimental_thread_store_endpoint": null,
+          "experimental_realtime_webrtc_call_base_url": null,
+          "goals": null,
+          "hooks": null,
+          "include_environment_context": true,
+          "experimental_thread_store": null,
+          "project_root_markers": [
+            ".git"
+          ],
+          "code_mode": null,
+          "feedback": null,
+          "memories": null,
+          "audio": null,
+          "personality": null,
+          "experimental_realtime_ws_base_url": null,
+          "experimental_realtime_ws_startup_context": null,
+          "history": {
+            "persistence": "save-all",
+            "max_bytes": null
+          },
+          "cli_auth_credentials_store": "file",
+          "shell_environment_policy": {
+            "inherit": null,
+            "ignore_default_excludes": null,
+            "exclude": null,
+            "set": null,
+            "include_only": null,
+            "filters": null,
+            "experimental_use_profile": null
+          },
+          "suppress_unstable_features_warning": null,
+          "allow_symlinked_codex_home": null,
+          "features": {
+            "network_proxy": null,
+            "apps": false,
+            "hooks": false,
+            "plugins": false,
+            "remote_plugin": false,
+            "api_key_cyber_access_programs": true,
+            "api_key_model_discovery": true,
+            "auth_elicitation": true,
+            "background_paginated_rollout_migration": false,
+            "codex_apps_mcp_2026_07_28": false,
+            "daybreak_program_propagation": false,
+            "mcp_2026_07_28": false,
+            "mcp_connection_sharing": true,
+            "mcp_lazy_stdio_startup": true,
+            "mcp_shared_repl_cwd": false,
+            "memories": false,
+            "mentions_v2": true,
+            "realtime_frames_local": false,
+            "remote_control": false,
+            "tool_suggest": true,
+            "windows_sandbox_service": false
+          },
+          "windows": null,
+          "responses_api_metadata": null,
+          "show_raw_agent_reasoning": null,
+          "mcp_oauth_callback_url": null,
+          "responses": null,
+          "model_instructions_file": null,
+          "disable_paste_burst": null,
+          "openai_base_url": null,
+          "project_doc_fallback_filenames": [],
+          "tool_output_token_limit": null,
+          "js_repl_node_module_dirs": null,
+          "skills": null,
+          "notify": null,
+          "model_providers": {},
+          "mcp_oauth_credentials_store": "auto",
+          "mcp_oauth_callback_port": null,
+          "mcp_enterprise_managed_auth": null,
+          "realtime": null,
+          "log_dir": null,
+          "orchestrator": null,
+          "sqlite_home": null,
+          "check_for_update_on_startup": null,
+          "plan_mode_reasoning_effort": null
+        },
+        "origins": {
+          "analytics.enabled": {
+            "name": {
+              "type": "sessionFlags"
+            },
+            "version": "sha256:1399aeddbc453bdfb645ac13bb4e67c8acc013fb8e642bfa436d5840870c4f4d"
+          },
+          "permissions.fixture_selected.filesystem./private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate": {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a"
+          },
+          "features.plugins": {
+            "name": {
+              "type": "sessionFlags"
+            },
+            "version": "sha256:1399aeddbc453bdfb645ac13bb4e67c8acc013fb8e642bfa436d5840870c4f4d"
+          },
+          "approval_policy": {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a"
+          },
+          "default_permissions": {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a"
+          },
+          "permissions.fixture_read.filesystem./private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate": {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a"
+          },
+          "permissions.fixture_read.filesystem.:root": {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a"
+          },
+          "features.remote_plugin": {
+            "name": {
+              "type": "sessionFlags"
+            },
+            "version": "sha256:1399aeddbc453bdfb645ac13bb4e67c8acc013fb8e642bfa436d5840870c4f4d"
+          },
+          "features.apps": {
+            "name": {
+              "type": "sessionFlags"
+            },
+            "version": "sha256:1399aeddbc453bdfb645ac13bb4e67c8acc013fb8e642bfa436d5840870c4f4d"
+          },
+          "permissions.fixture_selected.filesystem.:root": {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a"
+          },
+          "permissions.fixture_read.network.enabled": {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a"
+          },
+          "features.hooks": {
+            "name": {
+              "type": "sessionFlags"
+            },
+            "version": "sha256:1399aeddbc453bdfb645ac13bb4e67c8acc013fb8e642bfa436d5840870c4f4d"
+          },
+          "permissions.fixture_selected.network.enabled": {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a"
+          }
+        },
+        "layers": [
+          {
+            "name": {
+              "type": "sessionFlags"
+            },
+            "version": "sha256:1399aeddbc453bdfb645ac13bb4e67c8acc013fb8e642bfa436d5840870c4f4d",
+            "config": {
+              "analytics": {
+                "enabled": false
+              },
+              "features": {
+                "apps": false,
+                "hooks": false,
+                "plugins": false,
+                "remote_plugin": false
+              }
+            }
+          },
+          {
+            "name": {
+              "type": "user",
+              "file": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/config.toml",
+              "profile": null
+            },
+            "version": "sha256:2fa94c54d055fde501800af50ced8eb3a956a513b1f347b77d76438f1870b02a",
+            "config": {
+              "default_permissions": "fixture_read",
+              "approval_policy": "never",
+              "permissions": {
+                "fixture_read": {
+                  "filesystem": {
+                    ":root": "deny",
+                    "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate": "read"
+                  },
+                  "network": {
+                    "enabled": false
+                  }
+                },
+                "fixture_selected": {
+                  "filesystem": {
+                    ":root": "deny",
+                    "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate": "read"
+                  },
+                  "network": {
+                    "enabled": false
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": {
+              "type": "system",
+              "file": "/etc/codex/config.toml"
+            },
+            "version": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "config": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "result": {
+        "data": [
+          {
+            "id": ":read-only",
+            "description": null,
+            "allowed": true
+          },
+          {
+            "id": ":workspace",
+            "description": null,
+            "allowed": true
+          },
+          {
+            "id": ":danger-full-access",
+            "description": null,
+            "allowed": true
+          },
+          {
+            "id": "fixture_read",
+            "description": null,
+            "allowed": true
+          },
+          {
+            "id": "fixture_selected",
+            "description": null,
+            "allowed": true
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "id": 5,
+      "result": {
+        "thread": {
+          "id": "01a25d13-9e03-7e82-a8c6-82d1926eca38",
+          "environments": [
+            {
+              "environmentId": "local",
+              "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+              "runtimeWorkspaceRoots": [
+                "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate"
+              ]
+            }
+          ],
+          "extra": null,
+          "sessionId": "01a25d13-9e03-7e82-a8c6-82d1926eca38",
+          "forkedFromId": null,
+          "attachedToThreadId": null,
+          "parentThreadId": null,
+          "preview": "",
+          "ephemeral": false,
+          "section": null,
+          "sectionEnteredAt": null,
+          "projectId": null,
+          "historyMode": "paginated",
+          "modelProvider": "openai",
+          "model": "gpt-6.2-sol",
+          "reasoningEffort": null,
+          "createdAt": 1796857896,
+          "updatedAt": 1796857896,
+          "recencyAt": 1796857896,
+          "status": {
+            "type": "idle"
+          },
+          "path": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/sessions/2026/12/10/rollout-2026-12-10T07-11-36-01a25d13-9e03-7e82-a8c6-82d1926eca38.jsonl",
+          "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+          "cliVersion": "0.173.0",
+          "originator": "willyou_permission_observation",
+          "source": "vscode",
+          "canAcceptDirectInput": true,
+          "threadSource": null,
+          "agentNickname": null,
+          "agentRole": null,
+          "gitInfo": null,
+          "name": null,
+          "daybreakEnabled": null,
+          "daybreakProgramPropagationEnrolled": false,
+          "turns": []
+        },
+        "model": "gpt-6.2-sol",
+        "modelProvider": "openai",
+        "serviceTier": null,
+        "disabledPluginIds": [],
+        "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+        "runtimeWorkspaceRoots": [
+          "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate"
+        ],
+        "instructionSources": [],
+        "approvalPolicy": "never",
+        "approvalsReviewer": "user",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "activePermissionProfile": {
+          "id": "fixture_selected",
+          "extends": null
+        },
+        "reasoningEffort": null,
+        "multiAgentMode": "explicitRequestOnly"
+      }
+    },
+    {
+      "method": "thread/started",
+      "params": {
+        "thread": {
+          "id": "01a25d13-9e03-7e82-a8c6-82d1926eca38",
+          "environments": [
+            {
+              "environmentId": "local",
+              "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+              "runtimeWorkspaceRoots": [
+                "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate"
+              ]
+            }
+          ],
+          "extra": null,
+          "sessionId": "01a25d13-9e03-7e82-a8c6-82d1926eca38",
+          "forkedFromId": null,
+          "attachedToThreadId": null,
+          "parentThreadId": null,
+          "preview": "",
+          "ephemeral": false,
+          "section": null,
+          "sectionEnteredAt": null,
+          "projectId": null,
+          "historyMode": "paginated",
+          "modelProvider": "openai",
+          "model": "gpt-6.2-sol",
+          "reasoningEffort": null,
+          "createdAt": 1796857896,
+          "updatedAt": 1796857896,
+          "recencyAt": 1796857896,
+          "status": {
+            "type": "idle"
+          },
+          "path": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/sessions/2026/12/10/rollout-2026-12-10T07-11-36-01a25d13-9e03-7e82-a8c6-82d1926eca38.jsonl",
+          "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+          "cliVersion": "0.173.0",
+          "originator": "willyou_permission_observation",
+          "source": "vscode",
+          "canAcceptDirectInput": true,
+          "threadSource": null,
+          "agentNickname": null,
+          "agentRole": null,
+          "gitInfo": null,
+          "name": null,
+          "daybreakEnabled": null,
+          "daybreakProgramPropagationEnrolled": false,
+          "turns": []
+        }
+      },
+      "emittedAtMs": 1796857896486
+    },
+    {
+      "id": 6,
+      "result": {
+        "thread": {
+          "id": "01a25d13-9e28-7241-82b7-156a1b0f91c9",
+          "environments": [
+            {
+              "environmentId": "local",
+              "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+              "runtimeWorkspaceRoots": [
+                "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate"
+              ]
+            }
+          ],
+          "extra": null,
+          "sessionId": "01a25d13-9e28-7241-82b7-156a1b0f91c9",
+          "forkedFromId": null,
+          "attachedToThreadId": null,
+          "parentThreadId": null,
+          "preview": "",
+          "ephemeral": false,
+          "section": null,
+          "sectionEnteredAt": null,
+          "projectId": null,
+          "historyMode": "paginated",
+          "modelProvider": "openai",
+          "model": "gpt-6.2-sol",
+          "reasoningEffort": null,
+          "createdAt": 1796857896,
+          "updatedAt": 1796857896,
+          "recencyAt": 1796857896,
+          "status": {
+            "type": "idle"
+          },
+          "path": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/sessions/2026/12/10/rollout-2026-12-10T07-11-36-01a25d13-9e28-7241-82b7-156a1b0f91c9.jsonl",
+          "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+          "cliVersion": "0.173.0",
+          "originator": "willyou_permission_observation",
+          "source": "vscode",
+          "canAcceptDirectInput": true,
+          "threadSource": null,
+          "agentNickname": null,
+          "agentRole": null,
+          "gitInfo": null,
+          "name": null,
+          "daybreakEnabled": null,
+          "daybreakProgramPropagationEnrolled": false,
+          "turns": []
+        },
+        "model": "gpt-6.2-sol",
+        "modelProvider": "openai",
+        "serviceTier": null,
+        "disabledPluginIds": [],
+        "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+        "runtimeWorkspaceRoots": [
+          "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate"
+        ],
+        "instructionSources": [],
+        "approvalPolicy": "never",
+        "approvalsReviewer": "user",
+        "sandbox": {
+          "type": "readOnly",
+          "networkAccess": false
+        },
+        "activePermissionProfile": {
+          "id": "fixture_read",
+          "extends": null
+        },
+        "reasoningEffort": null,
+        "multiAgentMode": "explicitRequestOnly"
+      }
+    },
+    {
+      "method": "thread/started",
+      "params": {
+        "thread": {
+          "id": "01a25d13-9e28-7241-82b7-156a1b0f91c9",
+          "environments": [
+            {
+              "environmentId": "local",
+              "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+              "runtimeWorkspaceRoots": [
+                "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate"
+              ]
+            }
+          ],
+          "extra": null,
+          "sessionId": "01a25d13-9e28-7241-82b7-156a1b0f91c9",
+          "forkedFromId": null,
+          "attachedToThreadId": null,
+          "parentThreadId": null,
+          "preview": "",
+          "ephemeral": false,
+          "section": null,
+          "sectionEnteredAt": null,
+          "projectId": null,
+          "historyMode": "paginated",
+          "modelProvider": "openai",
+          "model": "gpt-6.2-sol",
+          "reasoningEffort": null,
+          "createdAt": 1796857896,
+          "updatedAt": 1796857896,
+          "recencyAt": 1796857896,
+          "status": {
+            "type": "idle"
+          },
+          "path": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/codex-settings/sessions/2026/12/10/rollout-2026-12-10T07-11-36-01a25d13-9e28-7241-82b7-156a1b0f91c9.jsonl",
+          "cwd": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/permission-local/candidate",
+          "cliVersion": "0.173.0",
+          "originator": "willyou_permission_observation",
+          "source": "vscode",
+          "canAcceptDirectInput": true,
+          "threadSource": null,
+          "agentNickname": null,
+          "agentRole": null,
+          "gitInfo": null,
+          "name": null,
+          "daybreakEnabled": null,
+          "daybreakProgramPropagationEnrolled": false,
+          "turns": []
+        }
+      },
+      "emittedAtMs": 1796857896519
+    },
+    {
+      "error": {
+        "code": -32600,
+        "message": "failed to load configuration: default_permissions refers to undefined profile `fixture_missing`"
+      },
+      "id": 7
+    },
+    {
+      "error": {
+        "code": -32600,
+        "message": "no rollout found for thread id 01a25d13-9e03-7e82-a8c6-82d1926eca38"
+      },
+      "id": 8
+    }
+  ]
+}

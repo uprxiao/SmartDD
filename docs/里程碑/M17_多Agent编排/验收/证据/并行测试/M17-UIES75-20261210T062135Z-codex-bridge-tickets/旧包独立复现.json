@@ -1,0 +1,568 @@
+{
+  "utc": "2026-12-10T06:27:08.598997+00:00",
+  "host": {
+    "os": "26.6.1",
+    "architecture": "arm64"
+  },
+  "baseline": "UIES74 8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "scope": "Frozen packaged Electron Node-mode bridge plus fixed Codex app-server and isolated real Unix socket transport. Private fixture answered broker RPC and Responses. Production broker authorization and formal acceptance were outside this experiment.",
+  "warnings": [
+    "The trace relay adds a parent process. Same-PID execve control with a stderr recorder independently reproduces both orders.",
+    "The thread-first direct sample without stderr recorder failed before any ticket consumption or broker contact. It is retained as a separate unexplained startup failure."
+  ],
+  "newFormalPasses": [],
+  "cases": [
+    {
+      "case": "thread-first",
+      "nativePid": 41337,
+      "frozenAsar": "5742a6d2d285d62a5b8ef78d129f2632e3cc3a309bb563762ea6aadabf88f387",
+      "frozenBridgeSha256": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+      "frozenExeSha256": "f217c95386221aae79a820f0a8aef5c231d2b30d4bc7466c886edd040fea8ef7",
+      "nativeSha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+      "verifiedClosedPids": [
+        41337,
+        41338,
+        41342,
+        41343,
+        41344,
+        41357,
+        41358,
+        41362,
+        41363,
+        41364,
+        41365
+      ],
+      "nativeExit": 0,
+      "listenersClosed": true,
+      "brokerRootRemoved": true,
+      "noUnexpectedGuiData": true,
+      "modelRequests": 2,
+      "brokerToolCalls": 1,
+      "ticketConsumed": true,
+      "kernelPeerPids": [
+        41342
+      ],
+      "threadId": "01a25ea0-5d14-7872-9325-3a293bbe3a5b",
+      "turnCompleted": "completed",
+      "rpcErrors": [],
+      "catalogs": [
+        {
+          "phase": "thread-directory",
+          "rows": [
+            {
+              "name": "wy_bootstrap_fixture",
+              "runtimeStatus": "connected",
+              "toolsError": "MCP startup failed: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response",
+              "tools": []
+            }
+          ]
+        },
+        {
+          "phase": "thread-directory-later",
+          "rows": [
+            {
+              "name": "wy_bootstrap_fixture",
+              "runtimeStatus": "connected",
+              "toolsError": "MCP startup failed: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response",
+              "tools": []
+            }
+          ]
+        }
+      ],
+      "launches": [
+        {
+          "pid": 41342,
+          "wrapperPid": 41338,
+          "nativeParentPid": 41337,
+          "phase": "opening-thread",
+          "ticketPresent": true,
+          "exit": -15,
+          "stderr": null
+        },
+        {
+          "pid": 41344,
+          "wrapperPid": 41343,
+          "nativeParentPid": 41337,
+          "phase": "thread-directory",
+          "ticketPresent": false,
+          "exit": 1,
+          "stderr": "WillYou application bridge unavailable\n"
+        },
+        {
+          "pid": 41358,
+          "wrapperPid": 41357,
+          "nativeParentPid": 41337,
+          "phase": "thread-directory",
+          "ticketPresent": false,
+          "exit": 1,
+          "stderr": "WillYou application bridge unavailable\n"
+        },
+        {
+          "pid": 41363,
+          "wrapperPid": 41362,
+          "nativeParentPid": 41337,
+          "phase": "thread-directory-later",
+          "ticketPresent": false,
+          "exit": 1,
+          "stderr": "WillYou application bridge unavailable\n"
+        },
+        {
+          "pid": 41365,
+          "wrapperPid": 41364,
+          "nativeParentPid": 41337,
+          "phase": "thread-directory-later",
+          "ticketPresent": false,
+          "exit": 1,
+          "stderr": "WillYou application bridge unavailable\n"
+        }
+      ],
+      "attribution": "Original thread runtime consumed the only ticket and remained callable. The same-thread status directory launched separate physical bridges, which found that ticket absent and returned an empty failing catalogue."
+    },
+    {
+      "case": "directory-first",
+      "nativePid": 41381,
+      "frozenAsar": "5742a6d2d285d62a5b8ef78d129f2632e3cc3a309bb563762ea6aadabf88f387",
+      "frozenBridgeSha256": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+      "frozenExeSha256": "f217c95386221aae79a820f0a8aef5c231d2b30d4bc7466c886edd040fea8ef7",
+      "nativeSha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+      "verifiedClosedPids": [
+        41381,
+        41382,
+        41384,
+        41385,
+        41386,
+        41387,
+        41390
+      ],
+      "nativeExit": 0,
+      "listenersClosed": true,
+      "brokerRootRemoved": true,
+      "noUnexpectedGuiData": true,
+      "modelRequests": 0,
+      "brokerToolCalls": 0,
+      "ticketConsumed": true,
+      "kernelPeerPids": [
+        41384
+      ],
+      "threadId": null,
+      "turnCompleted": null,
+      "rpcErrors": [
+        {
+          "phase": "opening-thread",
+          "method": "thread/start",
+          "error": {
+            "code": -32603,
+            "message": "error creating thread: Fatal error: Failed to initialize session: required MCP servers failed to initialize: wy_bootstrap_fixture: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response"
+          }
+        }
+      ],
+      "catalogs": [
+        {
+          "phase": "global-directory-before-thread",
+          "rows": [
+            {
+              "name": "wy_bootstrap_fixture",
+              "runtimeStatus": null,
+              "toolsError": null,
+              "tools": [
+                "wy_work_context",
+                "wy_work_input"
+              ]
+            }
+          ]
+        }
+      ],
+      "launches": [
+        {
+          "pid": 41384,
+          "wrapperPid": 41382,
+          "nativeParentPid": 41381,
+          "phase": "global-directory-before-thread",
+          "ticketPresent": true,
+          "exit": 0,
+          "stderr": null
+        },
+        {
+          "pid": 41386,
+          "wrapperPid": 41385,
+          "nativeParentPid": 41381,
+          "phase": "opening-thread",
+          "ticketPresent": false,
+          "exit": 1,
+          "stderr": "WillYou application bridge unavailable\n"
+        },
+        {
+          "pid": 41390,
+          "wrapperPid": 41387,
+          "nativeParentPid": 41381,
+          "phase": "opening-thread",
+          "ticketPresent": false,
+          "exit": 1,
+          "stderr": "WillYou application bridge unavailable\n"
+        }
+      ],
+      "attribution": "A preliminary global catalogue bridge consumed the only ticket. Later thread initialization launched different bridges and refused start before generating a model request."
+    },
+    {
+      "case": "thread-first-direct",
+      "nativePid": 41595,
+      "frozenAsar": "5742a6d2d285d62a5b8ef78d129f2632e3cc3a309bb563762ea6aadabf88f387",
+      "frozenBridgeSha256": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+      "frozenExeSha256": "f217c95386221aae79a820f0a8aef5c231d2b30d4bc7466c886edd040fea8ef7",
+      "nativeSha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+      "verifiedClosedPids": [
+        41595,
+        41596,
+        41600
+      ],
+      "nativeExit": 0,
+      "listenersClosed": true,
+      "brokerRootRemoved": true,
+      "noUnexpectedGuiData": true,
+      "modelRequests": 0,
+      "brokerToolCalls": 0,
+      "ticketConsumed": false,
+      "kernelPeerPids": [],
+      "threadId": null,
+      "turnCompleted": null,
+      "rpcErrors": [
+        {
+          "phase": "opening-thread",
+          "method": "thread/start",
+          "error": {
+            "code": -32603,
+            "message": "error creating thread: Fatal error: Failed to initialize session: required MCP servers failed to initialize: wy_bootstrap_fixture: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response"
+          }
+        }
+      ],
+      "catalogs": [],
+      "launches": [
+        {
+          "pid": 41596,
+          "wrapperPid": null,
+          "nativeParentPid": 41595,
+          "phase": "opening-thread",
+          "ticketPresent": true,
+          "exit": null,
+          "stderr": null
+        },
+        {
+          "pid": 41600,
+          "wrapperPid": null,
+          "nativeParentPid": 41595,
+          "phase": "opening-thread",
+          "ticketPresent": true,
+          "exit": null,
+          "stderr": null
+        }
+      ],
+      "attribution": "Separate pre-exchange failure with the bootstrap still present, cause unproven."
+    },
+    {
+      "case": "directory-first-direct",
+      "nativePid": 41615,
+      "frozenAsar": "5742a6d2d285d62a5b8ef78d129f2632e3cc3a309bb563762ea6aadabf88f387",
+      "frozenBridgeSha256": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+      "frozenExeSha256": "f217c95386221aae79a820f0a8aef5c231d2b30d4bc7466c886edd040fea8ef7",
+      "nativeSha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+      "verifiedClosedPids": [
+        41615,
+        41617,
+        41621,
+        41624
+      ],
+      "nativeExit": 0,
+      "listenersClosed": true,
+      "brokerRootRemoved": true,
+      "noUnexpectedGuiData": true,
+      "modelRequests": 0,
+      "brokerToolCalls": 0,
+      "ticketConsumed": true,
+      "kernelPeerPids": [
+        41617
+      ],
+      "threadId": null,
+      "turnCompleted": null,
+      "rpcErrors": [
+        {
+          "phase": "opening-thread",
+          "method": "thread/start",
+          "error": {
+            "code": -32603,
+            "message": "error creating thread: Fatal error: Failed to initialize session: required MCP servers failed to initialize: wy_bootstrap_fixture: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response"
+          }
+        }
+      ],
+      "catalogs": [
+        {
+          "phase": "global-directory-before-thread",
+          "rows": [
+            {
+              "name": "wy_bootstrap_fixture",
+              "runtimeStatus": null,
+              "toolsError": null,
+              "tools": [
+                "wy_work_context",
+                "wy_work_input"
+              ]
+            }
+          ]
+        }
+      ],
+      "launches": [
+        {
+          "pid": 41617,
+          "wrapperPid": null,
+          "nativeParentPid": 41615,
+          "phase": "global-directory-before-thread",
+          "ticketPresent": true,
+          "exit": null,
+          "stderr": null
+        },
+        {
+          "pid": 41621,
+          "wrapperPid": null,
+          "nativeParentPid": 41615,
+          "phase": "opening-thread",
+          "ticketPresent": false,
+          "exit": null,
+          "stderr": null
+        },
+        {
+          "pid": 41624,
+          "wrapperPid": null,
+          "nativeParentPid": 41615,
+          "phase": "opening-thread",
+          "ticketPresent": false,
+          "exit": null,
+          "stderr": null
+        }
+      ],
+      "attribution": "A preliminary global catalogue bridge consumed the only ticket. Later thread initialization launched different bridges and refused start before generating a model request."
+    },
+    {
+      "case": "thread-first-direct-stderr",
+      "nativePid": 41837,
+      "frozenAsar": "5742a6d2d285d62a5b8ef78d129f2632e3cc3a309bb563762ea6aadabf88f387",
+      "frozenBridgeSha256": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+      "frozenExeSha256": "f217c95386221aae79a820f0a8aef5c231d2b30d4bc7466c886edd040fea8ef7",
+      "nativeSha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+      "verifiedClosedPids": [
+        41837,
+        41838,
+        41842,
+        41843,
+        41847,
+        41848
+      ],
+      "nativeExit": 0,
+      "listenersClosed": true,
+      "brokerRootRemoved": true,
+      "noUnexpectedGuiData": true,
+      "modelRequests": 2,
+      "brokerToolCalls": 1,
+      "ticketConsumed": true,
+      "kernelPeerPids": [
+        41838
+      ],
+      "threadId": "01a25ea1-98fe-7ac2-8488-ae1855d3666c",
+      "turnCompleted": "completed",
+      "rpcErrors": [],
+      "catalogs": [
+        {
+          "phase": "thread-directory",
+          "rows": [
+            {
+              "name": "wy_bootstrap_fixture",
+              "runtimeStatus": "connected",
+              "toolsError": "MCP startup failed: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response",
+              "tools": []
+            }
+          ]
+        },
+        {
+          "phase": "thread-directory-later",
+          "rows": [
+            {
+              "name": "wy_bootstrap_fixture",
+              "runtimeStatus": "connected",
+              "toolsError": "MCP startup failed: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response",
+              "tools": []
+            }
+          ]
+        }
+      ],
+      "launches": [
+        {
+          "pid": 41838,
+          "wrapperPid": null,
+          "nativeParentPid": 41837,
+          "phase": "opening-thread",
+          "ticketPresent": true,
+          "exit": null,
+          "stderr": ""
+        },
+        {
+          "pid": 41842,
+          "wrapperPid": null,
+          "nativeParentPid": 41837,
+          "phase": "thread-directory",
+          "ticketPresent": false,
+          "exit": null,
+          "stderr": "WillYou application bridge unavailable\n"
+        },
+        {
+          "pid": 41843,
+          "wrapperPid": null,
+          "nativeParentPid": 41837,
+          "phase": "thread-directory",
+          "ticketPresent": false,
+          "exit": null,
+          "stderr": "WillYou application bridge unavailable\n"
+        },
+        {
+          "pid": 41847,
+          "wrapperPid": null,
+          "nativeParentPid": 41837,
+          "phase": "thread-directory-later",
+          "ticketPresent": false,
+          "exit": null,
+          "stderr": "WillYou application bridge unavailable\n"
+        },
+        {
+          "pid": 41848,
+          "wrapperPid": null,
+          "nativeParentPid": 41837,
+          "phase": "thread-directory-later",
+          "ticketPresent": false,
+          "exit": null,
+          "stderr": "WillYou application bridge unavailable\n"
+        }
+      ],
+      "attribution": "Original thread runtime consumed the only ticket and remained callable. The same-thread status directory launched separate physical bridges, which found that ticket absent and returned an empty failing catalogue."
+    },
+    {
+      "case": "directory-first-direct-stderr",
+      "nativePid": 41856,
+      "frozenAsar": "5742a6d2d285d62a5b8ef78d129f2632e3cc3a309bb563762ea6aadabf88f387",
+      "frozenBridgeSha256": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+      "frozenExeSha256": "f217c95386221aae79a820f0a8aef5c231d2b30d4bc7466c886edd040fea8ef7",
+      "nativeSha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+      "verifiedClosedPids": [
+        41856,
+        41857,
+        41859,
+        41862
+      ],
+      "nativeExit": 0,
+      "listenersClosed": true,
+      "brokerRootRemoved": true,
+      "noUnexpectedGuiData": true,
+      "modelRequests": 0,
+      "brokerToolCalls": 0,
+      "ticketConsumed": true,
+      "kernelPeerPids": [
+        41857
+      ],
+      "threadId": null,
+      "turnCompleted": null,
+      "rpcErrors": [
+        {
+          "phase": "opening-thread",
+          "method": "thread/start",
+          "error": {
+            "code": -32603,
+            "message": "error creating thread: Fatal error: Failed to initialize session: required MCP servers failed to initialize: wy_bootstrap_fixture: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response"
+          }
+        }
+      ],
+      "catalogs": [
+        {
+          "phase": "global-directory-before-thread",
+          "rows": [
+            {
+              "name": "wy_bootstrap_fixture",
+              "runtimeStatus": null,
+              "toolsError": null,
+              "tools": [
+                "wy_work_context",
+                "wy_work_input"
+              ]
+            }
+          ]
+        }
+      ],
+      "launches": [
+        {
+          "pid": 41857,
+          "wrapperPid": null,
+          "nativeParentPid": 41856,
+          "phase": "global-directory-before-thread",
+          "ticketPresent": true,
+          "exit": null,
+          "stderr": ""
+        },
+        {
+          "pid": 41859,
+          "wrapperPid": null,
+          "nativeParentPid": 41856,
+          "phase": "opening-thread",
+          "ticketPresent": false,
+          "exit": null,
+          "stderr": "WillYou application bridge unavailable\n"
+        },
+        {
+          "pid": 41862,
+          "wrapperPid": null,
+          "nativeParentPid": 41856,
+          "phase": "opening-thread",
+          "ticketPresent": false,
+          "exit": null,
+          "stderr": "WillYou application bridge unavailable\n"
+        }
+      ],
+      "attribution": "A preliminary global catalogue bridge consumed the only ticket. Later thread initialization launched different bridges and refused start before generating a model request."
+    }
+  ],
+  "sha256": {
+    "exec_tap.py": "03a4a86c255ffeccd18aee487f11f7124821327bbcf96924b3507be61239708c",
+    "exec_tap_stderr.py": "d81311cade6be4e3f5ca6e9ac3feb9bac7004aaaaf7c9514dc66bed83915cc42",
+    "native_single.py": "1ec3f0d1f4da23361d51d35e99d19a1ab8c754497fe7c364e8626351474352eb",
+    "native_single_direct.py": "48d6cd7e66b27a6bca74a7cfb6c2bc603de6f5c4b681281641432f5651da3747",
+    "native_single_direct_stderr.py": "8d1c657e19b75320cf9679b47ca27cb9d026fa72f9d45d7b35a4d8feaa04174d",
+    "observe_bridge.py": "09f06d86e510d48b09cfa68e9f92565db1eaf5e5add66c5fa8530dee9919a1fd",
+    "seal_single.py": "6499b1645fa74e565b1e8e196065a776b4b7b8afb9346c0ee9438a3857a1ffa2",
+    "thread-first/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "thread-first/physical-bridge.ndjson": "33e48b36ae4f380d622b9b754844135478e0b1d050cd859511829c41401bebb1",
+    "thread-first/summary.json": "8a4e18bf0387c8bc582cfc8c0e8612e93ea4d47173aca1959c20a5525403a274",
+    "thread-first/trace.ndjson": "5259d08382cc282088718ff7310fdd7cd6eb3998ab71d9133dffe78f9bc40ce6",
+    "directory-first/native.stderr": "63c4a6f9a24432e6957f66e5682aff88cab2969928b208ce6f7804c34171fdc8",
+    "directory-first/physical-bridge.ndjson": "27287f313a2cc4d53c9a35b1d11584515a73db2f1d50551ddfaa7149dcd8f784",
+    "directory-first/summary.json": "20843956ddc32707352403565c9d7ece9bad3b9e96adac116aaf379f6994f0d8",
+    "directory-first/trace.ndjson": "ac61323c53790f4ab19f377dd662fa5d9f94a72e525a3b53de73af949e43a9cd",
+    "thread-first-direct/native.stderr": "eec1dccbff7fd8b7bd4325a2460582f08ce6771e127fb938a4247d27ce40e724",
+    "thread-first-direct/physical-bridge.ndjson": "965814a7f432389234c448b7419ef03605158fa9438206177d3d0a0ba8527eb3",
+    "thread-first-direct/summary.json": "a9e41052bc980659bb009d4ea7a5f939b5fa8ce4293961f9ef0f1f8ed5886023",
+    "thread-first-direct/trace.ndjson": "1c6a6d943e17e4662221a5211f55aaad8de2cb1cced0a079853217768ff278d8",
+    "directory-first-direct/native.stderr": "bdaa76672b31c0e92c77ae86855b0c2f34098c8b4202c3ce8cf19e4a876f358d",
+    "directory-first-direct/physical-bridge.ndjson": "c2091c7df3c77587dc369dc72dfd62798eff03eddbfa093bebba71fbe1798f08",
+    "directory-first-direct/summary.json": "7355b24bc77fbff8b8afc018bfd6fe06b3bdbd971735c2c41cb10cdc5931e16b",
+    "directory-first-direct/trace.ndjson": "8cd8783867fcf8a32894b6ffeb0301f46b4dc3ea36c0528a362827e144f1804d",
+    "thread-first-direct-stderr/direct-bridge-41838.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "thread-first-direct-stderr/direct-bridge-41842.stderr": "28bcd62dc67fcdf9a63c4c8dcd6b2de2e0211f6c472039a8d47eb4057af0380b",
+    "thread-first-direct-stderr/direct-bridge-41843.stderr": "28bcd62dc67fcdf9a63c4c8dcd6b2de2e0211f6c472039a8d47eb4057af0380b",
+    "thread-first-direct-stderr/direct-bridge-41847.stderr": "28bcd62dc67fcdf9a63c4c8dcd6b2de2e0211f6c472039a8d47eb4057af0380b",
+    "thread-first-direct-stderr/direct-bridge-41848.stderr": "28bcd62dc67fcdf9a63c4c8dcd6b2de2e0211f6c472039a8d47eb4057af0380b",
+    "thread-first-direct-stderr/native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "thread-first-direct-stderr/physical-bridge.ndjson": "59b8da504ee00f3e429faa716fd8e0e0510a130c14820de686d81e0dfaf3efd6",
+    "thread-first-direct-stderr/summary.json": "0384a575f47067338daf09680003d14bb4adfc7fbcf39e4aaa85a2f9ce8321b5",
+    "thread-first-direct-stderr/trace.ndjson": "179aee8990b97dad846986538f7fdd5bfee1e7ceded51e4be47413f2d116ac00",
+    "directory-first-direct-stderr/direct-bridge-41857.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "directory-first-direct-stderr/direct-bridge-41859.stderr": "28bcd62dc67fcdf9a63c4c8dcd6b2de2e0211f6c472039a8d47eb4057af0380b",
+    "directory-first-direct-stderr/direct-bridge-41862.stderr": "28bcd62dc67fcdf9a63c4c8dcd6b2de2e0211f6c472039a8d47eb4057af0380b",
+    "directory-first-direct-stderr/native.stderr": "4eada0ed2c75479e49126570d465b889718b9c3da9f1cf6ddd48ed6e58022da4",
+    "directory-first-direct-stderr/physical-bridge.ndjson": "43f608a49fbc513ed47a49e73849714bef7c43a01973613d0c217a52e115c43e",
+    "directory-first-direct-stderr/summary.json": "79192b3d8e0020b1801b0026f7a615164d15fc2c3203253ad018b339fb9b2d1e",
+    "directory-first-direct-stderr/trace.ndjson": "48331d730d80e9204c44cc404eba5fd22bf5aa674353f780dbc937eb7348182a"
+  }
+}

@@ -1,0 +1,483 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -1,6 +1,6 @@
+ import { randomUUID,createHash } from 'node:crypto';
+ import { chmodSync,cpSync,lstatSync,mkdirSync,mkdtempSync,rmSync,writeFileSync,symlinkSync,realpathSync,existsSync,readFileSync,renameSync,readdirSync } from 'node:fs';
+-import {execFileSync} from 'node:child_process';
++import {execFileSync,spawnSync} from 'node:child_process';
+ import { dirname,join } from 'node:path';
+ import { tmpdir } from 'node:os';
+ import Database from 'better-sqlite3';
+@@ -17,7 +17,7 @@
+ import { OfficialBotMethods } from './official-methods';
+ import { BotLaunchService } from './launch-service';
+ import { BotContentStore,botCanonicalDigest } from './content-store';
+-import { BotArtifactRepository } from './artifact-repository';
++import { BotArtifactRepository,type BotArtifactView } from './artifact-repository';
+ import { BotArtifactService } from './artifact-service';
+ import { BotAttemptService,type AttemptAuthority } from './attempt-service';
+ import {createBotControlController} from './control-controller';
+@@ -47,7 +47,7 @@
+ import {M14GitArtifactAuthority} from './m14-git-artifact-authority';
+ import {BotNativeGitRegistration} from './native-git-registration';
+ import {hasUnclosedNativeGitWorker} from '../agent/managed-work-boundary';
+-import {exactWorkspaceDirectory} from '../agent/registered-workspace-cleanup';
++import {exactWorkspaceDirectory,observeRegisteredGitCheckout} from '../agent/registered-workspace-cleanup';
+ import {projectNativeGitAuthorPolicy} from './native-git-author-policy';
+ import {fixedCandidateCommand,nativeCommandExecutableDigest,nativeGitAuthorExecutable} from './native-git-author-command';
+ import {codexManagedMcpCatalogVersion} from '../agent/codex-managed-mcp-catalog';
+@@ -60,6 +60,7 @@
+ import {TurnDiffs} from '../agent/turn-diffs';
+ import {runDiffJob} from '../agent/turn-diff-worker';
+ import {M14GitInputAuthority} from './m14-git-input-authority';
++import {BotGitIntegrationService} from './git-integration-service';
+ import {BotMemoryRuntimeAuthority} from './memory-runtime-authority';
+ import {BotMemoryService} from './memory-service';
+ import {BotGroupConversationService,type BotGroupNativeAuthority} from './group-conversation';
+@@ -84,7 +85,7 @@
+ import { AgentTaskService } from '../agent/agent-task-service';
+ import { AgentRunService } from '../agent/agent-run-service';
+ import { DirectoryQueue,directoryIdentity } from '../agent/directory-queue';
+-import { GitWorkspaces } from '../agent/git-workspaces';
++import { GitWorkspaces,runWorkspaceCommand } from '../agent/git-workspaces';
+ import {botAdmissionRequestSchema,type BotBudgetUsageProof,type BotAdmissionProof} from '@shared/bot-admission';
+ import { markdownTemplate,renderArtifact } from './work-markdown';
+ import { verifyChangeKind,ordinaryBugReviewApplicability,consecutiveReviewFailures } from './quality-engine';
+@@ -992,8 +993,9 @@
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
+   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
+ }
+-function executionFixture({withReview=true,ordinaryBugReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{withReview?:boolean;ordinaryBugReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
++function executionFixture({withReview=true,ordinaryBugReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false,dedicatedIntegrationFixture}:{withReview?:boolean;ordinaryBugReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean;dedicatedIntegrationFixture?:(repo:string)=>void}={}){
+   const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,singleLeadAccessMode,privateLead:privateLead||textCandidateFlow});
++  dedicatedIntegrationFixture?.(f.dir);
+   if(ordinaryBugReview){
+     const team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.scope.teamId});
+     f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+@@ -1015,10 +1017,23 @@
+   const target={node:{itemId:'one'},outputKey:'out'};
+   const check={binding,target,reviewer:{itemId:'review'},dimensions:independentDocumentFlow?['准确事实']:documentFlow?['check']:['技术','业务'],
+     ...(independentDocumentFlow?{documentChecks:[{dimension:'准确事实',check:{kind:'section-text' as const,outputKey:'out',section:'result',match:'equals' as const,text:'Actual fixture text for result'}}]}:{})};
++  const integrated=dedicatedIntegrationFixture?f.task('integrate',f.reviewer,{
++    dependsOn:[{itemId:'review'},{itemId:'one'}],access:gitAccess,
++    inputs:[
++      {kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'},
++      {kind:'output',source:{node:{itemId:'review'},outputKey:'report'},artifactType:'review-report',versionPolicy:'current'},
++    ],
++    outputs:[output('out','document',{kind:'implementation',version:1})],
++    integration:{outputKey:'out',sources:[{node:{itemId:'one'},outputKey:'out'}]},
++  }):null;
++  if(integrated){
++    after.dependsOn=[{itemId:'integrate'}];
++    after.inputs=[{kind:'output',source:{node:{itemId:'integrate'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}];
++  }
+   const downstream=upstreamReworkFlow?['audit','late'].map(key=>f.task(key,f.tester,{dependsOn:[{itemId:'after'}],
+     inputs:[{kind:'output',source:{node:{itemId:'after'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]})):[];
+   const delivery=(upstreamReworkFlow?['audit','late']:[withReview?'after':'one']).map(itemId=>({node:{itemId},outputKey:'out'}));
+-  const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),after,...downstream]:[author],{delivery,
++  const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),...(integrated?[integrated]:[]),after,...downstream]:[author],{delivery,
+     checks:withReview?[check]:[]}));
+   expect(checked.state,JSON.stringify(checked.diagnostics)).toBe('validated');
+   const textCandidateSetup=()=>{
+@@ -1055,9 +1070,9 @@
+   f.db.prepare("UPDATE bot_work_runs SET state='running' WHERE id=?").run(runId);
+   const content=new BotContentStore(f.db,join(f.root,'work-content'),()=>timestamp);
+   const repo=new BotArtifactRepository(f.db,content,f.plans);
+-  const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,supplement:undefined as AttemptAuthority['authorizeReattempt'],lifecycle:undefined as M14AttemptLifecycleAuthority|undefined};
++  const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,supplement:undefined as AttemptAuthority['authorizeReattempt'],lifecycle:undefined as M14AttemptLifecycleAuthority|undefined,terminalScope:undefined as {attemptId:string;authority:M14AttemptLifecycleAuthority}|undefined};
+   const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,repo,{
+-    authorizeDispatch:()=>authority.dispatch,authorizeAction:()=>authority.actions,verifyTerminal:(attempt,turn)=>authority.lifecycle?authority.lifecycle.terminal(attempt,turn):authority.drain&&['completed','failed','canceled','interrupted'].includes(turn.status),
++    authorizeDispatch:()=>authority.dispatch,authorizeAction:()=>authority.actions,verifyTerminal:(attempt,turn)=>authority.terminalScope?.attemptId===attempt.id?authority.terminalScope.authority.terminal(attempt,turn):authority.lifecycle?authority.lifecycle.terminal(attempt,turn):authority.drain&&['completed','failed','canceled','interrupted'].includes(turn.status),
+     verifyNeverIssuedTerminal:(attempt,turn)=>authority.lifecycle?.neverIssuedTerminal(attempt,turn)===true,
+     authorizeReattempt:(old,reason)=>reason==='missing-output-supplement'&&authority.supplement?authority.supplement(old,reason):authority.lifecycle?(authority.lifecycle.authorizeSafeTransientRetry(old,reason)||authority.lifecycle.authorizeBusinessRework(old,reason)):authority.reattempt,
+     verifyReattemptReceipt:(old,next,actual)=>authority.lifecycle?authority.lifecycle.verifyReattempt(old,next,actual):old.delegation_id===actual.delegationId&&old.agent_task_id===actual.childTaskId&&next.previous_attempt_id===old.id,
+@@ -3485,6 +3500,389 @@
+     expect(()=>f.attempts.assertNativeIntent(source,attempt.id)).toThrow('原登记 Git 源目录');
+     expect(f.count('agent_tasks')).toBe(1);
+   });
++  it.each(['complete-current-lineage','incomplete-lineage'] as const)('A045 I314 real host integrates the independently reviewed V1 to V2 Git lineage (%s)',async mode=>{
++    const env={PATH:'/usr/bin:/bin',HOME:tmpdir(),GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',
++      GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0',GIT_OPTIONAL_LOCKS:'0',GIT_NO_REPLACE_OBJECTS:'1'};
++    const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['--no-optional-locks','-C',cwd,'-c','core.hooksPath=/dev/null',...args],
++      {encoding:'utf8',timeout:6000,env,stdio:['ignore','pipe','pipe']}).trim();
++    const hash=(text:string|Buffer)=>createHash('sha256').update(text).digest('hex');
++    const evidence=process.env.WILLYOU_I314_LOCAL_EVIDENCE;
++    const save=(suffix:string,value:unknown)=>{if(evidence)writeFileSync(evidence+'.'+mode+suffix,JSON.stringify(value,null,2)+'\n',{mode:0o600,flag:'wx'});};
++    const paths=['local.txt','initial-only.txt'];
++    const f=executionFixture({gitFlow:true,gitPaths:paths,gitAfterPath:'local.txt',privateLead:true,dedicatedIntegrationFixture:root=>{
++      git(root,'init','--initial-branch=main');
++      git(root,'config','user.name','Local lineage fixture');
++      git(root,'config','user.email','lineage@example.invalid');
++      writeFileSync(join(root,'local.txt'),'original project value\n');
++      git(root,'add','local.txt');git(root,'commit','-m','frozen original project base');
++    }});
++    const base=git(f.dir,'rev-parse','HEAD'),lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
++    const root=exactWorkspaceDirectory(realpathSync(f.dir)),managedSource={directoryId:'dir',...root};
++    const inputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
++    f.attempts.attachGitInputs(inputs);
++    const authority=new M14GitArtifactAuthority(f.store),artifacts=new BotArtifactService(f.attempts,f.repo,authority);
++    artifacts.attachGitInputs((row,proof)=>inputs.verifyCandidate(row,proof));
++    const localGit=new GitWorkspaces({store:f.store,home:f.root});
++    const author=f.reserve('one'),child=f.childFor(author.id,f.author);
++    const worktree=await localGit.create({parentTaskId:lead.taskId,childTaskId:child.taskId,projectId:'project',projectName:'A039 Authors',
++      title:'Original author checkout',cwd:root.path,baseCommit:base,expectedRoot:root.path,expectedBranch:'main',managedSource});
++    if(!worktree)throw Error('Missing the same actual managed author checkout');
++    expect(lstatSync(worktree.cwd).mode&0o777).toBe(0o700);
++    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(worktree.cwd,child.taskId);
++    const originalObject=observeRegisteredGitCheckout(worktree.workspace);
++    const file=(cwd:string,name:string)=>readFileSync(join(cwd,name),'utf8');
++    const exactVersion=(attemptId:string,member:typeof child,ordinal:number)=>{
++      const sha=git(worktree.cwd,'rev-parse','HEAD'),summary=git(worktree.cwd,'diff','--name-only',base,sha).split('\n');
++      expect(git(worktree.cwd,'status','--porcelain=v1','--untracked-files=all')).toBe('');
++      expect(summary.sort()).toEqual([...paths].sort());
++      const candidate=artifacts.submit(f.source(member),{attemptId,clientRequestId:'a039-author-'+ordinal,outputKey:'out',
++        sections:f.sections('implementation'),gitCandidate:{workspaceId:worktree.workspace.workspace_id,commitSha:sha}});
++      expect(candidate.ref.ordinal).toBe(ordinal);
++      expect(candidate.gitProof).toMatchObject({baseCommit:base,commitSha:sha,workspaceId:worktree.workspace.workspace_id});
++      // Actual scope/Git shape is above. The author evidence carrier is controlled
++      // and deliberately cannot answer the independent behavioral oracle below.
++      f.record(attemptId,member,[{kind:'author-self-test',key:'check',target:candidate.ref,status:'pass',changeFact:null,
++        detail:'The exact clean candidate includes both frozen paths and its registered base.'},
++        {kind:'change-fact',key:'update',target:candidate.ref,status:'pass',changeFact:'update',
++          detail:'Actual frozen Git diff paths: '+summary.join(', ')}]);
++      f.finish(attemptId,member);
++      return {candidate,sha};
++    };
++    writeFileSync(join(worktree.cwd,'initial-only.txt'),'Required initial feature retained verbatim\n');
++    writeFileSync(join(worktree.cwd,'local.txt'),'feature-output=0\n');
++    git(worktree.cwd,'add','--',...paths);git(worktree.cwd,'commit','-m','V1 includes first feature and known wrong business output');
++    const v1=exactVersion(author.id,child,1);
++    expect(git(worktree.cwd,'rev-parse',v1.sha+'^')).toBe(base);
++    expect(f.quality.nodeGate(f.runId,'one').status).toBe('WAITING');
++
++    const diffs=new TurnDiffs({store:f.store,storage:join(f.root,'lineage-review-diffs'),changed:()=>{throw Error('Review must be read-only');},execute:job=>runDiffJob(job)});
++    const diffService=new BotArtifactDiffService(f.plans,f.repo,authority,diffs);
++    const {BotContextRuntime}=await import('./context-runtime');
++    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},
++      host:{instanceId:'controlled-review-carrier',pid:process.pid,startedAt:null}});
++    const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'controlled-local');
++    const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts:f.attempts,
++      artifacts:f.repo,admissions,quality:f.quality,reviewDiffs:diffService});
++    const proofHash=botCanonicalDigest('controlled current native review carrier');
++    const capability:ManagedContextCapability={proofId:'a039-controlled-current-native-review',proofDigest:proofHash,driverId:'codex-app-server',
++      executableDigest:proofHash,version:'controlled transport',configurationDigest:proofHash,channel:'verified-native-channel',continuity:'controlled-reload',
++      staticProof:proofHash,manualCompressionProof:proofHash,automaticCompressionProof:proofHash,currentReadProof:proofHash,effectBoundaryProof:proofHash,
++      frozenRestoreProof:proofHash,notification:{kind:'none'}};
++    vi.spyOn(runtime,'capability').mockReturnValue(capability);
++    vi.spyOn(runtime,'authorize').mockReturnValue(true);
++    vi.spyOn(runtime,'transport').mockImplementation(id=>describeManagedTransport(runtime.staticRole(id),'verified-native-channel','request-accepted'));
++    const ctx=runtime.context,signal=new AbortController().signal;
++    const reviewAuthority=new CodeReviewEvidence({attempts:f.attempts,artifacts:f.repo,quality:f.quality,context:ctx},()=>timestamp);
++    f.additional.codeReview=reviewAuthority;
++
++    function independentOracle(commit:string){
++      const body=git(worktree!.cwd,'show',commit+':local.txt'),part=git(worktree!.cwd,'show',commit+':initial-only.txt');
++      const program="const i=JSON.parse(require('node:fs').readFileSync(0,'utf8'));"+
++        "if(i.value!=='feature-output=1') { process.stdout.write('wrong business output'); process.exitCode=7; }"+
++        "else if(i.part!=='Required initial feature retained verbatim') {process.stdout.write('initial feature missing');process.exitCode=8;}"+
++        "else process.stdout.write('two exact version checks pass');";
++      const out=spawnSync('/opt/homebrew/bin/node',['-e',program],{cwd:f.root,env:{PATH:'/usr/bin:/bin',HOME:f.root},encoding:'utf8',
++        input:JSON.stringify({value:body,part}),timeout:3500});
++      expect(out.error).toBeUndefined();expect(out.signal).toBeNull();expect(out.stderr).toBe('');
++      return {exitCode:out.status,stdout:out.stdout,sourceSha256:hash(body),initialSha256:hash(part),commit};
++    }
++    async function independentReview(current:typeof v1,reviewAttemptId:string,member:typeof child){
++      const reviewer=f.source(member),identity=runtime.identity(reviewer),gitRef='git-review:'+current.candidate.ref.versionId;
++      const oracle=independentOracle(current.sha);
++      const checked=oracle.exitCode===0?'PASS' as const:'FAIL' as const;
++      let exactRead:Record<string,unknown>|undefined;
++      const apply=async<T>(action:string,service:()=>T)=>{
++        const entry=await runtime.readCurrent(identity,signal);
++        expect(entry.inputs.find(i=>i.ref===gitRef)).toMatchObject({fullReadRequired:true});
++        for(const input of entry.inputs.filter(i=>i.required!==false)){
++          let offset:number|null=0;
++          let text='';
++          let readId:string|undefined;
++          do{
++            const page=ctx.readInput(identity,input.ref,offset);
++            offset=page.nextOffset;
++            if(input.ref===gitRef){text+=page.text!;readId=page.receiptId;}
++          }while(offset!==null);
++          if(input.ref===gitRef){
++            expect(JSON.parse(text)).toMatchObject({target:current.candidate.ref,baseCommit:base,commit:current.sha,
++              patch:expect.stringContaining(checked==='PASS'?'+feature-output=1':'+feature-output=0')});
++            exactRead={contextReceiptId:entry.contextReceiptId,inputReceiptId:readId,digest:hash(text)};
++          }
++        }
++        return ctx.withEffect(identity,action,service);
++      };
++      const report=f.artifacts.submit(reviewer,{attemptId:reviewAttemptId,clientRequestId:'a039-exact-review-report',outputKey:'report',
++        sections:{...f.sections('review'),verdict:'Exact independent fixture check '+checked+': '+oracle.stdout},gitCandidate:null});
++      f.validation(reviewAttemptId,member,report.ref);
++      const statement=['技术','业务'].map(name=>({name,verdict:checked,analysis:oracle.stdout,
++        excerpt:checked==='PASS'?'+feature-output=1':'+feature-output=0'}));
++      const observed=await apply('observe-code-review',()=>reviewAuthority.observe(reviewer,{attemptId:reviewAttemptId,
++        clientRequestId:'a039-original-independent-decision',target:current.candidate.ref,binding:f.binding,report:report.ref,dimensions:statement}));
++      const evidence=await apply('register-evidence',()=>f.evidence.register(reviewer,{attemptId:reviewAttemptId,operationRef:observed.operationRef}));
++      const dimension=(name:string,index:number)=>({name,verdict:checked,evidenceIds:[evidence.id],
++        findings:checked==='FAIL'?[{id:'known-defect-'+index,location:'local.txt:1',description:oracle.stdout}]:[]});
++      const decision=await apply('submit-review',()=>f.quality.submitReview(reviewer,{attemptId:reviewAttemptId,
++        clientRequestId:'a039-original-independent-receipt',target:current.candidate.ref,binding:f.binding,report:report.ref,
++        dimensions:['技术','业务'].map(dimension)}));
++      expect(decision.verdict).toBe(checked);
++      f.finish(reviewAttemptId,member);runtime.forgetRun(member.runId);
++      return {decision,originalObservation:observed.operationRef,report:report.ref,evidenceId:evidence.id,oracle,exactRead};
++    }
++    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),r1=await independentReview(v1,review.id,reviewer);
++    expect(r1.oracle.exitCode).toBe(7);
++    expect(r1.decision.verdict).toBe('FAIL');
++    expect(f.quality.nodeGate(f.runId,'one').status).toBe('FAIL');
++    expect(()=>f.reserve('integrate')).toThrow('前置');
++    expect(git(f.dir,'rev-parse','HEAD')).toBe(base);
++    save('.v1-failed',{commit:v1.sha,artifact:v1.candidate.ref,review:r1,retainedAndNotIntegrated:true});
++    const originalV1=f.repo.exact(f.runId,v1.candidate.ref);
++    const originalInitial=git(worktree.cwd,'rev-parse',v1.sha+':initial-only.txt');
++
++    const redo=f.attempts.reserveReattempt(lead,f.input('one','Correct the exact original V1 reviewed failure only'),author.id,'business-rework');
++    const child2=f.childFor(redo.id,f.author,child);
++    expect(child2.taskId).toBe(child.taskId);expect(child2.turnId).not.toBe(child.turnId);expect(child2.delegationId).toBe(child.delegationId);
++    const material=f.quality.directReviewReworkMaterials(f.actors.resolve(f.source(child2)),f.attempts.row(redo.id));
++    expect(material).toMatchObject([{target:{ref:v1.candidate.ref},failure:{receiptId:r1.decision.id}}]);
++    expect(git(worktree.cwd,'rev-parse','HEAD')).toBe(v1.sha);
++    writeFileSync(join(worktree.cwd,'local.txt'),'feature-output=1\n');
++    git(worktree.cwd,'add','--','local.txt');git(worktree.cwd,'commit','-m','V2 fixes only reviewed output');
++    const v2=exactVersion(redo.id,child2,2);
++    expect(git(worktree.cwd,'rev-parse',v2.sha+'^')).toBe(v1.sha);
++    expect(git(worktree.cwd,'diff','--name-only',v1.sha,v2.sha)).toBe('local.txt');
++    expect(git(worktree.cwd,'rev-parse',v2.sha+':initial-only.txt')).toBe(originalInitial);
++    expect(observeRegisteredGitCheckout(worktree.workspace)).toEqual(originalObject);
++    expect(f.repo.exact(f.runId,v1.candidate.ref)).toEqual({...originalV1,current:false});
++    expect(f.quality.recordedReviewsForArtifact(f.runId,v1.candidate.ref).map(i=>i.id)).toEqual([r1.decision.id]);
++    expect(()=>f.reserve('integrate')).toThrow('前置');
++    const review2=f.attempts.reserveReattempt(lead,f.input('review','Independently recheck the exact V2 Git candidate'),review.id,'business-rework');
++    const reviewer2=f.childFor(review2.id,f.reviewer,reviewer),r2=await independentReview(v2,review2.id,reviewer2);
++    expect(r2.oracle.exitCode).toBe(0);expect(r2.decision.verdict).toBe('PASS');
++    expect(f.quality.nodeGate(f.runId,'one').status).toBe('PASS');
++    expect(f.quality.artifactGates(f.runId,v2.candidate.ref).map(r=>r.receiptId)).toContain(r2.decision.id);
++
++    save('.v2-passed',{commit:v2.sha,parent:v1.sha,artifact:v2.candidate.ref,review:r2,realFullDiffRead:true});
++    const integration=f.reserve('integrate'),integrator=f.childFor(integration.id,f.reviewer,undefined,true),integrationActor=f.source(integrator);
++    const dispatch=f.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND causation_id=? AND kind='native-dispatch-intent'").pluck().get(f.runId,integration.id);
++    const selected=JSON.parse(String(dispatch)).gitBase;
++    expect(selected).toMatchObject({repoRoot:root.path,commitSha:base,source:managedSource});
++    const integrationHome=join(f.root,'a039-integration-home');mkdirSync(integrationHome,{mode:0o700});
++    const physicalCommands:string[]=[];
++    const driver=new GitWorkspaces({store:f.store,home:integrationHome,command:async(cwd,command,args,timeout,options)=>{
++      const result=await runWorkspaceCommand(cwd,command,args,timeout,options);
++      if(args.includes('read-tree')||args.includes('update-ref'))physicalCommands.push(args.find(a=>['read-tree','update-ref'].includes(a))+':'+result.code);
++      return result;
++    }});
++    const produce=await driver.create({parentTaskId:lead.taskId,childTaskId:integrator.taskId,cwd:root.path,title:'Exact Work integration',
++      projectId:'project',projectName:'A039 independent integration',expectedBranch:'main',baseCommit:selected.commitSha,
++      expectedRoot:selected.repoRoot,managedSource:selected.source});
++    if(!produce)throw Error('Missing the separate managed integration checkout');
++    expect(lstatSync(produce.cwd).mode&0o777).toBe(0o700);
++    expect(produce.cwd).not.toBe(worktree.cwd);
++    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(produce.cwd,integrator.taskId);
++    // Same controlled M14 carrier contract as I170. The original dispatch above
++    // computed the real production Git base; no result or gate row is inserted.
++    expect(f.db.prepare('UPDATE agent_delegations SET target_json=? WHERE delegation_id=?').run(JSON.stringify({
++      strategy:'git',managed:true,repoRoot:selected.repoRoot,baseCommit:selected.commitSha,gitSource:selected.source,
++    }),integrator.delegationId).changes).toBe(1);
++    const queue=new DirectoryQueue(f.store),budget=new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store));
++    const exactPhysical=exactWorkspaceDirectory(produce.cwd);
++    const integrationResources=new M14BotResourceAuthority(f.store,queue,{
++      inspect:(request,observed)=>{
++        if(request.attemptId!==integration.id||request.taskId!==integrator.taskId||request.memberId!==f.reviewer.id||
++          observed.cwd!==exactPhysical.path||observed.worktree?.workspaceId!==produce.workspace.workspace_id){
++          return {ready:false,reason:'Expected exact controlled integration scope'};
++        }
++        return {ready:true,proof:{kind:'isolated-worktree',id:'controlled-i314-integration-scope',digest:botCanonicalDigest(exactPhysical),
++          allowedIdentity:directoryIdentity(observed.cwd,[observed.cwd]).identity,immutableInputs:true}};
++      },
++      drain:(request,proof,runId,receiptId)=>{
++        const terminal=originalM14TurnTerminal(f.store,request.taskId,request.turnId);
++        if(request.attemptId!==integration.id||runId!==integrator.runId||!terminal||terminal.receiptId!==receiptId||
++          terminal.turn.run_id!==runId||f.store.run(runId)?.state!=='stopped'||proof.kind!=='isolated-worktree'||
++          botCanonicalDigest(exactWorkspaceDirectory(produce.cwd))!==botCanonicalDigest(exactPhysical))throw Error('Original controlled integrator drain not proven');
++        return {originalReceiptId:receiptId,originalDigest:terminal.digest,nativeSafe:true,descendantsSafe:true,
++          businessSafe:true,admissionFrozen:true,actualQueueReleased:true};
++      },
++    },undefined,mode==='complete-current-lineage'?input=>inputs.admission(input):undefined);
++    const integrationAdmissions=new BotAdmissionService(f.store,queue,f.actors,f.plans,f.attempts,f.quality,budget,'fixture-only',integrationResources);
++    const claim=integrationAdmissions.tryClaim(integrator.taskId,integrator.turnId);
++    expect(claim).toMatchObject({granted:true,admission:{state:'claimed',input:{workId:f.work.id,workRunId:f.runId,attemptId:integration.id,
++      taskId:integrator.taskId,turnId:integrator.turnId,memberId:f.reviewer.id},resource:{kind:'isolated-worktree'}}});
++    expect(integrationAdmissions.beforeNativeIssue(integrator.taskId,integrator.turnId,integrator.runId,{model:'sample',effort:'high',tier:'ask'})).toBe(true);
++    f.store.dispatchTurn(integrator.turnId,integrator.runId);
++    f.store.startTurn(integrator.turnId,'controlled-i314-original-integrator');
++    const host=new BotGitIntegrationService({store:f.store,attempts:f.attempts,inputs,git:driver,artifacts:authority});
++    artifacts.attachGitIntegration((actor,row,candidate,proof)=>host.verifyPublication(actor,row,candidate,proof));
++    const intent={attemptId:integration.id,clientRequestId:'a039-original-full-lineage'};
++    const dbEvents=(kind:string)=>f.db.prepare('SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND causation_id=? AND kind=? ORDER BY seq')
++      .pluck().all(f.runId,integration.id,kind).map(r=>JSON.parse(String(r)));
++    const dirty=()=>({head:git(root.path,'rev-parse','HEAD'),index:hash(readFileSync(join(root.path,'.git','index'))),
++      staged:git(root.path,'show',':local.txt'),modified:file(root.path,'local.txt'),untracked:file(root.path,'untracked.txt')});
++    writeFileSync(join(root.path,'local.txt'),'registered staged user change\n');
++    git(root.path,'add','--','local.txt');
++    writeFileSync(join(root.path,'local.txt'),'registered unstaged user change\n');
++    writeFileSync(join(root.path,'untracked.txt'),'ordinary untracked user file\n');
++    const originalDirty=dirty();
++    const workspaceId=produce.workspace.workspace_id;
++    const publish=(commitSha:string)=>artifacts.submit(integrationActor,{attemptId:integration.id,clientRequestId:'a039-publish-original-integration',
++      outputKey:'out',sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha}});
++    expect(()=>publish(base)).toThrow('尚未实际集成');
++    expect(dbEvents('git-integration-intent')).toHaveLength(0);
++
++    const integrationIdentity=runtime.identity(integrationActor);
++    const atCurrentEffect=async<T>(act:string,perform:()=>T)=>{
++      const entry=await runtime.readCurrent(integrationIdentity,signal);
++      for(const offered of entry.inputs.filter(item=>item.required!==false)){
++        let offset:number|null=0;
++        do{offset=ctx.readInput(integrationIdentity,offered.ref,offset).nextOffset;}while(offset!==null);
++      }
++      return ctx.withEffect(integrationIdentity,act,perform);
++    };
++    if(mode==='incomplete-lineage'){
++      // The isolated receiving branch has the same final tree, but its
++      // synthetic sibling commit does not contain either reviewed commit.
++      const omit=git(produce.cwd,'commit-tree',git(produce.cwd,'rev-parse',v2.sha+'^{tree}'),'-p',base,'-m','Unapproved same tree without original lineage');
++      git(produce.cwd,'read-tree','--reset','-u',omit);
++      git(produce.cwd,'update-ref','HEAD',omit,base);
++      expect(git(produce.cwd,'rev-parse','HEAD^{tree}')).toBe(git(worktree.cwd,'rev-parse',v2.sha+'^{tree}'));
++      expect(git(produce.cwd,'rev-list','--reverse',base+'..HEAD')).toBe(omit);
++      const initial={head:git(produce.cwd,'rev-parse','HEAD'),status:git(produce.cwd,'status','--porcelain=v1'),commands:[...physicalCommands]};
++      const apply=()=>atCurrentEffect('integrate-git',()=>host.integrate(integrationActor,intent));
++      const refused=await apply().then(()=>{throw Error('Unexpected integration without lineage');},error=>String(error));
++      expect(refused).toMatch(/集成工作副本|原始头|工作分支|谱系|实际 Git|原基线/);
++      const retained=dbEvents('git-integration-intent');
++      expect(retained).toHaveLength(1);
++      await expect(apply()).rejects.toThrow('原结果待核');
++      expect(dbEvents('git-integration-intent')).toEqual(retained);
++      expect(git(produce.cwd,'rev-parse','HEAD')).toBe(initial.head);
++      expect(git(produce.cwd,'status','--porcelain=v1')).toBe(initial.status);
++      expect(physicalCommands).toEqual(initial.commands);
++      expect(dbEvents('git-integration-applied')).toHaveLength(0);
++      expect(()=>publish(omit)).toThrow();
++      expect(f.repo.current(f.runId,{node:{itemId:'integrate'},outputKey:'out'})).toBeNull();
++      expect(()=>f.reserve('after')).toThrow('前置');
++      expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++      expect(dirty()).toEqual(originalDirty);
++      save('',{caseId:'M17-A039',layer:'local I with controlled actor and actual Git',base,refused,nonqualifyingHead:omit,
++        currentApprovedCommit:v2.sha,treeEqual:true,retainedIntent:retained[0],actualApplied:0,physicalEffects:0,
++        registeredProjectUnchanged:true,downstreamRejected:true,integrationArtifactAbsent:true});
++      return;
++    }
++
++    const startEffects=physicalCommands.length;
++    const success=await atCurrentEffect('integrate-git',()=>host.integrate(integrationActor,intent));
++    expect(success.gitCandidate).toEqual({workspaceId,commitSha:v2.sha});
++    expect(await atCurrentEffect('integrate-git',()=>host.integrate(integrationActor,intent))).toEqual(success);
++    await expect(host.integrate(integrationActor,{...intent,clientRequestId:'another-unauthorized-key'})).rejects.toThrow('已有原请求键');
++    const originalIntent=dbEvents('git-integration-intent'),receipt=dbEvents('git-integration-applied');
++    expect(originalIntent).toHaveLength(1);expect(receipt).toHaveLength(1);
++    expect(originalIntent[0].facts.target.approved).toEqual([expect.objectContaining({ref:v2.candidate.ref})]);
++    expect(receipt[0]).toMatchObject({operationId:success.operationId,candidate:success.gitCandidate,
++      observation:{before:base,after:v2.sha}});
++    expect(physicalCommands.slice(startEffects)).toEqual(['read-tree:0','update-ref:0']);
++    const publication=await atCurrentEffect('submit-artifact',()=>publish(v2.sha));
++    expect(publish(v2.sha)).toEqual(publication);
++    expect(publication.gitProof).toMatchObject({workspaceId,baseCommit:base,commitSha:v2.sha});
++    const lineage=git(produce.cwd,'rev-list','--reverse',base+'..HEAD').split('\n');
++    expect(lineage).toEqual([v1.sha,v2.sha]);
++    expect(git(produce.cwd,'diff','--name-only',base,'HEAD').split('\n').sort()).toEqual([...paths].sort());
++    expect(file(produce.cwd,'initial-only.txt')).toBe('Required initial feature retained verbatim\n');
++    expect(file(produce.cwd,'local.txt')).toBe('feature-output=1\n');
++    expect(git(produce.cwd,'status','--porcelain=v1','--untracked-files=all')).toBe('');
++    expect(git(worktree.cwd,'rev-parse','HEAD')).toBe(v2.sha);
++    expect(observeRegisteredGitCheckout(worktree.workspace)).toEqual(originalObject);
++    expect(dirty()).toEqual(originalDirty);
++    expect(f.repo.exact(f.runId,v1.candidate.ref).markdown).toBe(originalV1.markdown);
++    expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++    save('',{caseId:'M17-A039',layer:'local I with F4 controlled actors and transport',base,
++      versions:[{artifact:v1.candidate.ref,commit:v1.sha},{artifact:v2.candidate.ref,commit:v2.sha}],reviews:[r1,r2],
++      author:{taskId:child.taskId,oldTurn:child.turnId,newTurn:child2.turnId,physical:originalObject},
++      finalPaths:paths,lineage,firstOnlyBlob:originalInitial,lastDelta:['local.txt'],publication:publication.ref,
++      intent:originalIntent[0],receipt:receipt[0],
++      registeredProjectUnchangedAfterBoth:true,originalDirty,physicalCommands:physicalCommands.slice(startEffects),
++      note:'No final Work delivery or real native session claimed.'});
++
++    const current=f.repo.exact(f.runId,publication.ref,true);
++    const life=new M14AttemptLifecycleAuthority(f.store,queue,integrationAdmissions);
++    f.authority.terminalScope={attemptId:integration.id,authority:life};
++    const actual=f.attempts.row(integration.id);
++    const role=f.plans.hostNode(f.runId,'integrate').node.contract.task;
++    const binding=f.actors.hostBindingForTask(integrator.taskId)?.binding;
++    expect(binding).toMatchObject({id:current.actorBindingId,work_id:f.work.id,work_run_id:f.runId,phase:'accepted',state:'active',
++      node_key:'integrate',instance_id:f.reviewer.id,instance_revision_id:f.reviewer.revision.id});
++    expect(role).toMatchObject({ownerInstanceId:f.reviewer.id,roleKey:f.reviewer.revision.config.roleKeys[0],integration:{outputKey:current.outputKey}});
++    expect(actual).toMatchObject({agent_task_id:integrator.taskId,agent_run_id:integrator.runId,agent_turn_id:integrator.turnId,
++      member_id:f.reviewer.id,member_revision_id:f.reviewer.revision.id});
++    expect(current.source).toEqual(integrationActor);
++    expect(current.gitProof?.nativeCommand).toBeUndefined();
++    expect(f.attempts.terminalVerified(actual)).toBe(false);
++    f.store.endTurn(integrator.turnId,'completed');
++    f.store.finishRun(integrator.runId,integrator.taskId,'stopped',null);
++    const terminal=originalM14TurnTerminal(f.store,integrator.taskId,integrator.turnId)!;
++    expect(terminal.turn).toMatchObject({task_id:integrator.taskId,turn_id:integrator.turnId,run_id:integrator.runId,status:'completed'});
++    expect(()=>f.attempts.settleTerminal(integration.id)).toThrow('实际资源收尾仍不可核');
++    const budgetOp=budget.settle(claim.admission!.budgetOperationId!,terminal.receiptId);
++    expect(budgetOp.usage).toMatchObject({originalReceiptId:terminal.receiptId,originalDigest:terminal.digest});
++    const released=integrationAdmissions.release(integrator.taskId,integrator.turnId,terminal.receiptId);
++    expect(released).toMatchObject({id:claim.admission!.id,state:'released',runId:integrator.runId,drain:{originalReceiptId:terminal.receiptId,originalDigest:terminal.digest}});
++    expect(f.attempts.settleTerminal(integration.id).state).toBe('completed');
++    expect(f.attempts.terminalVerified(f.attempts.row(integration.id))).toBe(true);
++    expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
++    save('.retained-ready',{attemptId:integration.id,source:current.source,roleKey:role.roleKey,actorBinding:binding,ref:current.ref,
++      workRunId:f.runId,admissionId:released.id,terminal:terminal.identity,originalDrain:released.drain,
++      retainedSourceInputs:current.inputs.map(input=>input.kind==='artifact'?input.artifact:input.kind),gitProof:current.gitProof,
++      base,applied:receipt[0],checkout:exactPhysical,classification:'controlled native identity/resource policy; actual Git/SQLite admission/terminal/provenance'});
++
++    const check=(target=current)=>(host as unknown as {verifyRetained:(artifact:BotArtifactView)=>boolean}).verifyRetained(target);
++    expect(check()).toBe(true);
++    const noWrite=()=>({intents:dbEvents('git-integration-intent'),receipts:dbEvents('git-integration-applied'),commands:[...physicalCommands],
++      git:git(produce.cwd,'reflog','show','-2','--format=%H %gs'),registered:dirty()});
++    const before=noWrite();
++    const controls:string[]=[];
++    const reject=(name:string,sql:string,parameters:unknown[])=>{
++      f.db.exec('SAVEPOINT retained_negative');
++      try{
++        expect(f.db.prepare(sql).run(...parameters).changes).toBe(1);
++        expect(check(),name).toBe(false);
++        controls.push(name);
++      }finally{f.db.exec('ROLLBACK TO retained_negative');f.db.exec('RELEASE retained_negative');}
++      expect(check(),name+' restored').toBe(true);
++    };
++    expect(check({...current,authorId:f.author.id}),'different submitted author').toBe(false);
++    expect(check({...current,source:{...current.source,turnId:randomUUID()}}),'different submitted turn').toBe(false);
++    const otherVersion=botArtifactRefSchema.shape.versionId.parse(randomUUID());
++    expect(check({...current,ref:{...current.ref,versionId:otherVersion}}),'different submitted artifact version').toBe(false);
++    expect(check(v2.candidate),'upstream author version is not this integration').toBe(false);
++    controls.push('different submitted author','different submitted turn','different submitted artifact version','upstream source artifact');
++    reject('wrong frozen actor revision','UPDATE bot_work_actor_bindings SET instance_revision_id=? WHERE id=?',[f.author.revision.id,current.actorBindingId]);
++    reject('original turn unknown','UPDATE agent_turns SET status=? WHERE turn_id=?',['unknown',integrator.turnId]);
++    reject('original admission held','UPDATE bot_admissions SET state=? WHERE id=?',['unknown',released.id]);
++    reject('original admission drain digest wrong','UPDATE bot_admissions SET drain_proof_digest=? WHERE id=?',['7'.repeat(64),released.id]);
++    const event=(kind:string)=>f.db.prepare('SELECT id FROM bot_work_events WHERE work_run_id=? AND causation_id=? AND authority=? AND kind=?')
++      .pluck().get(f.runId,integration.id,'host',kind);
++    const intentId=event('git-integration-intent'),receiptId=event('git-integration-applied');
++    expect(typeof intentId).toBe('string');expect(typeof receiptId).toBe('string');
++    reject('missing original intent','DELETE FROM bot_work_events WHERE id=?',[intentId]);
++    reject('missing original applied receipt','DELETE FROM bot_work_events WHERE id=?',[receiptId]);
++    reject('receipt belongs to another operation','UPDATE bot_work_events SET payload_json=? WHERE id=?',[
++      JSON.stringify({...receipt[0],operationId:randomUUID()}),receiptId]);
++    const invalidObservation={...receipt[0].observation,after:base};
++    reject('unattributable no-op claimed as physical result','UPDATE bot_work_events SET payload_json=? WHERE id=?',[
++      JSON.stringify({...receipt[0],observation:invalidObservation,observationDigest:botCanonicalDigest(invalidObservation)}),receiptId]);
++    const late=join(produce.cwd,'unapproved-after-integration.txt');
++    writeFileSync(late,'An actual untracked file in only the integration checkout\n');
++    try{expect(check(),'dirty physical integration checkout').toBe(false);controls.push('dirty physical integration checkout');}
++    finally{rmSync(late);}
++    expect(check()).toBe(true);
++    const marker=join(produce.cwd,'.git');
++    renameSync(marker,marker+'.i314-preserved');
++    try{expect(check(),'physical checkout registration missing').toBe(false);controls.push('physical checkout registration missing');}
++    finally{renameSync(marker+'.i314-preserved',marker);}
++    expect(check()).toBe(true);
++    expect(noWrite()).toEqual(before);
++    save('.retained-controls',{positive:true,controls,hostWritesUnchanged:true,physicalGitMutationsDuringVerification:0,
++      upstreamCandidateIsNotThisRelease:true,nativeOrModelExecution:false,officialDeliveryClaimed:false});
++  },60000);
+   it('A021/A038 real integrated Git input through an independent review cannot issue an old base; original prepared attempt waits and actual child admission rechecks',()=>{
+     const f=executionFixture({gitFlow:true}),guard=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});f.attempts.attachGitInputs(guard);
+     const git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',env:{...process.env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();

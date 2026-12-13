@@ -1,0 +1,47 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-a010-focus.7WgvTxsC/source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a010-focus.7WgvTxsC/evidence/seed-v1.vitest.json src/main/core/bots/a010-focus-fixture.private.test.ts
+
+[1210/030333.330903:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a010-focus.7WgvTxsC/source
+
+[1210/030334.348129:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a010-focus-fixture.private.test.ts (1 test | 1 failed) 1381ms
+   × A010 controlled production record graph, genuinely local physical carriers, independent work scope for App preparation 1380ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a010-focus-fixture.private.test.ts > A010 controlled production record graph, genuinely local physical carriers, independent work scope for App preparation
+AssertionError: expected { …(15) } to match object { …(3) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kind": "reply",
+-   "state": "blocked",
++   "state": "queued",
+    "workId": "272bd122-bb13-452d-af1a-836ff839f643",
+  }
+
+ ❯ rec src/main/core/bots/a010-focus-fixture.private.test.ts:621:23
+    619|       const group=groupFor(w),text='A010 retained group note in '+key+…
+    620|       const message=groupService.send({...group,kind:'reply',workId:w.…
+    621|       expect(message).toMatchObject({workId:w.id,kind:'reply',state:'b…
+       |                       ^
+    622|       expect(groupService.list({...group,workId:w.id}).items).toEqual(…
+    623|       return {...group,id:w.id,directoryId:w.directoryId,title:w.requi…
+ ❯ src/main/core/bots/a010-focus-fixture.private.test.ts:626:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  03:03:34
+   Duration  1.90s (transform 350ms, setup 0ms, import 446ms, tests 1.38s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a010-focus.7WgvTxsC/evidence/seed-v1.vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

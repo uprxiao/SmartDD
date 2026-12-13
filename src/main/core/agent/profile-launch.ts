@@ -7,12 +7,15 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { parse as parseToml } from 'smol-toml';
 import type { CodeAgentTool, ProviderView, RunConfigView } from '@shared/ai-agents';
 import { managedClaudeRoot, managedCodexRoot, planAgentLaunch, type AgentLaunchPlan } from '../ai/agent-launch-plan';
+import { codexFileCredentials, scopedCodexLogin } from '../ai/scoped-codex-login';
 import { RUNTIME_ISOLATION } from '../capabilities/capability-service';
 import type { DriverId } from './capabilities';
 import { antigravityArgs } from './drivers/antigravity-acp';
 import { codexConfigurationArgs, discoverCapabilities, projectLayers } from '../capabilities/discovery';
 import { skillAdapter } from '../capabilities/skill-adapters';
 import { codexHostOnlyAppsDisabledConfig } from './codex-managed-mcp-catalog';
+import { codexWriterSubscriptionArgs } from './codex-managed-writer-policy';
+import type {ManagedNativeGitLaunchPolicy} from './managed-work-boundary';
 
 export interface ProfileLaunch {
   driverId: DriverId;
@@ -24,6 +27,7 @@ export interface ProfileLaunch {
   compatibility: Record<string, unknown>;
   model?: string;
   extraArgs: string[];
+  codexSubscriptionProfileArgs?: readonly string[];
   settingSources?: ('user' | 'project' | 'local')[];
   nativeProjectSkillRoots?: string[];
   plan: AgentLaunchPlan;
@@ -46,6 +50,8 @@ export interface ProfileLaunchInput {
   /** Explicit host-owned Work/Group execution, not a provider profile's
    * ordinary M14 run. Never inherits unrelated shell credentials. */
   governed?: boolean;
+  scopedCodexFileLogin?: boolean;
+  codexAuthor?:ManagedNativeGitLaunchPolicy;
 }
 
 /** Codex 全局参数里只保留 -c 与 --disable 两类（成对）；-m 改为模型参数，沙箱与审批参数丢弃。 */
@@ -80,7 +86,7 @@ function governedBase(i:ProfileLaunchInput){
   if(i.config.source==='login')allowed.add(i.config.kind==='codex'?'CODEX_HOME':'CLAUDE_CONFIG_DIR');
   return Object.fromEntries(Object.entries(i.baseEnv).filter(([name])=>allowed.has(name)));
 }
-function restrictWorkGit(env:Record<string,string>){
+export function restrictWorkGit(env:Record<string,string>){
   env.GIT_CONFIG_GLOBAL=process.platform==='win32'?'NUL':'/dev/null';
   env.GIT_CONFIG_NOSYSTEM='1';env.GIT_TERMINAL_PROMPT='0';
   delete env.GIT_SSH_COMMAND;delete env.SSH_AUTH_SOCK;
@@ -137,6 +143,10 @@ export function resolveProfileLaunch(i: ProfileLaunchInput): ProfileLaunch {
   const plan = planAgentLaunch({ config: i.config, tool: i.tool, provider: i.provider, key: i.key, permission: 'ask', cwd: i.cwd, userData: i.userData, runId: i.runId, ...(i.model ? { model: i.model } : {}) });
   const p = plan.profile;
   const governed=i.governed===true;
+  const subscription=i.config.source==='login'&&i.tool.login==='subscription';
+  if(i.codexAuthor&&(!governed||p.runner!=='codex'||i.config.source!=='provider'&&
+    !(subscription&&i.scopedCodexFileLogin&&i.baseEnv.HOME&&i.baseEnv.CODEX_HOME&&scopedCodexLogin(i.baseEnv.HOME,i.baseEnv))))
+    throw new Error('独立 Git 作者需要已核供应商配置或独立订阅，本机登录状态根不可核');
   if(governed&&p.runner==='claude'){
     // The governed contract leaves the context window, trigger and summary
     // entirely to the native runtime. Ordinary provider policy stays intact.
@@ -147,7 +157,7 @@ export function resolveProfileLaunch(i: ProfileLaunchInput): ProfileLaunch {
   }
   const env = isolatedEnv(governed?governedBase(i):i.baseEnv, [...(p.isolatePrefixes ?? []), ...RUNTIME_ISOLATION], p.isolateNames ?? [], p.env);
   const managed = i.config.source === 'provider';
-  const carry = managed||governed ? false : i.carryExtensions !== false;
+  const carry = managed||governed||i.scopedCodexFileLogin ? false : i.carryExtensions !== false;
   if(governed)restrictWorkGit(env);
   const scopeCompatibility=governed?{governedWorkIsolation:1}:{};
   // 只保存凭据与端点来源的摘要；换账号／凭据或端点不能恢复旧账号的原生绑定。
@@ -190,7 +200,11 @@ export function resolveProfileLaunch(i: ProfileLaunchInput): ProfileLaunch {
   }
   if (p.runner === 'codex') {
     const { extraArgs, model } = codexArgsToDriver(p.args);
-    const stateRoot = managed ? managedCodexRoot(i.userData, i.config.id+(governed?'#managed-work-v1':'')) : env.CODEX_HOME ?? join(env.HOME ?? homedir(), '.codex');
+    const author=i.codexAuthor?.permit;
+    const managedScope=author
+      ?JSON.stringify(['git-author',i.config.id,i.provider?.identityRevision,identity,author.receiptDigest,author.commandDigest,author.codex.configSha256])
+      :i.config.id+(governed?'#managed-work-v1':'');
+    const stateRoot = managed ? managedCodexRoot(author?realpathSync(i.userData):i.userData,managedScope) : env.CODEX_HOME ?? join(env.HOME ?? homedir(), '.codex');
     if (managed) {
       env.CODEX_HOME = stateRoot; p.env.CODEX_HOME = stateRoot; plan.codexRoot = stateRoot;
       // D06-72: Codex also discovers Skills from shared folders under HOME, so a managed run gets a private HOME.
@@ -219,15 +233,27 @@ export function resolveProfileLaunch(i: ProfileLaunchInput): ProfileLaunch {
         }
       }
     }
-    const nativeProjectSkillRoots=i.standalone||governed?isolateCodexProject(i.cwd,env.HOME??homedir(),stateRoot,extraArgs):undefined;
+    if(i.scopedCodexFileLogin){
+      for(const name of ['CFFIXED_USER_HOME','XDG_CONFIG_HOME','XDG_DATA_HOME','XDG_STATE_HOME','XDG_CACHE_HOME'])
+        if(i.baseEnv[name]!==undefined)env[name]=i.baseEnv[name];
+      extraArgs.push('-c',codexFileCredentials);
+    }
+    const codexSubscriptionProfileArgs=governed&&i.config.source==='login'&&i.tool.login==='subscription'
+      ?Object.freeze([...extraArgs,'-c',codexHostOnlyAppsDisabledConfig]):undefined;
+    // The isolated login config must stay unchanged when Codex opens a new project.
+    const nativeProjectSkillRoots=i.standalone||governed||i.scopedCodexFileLogin
+      ?isolateCodexProject(i.cwd,env.HOME??homedir(),stateRoot,extraArgs):undefined;
+    if(i.codexAuthor&&subscription)extraArgs.push(...codexWriterSubscriptionArgs(i.codexAuthor.permit.codex,i.codexAuthor.configToml));
     // Freeze the separate account connector surface as well as configured
     // MCP/Skills. This is a launch-only setting, never a user config mutation.
     if(governed)extraArgs.push('-c',codexHostOnlyAppsDisabledConfig);
     return {
       driverId: 'codex-app-server', command: i.tool.customPath || i.tool.executable, env, stateRoot,
-      compatibility: { source: i.config.source, providerId: i.config.providerId, identity, extensions: carry,...scopeCompatibility },
+      compatibility: { source: i.config.source, providerId: i.config.providerId, identity, extensions: carry,...scopeCompatibility,
+        ...(author?{gitAuthorConfiguration:author.codex.configSha256}:{}) },
       ...(model ?? plan.model ? { model: model ?? plan.model! } : {}),
       extraArgs, plan,...(nativeProjectSkillRoots?{nativeProjectSkillRoots}:{}),
+      ...(codexSubscriptionProfileArgs?{codexSubscriptionProfileArgs}:{}),
     };
   }
   throw new Error(`暂不支持的执行器：${p.runner}`);

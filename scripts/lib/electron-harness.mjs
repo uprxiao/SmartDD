@@ -489,9 +489,13 @@ export async function openElectron({
           if (!failed) throw error;
         } finally {
           try {
-            const released = await session.call("Runtime.releaseObjectGroup", {
-              objectGroup,
-            });
+            // A blocked main may also leave the cleanup RPC unanswered.
+            // Keep the original failure and return promptly to process cleanup.
+            const released = await session.call(
+              "Runtime.releaseObjectGroup",
+              { objectGroup },
+              failed ? 1000 : undefined,
+            );
             if (released.error) throw mainFailure(released, label);
           } catch (error) {
             if (!failed) throw error;

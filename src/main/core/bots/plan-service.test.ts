@@ -1,13 +1,14 @@
 import { randomUUID,createHash } from 'node:crypto';
-import { chmodSync,mkdirSync,mkdtempSync,rmSync,writeFileSync,symlinkSync,realpathSync,existsSync,readFileSync,renameSync,readdirSync } from 'node:fs';
+import { chmodSync,cpSync,lstatSync,mkdirSync,mkdtempSync,rmSync,writeFileSync,symlinkSync,realpathSync,existsSync,readFileSync,renameSync,readdirSync } from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import { dirname,join } from 'node:path';
 import { tmpdir } from 'node:os';
 import Database from 'better-sqlite3';
 import {drizzle} from 'drizzle-orm/better-sqlite3';
-import { afterEach,describe,expect,it } from 'vitest';
+import { afterEach,describe,expect,it,vi } from 'vitest';
 import { runBundledMigrations } from '../../db/migrations';
 import { AgentStore } from '../agent/agent-store';
+import { ManagedContextController,compileManagedContext,describeManagedTransport,type ManagedContextCapability } from '../agent/managed-context';
 import { BotConfigurationService } from './configuration-service';
 import { BotTeamService } from './team-service';
 import { BotWorkService } from './work-service';
@@ -18,7 +19,10 @@ import { BotLaunchService } from './launch-service';
 import { BotContentStore,botCanonicalDigest } from './content-store';
 import { BotArtifactRepository } from './artifact-repository';
 import { BotArtifactService } from './artifact-service';
-import { BotAttemptService } from './attempt-service';
+import { BotAttemptService,type AttemptAuthority } from './attempt-service';
+import {createBotControlController} from './control-controller';
+import {registerRPCRouter} from '@shared/ipc/rpc';
+import {missingOutputSupplementInstruction} from '@shared/bot-execution';
 import { BotEvidenceService } from './evidence-service';
 import { BotQualityService } from './quality-service';
 import { BotResultService } from './result-service';
@@ -41,7 +45,18 @@ import {M14TerminalResultConsumerAuthority,m14TerminalResultConsumer} from './m1
 import {M14EvidenceAuthority,composeM14Evidence} from './m14-evidence-authority';
 import {TimelineProjector} from '../agent/timeline';
 import {M14GitArtifactAuthority} from './m14-git-artifact-authority';
+import {BotNativeGitRegistration} from './native-git-registration';
+import {hasUnclosedNativeGitWorker} from '../agent/managed-work-boundary';
+import {exactWorkspaceDirectory} from '../agent/registered-workspace-cleanup';
+import {projectNativeGitAuthorPolicy} from './native-git-author-policy';
+import {fixedCandidateCommand,nativeCommandExecutableDigest,nativeGitAuthorExecutable} from './native-git-author-command';
+import {codexManagedMcpCatalogVersion} from '../agent/codex-managed-mcp-catalog';
+import {codexSubscriptionTargetSubject,type CodexSubscriptionBinding} from '../agent/codex-subscription-binding';
+import type {NativeGitAuthorPermit} from '../agent/driver';
+import {exactLocalGitObjectStore} from './git-object-identity';
+import {workEvent} from './work-ledger';
 import {BotArtifactDiffService} from './artifact-diff-service';
+import {CodeReviewEvidence} from './code-review-evidence';
 import {TurnDiffs} from '../agent/turn-diffs';
 import {runDiffJob} from '../agent/turn-diff-worker';
 import {M14GitInputAuthority} from './m14-git-input-authority';
@@ -59,6 +74,11 @@ import {BotProjectTextWorktree,projectTextWorktreePolicyId,type ProjectTextWrite
 import {BotProjectSnapshotInputs} from './project-snapshot-inputs';
 import {BotProjectTextCandidateLedger} from './project-text-candidate-ledger';
 import {BotProjectTextWriteApprovals,projectTextWriteApprovalEvidence} from './project-text-write-approvals';
+import {SoftwareVerificationApprovals,softwareVerificationApprovalEvidence} from './software-verification-approvals';
+import {SoftwareEvidenceAuthority} from './software-evidence-authority';
+import type {botSoftwareVerificationCheckSchema} from '@shared/bot-execution';
+import {SoftwareVerificationManifest,verificationManifestPlanKeys} from './software-verification-manifest';
+import {softwareVerificationRuntimeId} from './software-verification-runtime';
 import {BotProjectTextCandidateProofs} from './project-text-candidate-proofs';
 import {botDocumentLinks,renderBotDocument} from '@shared/bot-document-links';
 import { AgentTaskService } from '../agent/agent-task-service';
@@ -83,8 +103,8 @@ type TaskInput=z.input<typeof import('@shared/bot-plan').botPlanTaskSchema>;
 type Member=ReturnType<BotTeamService['getTeam']>['members'][number];
 const md={kind:'generic' as const,version:1 as const};
 const output=(key='out',artifactType='document',template:TaskInput['outputs'][number]['template']=md,purpose:TaskInput['outputs'][number]['purpose']='deliverable')=>({key,artifactType,template,purpose});
-function fixture({unconfirmed=false,officialMethod=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',privateLead=false}:{unconfirmed?:boolean;officialMethod?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;privateLead?:boolean}={}){
-  const root=mkdtempSync(join(tmpdir(),'wy-plan-'));roots.push(root);
+function fixture({unconfirmed=false,officialMethod=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',privateLead=false,qaSources=false,recipeManifest}:{unconfirmed?:boolean;officialMethod?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];privateLead?:boolean;qaSources?:boolean;recipeManifest?:unknown}={}){
+  const root=mkdtempSync(join(realpathSync(tmpdir()),'wy-plan-'));roots.push(root);
   const dir=join(root,'project');mkdirSync(dir);const db=new Database(join(root,'state.sqlite'));dbs.push(db);db.pragma('foreign_keys=ON');runBundledMigrations(db);
   db.exec("INSERT INTO projects(id,name,created_at,updated_at) VALUES('project','A',1,2),('other','B',1,2); INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES('profile','Synthetic fixture','codex',1,2),('wrong-profile','Other synthetic','codex',1,2);");
   db.prepare('INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES(?,?,?,?,?)').run('dir','project',dir,1,2);
@@ -103,7 +123,11 @@ function fixture({unconfirmed=false,officialMethod=false,singleLead=false,single
   const leader=member('lead'),author=singleLead?leader:member('author'),reviewer=singleLead?leader:member('reviewer'),tester=singleLead?leader:member('tester');
   const draft=works.createDraft({projectId:'project',teamId:team.id,origin:{kind:'group',groupId:team.groupId},clientRequestId:'new actual goal',directoryId:'dir',
     requirement:{title:'Structured acceptance',markdown:'# Goal\nA: fixed behavior.\nAcceptance: clear evidence.',workTypeId:null,
-      acceptanceCriteria:[{id:'AC1',description:'准确目标'},{id:'AC2',description:'可检查的结果'}],attachments:[]}});
+      acceptanceCriteria:[{id:'AC1',description:'准确目标'},{id:'AC2',description:'可检查的结果'}],
+      attachments:[...(qaSources?['launcher.py','oracle.py','brief.txt'].map(name=>({kind:'upload' as const,name,mime:'text/plain',
+        ...(name.endsWith('.py')?{access:'verification-only' as const}:{}),base64:Buffer.from('# Approved fixture '+name).toString('base64')})):[]),
+        ...(recipeManifest===undefined?[]:[{kind:'upload' as const,access:'verification-recipe' as const,name:'verification.json',mime:'application/json',
+          base64:Buffer.from(JSON.stringify(recipeManifest)).toString('base64')}])]}});
   const scope={workId:draft.id,projectId:draft.projectId,teamId:draft.teamId};
   const originScope={...scope,origin:draft.origin};
   const work=unconfirmed?draft:works.confirmRequirement({...originScope,revisionId:draft.requirement.id,contentDigest:draft.requirement.digest});
@@ -113,18 +137,19 @@ function fixture({unconfirmed=false,officialMethod=false,singleLead=false,single
   // Actual M14 SQLite interfaces and explicit synthetic current-native proof;
   // no CLI/model is launched and no real ACL is claimed by this fixture.
   const actors=new BotActorService(works,teams,()=>current.active,time),plans=new BotPlanService(works,teams,actors,time,methodStore);
-  function live(member:Member,profileId='profile',parentTaskId?:string){
+  function live(member:Member,profileId='profile',parentTaskId?:string,pendingTurn=false){
     const taskId=(singleLead||privateLead&&member.id===leader.id&&!parentTaskId)?store.tx(()=>{
       const taskId=randomUUID(),claim=privateLeads.prepare({workId:work.id,taskId,memberId:member.id,revisionId:member.revision.id},[]);
       return store.createTask({taskId,projectId:'project',dirId:null,cwd:claim.path,title:'Synthetic original single-lead private document actor',selection:{driverId:'codex-app-server',profileId,model:'sample',effort:'high',tier:'ask',carryExtensions:false}});
-    }):store.createTask({projectId:'project',dirId:'dir',cwd:dir,title:'Synthetic M14 actor '+member.id,...(parentTaskId?{parentTaskId}:{}),selection:{driverId:'codex-app-server',profileId,tier:'ask'}});
+    }):store.createTask({projectId:'project',dirId:'dir',cwd:dir,title:'Synthetic M14 actor '+member.id,...(parentTaskId?{parentTaskId}:{}),
+      selection:{driverId:'codex-app-server',profileId,tier:'ask',...(pendingTurn?{model:'sample',effort:'high'}:{})}});
     const bindingId=store.createBinding({task_id:taskId,driver_id:'codex-app-server',profile_id:profileId,continuation_hash:botCanonicalDigest(taskId),state_root:join(root,'fixture-state'),cwd_identity:dir});
     store.confirmNative(bindingId,'fixture-session-'+taskId);
     const runId=randomUUID(),generation=store.nextGeneration(bindingId);
     store.insertRun({runId,taskId,projectId:'project',driverId:'codex-app-server',bindingId,generation,owner:{instanceId:'fixture-only',pid:1,startedAt:null},launchPlanHash:botCanonicalDigest(taskId)});
     store.attachRunProcess(runId,taskId,1234,null); // synthetic fixture row, no OS process control
     const accepted=store.acceptTurn({taskId,clientInputId:'plan-input',text:'Create a governed work plan',sourceKind:'system'});
-    store.dispatchTurn(accepted.turn.turn_id,runId);store.startTurn(accepted.turn.turn_id,'fixture-native-turn');
+    if(!pendingTurn){store.dispatchTurn(accepted.turn.turn_id,runId);store.startTurn(accepted.turn.turn_id,'fixture-native-turn');}
     return {taskId,runId,turnId:accepted.turn.turn_id,bindingId};
   }
   const actor=live(leader);
@@ -134,7 +159,7 @@ function fixture({unconfirmed=false,officialMethod=false,singleLead=false,single
   const task=(id:string,member:Member=author,override:Partial<TaskInput>={}):TaskInput=>({
     kind:'task',id,stageId:'phase',ownerInstanceId:member.id,roleKey:member.revision.config.roleKeys[0],goal:'Deliver actual governed result',
     dependsOn:[],acceptanceCriteriaIds:['AC1','AC2'],inputs:[requirementInput],outputs:[output('out',singleLeadArtifactType)],
-    access:{mode:'write',policyRef:singleLead&&singleLeadPolicy?'willyou-host-private-documents-v1':'fixture-only-policy-reference',workspace:'private-work-documents',paths:[]},
+    access:{mode:singleLeadAccessMode,policyRef:singleLead&&singleLeadPolicy?'willyou-host-private-documents-v1':'fixture-only-policy-reference',workspace:'private-work-documents',paths:[]},
     methods:[],validation:[{key:'check',criterionIds:['AC1','AC2'],expected:'actual evidence is checked'}],
     failurePolicy:{automaticTransientRetry:1,onBusinessFailure:'rework'},...override,
   });
@@ -167,7 +192,7 @@ function fixture({unconfirmed=false,officialMethod=false,singleLead=false,single
   return {methodStore,root,dir,db,works,teams,team,other,leader,author,reviewer,tester,scope,originScope,work,store,current,actors,plans,source,actor,binding,live,task,ticket,doc,submit,replicaLaunch,launchInput,accept,count,privateLeads};
 }
 describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
-  it('B030/A006: accepted Work group supplement goes to the same frozen M14 lead and exact user input without changing the confirmation or issuing paused work',()=>{
+  it('B030/A006: accepted Work group supplement goes to the same frozen M14 lead and exact user input without changing the confirmation or issuing paused work',async()=>{
     const f=fixture(),plan=f.submit(f.doc()),accepted=f.accept(plan);expect(accepted.state).toBe('accepted');
     const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture',pid:process.pid,startedAt:null}});
     const tasks=new AgentTaskService({store:f.store,runs,resolveLaunch:async()=>{throw Error('No actual native runtime');},profileDriver:()=> 'codex-app-server'});
@@ -180,10 +205,10 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.leader.id,expectedRevisionId:f.leader.revision.id,review:f.leader.revision.review,
       config:{...f.leader.revision.config,name:'New future display'}});
     const input={projectId:f.scope.projectId,teamId:f.scope.teamId,groupId:f.team.groupId,workId:f.scope.workId,kind:'reply',requestId:randomUUID(),text:'核对已确认边界；保留历史'};
-    const message=groups.send(input);expect(message).toMatchObject({state:'queued',taskId:f.actor.taskId,recipient:{id:f.leader.id,revisionId:f.leader.revision.id}});
+    const message=await groups.send(input);expect(message).toMatchObject({state:'queued',taskId:f.actor.taskId,recipient:{id:f.leader.id,revisionId:f.leader.revision.id}});
     expect(message.turnId).not.toBe(f.actor.turnId);expect(f.store.inputForTurn(message.turnId!)?.source_kind).toBe('user');
     expect(JSON.parse(f.store.inputForTurn(message.turnId!)!.input_ref).text).toBe(input.text);
-    expect(groups.send(input)).toEqual(message);expect(f.count('agent_tasks')).toBe(count);expect(f.works.getWork(f.originScope)).toEqual(old);
+    expect(await groups.send(input)).toEqual(message);expect(f.count('agent_tasks')).toBe(count);expect(f.works.getWork(f.originScope)).toEqual(old);
     expect(f.store.turn(message.turnId!)?.status).toBe('accepted');
   });
   it('A011: production preflight reports actual configured profile and complete installed methods separately from missing native qualification, without issuing a Run',()=>{
@@ -240,6 +265,443 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     expect(budget.summary(f.work.id)).toEqual(saved);expect(f.count('bot_work_runs')).toBe(0);expect(f.count('bot_plan_nodes')).toBe(0);
     expect(f.count('agent_tasks')).toBe(1);expect(f.db.prepare('SELECT count(*) FROM bot_execution_attempts').pluck().get()).toBe(0);
   });
+  it('A041 preflight requires separate author verification coverage for each implementation output',()=>{
+    const f=fixture(),task=f.task('one',f.author,{
+      outputs:[output('first','implementation',{kind:'implementation',version:1}),output('second','implementation',{kind:'implementation',version:1})],
+      access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-git-scope',paths:[{path:'src',operation:'write'}]},
+    });
+    const document=f.doc([task],{delivery:task.outputs.map(o=>({node:{itemId:'one'},outputKey:o.key}))});
+    const plan=f.submit(document),input=f.launchInput(plan);
+    expect(plan.state).toBe('validated');
+    const context={input,work:f.works.confirmedForLaunch(input),configuration:f.teams.configuredTeamSnapshot({projectId:input.projectId,teamId:input.teamId}),
+      directory:{registeredId:null,registered:null,actual:null},rules:null};
+    const probeEnvironment=vi.fn<()=>{version:string;policyDigest:string;isolation:{snapshotWritable:false;originalReadable:false;scratchRoundTrip:true}}>();
+    probeEnvironment.mockReturnValue({version:'v24.24.0',policyDigest:'e'.repeat(64),
+      isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true}});
+    const dependencies={db:f.db,actors:f.actors,plans:f.plans,probeEnvironment};
+    const approvals=new SoftwareVerificationApprovals(dependencies);
+    const grants=task.outputs.map(o=>({workId:input.workId,projectId:input.projectId,teamId:input.teamId,confirmationId:input.confirmationId,
+      planId:plan.id,planDigest:plan.digest,nodeKey:'one',memberId:f.author.id,memberRevisionId:f.author.revision.id,
+      target:{node:{itemId:'one'},outputKey:o.key},check:{kind:'author-self-test',key:'check'},
+      recipe:{node:'/fixed-fixture/node',executableDigest:'a'.repeat(64),entry:'validate.mjs',cases:[
+        {id:'frozen-case',stdin:'',args:[],expectedStdout:'ok',expectedExitCode:0},
+      ]}}));
+    const proof=(included:typeof grants)=>({executionFactsDigest:'0'.repeat(64),checks:botLaunchCheckKeys.map(key=>({key,state:'verified' as const,
+      expected:'fixture',actual:'fixture',evidence:['authorization','enforced-access'].includes(key)?included.map(softwareVerificationApprovalEvidence):[]}))});
+    expect(approvals.preflight(context,plan.document!,proof(grants),grants)).toMatchObject({
+      approvals:grants,environment:[{id:expect.stringMatching(/^software-runtime:/),digest:expect.stringMatching(/^[a-f0-9]{64}$/)}],
+    });
+    expect(probeEnvironment).toHaveBeenCalledTimes(1); // Both outputs use the same approved runtime.
+    expect(()=>approvals.preflight(context,plan.document!,proof(grants.slice(0,1)),grants.slice(0,1))).toThrow('缺原作者或独立 QA');
+    expect(()=>approvals.preflight(context,plan.document!,proof(grants.slice(0,1)),grants)).toThrow('双授权证据不符');
+    expect(probeEnvironment).toHaveBeenCalledTimes(1); // An incomplete plan does not run the probe.
+    const first=grants[0],privateDirectory={...first,recipe:{...first.recipe,workingDirectory:'private-scratch' as const}};
+    const mixed=[privateDirectory,...grants.slice(1)];
+    expect(()=>approvals.preflight(context,plan.document!,proof(grants),mixed)).toThrow('双授权证据不符');
+    probeEnvironment.mockClear();
+    expect(approvals.preflight(context,plan.document!,proof(mixed),mixed).environment).toHaveLength(1);
+    expect(probeEnvironment).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({workingDirectory:'private-scratch'}));
+    probeEnvironment.mockImplementation(()=>{throw Error('系统拒绝加载隔离策略');});
+    expect(()=>approvals.preflight(context,plan.document!,proof(grants),grants)).toThrow('系统拒绝加载隔离策略');
+  });
+  it('A031 preflight locates a read-only software review validation that has no executable check',()=>{
+    const f=fixture();
+    f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,
+      expectedRevisionId:f.author.revision.id,config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+    const target={node:{itemId:'one'},outputKey:'out'};
+    const implementation=f.task('one',f.author,{outputs:[output('out','implementation',{kind:'implementation',version:1})],
+      access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-git-scope',paths:[{path:'value.mjs',operation:'write'}]}});
+    const audit={key:'audit-content',criterionIds:['AC1'],expected:'核已封存报告',
+      documentCheck:{kind:'section-text' as const,outputKey:'report',section:'verdict',match:'contains' as const,text:'已核报告'}};
+    const boundary={key:'boundary-review',criterionIds:['AC2'],expected:'独立审核零值数量的实际函数语义'};
+    const review=f.task('review',f.reviewer,{dependsOn:[{itemId:'one'}],
+      inputs:[{kind:'output',source:target,artifactType:'implementation',versionPolicy:'current'}],
+      outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],
+      access:{mode:'enforced-read-only',workspace:'private-work-documents',policyRef:'willyou-host-private-documents-v1',paths:[]},
+      validation:[audit,boundary]});
+    const checks=[{binding:{kind:'member-review' as const,authorInstanceId:f.author.id},target,
+      reviewer:{itemId:'review'},dimensions:['技术','业务']}];
+    const unsafe=f.submit(f.doc([implementation,review],{checks}));
+    expect(unsafe.state).toBe('validated'); // Syntax and graph validity do not prove a check can run.
+    const probeEnvironment=vi.fn(()=>({version:'v24.24.0',policyDigest:'e'.repeat(64),
+      isolation:{snapshotWritable:false as const,originalReadable:false as const,scratchRoundTrip:true as const}}));
+    const approvals=new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment});
+    const prepare=(plan:typeof unsafe)=>{
+      const input=f.launchInput(plan);
+      const context={input,work:f.works.confirmedForLaunch(input),configuration:f.teams.configuredTeamSnapshot({projectId:input.projectId,teamId:input.teamId}),
+        directory:{registeredId:null,registered:null,actual:null},rules:null};
+      const grants=[{workId:input.workId,projectId:input.projectId,teamId:input.teamId,confirmationId:input.confirmationId,
+        planId:plan.id,planDigest:plan.digest,nodeKey:'one',memberId:f.author.id,
+        memberRevisionId:context.configuration.bindings.find(member=>member.id===f.author.id)!.revisionId,
+        target,check:{kind:'author-self-test' as const,key:'check'},
+        recipe:{node:'/fixed-fixture/node',executableDigest:'a'.repeat(64),entry:'validate.mjs',
+          cases:[{id:'frozen-case',stdin:'',args:[],expectedStdout:'after\n',expectedExitCode:0}]}}];
+      const proof={executionFactsDigest:'0'.repeat(64),checks:botLaunchCheckKeys.map(key=>({key,state:'verified' as const,
+        expected:'fixture',actual:'fixture',evidence:['authorization','enforced-access'].includes(key)?grants.map(softwareVerificationApprovalEvidence):[]}))};
+      return approvals.preflight(context,plan.document!,proof,grants);
+    };
+    expect(()=>prepare(unsafe)).toThrow('review/boundary-review');
+    expect(probeEnvironment).not.toHaveBeenCalled();
+    expect(f.count('bot_work_runs')).toBe(0);
+    const revisedBoundary={...boundary,documentCheck:{kind:'section-text' as const,outputKey:'report',
+      section:'findings',match:'contains' as const,text:'预期 value(0) 返回 0'}};
+    const revised=f.submit(f.doc([implementation,{...review,validation:[audit,revisedBoundary]}],
+      {checks,baseRevisionId:unsafe.id,revisionReason:'给原零值判据增加可执行报告核对，保留独立技术与业务复核'}));
+    expect(revised.state,JSON.stringify(revised.diagnostics)).toBe('validated');
+    expect(revised.document?.checks).toEqual(unsafe.document?.checks);
+    expect(prepare(revised).approvals).toHaveLength(1);
+    expect(probeEnvironment).toHaveBeenCalledTimes(1);
+  });
+  it.each(['fixture-git-scope',projectTextWorktreePolicyId])('A027/A107 checks the author carrier and freezes its Git base before Work acceptance (%s)',policyRef=>{
+    const authorOutput={node:{itemId:'one'},outputKey:'out'};
+    const f=fixture({officialMethod:true,privateLead:true,recipeManifest:{schema:1,recipes:[{
+      node:authorOutput.node,roleKey:'author',target:authorOutput,check:{kind:'author-self-test',key:'check'},criterionIds:['AC1','AC2'],
+      recipe:{runtime:'bundled-node',entry:'validate.mjs',cases:[{id:'case',stdin:'',args:[],expectedStdout:'ok',expectedExitCode:0}]},
+    }]}}),methods=f.methodStore!;
+    const implementation=f.task('one',f.author,{outputs:[output('out','implementation',{kind:'implementation',version:1})],
+      access:{mode:'write',workspace:'isolated-worktree',policyRef,paths:[{path:'note.txt',operation:'write'}]}});
+    const plan=f.submit(f.doc([implementation]));expect(plan.state).toBe('validated');
+    f.store.tx(emit=>emit(f.actor.taskId,'managed_context.receipt',{runId:f.actor.runId,turnId:f.actor.turnId,source:'before-effect',action:'submit-plan'}));
+    f.store.endTurn(f.actor.turnId,'completed');f.store.finishRun(f.actor.runId,f.actor.taskId,'stopped',null);
+    const terminal=originalM14TurnTerminal(f.store,f.actor.taskId,f.actor.turnId)!;
+    const drain={originalReceiptId:terminal.receiptId,nativeSafe:true,descendantsSafe:true,businessSafe:true,admissionFrozen:true,actualQueueReleased:true};
+    f.db.prepare("INSERT INTO bot_admissions(id,work_id,member_id,task_id,turn_id,request_json,intent_digest,state,reason,run_id,drain_proof_json,drain_proof_digest,created_at) VALUES(?,?,?,?,?,?,?,'released','fixture',?,?,?,?)")
+      .run(randomUUID(),f.work.id,f.leader.id,f.actor.taskId,f.actor.turnId,'{}',botCanonicalDigest('preparation fixture'),f.actor.runId,JSON.stringify(drain),botCanonicalDigest(drain),timestamp);
+    const binding:CodexSubscriptionBinding={schema:1,version:codexManagedMcpCatalogVersion,profileId:'profile',scopeDigest:'2'.repeat(64),profileScopeDigest:'3'.repeat(64),
+      accountDigest:'4'.repeat(64),model:'sample',requestedEffort:'high',effectiveEffort:'high',offeringDigest:'5'.repeat(64)};
+    const profileDigest=codexSubscriptionTargetSubject(binding),proof={id:randomUUID(),digest:'6'.repeat(64),driverId:'codex-app-server' as const,
+      tier:'ask' as const,profileDigest,runtimeFingerprint:'7'.repeat(64),executableDigest:nativeCommandExecutableDigest,version:binding.version};
+    const content=new BotContentStore(f.db,join(f.root,'native-author-plan-content')),artifacts=new BotArtifactRepository(f.db,content,f.plans);
+    const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,artifacts),inputs=new M14GitInputAuthority({store:f.store,attempts,artifacts,plans:f.plans});
+    const budget=new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store));
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture',pid:process.pid,startedAt:null}});
+    const softwareApprovals=new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment:()=>({version:'v24.24.0',policyDigest:'a'.repeat(64),
+      isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true}})});
+    type AuthorProfiles=NonNullable<ConstructorParameters<typeof NativeDocumentWorkRuntime>[0]['nativeAuthor']>['profiles'];
+    const authorId=randomUUID(),authorFileProof=vi.fn<AuthorProfiles['authorFileProof']>();
+    const fakeWriter:NonNullable<ReturnType<AuthorProfiles['authorFileProof']>>={id:authorId,digest:'9'.repeat(64),evidence:{
+      schema:1,driverId:'codex-app-server',profileDigest,executableDigest:proof.executableDigest,version:proof.version,
+      profileId:binding.profileId,model:binding.model,effort:binding.requestedEffort,
+      allowed:{thread:'1'.repeat(64),turn:'2'.repeat(64),before:'3'.repeat(64),after:'4'.repeat(64),workerDrained:true,observation:'5'.repeat(64)},
+      refused:{thread:'6'.repeat(64),turn:'7'.repeat(64),before:'3'.repeat(64),after:'3'.repeat(64),workerDrained:true,denied:true},
+    }};
+    const profiles={profileProof:()=>proof,status:()=>{throw Error('unused status');},capabilityForHostOnly:()=>null,verifyHostOnlyProjection:()=>false,currentHostOnlyRun:()=>null};
+    const authorProfiles:AuthorProfiles={authorFileProof,capabilityForGitAuthor:()=>null,currentGitAuthorRun:()=>null,verifyGitAuthorProjection:()=>false};
+    const native=new NativeDocumentWorkRuntime({store:f.store,runs,works:f.works,teams:f.teams,actors:f.actors,plans:f.plans,attempts,methods,budget,profiles,
+      privateLeads:f.privateLeads,privateWorkspaces:new BotPrivateWorkspaceService(join(f.root,'native-author-attempts'),f.db,attempts,f.plans),businessBusy:()=>false,
+      documentEvidence:new DocumentEvidenceAuthority({attempts,plans:f.plans,actors:f.actors,artifacts}),
+      nativeAuthor:{profiles:authorProfiles,git:{projectLaunch:()=>{throw Error('preflight must not prepare a native clone');}},inputs,approvals:softwareApprovals}});
+    const agents={configs:()=>[{id:'profile',name:'Synthetic role',toolId:'tool',kind:'codex' as const,source:'login' as const,providerId:null,models:[],defaultModel:null,
+      homeVisible:true,isDefault:true,loggedOut:false,nameCustomized:true,order:1,available:true,legacyReason:null}],
+      tools:()=>[{id:'tool',kind:'codex' as const,executable:'/private/fixture',version:binding.version,installed:true,login:'subscription' as const}],providers:()=>[]};
+    const softwareManifest=new SoftwareVerificationManifest(f.works,()=>({node:'/fixed-fixture/node',executableDigest:'b'.repeat(64),libraries:[]}));
+    const qualification=new BotNativeQualification({agents,methods,plans:f.plans,budget,softwareApprovals,softwareManifest,subscriptionBinding:()=>binding,
+      registry:{list:()=>({items:[],skillAgents:[],autoManage:false,newCount:0})}},native);
+    const launch=new BotLaunchService(f.works,f.teams,qualification.launch);
+    const prepare=(previousRejectedReceiptId:string|null=null)=>launch.prepareWork({...f.launchInput(plan),previousRejectedReceiptId});
+    const missingWriter=prepare();expect(missingWriter.checks.find(c=>c.key==='enforced-access')?.actual).toContain('独立文件资格');
+    expect(missingWriter.state).toBe('rejected');
+    authorFileProof.mockReturnValue(fakeWriter);
+    const git=(...args:string[])=>execFileSync('/usr/bin/git',['-C',f.dir,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid',...args],{
+      env:{PATH:'/usr/bin:/bin',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'},encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:3000}).trim();
+    const createGit=()=>{
+      git('init','-q');writeFileSync(join(f.dir,'note.txt'),'base note');git('add','note.txt');git('commit','-qm','fixture head');
+    };
+    if(policyRef===projectTextWorktreePolicyId){
+      createGit();
+      const wrongCarrier=prepare(missingWriter.receipt!.id);
+      expect(wrongCarrier).toMatchObject({state:'rejected',run:null});
+      expect(wrongCarrier.checks.find(c=>c.key==='enforced-access')?.actual).toContain('正式 Git 作者的独立工作副本');
+      expect(f.count('bot_work_runs')).toBe(0);
+      expect(f.db.prepare('SELECT count(*) FROM bot_execution_attempts').pluck().get()).toBe(0);
+      return;
+    }
+    const missingGit=prepare(missingWriter.receipt!.id);expect(missingGit.checks.find(c=>c.key==='enforced-access')?.actual).toContain('可核的 Git 提交');
+    expect(missingGit.state).toBe('rejected');
+    createGit();
+    const prepared=prepare(missingGit.receipt!.id);expect(prepared.state).toBe('prepared');
+    const approvals=prepared.checks.find(c=>c.key==='authorization')!.evidence.filter(e=>e.id.startsWith('software-verification:'));
+    expect(approvals).toHaveLength(1);
+    expect(prepared.checks.find(c=>c.key==='enforced-access')!.evidence).toEqual(expect.arrayContaining(approvals));
+    expect(f.count('bot_work_runs')).toBe(0);
+    const accept=(receipt:typeof prepared)=>launch.acceptWork({...f.originScope,clientRequestId:receipt.clientRequestId,prepareId:receipt.prepareId,intentDigest:receipt.intentDigest});
+    authorFileProof.mockReturnValue({...fakeWriter,digest:'8'.repeat(64)});
+    const drift=accept(prepared);
+    expect(drift).toMatchObject({state:'rejected',run:null,receipt:{reason:'configuration-drift'}});
+    expect(f.count('bot_work_runs')).toBe(0);
+    authorFileProof.mockReturnValue(fakeWriter);
+    const beforeGitDrift=prepare(drift.receipt!.id),originalHead=git('rev-parse','HEAD');
+    git('commit','--allow-empty','-qm','new source revision');
+    const gitDrift=accept(beforeGitDrift);
+    expect(gitDrift).toMatchObject({state:'rejected',run:null,receipt:{reason:'configuration-drift'}});
+    expect(f.count('bot_work_runs')).toBe(0);
+    git('reset','--soft',originalHead);
+    const accepted=accept(prepare(gitDrift.receipt!.id));
+    expect(accepted.state).toBe('accepted');
+    const rows=f.db.prepare('SELECT kind,payload_json FROM bot_work_events WHERE work_run_id=?').all(accepted.run!.id) as {kind:string;payload_json:string}[];
+    const grant=JSON.parse(rows.find(row=>row.kind==='private-document-launch-authority')!.payload_json).grant;
+    expect(grant.profiles.find((p:{memberId:string})=>p.memberId===f.author.id).author).toEqual({id:authorId,digest:fakeWriter.digest});
+    expect(grant.originalGit).toMatchObject({root:f.dir,head:originalHead,common:{path:join(f.dir,'.git')}});
+    expect(rows.filter(row=>row.kind==='software-verification-approved')).toHaveLength(1);
+    expect(f.db.prepare('SELECT count(*) FROM bot_execution_attempts').pluck().get()).toBe(0);
+  });
+  it('A043 checks the private read-only QA contract against both launch and frozen native rules',()=>{
+    const f=fixture({officialMethod:true,qaSources:true});
+    f.teams.updateMember({projectId:f.scope.projectId,teamId:f.team.id,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+      config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+    const document=botPlanDocumentSchema.parse(deferredPlan(f).document);
+    const review=document.entries[1],qa=document.entries[4];
+    if(review.kind!=='task'||qa.kind!=='task')throw Error('Expected independent review and QA tasks');
+    for(const node of [review,qa])node.access={workspace:'private-work-documents',mode:'enforced-read-only',paths:[],policyRef:'willyou-host-private-documents-v1'};
+    const validAccess=structuredClone(qa.access);
+    const content=new BotContentStore(f.db,join(f.root,'qa-contract-content')),artifacts=new BotArtifactRepository(f.db,content,f.plans);
+    const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,artifacts),inputs=new M14GitInputAuthority({store:f.store,attempts,artifacts,plans:f.plans});
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture',pid:process.pid,startedAt:null}});
+    const native=new NativeDocumentWorkRuntime({store:f.store,runs,works:f.works,teams:f.teams,actors:f.actors,plans:f.plans,attempts,methods:f.methodStore!,
+      budget:new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store)),privateLeads:f.privateLeads,businessBusy:()=>false,
+      profiles:{profileProof:()=>null,status:()=>{throw Error('No native launch');},capabilityForHostOnly:()=>null,verifyHostOnlyProjection:()=>false,currentHostOnlyRun:()=>null},
+      privateWorkspaces:new BotPrivateWorkspaceService(join(f.root,'qa-attempts'),f.db,attempts,f.plans),
+      documentEvidence:new DocumentEvidenceAuthority({attempts,plans:f.plans,actors:f.actors,artifacts}),
+      nativeAuthor:{profiles:{authorFileProof:()=>null,capabilityForGitAuthor:()=>null,currentGitAuthorRun:()=>null,verifyGitAuthorProjection:()=>false},
+        git:{projectLaunch:()=>{throw Error('No clone');}},inputs,approvals:new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,
+          probeEnvironment:()=>{throw Error('Plan-only check must not launch a verifier');}})}});
+    const rules=f.teams.configuredTeamSnapshot({projectId:f.scope.projectId,teamId:f.team.id}).team.ruleRevision.rules;
+    const check=(frozen:boolean)=>native['supportedPlan'](document,rules,frozen);
+    review.access.policyRef='willyou-host-private-documents';
+    expect(()=>check(false)).toThrow(/review.*willyou-host-private-documents-v1/);
+    review.access.policyRef=validAccess.policyRef;
+    for(const access of [{...validAccess,mode:'write' as const},{...validAccess,mode:'read-intent' as const},
+      {...validAccess,policyRef:'not-a-private-policy'},{...validAccess,paths:[{path:'local.txt',operation:'read' as const}]}]){
+      qa.access=access;
+      const refused=f.submit(document);
+      expect(refused.diagnostics.map(d=>d.code)).toContain('defer-final');
+      expect(()=>check(false)).toThrow();
+      document.baseRevisionId=refused.id;document.revisionReason='Correct the isolated final QA contract';
+    }
+    qa.access=validAccess;
+    qa.validation[0].documentCheck={kind:'section-text',outputKey:'out',section:'verdict',match:'contains',text:'PASS'};
+    const textOnly=f.submit(document);
+    expect(textOnly.diagnostics.map(d=>d.code)).toContain('defer-final');
+    expect(()=>check(true)).toThrow();
+    delete qa.validation[0].documentCheck;
+    document.baseRevisionId=textOnly.id;
+    const plan=f.submit(document);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.state).toBe('validated');
+    expect(check(false)).toEqual([]);
+    expect(check(true)).toEqual([]);
+    qa.validation.push({key:'unapproved',criterionIds:['AC1'],expected:'No grant for an unrelated validation'});
+    expect(()=>check(true)).toThrow();
+    expect(f.db.prepare('SELECT count(*) FROM bot_execution_attempts').pluck().get()).toBe(0);
+  });
+  it('A043 requires an approved verification for the exact deferred final integration and independent member',()=>{
+    const f=fixture({qaSources:true});
+    f.teams.updateMember({projectId:f.scope.projectId,teamId:f.team.id,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+      config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+    const plan=f.submit(deferredPlan(f).document),input=f.launchInput(plan);
+    expect(plan.diagnostics).toEqual([]);expect(plan.state).toBe('validated');
+    const context={input,work:f.works.confirmedForLaunch(input),configuration:f.teams.configuredTeamSnapshot({projectId:input.projectId,teamId:input.teamId}),
+      directory:{registeredId:null,registered:null,actual:null},rules:null};
+    const probeEnvironment=vi.fn(()=>({version:'v24.24.0',policyDigest:'e'.repeat(64),
+      isolation:{snapshotWritable:false as const,originalReadable:false as const,scratchRoundTrip:true as const}}));
+    const service=new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment});
+    const identity={workId:input.workId,projectId:input.projectId,teamId:input.teamId,confirmationId:input.confirmationId,planId:plan.id,planDigest:plan.digest};
+    const runtime={node:'/fixed-fixture/node',executableDigest:'a'.repeat(64),entry:'validate.mjs'};
+    const authors=[{key:'one',memberId:f.author.id},{key:'future',memberId:f.reviewer.id},{key:'integrate',memberId:f.reviewer.id}].map(({key,memberId})=>({
+      ...identity,nodeKey:key,memberId,memberRevisionId:context.configuration.bindings.find(member=>member.id===memberId)!.revisionId,
+      target:{node:{itemId:key},outputKey:'out'},check:{kind:'author-self-test',key:'check'},
+      recipe:{...runtime,cases:[{id:'author-case',stdin:'',args:[],expectedStdout:'ok',expectedExitCode:0}]},
+    }));
+    const final={...identity,nodeKey:'final',memberId:f.tester.id,memberRevisionId:f.tester.revision.id,
+      target:{node:{itemId:'integrate'},outputKey:'out'},check:{kind:'final-integration-test',key:'final-ac'},
+      recipe:{...runtime,cases:[{id:'integrated-case',stdin:'',args:[],expectedStdout:'both',expectedExitCode:0}]}};
+    const proof=(recipes:readonly unknown[])=>({executionFactsDigest:'0'.repeat(64),checks:botLaunchCheckKeys.map(key=>({key,state:'verified' as const,
+      expected:'fixture',actual:'fixture',evidence:['authorization','enforced-access'].includes(key)?recipes.map(softwareVerificationApprovalEvidence):[{id:'fixture:'+key,digest:botCanonicalDigest(key)}]}))});
+    const preflight=(recipes:readonly unknown[])=>service.preflight(context,plan.document!,proof(recipes),recipes);
+    expect(()=>preflight(authors)).toThrow('缺原作者或独立 QA');
+    expect(()=>preflight([...authors,{...final,target:{node:{itemId:'one'},outputKey:'out'}}])).toThrow('具体成员或目标不符');
+    expect(()=>preflight([...authors,{...final,memberId:f.reviewer.id,memberRevisionId:f.reviewer.revision.id}])).toThrow('具体成员或目标不符');
+    expect(probeEnvironment).not.toHaveBeenCalled();
+    const recipes=[...authors,final],verified=preflight(recipes);
+    expect(verified.approvals.at(-1)).toMatchObject(final);
+    expect(probeEnvironment).toHaveBeenCalledTimes(1);
+    const python={runtime:'python-container',image:'python@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0',
+      entry:'test_author.py',cases:authors[0].recipe.cases};
+    const mixed=[{...authors[0],recipe:python},...authors.slice(1),final];
+    const mixedProof=preflight(mixed);
+    expect(mixedProof.approvals[0].recipe).toMatchObject(python);
+    expect(new Set(mixedProof.environment.map(receipt=>receipt.id)).size).toBe(2);
+    expect(()=>softwareVerificationApprovalEvidence({...final,recipe:python})).toThrow('独立 QA 须有独立观察入口');
+    const launcher={id:'12121212-1212-4212-a212-121212121212',digest:'a'.repeat(64),bytes:9};
+    const oracle={id:'13131313-1313-4313-a313-131313131313',digest:'b'.repeat(64),bytes:9};
+    const observer={...python,runtime:'python-observer',runs:2,
+      launcher:{entry:'launch.py',files:[{path:'launch.py',content:launcher}]},
+      oracle:{entry:'oracle.py',files:[{path:'oracle.py',content:oracle}]}};
+    expect(()=>softwareVerificationApprovalEvidence({...final,recipe:{...observer,runs:1}})).toThrow('获准复验次数');
+    expect(()=>softwareVerificationApprovalEvidence({...authors[0],recipe:observer})).toThrow('作者自测须使用作者配方');
+    expect(()=>preflight([...authors,{...final,recipe:observer}])).toThrow('脚本不属于当前已确认的独立验证材料版本');
+    const [launcherFile,oracleFile,ordinaryFile]=f.work.requirement.attachments;
+    const approvedObserver={...observer,launcher:{entry:launcherFile.name,files:[{path:launcherFile.name,content:launcherFile.content}]},
+      oracle:{entry:oracleFile.name,files:[{path:oracleFile.name,content:oracleFile.content}]}};
+    expect(()=>preflight([...authors,{...final,recipe:{...approvedObserver,oracle:{entry:oracleFile.name,
+      files:[{path:oracleFile.name,content:ordinaryFile.content}]}}}])).toThrow('脚本不属于当前已确认的独立验证材料版本');
+    const approvedRecipes=[...authors,{...final,recipe:approvedObserver}],acceptedProof=preflight(approvedRecipes);
+    const environmentFor=(recipe:typeof acceptedProof.approvals[number]['recipe'])=>
+      acceptedProof.environment.find(receipt=>receipt.id===softwareVerificationRuntimeId(recipe));
+    const launch=new BotLaunchService(f.works,f.teams,{
+      inspect:()=>({...proof(approvedRecipes),softwareEnvironment:acceptedProof.environment}),
+      accept:(context,runId,snapshotId)=>{
+        f.plans.sealForRun(context,runId);
+        for(const approved of acceptedProof.approvals)service.registerAccepted(runId,snapshotId,approved,environmentFor(approved.recipe));
+      },
+    });
+    const prepared=launch.prepareWork(input);
+    expect(prepared.state).toBe('prepared');
+    const accepted=launch.acceptWork({...f.originScope,clientRequestId:prepared.clientRequestId,prepareId:prepared.prepareId,intentDigest:prepared.intentDigest});
+    expect(accepted.state).toBe('accepted');
+    const records=f.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND kind='software-verification-approved' ORDER BY seq").pluck().all(accepted.run!.id) as string[];
+    expect(records.map(record=>JSON.parse(record))).toMatchObject(acceptedProof.approvals.map(approval=>({
+      approval,environment:environmentFor(approval.recipe),
+    })));
+  });
+  it.each([true,false])('A043 diagnoses missing recipes independently of blocked writer access (complete recipes: %s)',complete=>{
+    const outputs=[output('out','implementation',{kind:'implementation',version:1}),output('second','implementation',{kind:'implementation',version:1})];
+    const recipes=outputs.slice(0,complete?2:1).map(({key})=>({
+      node:{itemId:'one'},roleKey:'author',target:{node:{itemId:'one'},outputKey:key},
+      check:{kind:'author-self-test',key:'check'},criterionIds:['AC1','AC2'],
+      recipe:{runtime:'bundled-node',entry:'entry.mjs',cases:[{id:'case',stdin:'',args:[],expectedStdout:'ok',expectedExitCode:0}]},
+    }));
+    const f=fixture({officialMethod:true,recipeManifest:{schema:1,recipes}});
+    const implementation=f.task('one',f.author,{outputs,
+      access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-git-scope',paths:[{path:'src',operation:'write'}]},
+    });
+    const plan=f.submit(f.doc([implementation],{delivery:outputs.map(({key})=>({node:{itemId:'one'},outputKey:key}))}));
+    expect(plan.state).toBe('validated');
+    const probeEnvironment=vi.fn(()=>{throw Error('a blocked writer must not launch the verifier');});
+    const validateRuntime=vi.fn();
+    const softwareApprovals=new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment,validateRuntime});
+    const softwareManifest=new SoftwareVerificationManifest(f.works,()=>({node:'/fixed-fixture/node',executableDigest:'a'.repeat(64),libraries:[]}));
+    const registerAdmission=vi.fn(),writerBlocked='原独立 Git 作者的写入资格未核';
+    const qualification=new BotNativeQualification({agents:{configs:()=>[],providers:()=>[],tools:()=>[]},methods:f.methodStore!,
+      plans:f.plans,budget:new BotBudgetService(f.works),softwareApprovals,softwareManifest,registry:{list:()=>({items:[],skillAgents:[],autoManage:false,newCount:0})}}, {
+      preparation:{inspect:()=>({ready:false,reason:writerBlocked})},
+      launch:{inspect:()=>({executionFactsDigest:'1'.repeat(64),checks:botLaunchCheckKeys.map(key=>({key,state:'blocked',expected:'original contract',actual:writerBlocked,evidence:[]}))}),registerAdmission},
+      context:{capabilityForLaunch:()=>null,currentCapability:()=>null,authorize:()=>false,dispatchAllowed:()=>false,terminal:()=>false},
+      resources:{inspect:()=>({ready:false,reason:writerBlocked}),drain:()=>{throw Error('no execution expected');}},
+    });
+    const launch=new BotLaunchService(f.works,f.teams,qualification.launch);
+    const input=f.launchInput(plan),rejected=launch.prepareWork(input);
+    expect(rejected).toMatchObject({state:'rejected',run:null});
+    expect(rejected.checks.find(check=>check.key==='enforced-access')).toMatchObject({state:'blocked',actual:writerBlocked});
+    expect(rejected.checks.find(check=>check.key==='authorization')).toMatchObject({state:'blocked',actual:expect.stringContaining(
+      complete?writerBlocked:'缺原作者或独立 QA 的获准软件验证配方')});
+    expect(launch.acceptWork({...f.originScope,clientRequestId:rejected.clientRequestId,prepareId:rejected.prepareId,intentDigest:rejected.intentDigest})).toEqual(rejected);
+    expect(f.count('bot_work_runs')).toBe(0);
+    expect(f.count('bot_plan_nodes')).toBe(0);
+    expect(validateRuntime).not.toHaveBeenCalled();
+    expect(probeEnvironment).not.toHaveBeenCalled();
+    expect(registerAdmission).not.toHaveBeenCalled();
+  });
+  it.each([
+    {lateDrift:false,fullEvidence:false,manifest:false},
+    {lateDrift:true,fullEvidence:false,manifest:false},
+    {lateDrift:false,fullEvidence:true,manifest:false},
+    {lateDrift:false,fullEvidence:false,manifest:true},
+  ])('A011/A041/A107: freezes the original software environment through acceptance ($lateDrift drift, $fullEvidence full access list, $manifest manifest)',({lateDrift,fullEvidence,manifest})=>{
+    const cases=[{id:'case',stdin:'',args:[],expectedStdout:'ok',expectedExitCode:0}];
+    const target={node:{itemId:'one'},outputKey:'out'},check={kind:'author-self-test',key:'check'} as const;
+    const directory=manifest?{workingDirectory:'private-scratch' as const}:{};
+    const recipeManifest=manifest?{schema:1,recipes:[{node:target.node,roleKey:'author',target,check,criterionIds:['AC1','AC2'],
+      recipe:{runtime:'bundled-node',entry:'entry.mjs',cases,...directory}}]}:undefined;
+    const f=fixture({officialMethod:true,recipeManifest}),methods=f.methodStore!;
+    const implementation=f.task('one',f.author,{outputs:[output('out','implementation',{kind:'implementation',version:1})],
+      access:{mode:'write',policyRef:'test-software-writer',workspace:'isolated-worktree',paths:[{path:'entry.mjs',operation:'write'}]}});
+    const plan=f.submit(f.doc([implementation]));
+    expect(plan.state).toBe('validated');
+    const input=f.launchInput(plan),recipe={workId:input.workId,projectId:input.projectId,teamId:input.teamId,confirmationId:input.confirmationId,
+      planId:plan.id,planDigest:plan.digest,nodeKey:'one',memberId:f.author.id,memberRevisionId:f.author.revision.id,
+      target,check,recipe:{node:'/fixed-fixture/node',executableDigest:'a'.repeat(64),entry:'entry.mjs',cases,...directory}};
+    const observed:string[]=[];
+    let driftAfterAcceptance=false;
+    const approvals=new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment:()=>{
+      const policyDigest=(driftAfterAcceptance||lateDrift&&observed.length===2?'b':'a').repeat(64);
+      observed.push(policyDigest);
+      return {version:'v24.24.0',policyDigest,isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true}};
+    }});
+    const agents={
+      configs:()=>[{id:'profile',name:'Synthetic metadata',toolId:'tool',kind:'codex',source:'provider' as const,providerId:'provider',models:['sample'],defaultModel:'sample',homeVisible:true,isDefault:true,loggedOut:false,nameCustomized:true,order:1,available:true,legacyReason:null}],
+      tools:()=>[{id:'tool',kind:'codex',executable:'fixture-native',version:'fixture-version',installed:true,login:'api' as const}],
+      providers:()=>[{id:'provider',name:'Fixture',preset:null,endpoints:{responses:'http://127.0.0.1:1'},authType:'bearer' as const,hasKey:true,identityRevision:1,recommended:{},refreshedAt:null,
+        models:[{id:'sample',name:'Sample',contextWindow:null,offline:false,availability:{codex:'available' as const,claude:'untested' as const},codex:{reasoningLevels:['high'],defaultReasoning:'high',inputModalities:['text' as const],supportVerbosity:false}}]}],
+    };
+    // Only the qualification and environment observations are controlled. The
+    // launch, plan sealing, snapshot, recipe and role transactions are real.
+    const registerAdmission=vi.fn();
+    const recipeEvidence=softwareVerificationApprovalEvidence(recipe);
+    const accessEvidence=fullEvidence
+      ?[recipeEvidence,...Array.from({length:255},(_,i)=>({id:'access-fact-'+i,digest:botCanonicalDigest(i)}))]
+      :[recipeEvidence];
+    const softwareManifest=manifest?new SoftwareVerificationManifest(f.works,()=>({node:recipe.recipe.node,executableDigest:recipe.recipe.executableDigest,libraries:[]})):undefined;
+    let substitute=false;
+    const qualification=new BotNativeQualification({agents,methods,plans:f.plans,budget:new BotBudgetService(f.works),softwareApprovals:approvals,
+      softwareManifest,registry:{list:()=>({items:[],skillAgents:[],autoManage:false,newCount:0})}}, {
+      preparation:{inspect:()=>({ready:false,reason:'test inputs only'})},
+      launch:{inspect:(_context,confirmed)=>{
+        if(manifest)expect(confirmed?.map(softwareVerificationApprovalEvidence)).toEqual([recipeEvidence]);
+        return {executionFactsDigest:'1'.repeat(64),softwareVerifications:substitute?[{...recipe,recipe:{...recipe.recipe,entry:'other.mjs'}}]:confirmed??[recipe],
+          checks:botLaunchCheckKeys.map(key=>({key,state:'verified',expected:'qualified fixture',actual:'original frozen contract',
+            evidence:key==='enforced-access'?accessEvidence:key==='authorization'?[recipeEvidence]:[{id:'fixture-'+key,digest:botCanonicalDigest(key)}]}))};
+      },registerAdmission},
+      context:{capabilityForLaunch:()=>null,currentCapability:()=>null,authorize:()=>false,dispatchAllowed:()=>false,terminal:()=>false},
+      resources:{inspect:()=>({ready:false,reason:'test inputs only'}),drain:()=>{throw Error('no execution expected');}},
+    });
+    const launch=new BotLaunchService(f.works,f.teams,qualification.launch);
+    let previousRejectedReceiptId:string|null=null;
+    if(manifest){
+      expect(verificationManifestPlanKeys(f.works,f.originScope)).toEqual([{node:target.node,roleKey:'author',target,check,criterionIds:['AC1','AC2']}]);
+      substitute=true;
+      const rejected=launch.prepareWork({...input,clientRequestId:randomUUID()});
+      expect(rejected.state).toBe('rejected');
+      expect(rejected.checks.find(check=>check.key==='enforced-access')?.actual).toContain('同一份已确认');
+      expect(observed).toHaveLength(0);
+      if(!rejected.receipt)throw Error('missing original rejection receipt');
+      previousRejectedReceiptId=rejected.receipt.id;
+      substitute=false;
+    }
+    const prepared=launch.prepareWork({...input,previousRejectedReceiptId});
+    expect(prepared.checks.filter(check=>check.state==='blocked')).toEqual([]);
+    expect(prepared.state).toBe('prepared');
+    const accept=()=>launch.acceptWork({...f.originScope,clientRequestId:prepared.clientRequestId,prepareId:prepared.prepareId,intentDigest:prepared.intentDigest});
+    if(lateDrift){
+      expect(accept).toThrow('实际原生或软件验证事实在受理期间已变化');
+      expect(registerAdmission).not.toHaveBeenCalled();
+      expect(f.count('bot_work_runs')).toBe(0);
+      expect(f.count('bot_plan_nodes')).toBe(0);
+      expect(f.db.prepare('SELECT count(*) FROM bot_team_execution_snapshots').pluck().get()).toBe(0);
+      expect(f.plans.getCurrentPlan(f.scope).candidate?.id).toBe(plan.id);
+      expect(launch.getLaunchReceipt({...f.originScope,clientRequestId:prepared.clientRequestId})).toEqual(prepared);
+    }else{
+      expect(accept()).toMatchObject({state:'accepted',run:{state:'awaiting-continue'}});
+      expect(registerAdmission).toHaveBeenCalledTimes(1);
+      expect(f.count('bot_work_runs')).toBe(1);
+      expect(f.count('bot_plan_nodes')).toBe(1);
+      const preparedJSON=f.db.prepare('SELECT candidate_json FROM bot_launch_preparations WHERE id=?').pluck().get(prepared.prepareId) as string;
+      const snapshotJSON=f.db.prepare('SELECT snapshot_json FROM bot_team_execution_snapshots').pluck().get() as string;
+      const sealed=JSON.parse(preparedJSON).proof.softwareEnvironment?.[0];
+      expect(sealed).toBeDefined();
+      expect(JSON.parse(snapshotJSON).proof.softwareEnvironment).toEqual([sealed]);
+      const visible=prepared.checks.find(c=>c.key==='enforced-access')!.evidence;
+      expect(visible).toEqual(fullEvidence?accessEvidence:[...accessEvidence,sealed]);
+      const raw=f.db.prepare("SELECT payload_json FROM bot_work_events WHERE kind='software-verification-approved'").pluck().get() as string;
+      const registration=JSON.parse(raw);
+      expect(registration.environment).toEqual(sealed);
+      expect(approvals.probeApprovedEnvironment(registration.approval.recipe,sealed!.digest)).toMatchObject({version:'v24.24.0'});
+      driftAfterAcceptance=true;
+      expect(()=>approvals.probeApprovedEnvironment(registration.approval.recipe,sealed!.digest)).toThrow('启动检查未能证实');
+    }
+    expect(observed).toEqual((lateDrift?['a','a','b']:['a','a','a','a','b']).map(ch=>ch.repeat(64)));
+    expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE kind='software-verification-approved'").pluck().get()).toBe(lateDrift?0:1);
+  });
   it('R02: one actual task is sufficient; candidate does not expand before original acceptance, old Task retained',()=>{
     const f=fixture(),p=f.submit(f.doc(),'first');
     expect(p.state).toBe('validated');expect(p.diagnostics).toEqual([]);expect(p.source.taskId).toBe(f.actor.taskId);expect(p.source.runId).toBe(f.actor.runId);
@@ -277,7 +739,11 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     expect(good.state).toBe('validated');
     const path=join(methods.read(id,actual.packageDigest,false).root,'CHECKS.md');chmodSync(path,0o600);writeFileSync(path,'changed after planning');
     const receipt=f.replicaLaunch.prepareWork(f.launchInput(good));
-    expect(receipt.state).toBe('rejected');expect(receipt.checks.find(c=>c.key==='goal-and-plan')?.state).toBe('blocked');expect(f.count('bot_work_runs')).toBe(0);
+    expect(receipt.state).toBe('rejected');
+    expect(receipt.checks.find(c=>c.key==='goal-and-plan')).toMatchObject({state:'blocked',planDiagnostics:[
+      {code:'method-version',path:'entries.0.methods.0',message:expect.any(String)},
+    ]});
+    expect(f.count('bot_work_runs')).toBe(0);
   });
   it('R03/B016 explicit valid candidate supersedes default only with recorded selection, no silent alternate',()=>{
     const f=fixture(),team=f.teams.getTeam({projectId:f.team.projectId,teamId:f.team.id});
@@ -313,6 +779,13 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     const final=f.task('one',f.leader,{dependsOn:[{itemId:'g',ticketId:'b'}]});
     const p=f.submit(f.doc([group,final]));
     for(const code of ['group-entry','group-exit','missing-dependency'])expect(p.diagnostics.map(d=>d.code)).toContain(code);
+    expect(p.diagnostics).toContainEqual({code:'missing-dependency',path:'entries.1.dependsOn.0',
+      message:'顶层前置须使用 {itemId: 顶层任务或任务组 ID}。依赖任务组时引用整组，等候其出口票。'});
+    const wrongTicket=f.submit({...f.doc([group,final]),entries:[{
+      ...group,tickets:[group.tickets[0],{...group.tickets[1],dependsOn:[{itemId:'a'}]}],
+    },{...final,dependsOn:[{itemId:'g'}]}],baseRevisionId:p.id,revisionReason:'Isolate the original ticket reference shape.'});
+    expect(wrongTicket.diagnostics).toContainEqual({code:'missing-dependency',path:'entries.0.tickets.1.dependsOn.0',
+      message:'组内前置须使用 {itemId: g, ticketId: 同组前置票 ID}。组外前置须登记在所属任务组层。'});
     const bad=f.submit({...f.doc([group,final]),entries:[{...group,tickets:[{...group}]}]});
     expect(bad.diagnostics.some(d=>d.code==='schema-invalid')).toBe(true);expect(f.count('bot_plan_nodes')).toBe(0);
   });
@@ -326,14 +799,46 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     const unsafe=f.submit(f.doc([{...first,access:write('../out')}],{baseRevisionId:fixed.id,revisionReason:'test rejection'}));
     expect(unsafe.state).toBe('rejected');expect(unsafe.diagnostics.some(d=>d.code==='schema-invalid')).toBe(true);
   });
-  it('R07/R08: frozen typed rule, exact dimensions and concrete independent member; overlapping review does not dispatch twice',()=>{
+  it.each([
+    {mode:'enforced-read-only',workspace:'private-work-documents',paths:[]},
+    {mode:'write',workspace:'shared-directory',paths:[{path:'repair/http_api.py',operation:'write'}]},
+  ] as const)('A018: a Git implementation candidate needs a writable isolated worktree rather than $workspace',({mode,workspace,paths})=>{
+    const f=fixture();
+    const task=f.task('one',f.author,{
+      access:{mode,workspace,policyRef:'fixture-access',paths:paths.map(path=>({...path}))},
+      outputs:[output('out','implementation',{kind:'implementation',version:1})],
+    });
+    const rejected=f.submit(f.doc([task]));
+    expect(rejected.state).toBe('rejected');
+    expect(rejected.diagnostics).toContainEqual(expect.objectContaining({code:'implementation-worktree',path:'entries.0.access'}));
+    const corrected=f.submit(f.doc([{
+      ...task,access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-access',paths:[{path:'repair/http_api.py',operation:'write'}]},
+    }],{baseRevisionId:rejected.id,revisionReason:'Request the registered worktree for the actual implementation.'}));
+    expect(corrected.state).toBe('validated');
+    expect(f.count('bot_work_runs')).toBe(0);
+  });
+  it('R07/R08: frozen typed rule, exact dimensions and concrete independent member; overlapping review does not dispatch twice',async()=>{
     const f=fixture();
     f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,config:f.author.revision.config,
       review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
     const team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.scope.teamId}),ruleId=randomUUID();
-    f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+    const configured=f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
       rules:{ordinaryBugReview:{kind:'default-skip'},rules:[{id:ruleId,name:'two dimensions',enabled:true,when:[{kind:'artifact-type',value:'document'}],
         checks:[{key:'independent',kind:'review',memberId:f.reviewer.id,dimensions:['技术','业务'],independentOf:['author'],predecessorKeys:[]}]}]}});
+    const {BotContextRuntime}=await import('./context-runtime');
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},
+      host:{instanceId:'fixture-host',pid:process.pid,startedAt:null}});
+    const content=new BotContentStore(f.db,join(f.root,'work-content'));
+    const artifacts=new BotArtifactRepository(f.db,content,f.plans);
+    const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,artifacts);
+    const quality=new BotQualityService(attempts,artifacts,new BotEvidenceService(attempts,artifacts),f.actors,f.plans);
+    const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,attempts,quality,new BotBudgetService(f.works),'fixture-host');
+    const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts,artifacts,admissions});
+    const revision=configured.ruleRevision,ref='team-quality-rules:'+revision.id;
+    const identity=runtime.identity(f.source);
+    expect(runtime.current(identity).inputs).toContainEqual(expect.objectContaining({ref,fullReadRequired:true}));
+    const payload={revisionId:revision.id,digest:revision.digest,rules:revision.rules};
+    expect(JSON.parse(runtime.readInput(identity,ref).bytes.toString())).toEqual(payload);
     const first=f.task('one',f.author),review=f.task('review',f.reviewer,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],
       inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}],
       outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],validation:[{key:'review',criterionIds:[],expected:'actual independent evidence'}]});
@@ -344,6 +849,13 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     const ok=f.submit(f.doc([first,review],{checks:[check],baseRevisionId:wrong.id,revisionReason:'Use exact review'}));
     expect(ok.state).toBe('validated');expect(ok.document?.checks).toHaveLength(1);
     const accepted=f.accept(ok);expect(f.plans.listCurrentNodes({...f.scope,workRunId:accepted.run?.id})).toHaveLength(2);
+    const future=f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:configured.configRevision,
+      expectedRuleRevisionId:revision.id,rules:{...revision.rules,rules:[]}});
+    expect(future.ruleRevision.id).not.toBe(revision.id);
+    const bound=runtime.identity(f.source);
+    expect(runtime.current(bound).inputs).toContainEqual(expect.objectContaining({ref,fullReadRequired:true}));
+    expect(JSON.parse(runtime.readInput(bound,ref).bytes.toString())).toEqual(payload);
+    expect(runtime.current(bound).inputs.some(i=>i.ref==='team-quality-rules:'+future.ruleRevision.id)).toBe(false);
   });
   it.each(['missing-dimension','foreign-output','unknown-section','implementation','self','software-test'] as const)
     ('independent literal review cannot widen or bypass the original quality contract: %s',variant=>{
@@ -408,6 +920,32 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     expect(rejected.run).toBeNull();expect(f.count('bot_work_runs')).toBe(0);
     expect(f.replicaLaunch.getLaunchReceipt({...f.originScope,clientRequestId:prepared.clientRequestId})).toEqual(rejected);
   });
+  it('A097 preserves exact plan diagnostics when required methods change before launch acceptance',()=>{
+    const f=fixture({officialMethod:true}),methods=f.methodStore!;
+    const required=['grilling','code-review'].map(key=>{
+      const capabilityId=methods.officialId(key),pkg=methods.status(capabilityId)!;
+      return {capabilityId,packageDigest:pkg.packageDigest,reason:'本次需要完整方法'};
+    });
+    const plan=f.submit(f.doc([f.task('one',f.author,{methods:required})]));
+    const prepared=f.replicaLaunch.prepareWork(f.launchInput(plan));
+    expect(prepared.state).toBe('prepared');
+    for(const {capabilityId,packageDigest} of required){
+      const path=join(methods.read(capabilityId,packageDigest,false).root,'CHECKS.md');
+      chmodSync(path,0o600);writeFileSync(path,'unavailable original method fixture');
+    }
+    const originalCandidate=f.plans.getCurrentPlan(f.scope);
+    const rejected=f.replicaLaunch.acceptWork({...f.originScope,clientRequestId:prepared.clientRequestId,prepareId:prepared.prepareId,intentDigest:prepared.intentDigest});
+    expect(rejected.state).toBe('rejected');
+    expect(rejected.checks).toEqual(prepared.checks);
+    expect(rejected.settlementChecks?.find(check=>check.key==='goal-and-plan')).toMatchObject({state:'blocked',planDiagnostics:[
+      {code:'method-version',path:'entries.0.methods.0',message:expect.any(String)},
+      {code:'method-version',path:'entries.0.methods.1',message:expect.any(String)},
+    ]});
+    expect(f.replicaLaunch.getLaunchReceipt({...f.originScope,clientRequestId:prepared.clientRequestId})).toEqual(rejected);
+    expect(f.plans.getCurrentPlan(f.scope)).toEqual(originalCandidate);
+    expect(f.count('bot_work_runs')).toBe(0);
+    expect(f.count('bot_plan_nodes')).toBe(0);
+  });
   it('R18/R19: formal revision can preserve issued contracts and add independent pending work, cannot mutate issued node or unknown',()=>{
     const f=fixture(),p=f.submit(f.doc()),accepted=f.accept(p),runId=accepted.run?.id;
     expect(accepted.state).toBe('accepted');
@@ -454,9 +992,13 @@ function deferredPlan(f:Pick<ReturnType<typeof fixture>,'task'|'doc'|'author'|'r
   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
 }
-function executionFixture({withReview=true,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document'}:{withReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string}={}){
-  const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,privateLead:textCandidateFlow});
-  if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+function executionFixture({withReview=true,ordinaryBugReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{withReview?:boolean;ordinaryBugReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
+  const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,singleLeadAccessMode,privateLead:privateLead||textCandidateFlow});
+  if(ordinaryBugReview){
+    const team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.scope.teamId});
+    f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+      rules:{ordinaryBugReview:{kind:'required',reviewerInstanceId:f.reviewer.id},rules:[]}});
+  }else if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
   const documentValidation=(criteria:string[],outputKey='out',section='result')=>[{key:'check',criterionIds:criteria,expected:'精确段落核对',documentCheck:{kind:'section-text' as const,outputKey,section,match:'equals' as const,text:'Actual fixture text for '+section}}];
   const methodId=f.methodStore?.officialId('grilling'),method=methodId&&f.methodStore?.status(methodId);
@@ -468,12 +1010,17 @@ function executionFixture({withReview=true,officialMethod=false,gitFlow=false,gi
   const middle=gitFlow&&gitMiddlePath?f.task('middle',f.reviewer,{dependsOn:[{itemId:'one'},{itemId:'review'}],inputs:[{kind:'output',source:{node:{itemId:'review'},outputKey:'report'},artifactType:'review-report',versionPolicy:'current'}],
     access:{...gitAccess,paths:[{path:gitMiddlePath,operation:'write'}]},outputs:[output('out','document',{kind:'implementation',version:1})]}):null;
   if(middle){after.dependsOn=[{itemId:'middle'}];after.inputs=[{kind:'output',source:{node:{itemId:'middle'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}];}
-  const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target={node:{itemId:'one'},outputKey:'out'};
+  const binding=ordinaryBugReview?{kind:'ordinary-bug-review' as const,reviewerInstanceId:f.reviewer.id}:
+    {kind:'member-review' as const,authorInstanceId:f.author.id};
+  const target={node:{itemId:'one'},outputKey:'out'};
   const check={binding,target,reviewer:{itemId:'review'},dimensions:independentDocumentFlow?['准确事实']:documentFlow?['check']:['技术','业务'],
     ...(independentDocumentFlow?{documentChecks:[{dimension:'准确事实',check:{kind:'section-text' as const,outputKey:'out',section:'result',match:'equals' as const,text:'Actual fixture text for result'}}]}:{})};
-  const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
+  const downstream=upstreamReworkFlow?['audit','late'].map(key=>f.task(key,f.tester,{dependsOn:[{itemId:'after'}],
+    inputs:[{kind:'output',source:{node:{itemId:'after'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]})):[];
+  const delivery=(upstreamReworkFlow?['audit','late']:[withReview?'after':'one']).map(itemId=>({node:{itemId},outputKey:'out'}));
+  const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),after,...downstream]:[author],{delivery,
     checks:withReview?[check]:[]}));
-  expect(checked.state).toBe('validated');
+  expect(checked.state,JSON.stringify(checked.diagnostics)).toBe('validated');
   const textCandidateSetup=()=>{
     const repo=realpathSync(f.dir),git=(...args:string[])=>execFileSync('/usr/bin/git',['-C',repo,'-c','core.hooksPath=/dev/null',...args],{
       encoding:'utf8',timeout:10000,env:{PATH:'/usr/bin:/bin',HOME:f.root,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0'}}).trim();
@@ -508,19 +1055,21 @@ function executionFixture({withReview=true,officialMethod=false,gitFlow=false,gi
   f.db.prepare("UPDATE bot_work_runs SET state='running' WHERE id=?").run(runId);
   const content=new BotContentStore(f.db,join(f.root,'work-content'),()=>timestamp);
   const repo=new BotArtifactRepository(f.db,content,f.plans);
-  const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,lifecycle:undefined as M14AttemptLifecycleAuthority|undefined};
+  const authority={dispatch:true,actions:true,drain:true,retained:true,reattempt:true,supplement:undefined as AttemptAuthority['authorizeReattempt'],lifecycle:undefined as M14AttemptLifecycleAuthority|undefined};
   const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,repo,{
     authorizeDispatch:()=>authority.dispatch,authorizeAction:()=>authority.actions,verifyTerminal:(attempt,turn)=>authority.lifecycle?authority.lifecycle.terminal(attempt,turn):authority.drain&&['completed','failed','canceled','interrupted'].includes(turn.status),
     verifyNeverIssuedTerminal:(attempt,turn)=>authority.lifecycle?.neverIssuedTerminal(attempt,turn)===true,
-    authorizeReattempt:(old,reason)=>authority.lifecycle?(authority.lifecycle.authorizeSafeTransientRetry(old,reason)||authority.lifecycle.authorizeBusinessRework(old,reason)):authority.reattempt,
+    authorizeReattempt:(old,reason)=>reason==='missing-output-supplement'&&authority.supplement?authority.supplement(old,reason):authority.lifecycle?(authority.lifecycle.authorizeSafeTransientRetry(old,reason)||authority.lifecycle.authorizeBusinessRework(old,reason)):authority.reattempt,
     verifyReattemptReceipt:(old,next,actual)=>authority.lifecycle?authority.lifecycle.verifyReattempt(old,next,actual):old.delegation_id===actual.delegationId&&old.agent_task_id===actual.childTaskId&&next.previous_attempt_id===old.id,
   },()=>timestamp,f.store);
   const artifacts=new BotArtifactService(attempts,repo,undefined,()=>timestamp);
   const proofs=new Map<string,BotEvidenceProof>();
+  const additional:{codeReview?:CodeReviewEvidence}={};
   const documentEvidence=new DocumentEvidenceAuthority({attempts,plans:f.plans,actors:f.actors,artifacts:repo},()=>timestamp);
   const evidence=new BotEvidenceService(attempts,repo,{
-    resolve:(_actor,_attempt,operationRef)=>{if(documentFlow)return documentEvidence.resolve(_actor,_attempt,operationRef);const p=proofs.get(operationRef);if(!p)throw Error('no fixture original');return p;},
-    verifyRetained:(_source,_attempt,proof)=>authority.retained&&(documentFlow?documentEvidence.verifyRetained(_source,_attempt,proof):[...proofs.values()].some(p=>botCanonicalDigest(p)===botCanonicalDigest(proof))),
+    resolve:(_actor,_attempt,operationRef)=>{if(additional.codeReview?.owns(operationRef))return additional.codeReview.resolve(_actor,_attempt,operationRef);if(documentFlow)return documentEvidence.resolve(_actor,_attempt,operationRef);const p=proofs.get(operationRef);if(!p)throw Error('no fixture original');return p;},
+    verifyRetained:(_source,_attempt,proof)=>authority.retained&&(additional.codeReview?.owns(proof.originalOperationId)?additional.codeReview.verifyRetained(_source,_attempt,proof):
+      documentFlow?documentEvidence.verifyRetained(_source,_attempt,proof):[...proofs.values()].some(p=>botCanonicalDigest(p)===botCanonicalDigest(proof))),
   },()=>timestamp);
   const quality=new BotQualityService(attempts,repo,evidence,f.actors,f.plans,()=>timestamp);
   const resultState={state:'unknown' as 'unknown'|'received',complete:false,allowConsume:true,retained:true};
@@ -535,7 +1084,7 @@ function executionFixture({withReview=true,officialMethod=false,gitFlow=false,gi
   };
   const reserve=(nodeKey:string,instruction?:string)=>attempts.reserve(f.source,input(nodeKey,instruction));
   type Child={taskId:string;runId:string;turnId:string;bindingId:string;delegationId:string;agentAttemptId:string;ordinal:number};
-  function childFor(attemptId:string,member:Member,previous?:Child):Child{
+  function childFor(attemptId:string,member:Member,previous?:Child,pendingTurn=false):Child{
     const row=attempts.row(attemptId),issued=attempts.beginDispatch(f.source,attemptId);
     expect(issued.mayIssueNative).toBe(true);expect(attempts.beginDispatch(f.source,attemptId).mayIssueNative).toBe(false);
     let child:Child;
@@ -545,7 +1094,7 @@ function executionFixture({withReview=true,officialMethod=false,gitFlow=false,gi
       child={...previous,turnId:accepted.turn.turn_id,agentAttemptId:randomUUID(),ordinal:previous.ordinal+1};
       expect(row.previous_attempt_id).not.toBeNull();
     }else{
-      const live=f.live(member,'profile',f.actor.taskId);
+      const live=f.live(member,'profile',f.actor.taskId,pendingTurn);
       child={...live,delegationId:randomUUID(),agentAttemptId:randomUUID(),ordinal:1};
       f.db.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
         .run(child.delegationId,f.actor.taskId,child.taskId,f.actor.runId,'{}','write',row.request_key,'running','2026-12-07','2026-12-07');
@@ -579,7 +1128,7 @@ function executionFixture({withReview=true,officialMethod=false,gitFlow=false,gi
         {name:'业务',verdict:'PASS',evidenceIds:[fact.id],findings:[]}]};
     return {fact,input,receipt:quality.submitReview(source(child),input)};
   }
-  return {...f,runId,checked,content,repo,attempts,artifacts,evidence,documentEvidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome,textCandidate};
+  return {...f,runId,checked,content,repo,attempts,artifacts,evidence,additional,documentEvidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome,textCandidate};
 }
 describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority)',()=>{
   it('A026: direct member data proposals keep origin and current inputs without creating attempts or replacing the real dispatcher',async()=>{
@@ -648,6 +1197,43 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(handoff).toContain(p2.id);expect(handoff).toContain(v2.ref.versionId);expect(handoff).not.toContain(p1.id);expect(handoff).not.toContain(v1.ref.versionId);
     expect(f.db.prepare("SELECT causation_id FROM bot_work_events WHERE work_run_id=? AND kind='member-handoff-linked'").pluck().all(f.runId)).toEqual([p2.id]);
     expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='member-handoff-proposed'").pluck().get(f.runId)).toBe(2);
+  });
+  it('A031/A085: direct review rework delivers the exact failed version and original report to the same author',async()=>{
+    const f=executionFixture();
+    const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
+    const first=f.reserve('one'),author=f.childFor(first.id,f.author),original=f.publish(first.id,author);
+    f.validation(first.id,author,original.ref);
+    f.finish(first.id,author);
+    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),report=f.publish(review.id,reviewer,'report','review');
+    f.validation(review.id,reviewer,report.ref);
+    const {receipt,fact}=f.reviewOutcome(review.id,reviewer,original.ref,report.ref,'FAIL');
+    f.finish(review.id,reviewer);
+    const next=f.attempts.reserveReattempt(lead,f.input('one','Repair the original reviewed issue'),first.id,'business-rework');
+    f.authority.retained=false;
+    expect(()=>f.attempts.beginDispatch(lead,next.id)).toThrow('原独立失败判决');
+    expect(f.attempts.row(next.id).state).toBe('prepared');
+    expect(f.db.prepare("SELECT 1 FROM bot_work_events WHERE causation_id=? AND kind='native-dispatch-intent'").get(next.id)).toBeUndefined();
+    f.authority.retained=true;
+    const writer=f.childFor(next.id,f.author,author);
+    const {BotContextRuntime}=await import('./context-runtime');
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture-host',pid:process.pid,startedAt:null}});
+    const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'fixture-host');
+    const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts:f.attempts,artifacts:f.repo,admissions,quality:f.quality});
+    const identity=runtime.identity(f.source(writer));
+    const originalRef='artifact:'+original.ref.versionId,reportRef='artifact:'+report.ref.versionId,failureRef='review-rework:'+receipt.id;
+    expect(runtime.current(identity).inputs).toEqual(expect.arrayContaining([originalRef,reportRef,failureRef].map(ref=>
+      expect.objectContaining({ref,fullReadRequired:true}))));
+    expect(runtime.readInput(identity,originalRef).bytes.toString()).toBe(original.markdown);
+    expect(runtime.readInput(identity,reportRef).bytes.toString()).toBe(report.markdown);
+    expect(JSON.parse(runtime.readInput(identity,failureRef).bytes.toString())).toMatchObject({
+      receiptId:receipt.id,target:original.ref,report:report.ref,reviewerAttemptId:review.id,
+      dimensions:[{name:'技术',verdict:'FAIL',evidenceIds:[fact.id]}],
+    });
+    expect(()=>runtime.readInput(runtime.identity(lead),failureRef)).toThrow('不存在');
+    const revised=f.publish(next.id,writer);
+    expect(revised.ref.ordinal).toBe(2);
+    expect(runtime.readInput(identity,reportRef).bytes.toString()).toBe(report.markdown);
+    expect(f.quality.artifactGates(f.runId,revised.ref).some(gate=>gate.status==='PASS')).toBe(false);
   });
   it('A026: a legitimate same-input verification retry inherits the one original data proposal',()=>{
     const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),art=f.publish(a.id,author);
@@ -854,6 +1440,7 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     const runScope={projectId:'project',teamId:f.team.id,workId:f.work.id,workRunId:f.runId};
     const decide=(action:'continue'|'review-recovery',reviewFaultId?:string)=>({...runScope,clientRequestId:randomUUID(),expectedVersion:f.plans.hostRun(f.runId).run.version,action,reason:'Explicit bounded correction of the original independent failure',...(reviewFaultId?{reviewFaultId}:{})});
     const currentFault=f.quality.executionFaults(f.runId)[0];
+    const fourthReviewer=reviewer!;
     expect(currentFault).toMatchObject({failures:4,active:true,recoveryState:'awaiting-user'});
     expect(()=>control.decide(decide('continue'))).toThrow('有界');
     expect(()=>control.decide(decide('review-recovery',randomUUID()))).toThrow('原故障');
@@ -879,18 +1466,64 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(f.quality.failureCycle(artifactId,'member:'+f.author.id).count).toBe(5);
     expect(f.db.prepare('SELECT count(*) FROM agent_delegations').pluck().get()).toBe(2);
     expect(f.repo.history(f.runId,artifactId)).toHaveLength(5);
+
+    // Only the completed lead reply to the fourth attempt's original
+    // M14 notification may appear in the selected Work's group.
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},
+      host:{instanceId:'fault-report-fixture',pid:process.pid,startedAt:null}});
+    const tasks=new AgentTaskService({store:f.store,runs,resolveLaunch:async()=>{throw Error('No actual native runtime');},profileDriver:()=> 'codex-app-server'});
+    const preparation=new BotPreparationService({store:f.store,tasks,works:f.works,teams:f.teams,actors:f.actors});
+    const groups=new BotGroupService(f.works,f.teams,f.store,preparation);
+    const groupScope={projectId:f.scope.projectId,teamId:f.team.id,groupId:f.team.groupId};
+    const workScope={...groupScope,workId:f.work.id};
+    f.db.prepare("UPDATE agent_delegations SET target_json=? WHERE delegation_id=?").run(JSON.stringify({managed:true}),fourthReviewer.delegationId);
+    f.db.prepare("UPDATE agent_delegation_attempts SET notified_at=? WHERE attempt_id=?").run('2026-12-07',fourthReviewer.agentAttemptId);
+    f.store.endTurn(lead.turnId,'completed');
+    const recordReply=(clientInputId:string,text:string)=>{
+      const t=f.store.acceptTurn({taskId:lead.taskId,clientInputId,text:'Original child result',sourceKind:'notification'}).turn;
+      f.store.dispatchTurn(t.turn_id,lead.runId);
+      f.store.startTurn(t.turn_id,'native-'+t.turn_id);
+      const itemId=f.store.upsertItem({taskId:lead.taskId,runId:lead.runId,turnId:t.turn_id,nativeKey:'final-report:'+t.turn_id,
+        type:'assistant_message',payload:{text},terminalState:'completed'});
+      return {turnId:t.turn_id,itemId};
+    };
+    const unrelated=recordReply('result-'+randomUUID(),'Unrelated result and reply');
+    f.store.endTurn(unrelated.turnId,'completed');
+    expect(groups.list(workScope).faultReports).toEqual([]);
+    const original=recordReply('result-'+fourthReviewer.agentAttemptId,'Four independent failures and their original versions');
+    expect(groups.list(workScope).faultReports).toEqual([]);
+    f.store.endTurn(original.turnId,'completed');
+    const other=f.works.createDraft({projectId:groupScope.projectId,teamId:groupScope.teamId,origin:f.work.origin,clientRequestId:'another-work-fault-visibility',directoryId:'dir',
+      requirement:{title:'Separate work',markdown:'Separate requirements',workTypeId:null,acceptanceCriteria:[],attachments:[]}});
+    const projected=groups.list(workScope);
+    expect(projected.items).toEqual([]);
+    expect(projected.faultReports).toEqual([expect.objectContaining({faultId:currentFault.id,reviewReceiptId:currentFault.receiptId,
+      ...original,taskId:lead.taskId,memberName:f.leader.revision.config.name,text:'Four independent failures and their original versions'})]);
+    expect(groups.list({...groupScope,workId:other.id}).faultReports).toEqual([]);
+    expect(groups.list(groupScope).faultReports).toEqual([]);
   });
   it('R08: BLOCKED same target version may be verifiably retried, never counts as a clear business failure',()=>{
     const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),art=f.publish(a.id,author);
     f.validation(a.id,author,art.ref);f.finish(a.id,author);
     const r=f.reserve('review'),reviewer=f.childFor(r.id,f.reviewer),report=f.publish(r.id,reviewer,'report','review');
-    f.validation(r.id,reviewer,report.ref);f.reviewOutcome(r.id,reviewer,art.ref,report.ref,'BLOCKED');
-    f.finish(r.id,reviewer);expect(f.quality.refreshNode(f.runId,'one').status).toBe('BLOCKED');
+    f.validation(r.id,reviewer,report.ref);const blocked=f.reviewOutcome(r.id,reviewer,art.ref,report.ref,'BLOCKED');
+    f.finish(r.id,reviewer);const blockedNode=f.quality.refreshNode(f.runId,'one');
+    expect(blockedNode.status).toBe('BLOCKED');
+    expect(blockedNode.gates).toContainEqual(expect.objectContaining({
+      status:'BLOCKED',receiptId:blocked.receipt.id,targetVersionId:art.ref.versionId,
+      reason:'fixture technical evidence',clearFailureCount:0,
+    }));
     expect(f.quality.failureCycle(art.artifactId,'member:'+f.author.id).count).toBe(0);
     const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
     f.authority.reattempt=false;expect(()=>f.attempts.reserveReattempt(lead,f.input('review','Resolved exact original blockage'),r.id,'verification-retry')).toThrow();
     f.authority.reattempt=true;
-    const retry=f.attempts.reserveReattempt(lead,f.input('review','Resolved exact original blockage'),r.id,'verification-retry'),second=f.childFor(retry.id,f.reviewer,reviewer);
+    const retry=f.attempts.reserveReattempt(lead,f.input('review','Resolved exact original blockage'),r.id,'verification-retry');
+    f.authority.reattempt=false;
+    expect(()=>f.attempts.beginDispatch(lead,retry.id)).toThrow('原复验');
+    expect(f.attempts.row(retry.id).state).toBe('prepared');
+    expect(f.db.prepare("SELECT 1 FROM bot_work_events WHERE kind='native-dispatch-intent' AND causation_id=?").get(retry.id)).toBeUndefined();
+    f.authority.reattempt=true;
+    const second=f.childFor(retry.id,f.reviewer,reviewer);
     expect(retry.inputs.some(i=>i.kind==='artifact'&&i.artifact.versionId===art.ref.versionId)).toBe(true);
     const nextReport=f.publish(retry.id,second,'report','review');f.validation(retry.id,second,nextReport.ref);f.reviewOutcome(retry.id,second,art.ref,nextReport.ref,'PASS');
     f.finish(retry.id,second);expect(f.quality.refreshNode(f.runId,'one').status).toBe('PASS');expect(f.repo.history(f.runId,art.artifactId)).toHaveLength(1);
@@ -934,6 +1567,56 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(ordinaryBugReviewApplicability({kind:'default-skip'},missing)).toBe('unknown');
     expect(verifyChangeKind(target,[{id:'evidence',proof:{...proof,observations:[...proof.observations,observation('new')]}}]).kind).toBe('unknown');
     expect(verifyChangeKind({...target,versionId:botArtifactRefSchema.shape.versionId.parse(randomUUID())},[{id:'evidence',proof}]).kind).toBe('unknown');
+  });
+  it('A102: an original ordinary Bug review FAIL still needs the same reviewer on the next repair',()=>{
+    const f=executionFixture({gitFlow:true,ordinaryBugReview:true});
+    const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['-C',cwd,...args],{encoding:'utf8',
+      env:{PATH:'/usr/bin:/bin',HOME:f.root,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();
+    git(f.dir,'init','--initial-branch=main');git(f.dir,'config','user.name','Local fixture');git(f.dir,'config','user.email','local-fixture@example.invalid');
+    writeFileSync(join(f.dir,'local.txt'),'BAD\n');git(f.dir,'add','local.txt');git(f.dir,'commit','-m','Broken fixture');
+    const tree=join(f.root,'ordinary-candidate'),base=git(f.dir,'rev-parse','HEAD'),workspaceId=randomUUID();
+    git(f.dir,'worktree','add','-b','ordinary-candidate',tree);
+    const first=f.reserve('one'),author=f.childFor(first.id,f.author);
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,author.taskId);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,author.taskId,f.dir,tree,'ordinary-candidate',base,'2026-12-07','2026-12-07');
+    const submission=new BotArtifactService(f.attempts,f.repo,new M14GitArtifactAuthority(f.store));
+    const gitInputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    submission.attachGitInputs((row,proof)=>gitInputs.verifyCandidate(row,proof));
+    const facts=['ordinary-bug-reproduction','ordinary-bug-restoration','ordinary-bug-bounded-diff','ordinary-bug-author-self-test'] as const;
+    const publish=(id:string,actor:typeof author,content:string)=>{
+      writeFileSync(join(tree,'local.txt'),content);
+      git(tree,'add','local.txt');git(tree,'commit','-m','Restore fixture');
+      const artifact=submission.submit(f.source(actor),{attemptId:id,clientRequestId:'exact-candidate',outputKey:'out',
+        sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:git(tree,'rev-parse','HEAD')}});
+      f.record(id,actor,[
+        ...facts.map(changeFact=>({kind:'change-fact' as const,key:changeFact,status:'pass' as const,target:artifact.ref,changeFact,detail:'Bounded fixture repair'})),
+        {kind:'author-self-test',key:'check',status:'pass',target:artifact.ref,changeFact:null,detail:'Controlled author self-test'},
+      ]);
+      f.finish(id,actor);
+      return artifact.ref;
+    };
+    const v1=publish(first.id,author,'GOOD \n');
+    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),oldReport=f.publish(review.id,reviewer,'report','review');
+    f.validation(review.id,reviewer,oldReport.ref);
+    const old=f.reviewOutcome(review.id,reviewer,v1,oldReport.ref,'FAIL').receipt;
+    f.finish(review.id,reviewer);
+    expect(f.quality.nodeGate(f.runId,'one').status).toBe('FAIL');
+    const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
+    const rework=f.attempts.reserveReattempt(lead,f.input('one'),first.id,'business-rework');
+    const v2=publish(rework.id,f.childFor(rework.id,f.author,author),'GOOD\n');
+    const bugGate=()=>f.quality.artifactGates(f.runId,v2).find(gate=>gate.key==='bug:'+f.reviewer.id);
+    expect(bugGate()).toMatchObject({status:'NOT_EXECUTED',receiptId:null});
+    expect(()=>f.reserve('after')).toThrow('前置');
+    const secondReview=f.attempts.reserveReattempt(lead,f.input('review'),review.id,'business-rework');
+    const sameReviewer=f.childFor(secondReview.id,f.reviewer,reviewer),report=f.publish(secondReview.id,sameReviewer,'report','review');
+    expect(sameReviewer.taskId).toBe(reviewer.taskId);
+    f.validation(secondReview.id,sameReviewer,report.ref);
+    const current=f.reviewOutcome(secondReview.id,sameReviewer,v2,report.ref,'PASS').receipt;
+    f.finish(secondReview.id,sameReviewer);
+    expect(bugGate()).toMatchObject({status:'PASS',receiptId:current.id});
+    expect(f.quality.recordedReviewsForArtifact(f.runId,v1)).toContainEqual(old);
+    expect(f.reserve('after').inputs).toEqual(expect.arrayContaining([expect.objectContaining({artifact:report.ref})]));
   });
 });
 
@@ -1140,6 +1823,14 @@ describe('DEV-04A real M14 queue + stable member admission, budget/control recei
 });
 
 describe('DEV-04B actual Bot role sources and fail-closed host composition',()=>{
+  it('A021: every published Work tool has exactly one matching broker operation',async()=>{
+    const {managedHostToolNames}=await import('./host-tools');
+    const {AGENT_HOST_OPERATIONS}=await import('../applications/agent-host-tools');
+    const operations=AGENT_HOST_OPERATIONS.filter(name=>name.startsWith('wy_work_'));
+    expect(managedHostToolNames).toContain('wy_work_integrate_git');
+    expect(new Set(operations).size).toBe(operations.length);
+    expect(operations.sort()).toEqual([...managedHostToolNames].sort());
+  });
   it('uses the exact frozen member bytes with the common contract; no actual runtime evidence cannot start',async()=>{
     const f=admissionFixture(),{AgentRunService}=await import('../agent/agent-run-service'),{BotContextRuntime}=await import('./context-runtime');
     // A real SQLite fixture; no native process or actual model authorization.
@@ -1153,6 +1844,34 @@ describe('DEV-04B actual Bot role sources and fail-closed host composition',()=>
     expect(AGENT_HOST_OPERATIONS).toContain('wy_work_submit_plan');
     expect(managedHostToolNames).toContain('wy_work_propose_handoff');
     expect(AGENT_HOST_OPERATIONS).toContain('wy_work_propose_handoff');
+  });
+  it('A043 keeps exact independent test materials out of the actual lead context and the candidate author plan',async()=>{
+    const {BotContextRuntime}=await import('./context-runtime');
+    const f=fixture({qaSources:true});
+    const [launcher,oracle,brief]=f.work.requirement.attachments;
+    const projectAttachment=(a:typeof brief)=>({kind:'attachment' as const,revisionId:f.work.requirement.id,contentId:a.content.id,digest:a.content.digest});
+    const inputs=f.task('one').inputs;
+    const accepted=f.submit(f.doc([f.task('one',f.author,{inputs:[...inputs,projectAttachment(brief)]})]));
+    expect(accepted.state).toBe('validated');
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},
+      host:{instanceId:'fixture-host',pid:process.pid,startedAt:null}});
+    const content=new BotContentStore(f.db,join(f.root,'work-content'));
+    const artifacts=new BotArtifactRepository(f.db,content,f.plans);
+    const attempts=new BotAttemptService(f.works,f.actors,f.plans,content,artifacts);
+    const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,attempts,
+      new BotQualityService(attempts,artifacts,new BotEvidenceService(attempts,artifacts),f.actors,f.plans),new BotBudgetService(f.works),'fixture-host');
+    const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts,artifacts,admissions});
+    const identity=runtime.identity(f.source),context=runtime.current(identity);
+    expect(context.inputs.filter(i=>i.ref.startsWith('attachment:')).map(i=>i.ref)).toEqual(['attachment:'+brief.content.id]);
+    for(const privateFile of [launcher,oracle]){
+      expect(context.markdown).not.toContain(privateFile.content.id);
+      expect(()=>runtime.readInput(identity,'attachment:'+privateFile.content.id)).toThrow('不存在');
+    }
+    expect(runtime.readInput(identity,'attachment:'+brief.content.id).bytes.toString()).toBe('# Approved fixture brief.txt');
+    const refused=f.submit(f.doc([f.task('one',f.author,{inputs:[...inputs,projectAttachment(oracle)]})],
+      {baseRevisionId:accepted.id,revisionReason:'Attempt to use independent material as an author input'}));
+    expect(refused.state).toBe('rejected');
+    expect(refused.diagnostics.map(d=>d.code)).toEqual(['input-attachment']);
   });
   it('R32: exact current attempt offers the complete frozen selected official package by scoped host reference, not all configured methods or a native-loading claim',async()=>{
     const f=executionFixture({withReview:false,officialMethod:true}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author),{BotContextRuntime}=await import('./context-runtime');
@@ -1203,7 +1922,7 @@ describe('DEV10 real local original document, admission and authority boundaries
     await expect(file(a,'docs/forged.md')).rejects.toThrow('原件');
     const url='http://127.0.0.1:43210/fixture';await expect(file(a,url)).rejects.toThrow('浏览器 owner');
     expect(await file(c,url)).toMatchObject({kind:'web',taskId:sourceTask,url});
-    const message=groups.send({projectId:'project',teamId:f.team.id,groupId:f.team.groupId,requestId:randomUUID(),kind:'goal',
+    const message=await groups.send({projectId:'project',teamId:f.team.id,groupId:f.team.groupId,requestId:randomUUID(),kind:'goal',
       text:'Independent group goal\n[普通资料](docs/spec.md)',directoryId:'dir',attachments:[]});
     expect(await links.resolve({document:{kind:'group',scope:{projectId:'project',teamId:f.team.id,groupId:f.team.groupId,requestId:message.requestId},role:'user'},href:'docs/spec.md'}))
       .toMatchObject({kind:'file',source:{id:'dir'}});
@@ -1370,7 +2089,815 @@ describe('DEV10 real local original document, admission and authority boundaries
     writeFileSync(join(tree,'dirty.txt'),'uncommitted fixture');expect(()=>authority.verifyGit(actor,row,{workspaceId:workspace,commitSha:candidate})).toThrow('干净状态');
     expect(git(f.dir,'rev-parse','HEAD')).toBe(base);expect(git(tree,'rev-parse','HEAD')).toBe(candidate);
   });
-  it.each(['merge','cherry-pick'] as const)('A039/A061: actual clean-looking unfinished Git %s cannot seal a candidate',(operation)=>{
+  it('A027: an initial implementation candidate must change an approved tree entry relative to the registered base',()=>{
+    const f=executionFixture({withReview:false,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
+    const tree=join(f.root,'initial-implementation'),git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',
+      env:{...process.env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0'}}).trim();
+    git(f.dir,'init','--initial-branch=main');git(f.dir,'config','user.name','Fixture');git(f.dir,'config','user.email','local-fixture@example.invalid');
+    writeFileSync(join(f.dir,'note.md'),'original fixture content\n');git(f.dir,'add','note.md');git(f.dir,'commit','-m','original base');
+    const base=git(f.dir,'rev-parse','HEAD'),branch='initial-implementation',workspaceId=randomUUID();
+    git(f.dir,'worktree','add','-b',branch,tree);
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,child.taskId);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,child.taskId,f.dir,tree,branch,base,'2026-12-07','2026-12-07');
+    const authority=new M14GitArtifactAuthority(f.store),inputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    const actor=f.actors.resolve(f.source(child)),row=f.attempts.row(attempt.id);
+    const candidate=()=>({workspaceId,commitSha:git(tree,'rev-parse','HEAD')});
+    const check=()=>inputs.verifyCandidate(row,authority.verifyGit(actor,row,candidate()));
+    expect.soft(check).toThrow('原基线没有实际变更');
+    git(tree,'commit','--allow-empty','-m','start of fixture implementation');
+    expect(candidate().commitSha).not.toBe(base);
+    expect.soft(check).toThrow('原基线没有实际变更');
+    expect(f.repo.current(f.runId,{node:{itemId:'one'},outputKey:'out'})).toBeNull();
+
+    writeFileSync(join(tree,'note.md'),'actual authorized fixture change\n');
+    git(tree,'add','note.md');git(tree,'commit','-m','authorized fixture implementation');
+    const service=new BotArtifactService(f.attempts,f.repo,authority);service.attachGitInputs((r,p)=>inputs.verifyCandidate(r,p));
+    const request={attemptId:attempt.id,clientRequestId:'initial-implementation-candidate',outputKey:'out',sections:f.sections('implementation'),gitCandidate:candidate()};
+    const published=service.submit(f.source(child),request);
+    expect(published.gitProof).toMatchObject({workspaceId,baseCommit:base,commitSha:request.gitCandidate.commitSha});
+    expect(service.submit(f.source(child),request).ref).toEqual(published.ref);
+    expect(f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get()).toBe(1);
+    expect(git(f.dir,'rev-parse','HEAD')).toBe(base);
+    expect(git(tree,'status','--porcelain')).toBe('');
+  },30000);
+  it('A027/A041: stops publication and historical Git reads when a candidate repository uses alternate object storage',()=>{
+    const f=executionFixture({withReview:false,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
+    const tree=join(f.root,'published-tree'),git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',
+      env:{...process.env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();
+    git(f.dir,'init','--initial-branch=main');git(f.dir,'config','user.name','Fixture');git(f.dir,'config','user.email','fixture@example.invalid');
+    writeFileSync(join(f.dir,'note.md'),'base content\n');git(f.dir,'add','note.md');git(f.dir,'commit','-m','original base');
+    const base=git(f.dir,'rev-parse','HEAD'),branch='author-draft';git(f.dir,'worktree','add','-b',branch,tree);
+    writeFileSync(join(tree,'note.md'),'approved candidate content\n');git(tree,'add','note.md');git(tree,'commit','-m','original candidate');
+    const head=git(tree,'rev-parse','HEAD'),workspaceId=randomUUID();
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,child.taskId);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,child.taskId,f.dir,tree,branch,base,'2026-12-07','2026-12-07');
+    const hashes=new M14GitArtifactAuthority(f.store),scope=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    const service=new BotArtifactService(f.attempts,f.repo,hashes);service.attachGitInputs((row,proof)=>scope.verifyCandidate(row,proof));
+    const input={attemptId:attempt.id,clientRequestId:'original-candidate',outputKey:'out',sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:head}};
+    const submit=()=>service.submit(f.source(child),input);
+    const alternate=join(f.root,'other-objects'),fixturePointer=join(f.dir,'.git','objects','info','alternates');
+    mkdirSync(alternate);writeFileSync(fixturePointer,alternate+'\n');
+    try {
+      expect(git(tree,'status','--porcelain=v1','--untracked-files=all')).toBe('');
+      expect(git(tree,'rev-parse','HEAD')).toBe(head);
+      expect(submit).toThrow('需要同一已核本地 Git 对象库');
+      expect(f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get()).toBe(0);
+    } finally {rmSync(fixturePointer);}
+    const artifact=submit();
+    expect(artifact.gitProof?.commitSha).toBe(head);
+    const historical=()=>hashes.historicalSource(artifact,f.scope.projectId,f.scope.teamId);
+    expect(historical().after.commit).toBe(head);
+    writeFileSync(fixturePointer,alternate+'\n');
+    try {expect(historical).toThrow('需要同一已核本地 Git 对象库');}
+    finally {rmSync(fixturePointer);}
+    expect(submit().ref).toEqual(artifact.ref);
+    expect(historical().after.commit).toBe(head);
+  });
+  it('A027 seals original native command evidence with the current worktree candidate',()=>{
+    const f=executionFixture({withReview:false,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
+    const tree=join(f.root,'candidate-evidence'),git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',
+      env:{...process.env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0'}}).trim();
+    git(f.dir,'init','--initial-branch=main');git(f.dir,'config','user.name','Local fixture');git(f.dir,'config','user.email','fixture@example.invalid');
+    writeFileSync(join(f.dir,'note.md'),'base content\n');git(f.dir,'add','note.md');git(f.dir,'commit','-m','original base');
+    const base=git(f.dir,'rev-parse','HEAD'),branch='candidate-evidence',workspaceId=randomUUID();
+    git(f.dir,'worktree','add','-b',branch,tree);
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,child.taskId);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,child.taskId,f.dir,tree,branch,base,'2026-12-07','2026-12-07');
+    writeFileSync(join(tree,'note.md'),'approved change\n');git(tree,'add','note.md');git(tree,'commit','-m','candidate');
+    const head=git(tree,'rev-parse','HEAD'),source=f.source(child),actor=f.actors.resolve(source),row=f.attempts.row(attempt.id);
+    const timeline=new TimelineProjector('codex-app-server',Date.now,true,true);
+    const operation=(key:string,cwd:string,exitCode:number,truncated=false,turnId=child.turnId)=>{
+      const [item]=timeline.project({type:'item.completed',itemType:'commandExecution',nativeItemId:key,
+        payload:{id:key,type:'commandExecution',cwd,command:'fixture command',status:'completed',exitCode,aggregatedOutput:'fixture output',outputTruncated:truncated}});
+      return 'm14-item:'+f.store.upsertItem({taskId:child.taskId,runId:child.runId,turnId,nativeKey:child.bindingId+':1:'+item.key,
+        type:item.type,payload:item.payload,terminalState:item.terminal});
+    };
+    const historical=f.store.acceptTurn({taskId:child.taskId,clientInputId:'other-fixture-round',text:'Earlier fixture observation',sourceKind:'delegation'}).turn.turn_id;
+    f.store.dispatchTurn(historical,child.runId);f.store.startTurn(historical,'prior-native-fixture-turn');
+    const otherTurn=operation('prior-success',tree,0,false,historical);
+    f.store.endTurn(historical,'completed');
+    const native=new M14EvidenceAuthority(f.store),good=operation('original-success',tree,0);
+    const authority=new M14GitArtifactAuthority(f.store),scope=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    const service=new BotArtifactService(f.attempts,f.repo,authority);
+    service.attachGitInputs((r,p)=>scope.verifyCandidate(r,p));
+    const request=(operationRef:string)=>({attemptId:attempt.id,clientRequestId:'original-native-candidate',outputKey:'out',sections:f.sections('implementation'),
+      gitCandidate:{workspaceId,commitSha:head,operationRef}});
+    for(const ref of [otherTurn,operation('project-not-checkout',f.dir,0),operation('nonzero',tree,5),operation('incomplete',tree,0,true),'m14-item:'+randomUUID()])
+      expect(()=>service.submit(source,request(ref))).toThrow('原生');
+    expect(f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get()).toBe(0);
+    const witness=native.commandObservation(actor,row,good),artifact=service.submit(source,request(good));
+    expect(artifact.gitProof).toMatchObject({workspaceId,commitSha:head,baseCommit:base,nativeCommand:witness});
+    expect(service.submit(source,request(good)).ref).toEqual(artifact.ref);
+    expect(()=>service.submit(source,request(operation('distinct-success',tree,0)))).toThrow('异意图');
+    expect(authority.historicalSource(artifact,f.scope.projectId,f.scope.teamId).after.commit).toBe(head);
+    expect(()=>authority.historicalSource({...artifact,gitProof:{...artifact.gitProof!,nativeCommand:{...witness,bodyDigest:'f'.repeat(64)}}},f.scope.projectId,f.scope.teamId)).toThrow('收据摘要不符');
+    expect(f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get()).toBe(1);
+  });
+  it('A041/A049 keeps the lead private while its managed author owns a separate checkout',async()=>{
+    const f=executionFixture({withReview:false,gitFlow:true}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author,undefined,true);
+    const git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe'],
+      env:{...process.env,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0'}}).trim();
+    const leadRoot=join(realpathSync(f.root),'private-lead');mkdirSync(leadRoot,{mode:0o700});
+    git(f.dir,'init','--initial-branch=main');git(f.dir,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-qm','base');
+    const checkout=await new GitWorkspaces({store:f.store,home:f.root}).create({parentTaskId:f.actor.taskId,childTaskId:child.taskId,
+      projectId:'project',projectName:'Independent software review',title:'Managed implementation',cwd:f.dir});
+    if(!checkout)throw Error('registered author worktree missing');
+    const {workspace,cwd}=checkout;
+    const setCwd=f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?');
+    setCwd.run(leadRoot,f.actor.taskId);setCwd.run(cwd,child.taskId);
+    const setTarget=f.db.prepare('UPDATE agent_delegations SET target_json=? WHERE delegation_id=?');
+    setTarget.run(JSON.stringify({strategy:'git',managed:true,repoRoot:workspace.repo_root}),child.delegationId);
+    const notification=f.store.acceptTurn({taskId:f.actor.taskId,clientInputId:'result-fixture',text:'Observe the exact completed child',sourceKind:'notification'}).turn;
+    const baseRequest={workId:f.work.id,workRunId:f.runId,profileId:'profile',model:'sample',effort:'high'};
+    const leadRequest=botAdmissionRequestSchema.parse({...baseRequest,attemptId:null,memberId:f.leader.id,taskId:f.actor.taskId,turnId:notification.turn_id});
+    const childRequest=botAdmissionRequestSchema.parse({...baseRequest,attemptId:attempt.id,memberId:f.author.id,taskId:child.taskId,turnId:child.turnId});
+    const resource=new M14BotResourceAuthority(f.store,new DirectoryQueue(f.store),{
+      inspect:(input,observed)=>{
+        const author=input.taskId===child.taskId;
+        if(author?observed.worktree?.workspaceId!==workspace.workspace_id:!!observed.worktree)return {ready:false,reason:'wrong execution checkout'};
+        return {ready:true,proof:{id:author?'fixture-writer':'fixture-lead',digest:botCanonicalDigest(observed.cwd),kind:author?'isolated-worktree':'private-documents',
+          allowedIdentity:directoryIdentity(observed.cwd,[observed.cwd]).identity,immutableInputs:true}};
+      },
+      drain:()=>{throw Error('resource observation does not drain the fixture');},
+    });
+    const authorRunId=f.attempts.row(attempt.id).work_run_id;
+    const event=(kind:string,payload:Record<string,unknown>)=>f.db.transaction(()=>workEvent(f.db,f.work.id,authorRunId,kind,'host',attempt.id,payload,Date.now()))();
+    event('native-git-registration-prepared',{workspaceId:workspace.workspace_id,checkout:exactWorkspaceDirectory(cwd),turnId:child.turnId});
+    const lifecycle={workerId:randomUUID(),taskId:child.taskId,runId:child.runId};
+    event('native-git-author-worker-armed',lifecycle);
+    expect(resource.inspect(leadRequest)).toEqual({ready:false,reason:'wrong execution checkout'});
+    // The active author's own, exact resource claim is already independent
+    // of the lead. The lead still needs its original private context to
+    // dispatch another authorized ticket while this one is running.
+    const writer=resource.inspect(childRequest);
+    if(!writer.ready)throw Error('original child resource not ready');
+    const admissionId=randomUUID(),proofDigest=botCanonicalDigest(writer.proof);
+    f.db.prepare(`INSERT INTO bot_admissions(id,work_id,work_run_id,member_id,task_id,turn_id,request_json,intent_digest,state,reason,
+      resource_proof_json,resource_proof_digest,created_at) VALUES(?,?,?,?,?,?,?,?,'claimed','controlled-active-author',?,?,?)`)
+      .run(admissionId,f.work.id,f.runId,f.author.id,child.taskId,child.turnId,JSON.stringify(childRequest),botCanonicalDigest(childRequest),
+        JSON.stringify(writer.proof),proofDigest,Date.now());
+    expect(f.store.turn(child.turnId)?.status).toBe('accepted');
+    expect(resource.inspect(leadRequest)).toMatchObject({ready:true,proof:{kind:'private-documents'}});
+    f.store.dispatchTurn(child.turnId,child.runId);f.store.startTurn(child.turnId,'current-fixture-author-turn');
+    expect(resource.inspect(leadRequest)).toMatchObject({ready:true,proof:{kind:'private-documents'}});
+    const changeDigest=f.db.prepare('UPDATE bot_admissions SET resource_proof_digest=? WHERE id=?');
+    changeDigest.run('f'.repeat(64),admissionId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+    changeDigest.run(proofDigest,admissionId);
+    const proofInLeadRoot={...writer.proof,resourceIdentity:directoryIdentity(leadRoot,[leadRoot]).identity};
+    const changeClaim=f.db.prepare('UPDATE bot_admissions SET resource_proof_json=?,resource_proof_digest=? WHERE id=?');
+    changeClaim.run(JSON.stringify(proofInLeadRoot),botCanonicalDigest(proofInLeadRoot),admissionId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+    changeClaim.run(JSON.stringify(writer.proof),proofDigest,admissionId);
+    const otherMemberRequest={...childRequest,memberId:f.leader.id};
+    const changeRequest=f.db.prepare('UPDATE bot_admissions SET request_json=?,intent_digest=? WHERE id=?');
+    changeRequest.run(JSON.stringify(otherMemberRequest),botCanonicalDigest(otherMemberRequest),admissionId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+    changeRequest.run(JSON.stringify(childRequest),botCanonicalDigest(childRequest),admissionId);
+    f.db.prepare("UPDATE bot_admissions SET state='unknown' WHERE id=?").run(admissionId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+    f.db.prepare("UPDATE bot_admissions SET state='claimed' WHERE id=?").run(admissionId);
+    setCwd.run(cwd,f.actor.taskId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+    setCwd.run(leadRoot,f.actor.taskId);
+    f.finish(attempt.id,child);
+    f.db.prepare("UPDATE bot_admissions SET state='released' WHERE id=?").run(admissionId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+    f.db.prepare("UPDATE capability_runs SET state='stopped',ended_at=? WHERE run_id=?").run('2026-12-07T00:00:20Z',child.runId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+    event('native-git-author-worker-closed',lifecycle);
+    expect(resource.inspect(leadRequest)).toMatchObject({ready:true,proof:{kind:'private-documents'}});
+    expect(resource.inspect(childRequest)).toMatchObject({ready:true,proof:{kind:'isolated-worktree'}});
+    setCwd.run(cwd,f.actor.taskId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+    setCwd.run(leadRoot,f.actor.taskId);
+    setTarget.run('{}',child.delegationId);
+    expect(resource.inspect(leadRequest).ready).toBe(false);
+  },20000);
+  it('A027/A038 prepares only the admitted Git baseline and signs once with the original native issue',async()=>{
+    const f=executionFixture({withReview:false,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one');
+    const child=f.childFor(attempt.id,f.author,undefined,true),root=join(f.root,'native-author-fixture'),queue=new DirectoryQueue(f.store);
+    const env={...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('GIT_'))),
+      GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0',
+      GIT_AUTHOR_NAME:'Local author fixture',GIT_AUTHOR_EMAIL:'fixture@example.invalid',
+      GIT_COMMITTER_NAME:'Local author fixture',GIT_COMMITTER_EMAIL:'fixture@example.invalid'};
+    const git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{env,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+    git(f.dir,'init','--initial-branch=main');
+    writeFileSync(join(f.dir,'note.md'),'previous approved version\n');
+    writeFileSync(join(f.dir,'restricted.md'),'fixture outside the grant\n');
+    git(f.dir,'add','--','note.md','restricted.md');git(f.dir,'commit','-m','previous fixture');
+    const old=git(f.dir,'rev-parse','HEAD');
+    writeFileSync(join(f.dir,'note.md'),'current approved version\n');
+    git(f.dir,'add','--','note.md');git(f.dir,'commit','-m','current fixture');
+    const head=git(f.dir,'rev-parse','HEAD'),privateRef=join(root,attempt.id,'writer.git');
+    const guard=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    const resources=new M14BotResourceAuthority(f.store,queue,{
+      inspect:(_input,observed)=>({ready:true,proof:{kind:'isolated-worktree',id:'fixture-approved-author-git',
+        digest:botCanonicalDigest('controlled native permission'),allowedIdentity:directoryIdentity(observed.cwd,[observed.cwd]).identity,immutableInputs:false}}),
+      drain:()=>{throw Error('this fixture does not drain');},
+    },()=>[],input=>guard.admission(input));
+    const runtimeDirectory=join(f.root,'bundled-software-node');
+    mkdirSync(runtimeDirectory);
+    const softwareNode={path:join(runtimeDirectory,'node'),digest:'f'.repeat(64)};
+    writeFileSync(softwareNode.path,'inert pinned executable fixture',{mode:0o700});
+    let approvedNode:typeof softwareNode|undefined=softwareNode;
+    const registration=new BotNativeGitRegistration(f.store,root,f.attempts,undefined,()=>approvedNode);
+    const admissions=new BotAdmissionService(f.store,queue,f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'fixture-only',resources);
+    let receiptDigest='',issuedDigest='';
+    let authorPermit:NativeGitAuthorPermit|undefined;
+    const nativePolicyTest=process.env.WILLYOU_TEST_NATIVE_GIT_AUTHOR_POLICY==='1';
+    const codex={driverId:'codex-app-server',version:codexManagedMcpCatalogVersion,executableDigest:nativeCommandExecutableDigest};
+    const choice={model:'sample',effort:'high',tier:'ask'};
+    admissions.attachNativeGit({
+      prepare:input=>registration.prepare(input),
+      issue:(input,run)=>registration.issue(input,authorPermit??{receiptDigest:issuedDigest,commandDigest:'c'.repeat(64)},
+        {...run,turnId:input.turnId,effectiveDigest:'d'.repeat(64)},authorPermit?codex:undefined),
+    });
+    const count=(kind:string)=>f.db.prepare('SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind=?').pluck().get(f.runId,kind);
+    const scopes=()=>count('native-git-registration-scope'),issues=()=>count('native-turn-issue-authorized');
+    expect(admissions.tryClaim(child.taskId,child.turnId).granted).toBe(false);
+    expect(admissions.prepareNativeGit(child.taskId,child.turnId)).toBeUndefined();expect(existsSync(root)).toBe(false);
+    const worktree=await new GitWorkspaces({store:f.store,home:f.root}).create({
+      parentTaskId:f.actor.taskId,childTaskId:child.taskId,projectId:'project',projectName:'Native author fixture',title:'Scoped writer',cwd:f.dir,
+    });
+    if(!worktree)throw Error('fixture worktree missing');
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(worktree.cwd,child.taskId);
+    const claim=admissions.tryClaim(child.taskId,child.turnId);
+    expect(claim.granted,JSON.stringify(claim.admission)).toBe(true);
+    // A clean descendant created outside this admitted turn is not the
+    // original checkout base, even though it still contains every input.
+    const drift=git(worktree.cwd,'commit-tree',git(worktree.cwd,'rev-parse','HEAD^{tree}'),'-p',head,'-m','unadmitted descendant');
+    git(worktree.cwd,'update-ref','HEAD',drift,head);
+    expect(git(worktree.cwd,'status','--porcelain=v1')).toBe('');
+    expect(()=>admissions.prepareNativeGit(child.taskId,child.turnId)).toThrow('原生 Git 作者的首次启动基线与原受理不符');
+    expect(existsSync(privateRef)).toBe(false);
+    expect(count('native-git-registration-prepared')).toBe(0);expect([scopes(),issues()]).toEqual([0,0]);
+    git(worktree.cwd,'update-ref','HEAD',head,drift);
+    const prep=admissions.prepareNativeGit(child.taskId,child.turnId);
+    if(!prep)throw Error('prepared receipt absent');
+    receiptDigest=prep.receiptDigest;
+    expect(prep).toMatchObject({taskId:child.taskId,turnId:child.turnId,attemptId:attempt.id,workRunId:f.runId,
+      contractDigest:f.attempts.row(attempt.id).contract_digest,workspaceId:worktree.workspace.workspace_id,sourceHead:head,
+      checkout:{path:worktree.cwd},objects:{path:join(privateRef,'objects')},readRoots:['note.md'],writeRoots:['note.md'],softwareNode});
+    expect([prep,prep.checkout,prep.objects,prep.sharedGit,prep.readRoots,prep.writeRoots].every(Object.isFrozen)).toBe(true);
+    expect(admissions.prepareNativeGit(child.taskId,child.turnId)).toEqual(prep);
+    expect(count('native-git-registration-prepared')).toBe(1);expect([scopes(),issues()]).toEqual([0,0]);
+    approvedNode=undefined;
+    expect(()=>admissions.prepareNativeGit(child.taskId,child.turnId)).toThrow('固定验证运行器已变化');
+    approvedNode={...softwareNode,digest:'e'.repeat(64)};
+    expect(()=>admissions.prepareNativeGit(child.taskId,child.turnId)).toThrow('固定验证运行器已变化');
+    approvedNode=softwareNode;
+    const retained=f.db.prepare("SELECT id,payload_json FROM bot_work_events WHERE kind='native-git-registration-prepared' AND causation_id=?")
+      .get(attempt.id) as {id:string;payload_json:string};
+    const replacePrepared=f.db.prepare('UPDATE bot_work_events SET payload_json=? WHERE id=?');
+    git(worktree.cwd,'update-ref','HEAD',drift,head);
+    replacePrepared.run(JSON.stringify({...JSON.parse(retained.payload_json),sourceHead:drift}),retained.id);
+    expect(()=>admissions.prepareNativeGit(child.taskId,child.turnId)).toThrow('原生 Git 作者的首次启动基线与原受理不符');
+    expect([scopes(),issues()]).toEqual([0,0]);
+    replacePrepared.run(retained.payload_json,retained.id);
+    git(worktree.cwd,'update-ref','HEAD',head,drift);
+    expect(admissions.prepareNativeGit(child.taskId,child.turnId)).toEqual(prep);
+    // The original commit alone does not establish that the native writer
+    // still sees the admitted files when it opens the prepared checkout.
+    const note=join(worktree.cwd,'note.md');
+    writeFileSync(note,'local edit after preparation\n');
+    expect(git(worktree.cwd,'rev-parse','HEAD')).toBe(head);
+    expect(()=>admissions.prepareNativeGit(child.taskId,child.turnId)).toThrow('原执行工作副本已有实际改动');
+    expect(readFileSync(note,'utf8')).toBe('local edit after preparation\n');
+    expect([scopes(),issues()]).toEqual([0,0]);
+    writeFileSync(note,'current approved version\n');
+    expect(admissions.prepareNativeGit(child.taskId,child.turnId)).toEqual(prep);
+    expect(git(privateRef,'rev-parse','HEAD')).toBe(head);
+    expect(git(privateRef,'show','HEAD:note.md')).toBe('current approved version');
+    expect(()=>git(privateRef,'cat-file','-e',git(f.dir,'rev-parse','HEAD:restricted.md'))).toThrow();
+    expect(()=>git(privateRef,'cat-file','-e',old+'^{commit}')).toThrow();
+    expect(existsSync(join(privateRef,'objects','info','alternates'))).toBe(false);
+    const workerScope={...f.source(child),bindingId:child.bindingId,generation:1,clientInputId:'plan-input',
+      nativeSessionId:f.store.binding(child.bindingId)!.native_id!,permit:{receiptDigest,commandDigest:'c'.repeat(64)}};
+    const originalWorker={pid:12345,startedAt:'darwin-proc-v1:100:1'};
+    expect(()=>registration.armWorker(prep,{...workerScope,generation:2})).toThrow('当前待发原生回合');
+    const worker=registration.armWorker(prep,workerScope);
+    expect(hasUnclosedNativeGitWorker(f.db,{runId:child.runId})).toBe(true);
+    expect(hasUnclosedNativeGitWorker(f.db,{taskId:f.actor.taskId})).toBe(false);
+    expect(()=>registration.armWorker(prep,workerScope)).toThrow('原进程尚未收尾');
+    expect(()=>worker.assertCurrent()).toThrow('未绑定实际进程');
+    worker.attach(originalWorker);
+    expect(()=>worker.assertCurrent()).not.toThrow();
+    expect(()=>worker.close({kind:'no-child'})).toThrow('结案与原进程不符');
+    expect(()=>worker.close({kind:'drained',root:{...originalWorker,startedAt:'darwin-proc-v1:100:2'},descendants:[]})).toThrow('结案与原进程不符');
+    const drainEvents=()=>f.db.prepare(`SELECT kind,payload_json FROM bot_work_events
+      WHERE causation_id=? AND kind IN ('native-git-author-worker-drain-unverified','native-git-author-worker-closed') ORDER BY seq`)
+      .all(attempt.id) as {kind:string;payload_json:string}[];
+    worker.recordDrainFailure({reason:'process-tree-unverified'});
+    worker.recordDrainFailure({reason:'worker-exit-unverified',exitCode:1,signal:null});
+    const [unverified]=drainEvents();
+    expect(drainEvents()).toHaveLength(1);
+    expect(unverified.kind).toBe('native-git-author-worker-drain-unverified');
+    expect(JSON.parse(unverified.payload_json)).toMatchObject({reason:'process-tree-unverified',root:originalWorker,
+      taskId:child.taskId,runId:child.runId,turnId:child.turnId});
+    expect(hasUnclosedNativeGitWorker(f.db,{taskId:child.taskId})).toBe(true);
+    worker.close({kind:'drained',root:originalWorker,descendants:[{pid:12346,startedAt:'darwin-proc-v1:100:2'}]});
+    expect(hasUnclosedNativeGitWorker(f.db,{runId:child.runId})).toBe(false);
+    expect(drainEvents().map(event=>event.kind)).toEqual(['native-git-author-worker-drain-unverified','native-git-author-worker-closed']);
+    expect(()=>worker.assertCurrent()).toThrow('未绑定实际进程');
+    const persisted=()=>f.db.prepare('SELECT a.run_id AS runId,b.state AS budget FROM bot_admissions a JOIN bot_budget_operations b ON b.id=a.budget_operation_id WHERE a.turn_id=?').get(child.turnId);
+    const issue=()=>admissions.beforeNativeIssue(child.taskId,child.turnId,child.runId,choice);
+    issuedDigest='a'.repeat(64);expect(issue).toThrow('作用域与原运行');
+    issuedDigest=receiptDigest;renameSync(privateRef,privateRef+'.original');cpSync(privateRef+'.original',privateRef,{recursive:true});
+    expect(issue).toThrow('对象库身份');rmSync(privateRef,{recursive:true});renameSync(privateRef+'.original',privateRef);
+    git(worktree.cwd,'update-ref','HEAD',old,head);
+    expect(issue).toThrow('签发前已变化');git(worktree.cwd,'update-ref','HEAD',head,old);
+    const lateFile=join(worktree.cwd,'outside-preparation.txt');
+    writeFileSync(lateFile,'untracked change before issuance\n');
+    expect(issue).toThrow('原执行工作副本已有实际改动');
+    expect(readFileSync(lateFile,'utf8')).toBe('untracked change before issuance\n');
+    rmSync(lateFile);
+    expect([persisted(),scopes(),issues()]).toEqual([{runId:null,budget:'reserved'},0,0]);
+    const commandDigest=nativePolicyTest?fixedCandidateCommand({platform:process.platform,arch:process.arch,
+      version:codex.version,codexExecutableDigest:codex.executableDigest,gitExecutable:nativeGitAuthorExecutable.path,
+      writerGit:privateRef,checkout:prep.checkout.path,sourceHead:head,privateWorkdir:true}).expected.commandDigest:'c'.repeat(64);
+    const projected=projectNativeGitAuthorPolicy({workspaceId:prep.workspaceId,checkout:prep.checkout.path,writerGit:privateRef,
+      sharedGit:prep.sharedGit.path,readRoots:prep.readRoots,writeRoots:prep.writeRoots,receiptDigest,commandDigest,softwareNode:softwareNode.path});
+    expect(projected.filesystem[softwareNode.path]).toBe('read');
+    expect(projected.filesystem[runtimeDirectory]).toBeUndefined();
+    const configSha256=createHash('sha256').update(projected.toml).digest('hex');
+    const permit={receiptDigest,commandDigest,codex:{profile:projected.profile,filesystem:projected.filesystem,configSha256}};
+    let finalWorker:ReturnType<BotNativeGitRegistration['armWorker']>|undefined;
+    if(nativePolicyTest){
+      expect(registration.projectLaunch(prep,codex)).toEqual({permit,configToml:projected.toml});
+      expect(()=>registration.projectLaunch({...prep,receiptDigest:'0'.repeat(64)},codex)).toThrow('实际准备收据');
+      expect(()=>registration.projectLaunch(prep,{...codex,executableDigest:'0'.repeat(64)})).toThrow('固定 Git 命令回执');
+      authorPermit=permit;
+      const expectUnissued=()=>{
+        expect(issue).toThrow('实际独立作者执行器未附着或授权已变化');
+        expect([persisted(),scopes(),issues()]).toEqual([{runId:null,budget:'reserved'},0,0]);
+      };
+      expectUnissued();
+      const nextWorker=registration.armWorker(prep,{...workerScope,permit});
+      expectUnissued();
+      nextWorker.attach(originalWorker);
+      const changedPermit={...permit,codex:{...permit.codex,configSha256:createHash('sha256').update(projected.toml+'\n').digest('hex')}};
+      const expectChangedConfigRejected=()=>{
+        authorPermit=changedPermit;
+        expect(issue).toThrow('原生 Git 作者配置摘要与冻结授权不符');
+        expect([persisted(),scopes(),issues()]).toEqual([{runId:null,budget:'reserved'},0,0]);
+        authorPermit=permit;
+      };
+      expectChangedConfigRejected();
+      nextWorker.close({kind:'drained',root:originalWorker,descendants:[]});
+      expectUnissued();
+      const changedWorker=registration.armWorker(prep,{...workerScope,permit:changedPermit});
+      changedWorker.attach(originalWorker);
+      expectChangedConfigRejected();
+      changedWorker.close({kind:'drained',root:originalWorker,descendants:[]});
+      finalWorker=registration.armWorker(prep,{...workerScope,permit});
+      finalWorker.attach(originalWorker);
+    }
+    expect(issue()).toBe(true);
+    expect([persisted(),scopes(),issues()]).toEqual([{runId:child.runId,budget:'issued'},1,1]);
+    const signed=JSON.parse(String(f.db.prepare("SELECT payload_json FROM bot_work_events WHERE kind='native-git-registration-scope' AND causation_id=?").pluck().get(attempt.id)));
+    expect(signed).toMatchObject({workspaceId:worktree.workspace.workspace_id,sourceHead:head,writeRoots:['note.md'],
+      issued:{runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,generation:1,effectiveDigest:'d'.repeat(64)}});
+    expect(issue).toThrow('已有发行意图');
+    const author={executable:nativePolicyTest?codex:{driverId:'codex-app-server',version:'fixture',executableDigest:'b'.repeat(64)},preparedDigest:receiptDigest,
+      policy:{profile:projected.profile,filesystemDigest:botCanonicalDigest(projected.filesystem),configSha256}};
+    if(nativePolicyTest){
+      const workerId=f.db.prepare(`SELECT json_extract(payload_json,'$.workerId') FROM bot_work_events
+        WHERE kind='native-git-author-worker-attached' AND causation_id=? ORDER BY rowid DESC LIMIT 1`).pluck().get(attempt.id);
+      expect(typeof workerId).toBe('string');
+      expect(signed.author).toMatchObject({...author,policy:{...author.policy,workerId}});
+    }
+    else{
+      // Portable effect-ledger coverage on hosts without the pinned macOS Git.
+      f.db.prepare("UPDATE bot_work_events SET payload_json=? WHERE kind='native-git-registration-scope' AND causation_id=?")
+        .run(JSON.stringify({...signed,author}),attempt.id);
+    }
+    f.store.dispatchTurn(child.turnId,child.runId);f.store.startTurn(child.turnId,'fixture-live-author');
+    const actor=f.actors.resolve(f.source(child)),row=f.attempts.row(attempt.id);
+    const execution={...f.source(child),bindingId:child.bindingId,generation:actor.generation,nativeSessionId:actor.nativeSessionId,clientInputId:'plan-input',permit};
+    const request={operationId:11,method:'fs/writeFile' as const,target:join(worktree.cwd,'note.md'),requestDigest:'3'.repeat(64),
+      writeBytes:{digest:createHash('sha256').update('known author bytes\n').digest('hex'),bytes:19}};
+    const identity={...f.source(child),bindingId:child.bindingId,generation:actor.generation,nativeSessionId:actor.nativeSessionId,nativeTurnId:actor.nativeTurnId};
+    const spec=compileManagedContext({soul:'Fixture author',scope:'One approved file',sop:'One actual input read per effect',common:'Fixture only'});
+    const proofDigest=botCanonicalDigest('controlled author proof');
+    const capability:ManagedContextCapability={proofId:'controlled-author-proof',proofDigest,driverId:actor.driverId,
+      executableDigest:'b'.repeat(64),version:'fixture',configurationDigest:proofDigest,channel:'developer-instructions',continuity:'controlled-reload',
+      staticProof:proofDigest,manualCompressionProof:proofDigest,automaticCompressionProof:proofDigest,currentReadProof:proofDigest,
+      effectBoundaryProof:proofDigest,frozenRestoreProof:proofDigest,notification:{kind:'none'}};
+    const sha=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
+    const markdown='# current approved author contract',bytes=Buffer.from('current approved author input\n');
+    const input={ref:'approved-author-input',digest:sha(bytes),mime:'text/plain',fullReadRequired:true};
+    const context=new ManagedContextController(f.store,{staticRole:()=>spec,transport:()=>describeManagedTransport(spec,'developer-instructions','request-accepted'),
+      capability:()=>capability,current:()=>({ref:'author-contract',digest:sha(markdown),markdown,inputs:[input]}),
+      readInput:()=>({...input,bytes}),authorize:()=>admissions.currentEffect(actor.taskId,actor.turnId,actor.runId)});
+    const readCurrent=()=>{context.readCurrent(identity);expect(context.readInput(identity,input.ref).text).toBe(bytes.toString());};
+    const reads=vi.fn(()=>context.beforeEffect(identity,'native-author-effect'));
+    const begin=(input=request,scope=execution,registry=registration)=>registry.beginEffect(actor,row,scope,input,reads);
+    expect(()=>begin({...request,target:join(worktree.cwd,'restricted.md')})).toThrow('超出原写入授权');
+    expect(()=>begin({...request,target:join(privateRef,'config')})).toThrow('超出原写入授权');
+    expect(()=>begin(request,{...execution,generation:2})).toThrow('缺当前已发行');
+    expect(reads).not.toHaveBeenCalled();
+    expect(()=>begin()).toThrow('重新读取当前交接');
+    context.readCurrent(identity);
+    expect(()=>begin()).toThrow('尚未实际读取');
+    expect(count('native-git-author-effect-issued')).toBe(0);
+    readCurrent();
+    const observation=begin();
+    expect(count('native-git-author-effect-issued')).toBe(1);
+    expect(()=>observation.assertCurrent()).not.toThrow();
+    const savedTarget=join(worktree.cwd,'temporary-original-note');
+    renameSync(request.target,savedTarget);
+    mkdirSync(request.target);
+    try{
+      expect(()=>observation.assertCurrent()).toThrow('独立普通文件');
+      expect(count('native-git-author-effect-issued')).toBe(1);
+    }finally{
+      rmSync(request.target,{recursive:true});
+      renameSync(savedTarget,request.target);
+    }
+    const readReceipt=f.db.prepare("SELECT payload FROM agent_events WHERE task_id=? AND event_type='managed_context.receipt' AND json_extract(payload,'$.source')='before-effect'").pluck().get(child.taskId);
+    const effect=f.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND kind='native-git-author-effect-issued'").pluck().get(f.runId);
+    expect(JSON.parse(String(effect))).toMatchObject({readReceiptId:JSON.parse(String(readReceipt)).receiptId,
+      checkoutWrite:{path:'note.md',...request.writeBytes}});
+    const restarted=new BotNativeGitRegistration(f.store,root,f.attempts,undefined,()=>approvedNode);
+    expect(()=>begin(request,execution,restarted)).toThrow('已发行');
+    const unknown={result:'unknown' as const,observationDigest:'4'.repeat(64)};
+    observation.observe(unknown);observation.observe(unknown);
+    expect(count('native-git-author-effect-observed')).toBe(1);
+    const command={operationId:12,method:'process/start' as const,target:privateRef,requestDigest:'5'.repeat(64)};
+    expect(()=>restarted.beginEffect(actor,row,execution,command,reads)).toThrow('结果待核实');
+    const terminal={result:'native-terminal' as const,observationDigest:'6'.repeat(64)};
+    observation.observe(terminal);observation.observe(terminal);
+    expect(()=>observation.observe({...terminal,observationDigest:'7'.repeat(64)})).toThrow('收尾回执冲突');
+    expect(()=>restarted.beginEffect(actor,row,execution,command,reads)).toThrow('重新读取当前交接');
+    readCurrent();
+    const next=restarted.beginEffect(actor,row,execution,command,reads);
+    expect(()=>next.assertCurrent()).not.toThrow();
+    next.observe(terminal);
+    expect(count('native-git-author-effect-issued')).toBe(2);
+    expect(count('native-git-author-effect-observed')).toBe(3);
+    expect(readFileSync(request.target,'utf8')).toBe('current approved version\n');
+    finalWorker?.close({kind:'drained',root:originalWorker,descendants:[]});
+
+    admissions.markUnknown(child.taskId,child.turnId,'lost-original');
+    expect(admissions.tryClaim(child.taskId,child.turnId).granted).toBe(false);
+    expect([scopes(),issues()]).toEqual([1,1]);
+    expect(git(f.dir,'rev-parse','HEAD')).toBe(head);expect(git(worktree.cwd,'rev-parse','HEAD')).toBe(head);
+  },30000);
+  it.each(['normal','before-ref','after-ref','stale-index','replacement-checkout','supplement-after-ref','supplement-unregistered'] as const)('A027/A061/A028 registers the same native Git candidate across %s',async(cut)=>{
+    const unregistered=cut==='supplement-unregistered',supplement=unregistered||cut==='supplement-after-ref';
+    const f=executionFixture({withReview:supplement,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one');
+    const child=f.childFor(attempt.id,f.author);
+    const env={...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('GIT_'))),
+      GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0',
+      GIT_AUTHOR_NAME:'Local candidate fixture',GIT_AUTHOR_EMAIL:'fixture@example.invalid',
+      GIT_COMMITTER_NAME:'Local candidate fixture',GIT_COMMITTER_EMAIL:'fixture@example.invalid'};
+    const raw=(cwd:string,args:string[],input?:Buffer)=>execFileSync('git',['-C',cwd,...args],{env,input,stdio:[input?'pipe':'ignore','pipe','pipe']});
+    const git=(cwd:string,...args:string[])=>raw(cwd,args).toString('utf8').trim();
+    git(f.dir,'init','--initial-branch=main');
+    writeFileSync(join(f.dir,'note.md'),'original approved content\n');
+    writeFileSync(join(f.dir,'restricted.md'),'fixture outside the grant\n');
+    git(f.dir,'add','--','note.md','restricted.md');git(f.dir,'commit','-m','original base');
+    const base=git(f.dir,'rev-parse','HEAD'),root=join(f.root,'private-git');
+    const worktrees=new GitWorkspaces({store:f.store,home:f.root});
+    const created=await worktrees.create({parentTaskId:f.actor.taskId,childTaskId:child.taskId,projectId:'project',
+      projectName:'Registration fixture',title:'Scoped native candidate',cwd:f.dir,
+      ...(supplement?{baseCommit:base,managedSource:{directoryId:'dir',...exactWorkspaceDirectory(realpathSync(f.dir))}}:{})});
+    if(!created)throw Error('registered Git checkout missing');
+    const {workspace}=created,tree=created.cwd,writer=join(root,attempt.id,'writer.git');
+    const wrapper=join(f.root,'git-registration-cut');
+    writeFileSync(wrapper,`#!/bin/sh
+for argument in "$@"; do
+  if [ "$argument" = update-ref ]; then
+    ${cut==='before-ref'?'exit 42':'git "$@" || exit $?; exit 42'}
+  fi
+done
+exec git "$@"
+`,{mode:0o700});
+    const registrar=new BotNativeGitRegistration(f.store,root,f.attempts,cut==='normal'||unregistered?'git':wrapper);
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,child.taskId);
+    const prepInput={attempt:f.attempts.row(attempt.id),taskId:child.taskId,turnId:child.turnId,readRoots:['note.md'],writeRoots:['note.md']};
+    if(supplement){
+      expect(lstatSync(tree).mode&0o777).toBe(0o700);
+      const selection=f.store.task(child.taskId)!;
+      expect(f.store.updateSelection(child.taskId,{model:'sample',effort:'high',carryExtensions:false},selection.selection_revision).ok).toBe(true);
+    }
+    const originalPreparation=supplement?new BotNativeGitRegistration(f.store,root,f.attempts).prepare(prepInput):null;
+    if(!originalPreparation){
+      mkdirSync(writer,{recursive:true,mode:0o700});git(writer,'init','--bare','--initial-branch=writer');
+      for(const [type,id] of [['commit',base],['tree',git(f.dir,'rev-parse','HEAD^{tree}')],['blob',git(f.dir,'rev-parse','HEAD:note.md')]]){
+        expect(raw(writer,['hash-object','-w','-t',type,'--stdin'],raw(f.dir,['cat-file',type,id])).toString('utf8').trim()).toBe(id);
+      }
+    }
+    const privateGit=['--git-dir='+writer,'--work-tree='+tree];
+    git(tree,...privateGit,'read-tree',base);
+    writeFileSync(join(tree,'note.md'),'actual candidate fixture content\n');
+    git(tree,...privateGit,'add','--','note.md');
+    const unreadableBlob=git(f.dir,'rev-parse',base+':restricted.md');
+    if(cut==='normal'){
+      expect(()=>raw(writer,['cat-file','-e',unreadableBlob])).toThrow();
+      expect(()=>git(tree,...privateGit,'write-tree')).toThrow(/invalid object.*restricted\.md/u);
+    }
+    const objectTree=git(tree,...privateGit,'write-tree','--missing-ok');
+    const head=git(tree,...privateGit,'commit-tree',objectTree,'-p',base,'-m','candidate original fixture');
+    if(unregistered)git(tree,...privateGit,'update-ref','HEAD',head,base);
+    const command='native candidate fixture shortcut';
+    const timeline=new TimelineProjector('codex-app-server',Date.now,true,true);
+    const operation=(name:string,output:string)=>{
+      const [item]=timeline.project({type:'item.completed',itemType:'commandExecution',nativeItemId:name,
+        payload:{id:name,type:'commandExecution',cwd:supplement?writer:tree,command:unregistered&&name!=='actual-candidate'?'different command':command,status:'completed',exitCode:0,aggregatedOutput:output}});
+      return 'm14-item:'+f.store.upsertItem({taskId:child.taskId,runId:child.runId,turnId:child.turnId,nativeKey:child.bindingId+':1:'+item.key,
+        type:item.type,payload:item.payload,terminalState:item.terminal});
+    };
+    const operationRef=operation('actual-candidate',head+'\n'),eventRow=f.attempts.row(attempt.id),workspaceId=workspace.workspace_id;
+    const otherOperation=supplement?operation('other-terminal-command-with-same-sha',head+'\n'):'';
+    const worker={workerId:randomUUID(),taskId:child.taskId,runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,
+      generation:1,preparation:originalPreparation?.receiptDigest,permitDigest:'c'.repeat(64)};
+    const workerRoot={pid:4321,startedAt:'darwin-proc-v1:111:2'};
+    const custody=(kind:'armed'|'attached'|'closed',payload:Record<string,unknown>)=>f.db.transaction(()=>
+      workEvent(f.db,eventRow.work_id,eventRow.work_run_id,'native-git-author-worker-'+kind,'host',eventRow.id,payload,Date.now())).immediate();
+    if(originalPreparation){
+      // Custody identities stand in for native fork; actual registrar prepare,
+      // update-ref recovery and object/checkout receipts come from production.
+      custody('armed',worker);
+      custody('attached',{...worker,root:workerRoot});
+    }
+    f.db.transaction(()=>workEvent(f.db,eventRow.work_id,eventRow.work_run_id,'native-git-registration-scope','host',eventRow.id,{
+      workspaceId,taskId:child.taskId,contractDigest:eventRow.contract_digest,sourceHead:base,
+      objects:exactLocalGitObjectStore(writer),commandDigest:createHash('sha256').update(command).digest('hex'),writeRoots:['note.md'],
+      issued:{runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,generation:1,effectiveDigest:'a'.repeat(64)},
+      ...(originalPreparation?{author:{executable:{driverId:'codex-app-server',version:'controlled fixture',executableDigest:'d'.repeat(64)},
+        preparedDigest:originalPreparation.receiptDigest,policy:{profile:'controlled fixture',filesystemDigest:'e'.repeat(64),configSha256:'f'.repeat(64),
+          commandCwdDigest:createHash('sha256').update(writer).digest('hex'),workerId:worker.workerId}}}:{}),
+    },Date.now())).immediate();
+    const authority=new M14GitArtifactAuthority(f.store,'git',undefined,registrar);
+    const inputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    const service=new BotArtifactService(f.attempts,f.repo,authority);service.attachGitInputs((r,p)=>inputs.verifyCandidate(r,p));
+    const source=f.source(child),request={attemptId:attempt.id,clientRequestId:'original-registration',outputKey:'out',sections:f.sections('implementation'),
+      gitCandidate:{workspaceId,commitSha:head,operationRef}};
+    const oldAuthority=supplement?f.actors.resolve(source):null;
+    const events=(kind:string)=>f.db.prepare('SELECT count(*) FROM bot_work_events WHERE kind=? AND causation_id=?').pluck().get('native-git-registration-'+kind,attempt.id);
+    const artifacts=()=>f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get();
+    if(unregistered){
+      // The author has made the actual private commit, never calling submit.
+      expect(git(writer,'rev-parse','HEAD')).toBe(head);
+      expect(git(tree,'rev-parse','HEAD')).toBe(base);
+      expect(events('intent')).toBe(0);expect(events('done')).toBe(0);
+      f.store.endTurn(child.turnId,'completed');f.store.finishRun(child.runId,child.taskId,'stopped',null);
+    }else{
+      expect(()=>service.submit(source,{...request,sections:{}})).toThrow('必要段落');
+      expect(()=>service.submit(source,{...request,gitCandidate:{...request.gitCandidate,operationRef:operation('different-sha',base+'\n')}})).toThrow('准确 SHA');
+      expect(events('intent')).toBe(0);expect(git(tree,'rev-parse','HEAD')).toBe(base);expect(artifacts()).toBe(0);
+      if(cut==='normal'){
+        const result=service.submit(source,request);
+        expect(result.gitProof).toMatchObject({commitSha:head,baseCommit:base,workspaceId});
+        expect(git(tree,'rev-parse',head+':restricted.md')).toBe(unreadableBlob);
+        expect(git(tree,'diff-tree','--no-commit-id','--name-only','-r',base,head)).toBe('note.md');
+        expect(()=>raw(writer,['cat-file','-e',unreadableBlob])).toThrow();
+        expect(service.submit(source,request).ref).toEqual(result.ref);
+        expect(artifacts()).toBe(1);
+      }else{
+        expect(()=>service.submit(source,request)).toThrow('update-ref');
+        expect(events('done')).toBe(0);expect(artifacts()).toBe(0);
+        const observedHead=cut==='before-ref'?base:head;
+        expect(git(tree,'rev-parse','HEAD')).toBe(observedHead);
+        expect(git(tree,'diff-index','--cached','--name-only',head,'--')).toBe('');
+        if(cut==='stale-index'){
+          git(tree,'read-tree',base);
+          expect(git(tree,'diff-index','--cached','--name-only',head,'--')).toBe('note.md');
+        }
+        if(cut==='replacement-checkout'){
+          renameSync(tree,tree+'.original');
+          cpSync(tree+'.original',tree,{recursive:true});
+          expect(git(tree,'rev-parse','HEAD')).toBe(head);
+        }
+        f.store.endTurn(child.turnId,'completed');f.store.finishRun(child.runId,child.taskId,'stopped',null);
+        const restarted=new BotNativeGitRegistration(f.store,root,f.attempts,wrapper);
+        restarted.recover();restarted.recover();
+        expect(git(tree,'rev-parse','HEAD')).toBe(observedHead);expect(artifacts()).toBe(0);
+      }
+      expect(events('intent')).toBe(1);expect(events('done')).toBe(cut==='normal'||cut==='after-ref'||supplement?1:0);
+    }
+    expect(git(f.dir,'rev-parse','HEAD')).toBe(base);
+    expect(readFileSync(join(f.dir,'restricted.md'),'utf8')).toBe('fixture outside the grant\n');
+    if(!supplement)return;
+
+    const settled=f.attempts.settleTerminal(attempt.id);
+    expect(settled).toMatchObject({state:'completed',actual:{taskId:child.taskId,runId:child.runId,turnId:child.turnId}});
+    expect(f.quality.refreshNode(f.runId,'one').status).toBe('BLOCKED');
+    const tail='Synthetic original tail only: {"outputKey":"out","passed":true}';
+    f.store.addHostItem(f.actor.taskId,null,'notification',{sourceKind:'child_result',delegationId:child.delegationId,
+      childTaskId:child.taskId,attemptId:child.agentAttemptId,status:'completed',summary:tail});
+    f.db.prepare('UPDATE agent_delegations SET result_revision=1 WHERE delegation_id=?').run(child.delegationId);
+    f.db.prepare('UPDATE agent_delegation_attempts SET notified_at=? WHERE attempt_id=?').run('2026-12-07T05:12:00.000Z',child.agentAttemptId);
+    const old=f.attempts.row(attempt.id),key={taskId:child.taskId,attemptId:child.agentAttemptId,resultRevision:1};
+    f.resultState.state='received';
+    f.resultState.complete=true;
+    const received=f.results.observe(old.id,key),consumer=m14TerminalResultConsumer(old,received.proof);
+    expect(consumer?.kind).toBe('attempt-terminal');
+    expect(f.results.consume(f.runId,key,consumer!)).toMatchObject({state:'consumed',retainedVerified:true,consumer:{verified:true}});
+    f.quality.attachMissingOutputResults(f.results);
+
+    // Controlled native qualification, Work admission, and exact turn transport.
+    // The host authorization, Git registration, artifact and quality ledgers are real.
+    const profile={id:randomUUID(),digest:'f'.repeat(64),driverId:'codex-app-server' as const,tier:'ask' as const,
+      profileDigest:'b'.repeat(64),runtimeFingerprint:'c'.repeat(64),executableDigest:'d'.repeat(64),version:'controlled fixture'};
+    const hostOnly=vi.fn(()=>({proofId:profile.id,proofDigest:profile.digest}));
+    const gitAuthor=vi.fn();
+    const runLookup=vi.fn();
+    const native=new NativeDocumentWorkRuntime({store:f.store,works:f.works,plans:f.plans,teams:f.teams,actors:f.actors,attempts:f.attempts,
+      runs:{active:runLookup},profiles:{profileProof:()=>profile,currentHostOnlyRun:hostOnly},
+      nativeAuthor:{git:registrar,profiles:{currentGitAuthorRun:gitAuthor},inputs},
+      privateWorkspaces:{current:()=>{throw Error('Git fixture cannot impersonate a private document worktree');}}} as unknown as ConstructorParameters<typeof NativeDocumentWorkRuntime>[0]);
+    const internal=native as unknown as {
+      grant:(workRunId:string,workId:string)=>unknown;
+      currentPlan:(workRunId:string,workId:string,grant:unknown)=>unknown;
+      permittedProfile:(...args:unknown[])=>typeof profile;
+    };
+    const frozen=f.actors.snapshot(f.runId,old.work_id),priorPlan=f.plans.hostNode(f.runId,old.node_key);
+    expect(priorPlan.node.row.contract_digest).toBe(old.contract_digest);
+    expect(priorPlan.node.contract.task.outputs.map(output=>output.template.kind)).toEqual(['implementation']);
+    const registered=exactWorkspaceDirectory(realpathSync(f.dir));
+    const frozenGrant={registered,originalGit:{root:registered.path,head:base,common:exactWorkspaceDirectory(join(registered.path,'.git'))}};
+    vi.spyOn(internal,'grant').mockImplementation((runId,workId)=>{
+      expect([runId,workId]).toEqual([f.runId,old.work_id]);
+      return {grant:frozenGrant};
+    });
+    vi.spyOn(internal,'currentPlan').mockImplementation((runId,workId,grant)=>{
+      expect([runId,workId,grant]).toEqual([f.runId,old.work_id,frozenGrant]);
+      return {frozen};
+    });
+    vi.spyOn(internal,'permittedProfile').mockReturnValue(profile);
+    f.authority.supplement=(row,reason)=>native.context.reattempt!(row,reason);
+    const dbEvents=(kind:string)=>f.db.prepare('SELECT authority,causation_id,payload_json FROM bot_work_events WHERE work_run_id=? AND kind=? ORDER BY seq').all(f.runId,kind);
+    const rows=(table:string)=>f.db.prepare('SELECT * FROM '+table+' ORDER BY rowid').all();
+    const physical=()=>{
+      const details=lstatSync(tree,{bigint:true});
+      return {
+        paths:f.db.prepare('SELECT workspace_id,path,branch,state FROM agent_workspaces WHERE child_task_id=?').all(child.taskId),
+        identity:[String(details.dev),String(details.ino),Number(details.mode)&0o777],
+        heads:[git(f.dir,'rev-parse','HEAD'),git(tree,'rev-parse','HEAD'),git(tree,'rev-list','--parents','-1','HEAD'),git(tree,'rev-parse','HEAD^{tree}'),git(writer,'rev-parse','HEAD')],
+        refs:[git(tree,'show-ref'),git(writer,'show-ref')],
+        objects:[git(tree,'count-objects','-v'),git(writer,'count-objects','-v')],index:git(tree,'ls-files','--stage'),
+        status:git(tree,'--no-optional-locks','status','--porcelain=v1','--untracked-files=all'),
+        bytes:readFileSync(join(tree,'note.md'),'utf8'),
+      };
+    };
+    const snapshot=()=>({
+      physical:physical(),work:rows('bot_work_runs'),decisions:rows('bot_work_decisions'),attempts:rows('bot_execution_attempts'),
+      output:rows('bot_artifact_versions'),content:rows('bot_content_objects'),events:rows('bot_work_events'),
+    });
+    const control=new BotWorkControl(f.works,f.plans,{} as BotAdmissionService,f.quality,{
+      canContinue:()=>({ready:true,proof:{receiptId:'controlled-original-host-drain',digest:'c'.repeat(64)}}),
+      verifyCancellation:()=>null,verifyDelivery:()=>null,
+    });
+    const handlers=new Map<string,(...args:any[])=>any>(),local={kind:'controlled trusted renderer'};
+    registerRPCRouter({botControls:createBotControlController({works:f.works,budget:new BotBudgetService(f.works),
+      admissions:{} as BotAdmissionService,control},event=>(event as unknown)===local)},{handle:(name:string,handler:any)=>handlers.set(name,handler)} as never);
+    const decide=(input:unknown,event:unknown=local)=>handlers.get('botControls.decide')!(event,input) as ReturnType<BotWorkControl['decide']>;
+    const decision={projectId:priorPlan.run.project_id,teamId:priorPlan.run.team_id,workId:old.work_id,workRunId:f.runId,
+      clientRequestId:'same-task-original-candidate-supplement',expectedVersion:priorPlan.run.version,
+      action:'missing-output-supplement',missingAttemptId:old.id,reason:'Submit the already registered document of the exact original commit'};
+    const leadSource={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
+    const reservation=f.input('one',missingOutputSupplementInstruction);
+    const descriptor={...reservation,previousId:old.id,reason:'missing-output-supplement' as const};
+    const baseline=snapshot();
+    expect(f.quality.safeMissingOutputSupplementInput(old.id)).toBeNull();
+    expect(()=>f.attempts.reserveReattempt(leadSource,reservation,old.id,descriptor.reason)).toThrow();
+    expect(()=>decide(decision,{})).toThrow('仅可信主界面');
+    expect(hasUnclosedNativeGitWorker(f.db,{taskId:child.taskId})).toBe(true);
+    expect(()=>decide(decision)).toThrow('当前权限不可核');
+    expect(snapshot()).toEqual(baseline);
+    // A "no child" receipt ends an unrelated fork window. It cannot
+    // establish that this particular author actually ran and drained.
+    const rollback=Error('rollback mismatched author lifecycle fixture');
+    expect(()=>f.db.transaction(()=>{
+      custody('closed',{...worker,kind:'no-child'});
+      expect(hasUnclosedNativeGitWorker(f.db,{taskId:child.taskId})).toBe(false);
+      expect(()=>registrar.retainedCandidate(old)).toThrow('原作者执行器尚未核实退出');
+      throw rollback;
+    }).immediate()).toThrow(rollback);
+    expect(snapshot()).toEqual(baseline);
+    custody('closed',{...worker,kind:'drained',root:workerRoot,descendants:[]});
+    expect(hasUnclosedNativeGitWorker(f.db,{taskId:child.taskId})).toBe(false);
+
+    const originalCandidate={workspaceId,commitSha:head};
+    const newApi=registrar as BotNativeGitRegistration&{retainedCandidate(row:typeof old):typeof originalCandidate};
+    if(!oldAuthority)throw Error('controlled original author identity missing');
+    if(!unregistered)expect(authority.verifyGit(oldAuthority,old,request.gitCandidate).nativeCommand?.originalOperationId).toBe(operationRef);
+    const anotherItem={...request.gitCandidate,operationRef:otherOperation};
+    if(!unregistered)expect(()=>authority.prepareGit(oldAuthority,old,anotherItem,['note.md'])).toThrow('登记键已有不同候选或工作区身份');
+    const approvalBefore=snapshot();
+    const originalFile=join(tree,'note.md'),originalBytes=readFileSync(originalFile);
+    try{
+      writeFileSync(originalFile,'Synthetic post-registration edit\n');
+      expect(()=>decide(decision)).toThrow('当前权限不可核');
+    }finally{writeFileSync(originalFile,originalBytes);}
+    expect(snapshot()).toEqual(approvalBefore);
+    const registeredEvidence=[...dbEvents('native-git-registration-intent'),...dbEvents('native-git-registration-done')];
+    const scopesBefore=dbEvents('native-git-registration-scope');
+    expect(registeredEvidence).toHaveLength(unregistered?0:2);
+    const historicalEffects=dbEvents('native-git-author-effect-issued');
+    const beforeGrant=physical();
+    expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
+    expect(artifacts()).toBe(0);
+
+    // The explicit authorization is the intended red assertion on A70.
+    const approved=decide(decision);
+    expect(approved).toMatchObject({action:'missing-output-supplement',workRunId:f.runId,version:decision.expectedVersion+1});
+    expect(decide(decision)).toEqual(approved);
+    expect(()=>decide({...decision,clientRequestId:'other-key',expectedVersion:approved.version})).toThrow();
+    expect(newApi.retainedCandidate(old)).toEqual(originalCandidate);
+    expect(physical()).toEqual(beforeGrant);
+    expect(f.attempts.row(old.id)).toEqual(old);
+    expect(rows('bot_execution_attempts')).toHaveLength(1);
+    expect(dbEvents('native-dispatch-intent')).toHaveLength(1);
+    expect(f.quality.safeMissingOutputSupplementInput(old.id)).toEqual(descriptor);
+    const next=f.attempts.reserveReattempt(leadSource,reservation,old.id,descriptor.reason);
+    expect(f.attempts.reserveReattempt(leadSource,reservation,old.id,descriptor.reason).id).toBe(next.id);
+    expect(dbEvents('missing-output-supplement-reserved')).toHaveLength(1);
+    const oldTask=f.store.task(child.taskId)!;
+    const nextRunId=randomUUID(),nextGeneration=f.store.nextGeneration(child.bindingId);
+    f.store.insertRun({runId:nextRunId,taskId:child.taskId,projectId:'project',driverId:'codex-app-server',bindingId:child.bindingId,
+      generation:nextGeneration,owner:{instanceId:'controlled-host-only-fixture',pid:1,startedAt:null},launchPlanHash:botCanonicalDigest('host-only supplement')});
+    f.store.attachRunProcess(nextRunId,child.taskId,5432,null);
+    const nextChild=f.childFor(next.id,f.author,{...child,runId:nextRunId});
+    const nextSource=f.source(nextChild),actor=f.actors.resolve(nextSource);
+    expect(nextChild.taskId).toBe(child.taskId);
+    expect(nextChild.delegationId).toBe(child.delegationId);
+    expect(nextChild.runId).not.toBe(child.runId);
+    expect(nextChild.turnId).not.toBe(child.turnId);
+    expect(actor).toMatchObject({memberId:old.member_id,memberRevisionId:old.member_revision_id,bindingId:oldAuthority.bindingId,generation:nextGeneration});
+    expect(f.store.task(child.taskId)).toEqual(oldTask);
+    // First actual submission can be the call that activates the issued
+    // turn. Reading the authorized context does not itself bind a run.
+    if(!unregistered)f.attempts.readHandoff(nextSource,next.id);
+    expect(f.attempts.row(next.id)).toMatchObject({reason:'missing-output-supplement',previous_attempt_id:old.id,
+      agent_task_id:child.taskId,agent_run_id:unregistered?null:nextRunId,agent_turn_id:unregistered?null:nextChild.turnId,
+      delegation_id:old.delegation_id,member_id:old.member_id});
+    runLookup.mockImplementation((runId:string)=>runId===nextRunId?{taskId:child.taskId,turnId:nextChild.turnId,bindingId:child.bindingId,
+      generation:nextGeneration,managedContext:{spec:{role:'controlled host-only context'}}}:undefined);
+    const contextSpec={role:'controlled host-only context'} as unknown as Parameters<typeof native.context.currentCapability>[1];
+    expect(native.context.currentCapability(actor,contextSpec)).toMatchObject({proofId:profile.id});
+    expect(native.context.authorize(actor,'submit-artifact')).toBe(true);
+    expect(native.context.authorize(actor,'native-author-effect')).toBe(false);
+    expect(hostOnly).toHaveBeenCalled();
+    expect(gitAuthor).not.toHaveBeenCalled();
+
+    const submit={...request,attemptId:next.id,clientRequestId:'approved-original-git-supplement',gitCandidate:originalCandidate};
+    const originalTree=physical();
+    const beforeInvalid=snapshot();
+    expect(()=>service.submit(nextSource,{...submit,gitCandidate:{...originalCandidate,commitSha:base}})).toThrow();
+    expect(()=>service.submit(nextSource,{...submit,gitCandidate:{...originalCandidate,workspaceId:randomUUID()}})).toThrow();
+    expect(()=>service.submit(nextSource,{...submit,gitCandidate:{...originalCandidate,operationRef:otherOperation}})).toThrow();
+    expect(()=>service.submit(leadSource,submit)).toThrow();
+    expect(()=>service.submit(source,submit)).toThrow();
+    expect(snapshot()).toEqual(beforeInvalid);
+
+    const newRegistration=vi.spyOn(registrar,'register');
+    const newPreparation=vi.spyOn(registrar,'prepare');
+    const artifact=service.submit(nextSource,submit);
+    expect(f.attempts.row(next.id)).toMatchObject({state:'active',agent_run_id:nextRunId,agent_turn_id:nextChild.turnId});
+    expect(service.submit(nextSource,submit)).toEqual(artifact);
+    expect(newRegistration).not.toHaveBeenCalled();
+    expect(newPreparation).not.toHaveBeenCalled();
+    expect(artifact).toMatchObject({authorId:old.member_id,attemptId:next.id,ref:{ordinal:1},source:nextSource,
+      gitProof:{workspaceId,commitSha:head,baseCommit:base}});
+    expect(artifact.gitProof?.nativeCommand).toBeUndefined();
+    expect(artifact.markdown).toContain(f.sections('implementation').selftest);
+    expect(f.repo.exact(f.runId,artifact.ref,true)).toEqual(artifact);
+    const carrier=f.repo.content.artifactLocation(f.repo.owner(old.work_id),artifact.content);
+    expect(createHash('sha256').update(readFileSync(join(carrier.root,carrier.relativePath))).digest('hex')).toBe(artifact.ref.digest);
+    expect(artifacts()).toBe(1);
+    if(unregistered){
+      const after=physical();
+      expect(after.identity).toEqual(originalTree.identity);
+      expect(after.heads.slice(0,2)).toEqual([base,head]);
+      expect(after.heads[2]).toBe(head+' '+base);
+      expect(after.bytes).toBe(originalTree.bytes);
+      expect(after.status).toBe('');
+      expect(after.refs[1]).toBe(originalTree.refs[1]);
+      expect(after.objects[1]).toBe(originalTree.objects[1]);
+      for(const kind of ['intent','done']){
+        const events=dbEvents('native-git-registration-'+kind) as {causation_id:string;payload_json:string}[];
+        expect(events).toHaveLength(1);expect(events[0].causation_id).toBe(old.id);
+        expect(JSON.parse(events[0].payload_json)).toMatchObject({before:base,candidate:head,operationRef,paths:['note.md']});
+      }
+    }else{
+      expect(physical()).toEqual(originalTree);
+      expect([...dbEvents('native-git-registration-intent'),...dbEvents('native-git-registration-done')]).toEqual(registeredEvidence);
+    }
+    expect(f.attempts.row(old.id)).toEqual(old);
+    expect(dbEvents('native-git-registration-scope')).toEqual(scopesBefore);
+    expect(dbEvents('native-git-author-effect-issued')).toEqual(historicalEffects);
+    expect(rows('bot_review_receipts')).toHaveLength(0);
+    expect(f.quality.refreshNode(f.runId,'one').status).not.toBe('PASS');
+    expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
+  },30000);
+  function registeredGitCandidate(){
     const f=executionFixture({withReview:false,gitFlow:true}),a=f.reserve('one'),child=f.childFor(a.id,f.author),tree=join(f.root,'candidate-operation');
     const git=(cwd:string,...args:string[])=>execFileSync('git',['--no-optional-locks','-C',cwd,...args],{encoding:'utf8',
       env:{...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_'))),GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0'},
@@ -1389,6 +2916,32 @@ describe('DEV10 real local original document, admission and authority boundaries
       .run(workspace,f.actor.taskId,child.taskId,f.dir,tree,'candidate-operation',base,'2026-12-07','2026-12-07');
     const authority=new M14GitArtifactAuthority(f.store),inputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
     const priorProof=authority.verifyGit(f.actors.resolve(f.source(child)),f.attempts.row(a.id),{workspaceId:workspace,commitSha:candidate});
+    return {f,a,child,git,tree,workspace,base,candidate,sourceHead,authority,inputs,priorProof};
+  }
+  it('A061: a recovered fast-forward needs the original ref move and clean checkout, even at the same SHA',()=>{
+    const {f,a,git,tree,workspace,base,candidate,authority,priorProof}=registeredGitCandidate();
+    const operation=randomUUID(),branch='refs/heads/candidate-operation';
+    const observe=()=>authority.observeIntegration(f.scope.projectId,f.attempts.row(a.id),
+      {workspaceId:workspace,commitSha:candidate},operation);
+    // The original author commit is already at the right SHA but proves no host action.
+    expect(observe).toThrow('分支变更记录');
+    const move=(message:string)=>{
+      git(tree,'update-ref','--no-deref',branch,base,candidate);
+      git(tree,'update-ref','--no-deref','-m',message,branch,candidate,base);
+    };
+    move('WillYou-Integration: '+operation);
+    expect(observe()).toEqual({branch,proof:priorProof});
+    const local=join(tree,'local.txt'),bytes=readFileSync(local);
+    writeFileSync(local,'uncommitted local change\n');
+    expect(observe).toThrow('干净状态');
+    expect(readFileSync(local,'utf8')).toBe('uncommitted local change\n');
+    writeFileSync(local,bytes);
+    move('WillYou-Integration: '+randomUUID());
+    expect(observe).toThrow('分支变更记录');
+    expect(git(tree,'rev-parse','HEAD')).toBe(candidate);
+  },30000);
+  it.each(['merge','cherry-pick'] as const)('A039/A061: actual clean-looking unfinished Git %s cannot seal a candidate',(operation)=>{
+    const {f,a,child,git,tree,workspace,base,candidate,sourceHead,authority,inputs,priorProof}=registeredGitCandidate();
     if(operation==='merge')git(tree,'merge','--no-ff','--no-commit',sourceHead);
     else expect(()=>git(tree,'cherry-pick',sourceHead)).toThrow();
     const marker=git(tree,'rev-parse','--path-format=absolute','--git-path',operation==='merge'?'MERGE_HEAD':'CHERRY_PICK_HEAD');
@@ -1449,33 +3002,171 @@ describe('DEV10 real local original document, admission and authority boundaries
     expect(git(copy!.cwd,'status','--porcelain=v1')).toBe('');expect(git(f.dir,'rev-parse','HEAD')).toBe(base);
   },20000);
   it('B034: exact real Git V1/V2 artifacts use the original immutable diff, bounded body and live scope after worktree HEAD advances',async()=>{
-    const f=executionFixture({gitFlow:true}),first=f.reserve('one'),child=f.childFor(first.id,f.author),tree=join(f.root,'historical-candidate');
+    const f=executionFixture({gitFlow:true}),first=f.reserve('one'),child=f.childFor(first.id,f.author);
     const git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',env:{...process.env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();
     git(f.dir,'init','--initial-branch=main');git(f.dir,'config','user.name','Local fixture');git(f.dir,'config','user.email','local-fixture@example.invalid');
     const filler=('原始不变上下文 '+ 'local context '.repeat(7)+'\n').repeat(1200),original='original base marker\n'+filler;
     writeFileSync(join(f.dir,'local.txt'),original);git(f.dir,'add','local.txt');git(f.dir,'commit','-m','original base');const base=git(f.dir,'rev-parse','HEAD');
-    git(f.dir,'worktree','add','-b','historical-candidate',tree);const workspaceId=randomUUID();
+    const worktrees=new GitWorkspaces({store:f.store,home:f.root});
+    const checkout=await worktrees.create({parentTaskId:f.actor.taskId,childTaskId:child.taskId,projectId:'project',
+      projectName:'Review fixture',title:'Historical candidate',cwd:f.dir});
+    if(!checkout?.workspace.branch)throw Error('Registered fixture checkout missing');
+    const tree=checkout.cwd,workspaceId=checkout.workspace.workspace_id,branch=checkout.workspace.branch;
     f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,child.taskId);
-    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
-      .run(workspaceId,f.actor.taskId,child.taskId,f.dir,tree,'historical-candidate',base,'2026-12-07','2026-12-07');
+    const registrar=new BotNativeGitRegistration(f.store,join(f.root,'rework-native-objects'),f.attempts);
+    const writerRequest=(attemptId:string,actor:typeof child)=>({attempt:f.attempts.row(attemptId),taskId:actor.taskId,turnId:actor.turnId,
+      readRoots:['local.txt'],writeRoots:['local.txt']});
+    const originalPreparation=registrar.prepare(writerRequest(first.id,child));
+    expect(originalPreparation.authorReworkResume).toBeUndefined();
     const authority=new M14GitArtifactAuthority(f.store),submission=new BotArtifactService(f.attempts,f.repo,authority);
     const inputAuthority=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
     submission.attachGitInputs((row,proof)=>inputAuthority.verifyCandidate(row,proof));
     const version=(attemptId:string,author:typeof child,number:number)=>{
-      const bytes='sealed V'+number+' exact marker\n'+filler;writeFileSync(join(tree,'local.txt'),bytes);
+      const bytes='sealed V'+number+' exact marker '+('原始代码差异 '.repeat(4100))+'\n'+filler;writeFileSync(join(tree,'local.txt'),bytes);
       git(tree,'add','local.txt');git(tree,'commit','-m','exact sealed V'+number);const sha=git(tree,'rev-parse','HEAD');
       const artifact=submission.submit(f.source(author),{attemptId,clientRequestId:'exact-version-'+number,outputKey:'out',sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:sha}});
       expect(artifact.ref.ordinal).toBe(number);expect(artifact.gitProof).toMatchObject({baseCommit:base,commitSha:sha});return {artifact,bytes,sha};
     };
     const v1=version(first.id,child,1);
+    // Physical Git is real. The previously completed native writer's
+    // issuer and cleanup receipts are controlled adapter inputs here.
+    const originalWriter=f.attempts.row(first.id),workerId=randomUUID();
+    const oldIssued={runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,generation:1,effectiveDigest:'1'.repeat(64)};
+    const oldScope={workspaceId,taskId:child.taskId,contractDigest:originalWriter.contract_digest,sourceHead:base,
+      objects:originalPreparation.objects,commandDigest:'2'.repeat(64),writeRoots:['local.txt'],issued:oldIssued,
+      author:{preparedDigest:originalPreparation.receiptDigest,executable:{driverId:'codex-app-server',version:'0.173.0',executableDigest:'3'.repeat(64)},
+        policy:{profile:'fixture-writer',filesystemDigest:'4'.repeat(64),configSha256:'5'.repeat(64),workerId}}};
+    const writeNativeEvent=(kind:string,payload:unknown)=>workEvent(f.db,originalWriter.work_id,originalWriter.work_run_id,kind,'host',originalWriter.id,payload,timestamp);
+    f.db.transaction(()=>{
+      writeNativeEvent('native-git-registration-scope',oldScope);
+      writeNativeEvent('native-git-registration-done',{candidate:v1.sha,operationRef:'fixture-original-native-command',
+        commandReceipt:'fixture-command-receipt',scopeDigest:botCanonicalDigest(oldScope),checkout:originalPreparation.checkout,
+        gitDir:exactWorkspaceDirectory(git(tree,'rev-parse','--absolute-git-dir')),objects:originalPreparation.objects,
+        branch,before:base,paths:['local.txt']});
+    }).immediate();
     f.record(first.id,child,[{kind:'author-self-test',key:'check',target:v1.artifact.ref,status:'pass',changeFact:null,detail:'controlled author check'},{kind:'change-fact',key:'update',target:v1.artifact.ref,status:'pass',changeFact:'update',detail:'actual local fixture git commit'}]);
-    f.finish(first.id,child);const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),report=f.publish(review.id,reviewer,'report','review');
-    f.validation(review.id,reviewer,report.ref);f.reviewOutcome(review.id,reviewer,v1.artifact.ref,report.ref,'FAIL');f.finish(review.id,reviewer);
+    f.finish(first.id,child);
+    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer);
+    const native=new TurnDiffs({store:f.store,storage:join(f.root,'unused-diff-storage'),changed:()=>{throw Error('Historical reads must not emit a new turn change');},execute:job=>runDiffJob(job)});
+    const service=new BotArtifactDiffService(f.plans,f.repo,authority,native),scope={projectId:'project',teamId:f.team.id,workId:f.work.id,workRunId:f.runId};
+    const input=(artifact:typeof v1.artifact)=>({scope,ref:artifact.ref});
+    const {BotContextRuntime}=await import('./context-runtime');
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'review-fixture',pid:process.pid,startedAt:null}});
+    const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'review-fixture');
+    const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts:f.attempts,artifacts:f.repo,admissions,quality:f.quality,reviewDiffs:service});
+    const identity=runtime.identity(f.source(reviewer)),hash=botCanonicalDigest('controlled live review transport');
+    const capability:ManagedContextCapability={proofId:'review-fixture',proofDigest:hash,driverId:'codex-app-server',executableDigest:hash,version:'fixture',
+      configurationDigest:hash,channel:'verified-native-channel',continuity:'controlled-reload',staticProof:hash,manualCompressionProof:hash,automaticCompressionProof:hash,
+      currentReadProof:hash,effectBoundaryProof:hash,frozenRestoreProof:hash,notification:{kind:'none'}};
+    vi.spyOn(runtime,'capability').mockReturnValue(capability);
+    vi.spyOn(runtime,'authorize').mockReturnValue(true);
+    vi.spyOn(runtime,'transport').mockImplementation(id=>describeManagedTransport(runtime.staticRole(id),'verified-native-channel','request-accepted'));
+    const gate=runtime.context,signal=new AbortController().signal,gitRef='git-review:'+v1.artifact.ref.versionId;
+    expect(()=>runtime.current(identity)).toThrow('完整 Git 差异');
+    const current=await runtime.readCurrent(identity,signal);
+    expect(current.inputs.find(i=>i.ref===gitRef)).toMatchObject({ref:gitRef,fullReadRequired:true,mime:'application/json'});
+    const leadIdentity=runtime.identity({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId});
+    expect((await runtime.readCurrent(leadIdentity,signal)).inputs.some(i=>i.ref===gitRef)).toBe(false);
+    expect(()=>gate.readInput(leadIdentity,gitRef)).toThrow('不属于当前合同');
+    for(const ref of current.inputs.filter(i=>i.ref!==gitRef&&i.required!==false)){
+      let offset:number|null=0;
+      do {offset=gate.readInput(identity,ref.ref,offset).nextOffset;}while(offset!==null);
+    }
+    const firstPage=gate.readInput(identity,gitRef);
+    expect(firstPage.nextOffset).not.toBeNull();
+    expect(()=>gate.readInput(identity,gitRef,firstPage.nextOffset!+1)).toThrow('不能跳过');
+    expect(()=>gate.beforeEffect(identity,'submit-review')).toThrow('尚未实际读取本次必要的输入版本');
+    let offset=firstPage.nextOffset,body=firstPage.text!,last=firstPage;
+    while(offset!==null){last=gate.readInput(identity,gitRef,offset);body+=last.text;offset=last.nextOffset;}
+    expect(JSON.parse(body)).toMatchObject({target:v1.artifact.ref,baseCommit:base,commit:v1.sha,
+      files:[{path:'local.txt',added:1,removed:1,binary:false}],patch:expect.stringContaining('+sealed V1 exact marker')});
+    expect(()=>gate.reuseInput(identity,gitRef,last.receiptId,last.digest)).toThrow('须读取准确全文');
+    const effectReceipt=gate.beforeEffect(identity,'submit-review');
+    const receipt=f.db.prepare("SELECT payload FROM agent_events WHERE task_id=? AND event_type='managed_context.receipt' AND json_extract(payload,'$.receiptId')=?").pluck();
+    expect(JSON.parse(String(receipt.get(reviewer.taskId,effectReceipt)))).toMatchObject({source:'before-effect',action:'submit-review',turnId:reviewer.turnId,
+      contextReceiptId:current.contextReceiptId,fullReadCount:current.inputs.filter(i=>i.required!==false).length,reusedCount:0});
+    expect(JSON.parse(String(receipt.get(reviewer.taskId,last.receiptId)))).toMatchObject({source:'input-read',contextReceiptId:current.contextReceiptId,
+      inputRef:gitRef,inputDigest:last.digest,totalBytes:Buffer.byteLength(body),complete:true,mode:'full-read'});
+    runtime.forgetRun(reviewer.runId);
+    expect(()=>runtime.current(identity)).toThrow('完整 Git 差异');
+    const report=f.publish(review.id,reviewer,'report','review');
+    f.validation(review.id,reviewer,report.ref);
+    const reviewEvidence=new CodeReviewEvidence({attempts:f.attempts,artifacts:f.repo,quality:f.quality,context:gate},()=>timestamp);
+    f.additional.codeReview=reviewEvidence;
+    const observedInput={attemptId:review.id,clientRequestId:'structured-professional-review',target:v1.artifact.ref,binding:f.binding,report:report.ref,
+      dimensions:[{name:'技术',verdict:'FAIL',analysis:'The exact change leaves the fixture fallback unimplemented.',excerpt:'+sealed V1 exact marker'},
+        {name:'业务',verdict:'BLOCKED',analysis:'The exact diff does not show the existing local behavior and no current execution report is available.',excerpt:'-original base marker'}]};
+    const apply=async<T>(action:string,work:()=>T,readIdentity=identity)=>{
+      const current=await runtime.readCurrent(readIdentity,signal);
+      for(const ref of current.inputs.filter(i=>i.required!==false)){
+        let cursor:number|null=0;
+        do{cursor=gate.readInput(readIdentity,ref.ref,cursor).nextOffset;}while(cursor!==null);
+      }
+      return gate.withEffect(readIdentity,action,work);
+    };
+    const observe=(input:unknown)=>reviewEvidence.observe(f.source(reviewer),input);
+    expect(()=>observe(observedInput)).toThrow('原读取回执');
+    await expect(apply('observe-code-review',()=>observe({...observedInput,dimensions:observedInput.dimensions.slice(0,1)}))).rejects.toThrow('各个维度');
+    await expect(apply('observe-code-review',()=>observe({...observedInput,report:v1.artifact.ref}))).rejects.toThrow('本实际回合的独立报告');
+    await expect(apply('observe-code-review',()=>observe({...observedInput,dimensions:[{...observedInput.dimensions[0],excerpt:'unread fixture text'},observedInput.dimensions[1]]}))).rejects.toThrow('不在已读准确差异原文');
+    const observation=await apply('observe-code-review',()=>observe(observedInput));
+    expect(observation.proof).toMatchObject({reviewScope:{binding:f.binding,report:report.ref},
+      observations:[{kind:'review-observation',key:'技术',status:'fail',target:v1.artifact.ref},
+        {kind:'review-observation',key:'业务',status:'blocked',target:v1.artifact.ref,detail:expect.stringContaining(observedInput.dimensions[1].analysis)}]});
+    const duplicate=await apply('observe-code-review',()=>observe(observedInput));
+    expect(duplicate).toEqual({...observation,duplicate:true});
+    await expect(apply('observe-code-review',()=>observe({...observedInput,clientRequestId:'replace-first-observation'}))).rejects.toThrow('原独立判断已记录');
+    expect(()=>observe({...observedInput,dimensions:[{...observedInput.dimensions[0],analysis:'changed intent'},observedInput.dimensions[1]]})).toThrow('其他意图');
+    const evidence=await apply('register-evidence',()=>f.evidence.register(f.source(reviewer),{attemptId:review.id,operationRef:observation.operationRef}));
+    expect(f.evidence.currentEvidence(f.runId,evidence.id).proof).toEqual(observation.proof);
+    const dimensions=[{name:'技术',verdict:'FAIL',evidenceIds:[evidence.id],findings:[{id:'fixture-failure',location:'local.txt:1',description:observedInput.dimensions[0].analysis}]},
+      {name:'业务',verdict:'BLOCKED',evidenceIds:[evidence.id],findings:[]}];
+    const decision={attemptId:review.id,clientRequestId:'professional-decision',target:v1.artifact.ref,binding:f.binding,report:report.ref,dimensions};
+    await expect(apply('submit-review',()=>f.quality.submitReview(f.source(reviewer),{...decision,dimensions:[{...dimensions[0],verdict:'PASS'},dimensions[1]]}))).rejects.toThrow('已知明确失败');
+    await expect(apply('submit-review',()=>f.quality.submitReview(f.source(reviewer),{...decision,dimensions:[{...dimensions[0],verdict:'BLOCKED'},dimensions[1]]}))).rejects.toThrow('已知明确失败');
+    await expect(apply('submit-review',()=>f.quality.submitReview(f.source(reviewer),{...decision,dimensions:[dimensions[0],{...dimensions[1],verdict:'PASS'}]}))).rejects.toThrow('通过维度包含失败、受阻或未知证据');
+    await expect(apply('submit-review',()=>f.quality.submitReview(f.source(reviewer),{...decision,dimensions:[dimensions[0],{...dimensions[1],verdict:'FAIL',findings:dimensions[0].findings}]}))).rejects.toThrow('明确失败缺实际负证与问题定位');
+    const reviewed=await apply('submit-review',()=>f.quality.submitReview(f.source(reviewer),decision));
+    expect(reviewed.verdict).toBe('FAIL');
+    runtime.forgetRun(reviewer.runId);
+    f.finish(review.id,reviewer);
     expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');
     const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
-    const second=f.attempts.reserveReattempt(lead,f.input('one','reviewed exact V2 fixture'),first.id,'business-rework'),again=f.childFor(second.id,f.author,child),v2=version(second.id,again,2);
+    const second=f.attempts.reserveReattempt(lead,f.input('one','reviewed exact V2 fixture'),first.id,'business-rework');
+    const again=f.childFor(second.id,f.author,child);
+    expect(()=>registrar.prepare(writerRequest(second.id,again))).toThrow('尚未核实退出');
+    f.db.transaction(()=>writeNativeEvent('native-git-author-worker-closed',{workerId,runId:child.runId,turnId:child.turnId,kind:'drained'})).immediate();
+    const continued=registrar.prepare(writerRequest(second.id,again));
+    expect(continued).toMatchObject({taskId:child.taskId,turnId:again.turnId,sourceHead:v1.sha,
+      authorReworkResume:{...oldIssued,preparedDigest:originalPreparation.receiptDigest}});
+    expect(continued.receiptDigest).not.toBe(originalPreparation.receiptDigest);
+    expect(continued.objects).not.toEqual(originalPreparation.objects);
+    const materials=f.quality.directReviewReworkMaterials(f.actors.resolve(f.source(again)),f.attempts.row(second.id));
+    expect(materials).toMatchObject([{target:{ref:v1.artifact.ref,markdown:v1.artifact.markdown},report:{ref:report.ref,markdown:report.markdown},
+      failure:{receiptId:reviewed.id,dimensions:[dimensions[0]]}}]);
+    const v2=version(second.id,again,2);
     expect(v1.artifact.ref.artifactId).toBe(v2.artifact.ref.artifactId);
     expect(f.repo.exact(f.runId,v1.artifact.ref).current).toBe(false);
+    expect(()=>f.evidence.currentEvidence(f.runId,evidence.id)).toThrow('原实际证据');
+    f.record(second.id,again,[{kind:'author-self-test',key:'check',target:v2.artifact.ref,status:'pass',changeFact:null,detail:'controlled V2 author check'}]);
+    f.finish(second.id,again);
+    const nextReview=f.attempts.reserveReattempt(lead,f.input('review','Read and review exact new Git candidate'),review.id,'business-rework');
+    const nextReviewer=f.childFor(nextReview.id,f.reviewer,reviewer),nextSource=f.source(nextReviewer),nextIdentity=runtime.identity(nextSource);
+    const nextReport=f.publish(nextReview.id,nextReviewer,'report','review');
+    f.validation(nextReview.id,nextReviewer,nextReport.ref);
+    const nextReviewInput={...observedInput,attemptId:nextReview.id,clientRequestId:'professional-review-v2',target:v2.artifact.ref,report:nextReport.ref,
+      dimensions:observedInput.dimensions.map(d=>({...d,verdict:'PASS',excerpt:'+sealed V2 exact marker',analysis:'The revised fixture implements this dimension.'}))};
+    await expect(apply('observe-code-review',()=>reviewEvidence.observe(nextSource,{...nextReviewInput,report:report.ref}),nextIdentity)).rejects.toThrow('准确当前版本');
+    const nextObserved=await apply('observe-code-review',()=>reviewEvidence.observe(nextSource,nextReviewInput),nextIdentity);
+    const nextEvidence=await apply('register-evidence',()=>f.evidence.register(nextSource,{attemptId:nextReview.id,operationRef:nextObserved.operationRef}),nextIdentity);
+    const nextDecision={...decision,attemptId:nextReview.id,clientRequestId:'professional-decision-v2',target:v2.artifact.ref,report:nextReport.ref,
+      dimensions:nextReviewInput.dimensions.map(d=>({name:d.name,verdict:'PASS',findings:[],evidenceIds:[nextEvidence.id]}))};
+    const nextReceipt=await apply('submit-review',()=>f.quality.submitReview(nextSource,nextDecision),nextIdentity);
+    const approval=()=>f.quality.artifactGates(f.runId,v2.artifact.ref).find(g=>g.receiptId===nextReceipt.id);
+    expect(approval()?.status).toBe('WAITING');
+    f.finish(nextReview.id,nextReviewer);
+    expect(approval()?.status).toBe('PASS');
+    runtime.forgetRun(nextReviewer.runId);
     writeFileSync(join(tree,'local.txt'),'unsealed current worktree data\n');writeFileSync(join(tree,'.gitattributes'),'local.txt binary\n');
     git(tree,'add','local.txt','.gitattributes');git(tree,'commit','-m','unsealed later commit and user attributes');const later=git(tree,'rev-parse','HEAD');
     writeFileSync(join(f.dir,'local.txt'),'same name in the project root, different bytes\n');
@@ -1483,12 +3174,11 @@ describe('DEV10 real local original document, admission and authority boundaries
     git(tree,'replace',v1.sha,later);
     const source=authority.historicalSource(f.repo.exact(f.runId,v1.artifact.ref),'project',f.team.id);
     expect(source.before).toMatchObject({cwd:realpathSync(tree),ref:base,commit:base,private:false});expect(source.after).toMatchObject({ref:v1.sha,commit:v1.sha});
-    const native=new TurnDiffs({store:f.store,storage:join(f.root,'unused-diff-storage'),changed:()=>{throw Error('Historical reads must not emit a new turn change');},execute:job=>runDiffJob(job)});
-    const service=new BotArtifactDiffService(f.plans,f.repo,authority,native),scope={projectId:'project',teamId:f.team.id,workId:f.work.id,workRunId:f.runId};
-    const input=(artifact:typeof v1.artifact)=>({scope,ref:artifact.ref});
     const count=()=>['agent_turn_changes','bot_work_events','agent_tasks','capability_runs','bot_execution_attempts'].map(name=>Number(f.db.prepare('SELECT count(*) FROM '+name).pluck().get()));
     const prior=count(),indexPath=git(tree,'rev-parse','--absolute-git-dir')+'/index',index=readFileSync(indexPath);
     try{
+      await expect(service.reviewMaterial(input(v1.artifact))).rejects.toThrow('准确当前版本');
+      await expect(service.reviewMaterial(input(v2.artifact))).resolves.toMatchObject({baseCommit:base,commit:v2.sha,patch:expect.stringContaining('+sealed V2 exact marker')});
       await expect(service.files({...input(v1.artifact),offset:0})).resolves.toEqual({files:[{path:'local.txt',added:1,removed:1,binary:false}],total:1,next:1,hasMore:false});
       await expect(service.files({...input(v2.artifact),offset:1})).resolves.toEqual({files:[],total:1,next:1,hasMore:false});
       for(const v of [v1,v2]){
@@ -1570,6 +3260,166 @@ describe('DEV10 real local original document, admission and authority boundaries
     expect(git(f.dir,'rev-parse','HEAD')).toBe(base);expect(git(tree,'rev-parse','HEAD')).toBe(candidate);
     expect(git(tree,'status','--porcelain')).toBe('');
   },30000);
+  it.each(['interrupted','canceled'] as const)('A040: targeted rework requires fresh review and an eligible original turn (%s)',(terminalStatus)=>{
+    const f=executionFixture({upstreamReworkFlow:true}),lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
+    const publish=(attempt:ReturnType<typeof f.reserve>,child:ReturnType<typeof f.childFor>)=>{
+      const output=f.publish(attempt.id,child);
+      f.validation(attempt.id,child,output.ref);f.finish(attempt.id,child);
+      return output;
+    };
+    const approve=(attempt:ReturnType<typeof f.reserve>,child:ReturnType<typeof f.childFor>,target:BotArtifactRef)=>{
+      const report=f.publish(attempt.id,child,'report','review');
+      f.validation(attempt.id,child,report.ref);f.reviewOutcome(attempt.id,child,target,report.ref,'PASS');f.finish(attempt.id,child);
+    };
+    const x=f.reserve('one'),writer=f.childFor(x.id,f.author),v1=publish(x,writer);
+    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer);approve(review,reviewer,v1.ref);
+    const y=f.reserve('after'),dependent=f.childFor(y.id,f.tester),originalY=publish(y,dependent);
+    expect(f.quality.nodeGate(f.runId,'after').status).toBe('PASS');
+    const late=f.reserve('late'),lateWorker=f.childFor(late.id,f.tester);
+    const resumeLate=()=>f.attempts.reserveReattempt(lead,f.input('late','Consume the current reviewed input'),late.id,'business-rework');
+    expect(late.inputs).toMatchObject([{kind:'artifact',artifact:originalY.ref}]);
+    const failAudit=(audit:ReturnType<typeof f.reserve>,auditor:ReturnType<typeof f.childFor>)=>{
+      const finding=f.publish(audit.id,auditor);
+      const failure=f.record(audit.id,auditor,[{kind:'validation',key:'check',status:'fail',target:finding.ref,changeFact:null,detail:'Exact downstream audit failed'}]);
+      expect(f.finish(audit.id,auditor).status).toBe('FAIL');
+      return {downstreamAttemptId:audit.id,evidenceId:failure.id};
+    };
+    const audit=f.reserve('audit'),auditor=f.childFor(audit.id,f.tester),cause=failAudit(audit,auditor);
+    const request=f.input('one','Fix the exact upstream input of this downstream failure');
+    expect(()=>f.attempts.reserveReattempt(lead,request,x.id,'business-rework')).toThrow('续接');
+    expect(f.quality.upstreamReworkEvidence(f.runId,'audit')).toEqual([cause]);
+    const x2=f.attempts.reserveReattempt(lead,request,x.id,'business-rework',cause);
+    expect(()=>f.attempts.reserveReattempt(lead,request,x.id,'business-rework',cause)).toThrow('续接');
+    const audit2=f.attempts.reserveReattempt(lead,f.input('audit','Repeat the current failed audit'),audit.id,'business-rework');
+    expect(()=>f.attempts.beginDispatch(lead,x2.id)).toThrow('下游失败');
+    const refreshedCause=failAudit(audit2,f.childFor(audit2.id,f.tester,auditor));
+    const sameReservation=f.attempts.reserveReattempt(lead,request,x.id,'business-rework',refreshedCause);
+    expect(sameReservation).toMatchObject({id:x2.id,requestKey:x2.requestKey});
+    const sameWriter=f.childFor(x2.id,f.author,writer);
+    expect(sameWriter.taskId).toBe(writer.taskId);
+    const rework=f.attempts.row(x2.id),writerActor=f.actors.resolve(f.source(sameWriter));
+    expect(f.quality.upstreamReworkMaterials(writerActor,rework)).toMatchObject({
+      originals:[{ref:v1.ref,markdown:v1.markdown}],
+      failureRef:'upstream-rework:'+refreshedCause.evidenceId,
+      failure:{evidenceId:refreshedCause.evidenceId,downstreamAttemptId:audit2.id,nodeKey:'audit',
+        observations:[{kind:'validation',key:'check',detail:'Exact downstream audit failed'}]},
+    });
+    expect(()=>f.quality.upstreamReworkMaterials(f.actors.resolve(lead),rework)).toThrow('不属于原作者');
+    const v2=publish(x2,sameWriter);
+    const redoDependent=()=>f.attempts.reserveReattempt(lead,f.input('after','Consume the freshly reviewed version'),y.id,'business-rework');
+    expect(y.inputs).toMatchObject([{kind:'artifact',artifact:v1.ref}]);
+    expect(()=>f.repo.assertInputsCurrent(f.runId,y.inputs)).toThrow('上游产物版本已过期');
+    expect(f.repo.exact(f.runId,v1.ref).markdown).toBe(v1.markdown);
+    expect(f.quality.nodeGate(f.runId,'after').status).toBe('BLOCKED');
+    expect(redoDependent).toThrow('续接');
+    const review2=f.attempts.reserveReattempt(lead,f.input('review','Review the exact new version'),review.id,'business-rework');
+    approve(review2,f.childFor(review2.id,f.reviewer,reviewer),v2.ref);
+    const y2=redoDependent();
+    expect(y2.inputs).toMatchObject([{kind:'artifact',artifact:v2.ref}]);
+    expect(()=>f.repo.assertInputsCurrent(f.runId,y2.inputs)).not.toThrow();
+    const currentY=publish(y2,f.childFor(y2.id,f.tester,dependent));
+    expect(resumeLate).toThrow('续接');
+    f.store.endTurn(lateWorker.turnId,terminalStatus);
+    f.authority.drain=false;
+    expect(()=>f.attempts.settleTerminal(late.id)).toThrow();
+    expect(resumeLate).toThrow('续接');
+    f.authority.drain=true;
+    f.attempts.settleTerminal(late.id);
+    const original=f.attempts.row(late.id);
+    expect(original.state).toBe('cancelled');
+    if(terminalStatus==='interrupted'){
+      const reopened=resumeLate();
+      expect(reopened.inputs).toMatchObject([{kind:'artifact',artifact:currentY.ref}]);
+      const continuation=f.childFor(reopened.id,f.tester,lateWorker);
+      expect(continuation.taskId).toBe(lateWorker.taskId);
+      expect(continuation.turnId).not.toBe(lateWorker.turnId);
+      expect(f.attempts.row(late.id)).toEqual(original);
+    }else{
+      expect(resumeLate).toThrow('续接');
+    }
+    expect(f.repo.exact(f.runId,originalY.ref).markdown).toBe(originalY.markdown);
+  },15000);
+  it('A085: an issued Git author receives the exact historical candidate and downstream failure for rework',async()=>{
+    const f=executionFixture({gitFlow:true,upstreamReworkFlow:true});
+    const first=f.reserve('one'),writer=f.childFor(first.id,f.author);
+    const git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',env:{
+      ...process.env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0',
+    }}).trim();
+    git(f.dir,'init','--initial-branch=main');
+    git(f.dir,'config','user.name','Local rework fixture');
+    git(f.dir,'config','user.email','fixture@example.invalid');
+    writeFileSync(join(f.dir,'local.txt'),'original local base\n');
+    git(f.dir,'add','local.txt');git(f.dir,'commit','-m','base');
+    const base=git(f.dir,'rev-parse','HEAD'),tree=join(f.root,'rework-context'),workspaceId=randomUUID();
+    git(f.dir,'worktree','add','-b','rework-context',tree);
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,writer.taskId);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?,'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,writer.taskId,f.dir,tree,'rework-context',base,'2026-12-07','2026-12-07');
+    writeFileSync(join(tree,'local.txt'),'sealed source for rework\n');
+    git(tree,'add','local.txt');git(tree,'commit','-m','actual old candidate');
+    const head=git(tree,'rev-parse','HEAD');
+    const artifacts=new BotArtifactService(f.attempts,f.repo,new M14GitArtifactAuthority(f.store));
+    const inputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    artifacts.attachGitInputs((row,proof)=>inputs.verifyCandidate(row,proof));
+    const original=artifacts.submit(f.source(writer),{attemptId:first.id,clientRequestId:'impl-v1',outputKey:'out',
+      sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:head}});
+    f.record(first.id,writer,[{kind:'author-self-test',key:'check',status:'pass',target:original.ref,changeFact:null,detail:'controlled original verification'},
+      {kind:'change-fact',key:'update',status:'pass',target:original.ref,changeFact:'update',detail:'actual fixture change'}]);
+    f.finish(first.id,writer);
+
+    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),report=f.publish(review.id,reviewer,'report','review');
+    f.validation(review.id,reviewer,report.ref);f.reviewOutcome(review.id,reviewer,original.ref,report.ref,'PASS');f.finish(review.id,reviewer);
+    const after=f.reserve('after'),dependent=f.childFor(after.id,f.tester),delivery=f.publish(after.id,dependent);
+    f.validation(after.id,dependent,delivery.ref);f.finish(after.id,dependent);
+    const audit=f.reserve('audit'),auditor=f.childFor(audit.id,f.tester),finding=f.publish(audit.id,auditor);
+    const failure=f.record(audit.id,auditor,[{kind:'validation',key:'check',status:'fail',target:finding.ref,changeFact:null,detail:'Exact downstream audit failed'}]);
+    expect(f.finish(audit.id,auditor).status).toBe('FAIL');
+    const cause={downstreamAttemptId:audit.id,evidenceId:failure.id};
+    const leadSource={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
+    const rework=f.attempts.reserveReattempt(leadSource,f.input('one','Fix the recorded audit failure'),first.id,'business-rework',cause);
+    const originalWriter=f.childFor(rework.id,f.author,writer);
+    expect(originalWriter.taskId).toBe(writer.taskId);
+
+    const {BotContextRuntime}=await import('./context-runtime');
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'rework-context',pid:process.pid,startedAt:null}});
+    const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'rework-context');
+    // Real Git and retained materials, with a controlled native issuance.
+    const nativeGit={authorInput:vi.fn<BotNativeGitRegistration['authorInput']>(),beginEffect:vi.fn(),armWorker:vi.fn()};
+    const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,
+      attempts:f.attempts,artifacts:f.repo,admissions,quality:f.quality,nativeGit});
+    const author=runtime.identity(f.source(originalWriter)),oldRef='artifact:'+original.ref.versionId,failureRef='upstream-rework:'+failure.id;
+    expect(()=>runtime.readInput(author,oldRef)).toThrow('当前真实输入版本不存在');
+    expect(()=>runtime.readInput(author,failureRef)).toThrow('当前真实输入版本不存在');
+    const gitInput:NonNullable<ReturnType<BotNativeGitRegistration['authorInput']>>={workspaceId,checkout:tree,privateGit:join(f.root,'controlled-writer.git'),baseCommit:head,
+      writePaths:['local.txt'],readPaths:['local.txt'],candidateFile:join(f.root,'controlled-writer.git','willyou-candidate'),
+      toolInput:{cmd:'controlled invocation, never executed',shell:'/bin/zsh',login:false,max_output_tokens:1024},commandDigest:'1'.repeat(64),cwdDigest:'2'.repeat(64)};
+    nativeGit.authorInput.mockReturnValue(gitInput);
+    const authorMaterial=()=>{
+      const {markdown}=runtime.current(author);
+      return JSON.parse(markdown.slice(markdown.indexOf('{'))).metadata.authorGit;
+    };
+    expect(authorMaterial()).not.toHaveProperty('selfTestEvidence');
+    nativeGit.authorInput.mockReturnValue({...gitInput,softwareRuntime:{command:'node',digest:'3'.repeat(64)}});
+    expect(authorMaterial().selfTestEvidence).toMatchObject({
+      list:'wy_work_operation_receipts',section:'selftest',register:'wy_work_register_evidence',
+      validation:'wy_work_verify_software',attemptId:rework.id,
+    });
+    const current=runtime.current(author);
+    expect(current.inputs).toEqual(expect.arrayContaining([
+      expect.objectContaining({ref:oldRef,digest:original.ref.digest,fullReadRequired:true}),
+      expect.objectContaining({ref:failureRef,mime:'application/json',fullReadRequired:true}),
+    ]));
+    expect(runtime.readInput(author,oldRef).bytes.toString()).toBe(original.markdown);
+    expect(JSON.parse(runtime.readInput(author,failureRef).bytes.toString())).toMatchObject({
+      evidenceId:failure.id,downstreamAttemptId:audit.id,observations:[{detail:'Exact downstream audit failed'}],
+    });
+    const lead=runtime.identity(leadSource);
+    expect(runtime.current(lead).markdown).not.toContain('"selfTestEvidence"');
+    expect(()=>runtime.readInput(lead,oldRef)).toThrow('当前真实输入版本不存在');
+    expect(()=>runtime.readInput(lead,failureRef)).toThrow('当前真实输入版本不存在');
+    expect(nativeGit.beginEffect).not.toHaveBeenCalled();expect(nativeGit.armWorker).not.toHaveBeenCalled();
+    expect(git(tree,'rev-parse','HEAD')).toBe(head);expect(git(f.dir,'rev-parse','HEAD')).toBe(base);
+  },30000);
   it('A021/A040: same worktree rework may retain exact newly approved input tree entries while publishing only its own frozen changes',()=>{
     const f=executionFixture({gitFlow:true,gitMiddlePath:'summary.txt',gitAfterPath:'result.txt'}),guard=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
     f.attempts.attachGitInputs(guard);
@@ -1636,11 +3486,30 @@ describe('DEV10 real local original document, admission and authority boundaries
     expect(git(f.dir,'rev-parse','HEAD')).toBe(mid1.sha);
     f.finish(d2.id,worker2);
   },60000);
+  it('A027 uses the accepted Git project for the first author while the group lead stays in its private directory',()=>{
+    const f=executionFixture({gitFlow:true,privateLead:true});
+    const repo=realpathSync(f.dir),git=(...args:string[])=>execFileSync('/usr/bin/git',['-C',repo,...args],{
+      encoding:'utf8',env:{PATH:'/usr/bin:/bin',HOME:f.root,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();
+    git('init','-q','-b','main');git('config','user.name','Local fixture');git('config','user.email','fixture@example.invalid');
+    writeFileSync(join(repo,'local.txt'),'approved base\n');git('add','local.txt');git('commit','-qm','approved base');
+    const base=git('rev-parse','HEAD'),leadCwd=f.store.task(f.actor.taskId)!.cwd;
+    expect(leadCwd).not.toBe(repo);
+    const guard=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});f.attempts.attachGitInputs(guard);
+    const source={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
+    const attempt=f.reserve('one'),started=f.attempts.beginDispatch(source,attempt.id);
+    expect(started.gitBase).toMatchObject({repoRoot:repo,commitSha:base,source:{path:repo,directoryId:'dir'}});
+    expect(f.attempts.assertNativeIntent(source,attempt.id).gitBase).toEqual(started.gitBase);
+    expect(f.store.task(f.actor.taskId)!.cwd).toBe(leadCwd);
+    renameSync(repo,join(f.root,'archived-original-project'));mkdirSync(repo);
+    expect(()=>f.attempts.assertNativeIntent(source,attempt.id)).toThrow('原登记 Git 源目录');
+    expect(f.count('agent_tasks')).toBe(1);
+  });
   it('A021/A038 real integrated Git input through an independent review cannot issue an old base; original prepared attempt waits and actual child admission rechecks',()=>{
     const f=executionFixture({gitFlow:true}),guard=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});f.attempts.attachGitInputs(guard);
     const git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',env:{...process.env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();
     git(f.dir,'init','--initial-branch=main');git(f.dir,'config','user.name','Local fixture');git(f.dir,'config','user.email','local-fixture@example.invalid');
     writeFileSync(join(f.dir,'local.txt'),'original base\n');git(f.dir,'add','local.txt');git(f.dir,'commit','-m','fixture base');const originalBase=git(f.dir,'rev-parse','HEAD');
+    const acceptedSource=guard.sourceBeforeLaunch(f.dir);
     function worktree(taskId:string,branch:string,base:string){
       const root=join(f.root,branch);git(f.dir,'worktree','add','-b',branch,root,base);const id=randomUUID();
       f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(root,taskId);
@@ -1660,11 +3529,15 @@ describe('DEV10 real local original document, admission and authority boundaries
     expect(f.quality.nodeGate(f.runId,'one').status).toBe('PASS');
     const downstream=f.reserve('after'),before=f.count('agent_tasks');expect(downstream.inputs.some(i=>i.kind==='artifact'&&i.artifact.versionId===report.ref.versionId)).toBe(true);
     expect(git(f.dir,'rev-parse','HEAD')).toBe(originalBase);
+    const downstreamRow=f.attempts.row(downstream.id);
+    expect(()=>guard.assertAuthorBase(downstreamRow,f.dir,acceptedSource)).toThrow('尚未实际集成');
     expect(()=>f.attempts.beginDispatch({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId},downstream.id)).toThrow('尚未实际集成');
     expect(f.attempts.row(downstream.id).state).toBe('prepared');expect(f.count('agent_tasks')).toBe(before);
     expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE kind='native-dispatch-intent' AND causation_id=?").pluck().get(downstream.id)).toBe(0);
     // An explicit integration in the isolated fixture, not a host auto-merge.
     git(f.dir,'merge','--ff-only',verifiedSha);expect(git(f.dir,'rev-parse','HEAD')).toBe(verifiedSha);
+    expect(()=>guard.assertAuthorBase(downstreamRow,f.dir,acceptedSource)).not.toThrow();
+    expect(()=>guard.assertAuthorBase(downstreamRow,candidate.root,acceptedSource)).toThrow('物理身份已变化');
     const child=f.childFor(downstream.id,f.tester),originalEvent=JSON.parse(String(f.db.prepare("SELECT payload_json FROM bot_work_events WHERE kind='native-dispatch-intent' AND causation_id=?").pluck().get(downstream.id)));
     expect(originalEvent.gitBase).toEqual({repoRoot:realpathSync(f.dir),commitSha:verifiedSha});
     // Simulate the controlled M14 target fixture's actual accepted base;
@@ -1678,6 +3551,21 @@ describe('DEV10 real local original document, admission and authority boundaries
       drain:()=>{throw Error('not testing terminal');},
     },()=>[],v=>guard.admission(v));
     const admitted=resource.inspect(input);expect(admitted.ready).toBe(true);if(!admitted.ready)throw Error(admitted.reason);
+    // The child already has the approved baseline. Rewinding only the real
+    // registered source must stop a fresh issue, without editing the child.
+    git(f.dir,'update-ref','refs/heads/main',originalBase,verifiedSha);
+    expect(git(tree.root,'rev-parse','HEAD')).toBe(verifiedSha);
+    expect(()=>guard.assertAuthorBase(f.attempts.row(downstream.id),f.dir,acceptedSource,verifiedSha)).toThrow('原项目当前 Git 版本已不包含原受理基线');
+    expect(()=>guard.admission(input)).toThrow('原项目当前 Git 版本已不包含原受理基线');
+    expect(resource.verifyCurrent(input,admitted.proof)).toBe(false);
+    git(f.dir,'update-ref','refs/heads/main',verifiedSha,originalBase);
+    const forward=git(f.dir,'commit-tree',git(f.dir,'rev-parse',verifiedSha+'^{tree}'),'-p',verifiedSha,'-m','unrelated source fast-forward');
+    git(f.dir,'update-ref','refs/heads/main',forward,verifiedSha);
+    expect(()=>guard.assertAuthorBase(downstreamRow,f.dir,acceptedSource)).toThrow('本尝试已获准的 Git 输入版本');
+    expect(()=>guard.assertAuthorBase(f.attempts.row(downstream.id),f.dir,acceptedSource,verifiedSha)).not.toThrow();
+    expect(guard.admission(input)).toBe(ready);
+    expect(resource.verifyCurrent(input,admitted.proof)).toBe(true);
+    git(f.dir,'update-ref','refs/heads/main',verifiedSha,forward);
     f.db.prepare('UPDATE agent_workspaces SET base_commit=? WHERE workspace_id=?').run(originalBase,tree.id);
     expect(()=>guard.admission(input)).toThrow('尚未实际集成'); // even when current HEAD happens to contain the right source
     expect(resource.verifyCurrent(input,admitted.proof)).toBe(false);
@@ -1723,7 +3611,7 @@ describe('DEV10 real local original document, admission and authority boundaries
     reject(d=>{task(d,4).inputs=[...task(d,3).inputs];},'defer-final');
     expect(f.submit(candidate()).state).toBe('validated');expect(f.count('bot_work_runs')).toBe(0);
   });
-  it.each(['local-fail','wrong-final','full-final'] as const)('A043: actual isolated Git missing dependency and complete final target proof, %s (controlled semantic authority)',mode=>{
+  it.each(['local-fail','wrong-final','full-final','dedicated-final'] as const)('A043: actual isolated Git missing dependency and complete final target proof, %s (controlled semantic authority)',async mode=>{
     const f=executionFixture({deferredFlow:true});
     const guard=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});f.attempts.attachGitInputs(guard);
     f.evidence.attachDeferredMissing((row,target,paths)=>guard.verifyMissing(row,target,paths));
@@ -1732,12 +3620,14 @@ describe('DEV10 real local original document, admission and authority boundaries
     writeFileSync(join(f.dir,'base.txt'),'private fixture\n');git(f.dir,'add','.');git(f.dir,'commit','-m','fixture base');
     const service=new BotArtifactService(f.attempts,f.repo,new M14GitArtifactAuthority(f.store));service.attachGitInputs((row,proof)=>guard.verifyCandidate(row,proof));
     type Child=ReturnType<typeof f.childFor>;
-    function implementation(id:string,child:Child,path:string,body:string,mergeInput?:string){
-      const root=join(f.root,'branch-'+path),workspaceId=randomUUID(),base=git(f.dir,'rev-parse','HEAD');
-      git(f.dir,'worktree','add','-b','branch-'+path,root,base);
+    function implementation(id:string,child:Child,path:string,body:string,mergeInput?:string,registered?:{path:string;workspace_id:string}){
+      const root=registered?.path??join(f.root,'branch-'+path),workspaceId=registered?.workspace_id??randomUUID(),base=git(f.dir,'rev-parse','HEAD');
+      if(!registered){
+        git(f.dir,'worktree','add','-b','branch-'+path,root,base);
+        f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+          .run(workspaceId,f.actor.taskId,child.taskId,f.dir,root,'branch-'+path,base,'2026-12-07','2026-12-07');
+      }
       f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(root,child.taskId);
-      f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
-        .run(workspaceId,f.actor.taskId,child.taskId,f.dir,root,'branch-'+path,base,'2026-12-07','2026-12-07');
       writeFileSync(join(root,path),body);git(root,'add',path);git(root,'commit','-m','actual local '+path);let sha=git(root,'rev-parse','HEAD');
       const submit=()=>service.submit(f.source(child),{attemptId:id,clientRequestId:'exact-original-'+path,outputKey:'out',sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:sha}});
       if(mergeInput){
@@ -1789,21 +3679,114 @@ describe('DEV10 real local original document, admission and authority boundaries
     // Only its actually merged candidate can be published.
     const integration=f.reserve('integrate'),handoff=f.attempts.handoffForUser(f.runId,integration.id).markdown;
     expect(handoff).toContain('明确实际 Git 集成合同');expect(handoff).toContain('future:out');
-    const integrator=f.childFor(integration.id,f.reviewer),integrated=implementation(integration.id,integrator,'integration.txt','INTEGRATION_OK\n',servicePart.sha);
+    const integrator=f.childFor(integration.id,f.reviewer);
+    const registered=mode==='dedicated-final'?await new GitWorkspaces({store:f.store,home:f.root}).create({
+      parentTaskId:f.actor.taskId,childTaskId:integrator.taskId,projectId:'project',projectName:'Dedicated integration',title:'Reviewed input',cwd:f.dir,
+    }):null;
+    const integrated=implementation(integration.id,integrator,'integration.txt','INTEGRATION_OK\n',servicePart.sha,registered?.workspace);
     expect(f.finish(integration.id,integrator).status).toBe('PASS');
+    if(mode==='dedicated-final'){
+      // A038: a host integrator has no native writer preparation. Its own
+      // registered checkout must not mask an older ordinary workspace.
+      if(!registered)throw Error('missing physical integration checkout');
+      const {workspace}=registered;
+      const scope={workId:f.work.id,workRunId:f.runId,profileId:'profile',model:'sample',effort:'high'};
+      const lead=botAdmissionRequestSchema.parse({...scope,attemptId:null,memberId:f.leader.id,taskId:f.actor.taskId,turnId:f.actor.turnId});
+      const child=botAdmissionRequestSchema.parse({...scope,attemptId:integration.id,memberId:f.reviewer.id,taskId:integrator.taskId,turnId:integrator.turnId});
+      const seen:string[]=[];
+      const resource=new M14BotResourceAuthority(f.store,new DirectoryQueue(f.store),{
+        inspect:(_input,observed)=>{
+          seen.push(observed.worktree?.path??'');
+          return {ready:false,reason:'observe only'};
+        },
+        drain:()=>{throw Error('read-only test');},
+      });
+      const observed=(input=lead)=>{seen.length=0;resource.peek(input);return seen[0];};
+      const proof={actualQueueId:null,resourceIdentity:directoryIdentity(integrated.root,[integrated.root]).identity,
+        evidenceId:'host-integrator',evidenceDigest:botCanonicalDigest(child),kind:'isolated-worktree'};
+      f.db.prepare('UPDATE agent_delegations SET target_json=? WHERE delegation_id=?').run(
+        JSON.stringify({strategy:'git',managed:true,baseCommit:workspace.base_commit,repoRoot:workspace.repo_root}),integrator.delegationId);
+      f.store.finishRun(integrator.runId,integrator.taskId,'stopped',null);
+      expect(observed()).toBe(integrated.root);
+      const admissionId=randomUUID();
+      f.db.prepare(`INSERT INTO bot_admissions(id,work_id,work_run_id,attempt_id,member_id,task_id,turn_id,run_id,request_json,intent_digest,
+        state,reason,resource_proof_json,resource_proof_digest,created_at,released_at) VALUES(?,?,?,?,?,?,?,?,?,?,'released','fixture',?,?,?,?)`)
+        .run(admissionId,f.work.id,f.runId,integration.id,child.memberId,child.taskId,child.turnId,integrator.runId,JSON.stringify(child),
+          botCanonicalDigest(child),JSON.stringify(proof),botCanonicalDigest(proof),Date.now(),Date.now());
+      expect(observed()).toBe(realpathSync(servicePart.root));
+      expect(observed(child)).toBe(integrated.root);
+      const digest=f.db.prepare('UPDATE bot_admissions SET resource_proof_digest=? WHERE id=?');
+      digest.run('0'.repeat(64),admissionId);
+      expect(observed()).toBe(integrated.root);
+      digest.run(botCanonicalDigest(proof),admissionId);
+    }
     const final=f.reserve('final');expect(()=>f.attempts.beginDispatch({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId},final.id)).toThrow('尚未实际集成');
     git(f.dir,'merge','--ff-only',integrated.sha);const tester=f.childFor(final.id,f.tester);
     expect(git(f.dir,'rev-parse','HEAD')).toBe(integrated.sha);
     expect(readFileSync(join(f.dir,'local.txt'),'utf8')).toBe('STORAGE_OK\n');expect(readFileSync(join(f.dir,'service.txt'),'utf8')).toBe('SERVICE_OK\n');expect(readFileSync(join(f.dir,'integration.txt'),'utf8')).toBe('INTEGRATION_OK\n');
+    expect(()=>f.quality.assertFinalIntegrationSoftwareTarget(f.attempts.row(final.id),storage.a,'final-ac')).toThrow('当前正式集成版本');
+    expect(()=>f.quality.assertFinalIntegrationSoftwareTarget(f.attempts.row(final.id),integrated.a,'other')).toThrow('原独立验证契约');
+    expect(()=>f.quality.assertFinalIntegrationSoftwareTarget(f.attempts.row(final.id),integrated.a,'final-ac')).not.toThrow();
     const testReport=f.publish(final.id,tester,'out','test-report');
+    if(mode==='dedicated-final'){
+      // Host ledger and immutable report bytes are the real readers. This
+      // fixture supplies explicit retained outcomes without running a verifier.
+      const target=integrated.a.ref,output={node:{itemId:'integrate'},outputKey:'out'};
+      const accepted=new Map<string,Array<{id:string;digest:string;approval:{target:typeof output;check:z.infer<typeof botSoftwareVerificationCheckSchema>;recipe:typeof recipe}}>>();
+      const empty=createHash('sha256').update('').digest('hex');
+      const recipe={node:'/private/controlled/node',executableDigest:'a'.repeat(64),libraries:[],entry:'verification.mjs',requiredFiles:[],
+        cases:[{id:'fixture-case',stdin:'',args:[],expectedStdout:'',expectedStderr:'',expectedExitCode:0}]};
+      const authority=new SoftwareEvidenceAuthority({attempts:f.attempts,artifacts:f.repo,quality:f.quality,git:new M14GitArtifactAuthority(f.store),
+        root:f.root,approvals:{forAttempt:(row:ReturnType<typeof f.attempts.row>)=>accepted.get(row.id)??[]} as unknown as SoftwareVerificationApprovals});
+      function recordReport(attemptId:string,child:Child,check:z.infer<typeof botSoftwareVerificationCheckSchema>,turnId=child.turnId){
+        const row=f.attempts.row(attemptId),approvalId=randomUUID(),approvalDigest=botCanonicalDigest({approvalId,check});
+        accepted.set(attemptId,[...(accepted.get(attemptId)??[]),{id:approvalId,digest:approvalDigest,approval:{target:output,check,recipe}}]);
+        const commit=integrated.sha,tree=git(f.dir,'rev-parse',commit+'^{tree}'),clientRequestId=randomUUID();
+        const input={attemptId,clientRequestId,target,check};
+        const intent={input,source:{...f.source(child),turnId},bindingId:child.bindingId,nativeBindingId:child.bindingId,generation:1,
+          contractDigest:row.contract_digest,approvalId,approvalDigest,checkId:botCanonicalDigest(input),commit,tree,gitSourceDigest:'b'.repeat(64)};
+        const caseResult={id:'fixture-case',status:'pass',exitCode:0,stdout:'',stderr:'',stdoutDigest:empty,stderrDigest:empty};
+        const bytes=Buffer.from(JSON.stringify({snapshot:{commit,tree,contentsDigest:empty,repositoryIdentityDigest:empty,workspaceIdentityDigest:empty},
+          recipeDigest:botCanonicalDigest(recipe),runtimeDigest:empty,runtimeVersion:'v24.24.0',command:'node-permission-macos-seatbelt',
+          isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true},startedAt:1,endedAt:2,complete:true,cases:[caseResult]}));
+        const object=f.content.prepare(f.repo.owner(row.work_id),[{kind:'evidence',bytes}]);
+        const observed=f.db.transaction(()=>{
+          f.content.register(object);
+          const key='software:'+botCanonicalDigest({attemptId,clientRequestId});
+          workEvent(f.db,row.work_id,row.work_run_id,'software-verification-started','host',key,intent,1);
+          const id=String(f.db.prepare("SELECT id FROM bot_work_events WHERE work_run_id=? AND kind='software-verification-started' AND causation_id=?").pluck().get(row.work_run_id,key));
+          workEvent(f.db,row.work_id,row.work_run_id,'software-verification-finished','host',id,{intentDigest:botCanonicalDigest(intent),status:'pass',report:object.objects[0].ref},2);
+          return {ref:'software-check:'+id,bytes,clientRequestId};
+        }).immediate();
+        return observed;
+      }
+      const self=recordReport(integration.id,integrator,{kind:'author-self-test',key:'check'});
+      const finalRecord=recordReport(final.id,tester,{kind:'final-integration-test',key:'final-ac'});
+      const wrongKind=recordReport(final.id,tester,{kind:'actual-test',binding:{kind:'team-rule',ruleId:randomUUID(),checkKey:'unrelated'},dimension:'unrelated'});
+      const wrongKey=recordReport(final.id,tester,{kind:'final-integration-test',key:'unrelated'});
+      const oldTurn=recordReport(final.id,tester,{kind:'final-integration-test',key:'final-ac'},randomUUID());
+      // Avoid two synthetic retained approvals for the same actual final check.
+      accepted.set(final.id,accepted.get(final.id)!.filter(item=>item.id!==accepted.get(final.id)!.at(-1)!.id));
+      const source=f.source(tester),request={attemptId:final.id,target};
+      expect(authority.receipt(source,final.id,finalRecord.clientRequestId)).toMatchObject({operationRef:finalRecord.ref,status:'pass'});
+      expect(authority.readReport(source,request)).toMatchObject({reports:[{operationRef:finalRecord.ref,status:'pass'}]});
+      expect(authority.readReport(source,{...request,operationRef:finalRecord.ref})).toMatchObject({base64:finalRecord.bytes.toString('base64'),nextOffset:null});
+      for(const wrong of [self,wrongKind,wrongKey,oldTurn])
+        expect(()=>authority.readReport(source,{...request,operationRef:wrong.ref})).toThrow('原软件报告不属于已获准的当前目标和尝试');
+      expect(()=>authority.readReport(source,{...request,target:storage.a.ref})).toThrow();
+      expect(()=>authority.readReport(source,{...request,attemptId:integration.id})).toThrow();
+      expect(()=>authority.readReport({...source,turnId:integrator.turnId},request)).toThrow();
+      expect(()=>authority.readReport(source,{...request,operationRef:finalRecord.ref,offset:finalRecord.bytes.length})).toThrow('位置越界');
+    }
     f.record(final.id,tester,[{kind:'validation',key:'final-ac',target:testReport.ref,status:'pass',changeFact:null,detail:'generic report cannot substitute for the exact actual integrated test'}]);
     f.record(final.id,tester,[{kind:'actual-test',key:'final-ac',target:storage.a.ref,status:'pass',changeFact:null,detail:'wrong target local storage cannot substitute for current integration'}]);
-    if(mode==='full-final')f.record(final.id,tester,[{kind:'actual-test',key:'final-ac',target:integrated.a.ref,status:'pass',changeFact:null,detail:'exact current private integration both actual fixture criteria read and verified'}]);
+    const finalPass=mode==='full-final'||mode==='dedicated-final';
+    if(finalPass)f.record(final.id,tester,[{kind:mode==='full-final'?'actual-test':'final-integration-test',key:'final-ac',target:integrated.a.ref,status:'pass',changeFact:null,detail:'exact current private integration both actual fixture criteria read and verified'}]);
     const result=f.finish(final.id,tester),delivery=f.quality.deliveryReadiness(f.runId);
-    expect(result.status).toBe(mode==='full-final'?'PASS':'NOT_EXECUTED');expect(delivery.ready).toBe(mode==='full-final');
-    expect(delivery.deferrals).toMatchObject([{ready:mode==='full-final',nodeKey:'one',integrated:integrated.a.ref}]);
+    expect(result.status).toBe(finalPass?'PASS':'NOT_EXECUTED');expect(delivery.ready).toBe(finalPass);
+    expect(delivery.deferrals).toMatchObject([{ready:finalPass,nodeKey:'one',integrated:integrated.a.ref}]);
     expect(f.quality.nodeGate(f.runId,'one').status).toBe('DEFERRED'); // never retroactively invent ticket AC PASS
-    if(mode==='full-final'){f.authority.retained=false;expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);}
+    if(finalPass){f.authority.retained=false;expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);}
   },30000);
   it('verified private memory is derived from exact current retained evidence only, not the business body or another member',()=>{
     const f=executionFixture({withReview:false}),a=f.reserve('one'),child=f.childFor(a.id,f.author),artifact=f.publish(a.id,child);
@@ -1960,6 +3943,41 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
     rmSync(join(workspace.path,'drafts'),{recursive:true});symlinkSync(f.dir,join(workspace.path,'drafts'),'dir');
     expect(()=>privateRoot.current(f.attempts.row(a.id))).toThrow('身份变化');
   });
+  it('A005 preserves a known unavailable group question as blocked without leaving a new carrier',async()=>{
+    const f=fixture(),runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture',pid:process.pid,startedAt:null}});
+    const kick=vi.fn();
+    const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No real model in private fixture');}});
+    const inspect=vi.fn(() => ({ready:false as const,reason:'当前 Profile 暂不可用'}));
+    const native:BotGroupNativeAuthority={available:()=>true,inspect,capabilityForLaunch:()=>null,currentCapability:()=>null,authorize:()=>false,drain:()=>null};
+    const root=join(realpathSync(f.root),'group-private');
+    const conversations=new BotGroupConversationService({store:f.store,tasks:{kick},runs,teams:f.teams,works:f.works,root,ownerEpoch:'fixture'},native);
+    const groups=new BotGroupService(f.works,f.teams,f.store,new BotPreparationService({store:f.store,tasks,works:f.works,teams:f.teams,actors:f.actors}),()=>timestamp,conversations);
+    const bots=new BotConfigurationService(f.db,join(f.root,'config-content'),{now:()=>timestamp});
+    const template=bots.ensureOfficialTemplate('unbound-group-lead-fixture',{
+      ...f.leader.revision.config,model:{kind:'recommendation',driver:'codex',model:'sample',effort:'high'},
+    });
+    f.db.prepare("INSERT INTO projects(id,name,created_at,updated_at) VALUES('unbound','Unbound recommendation',1,2)").run();
+    const slotId=randomUUID();
+    const team=f.teams.createTeam({projectId:'unbound',name:'Unbound team',source:{kind:'custom',slots:[{slotId,templateId:template.id,templateRevisionId:template.revision.id}],leadSlotId:slotId}});
+    const baseline=f.count('agent_tasks');
+    const input={projectId:'unbound',teamId:team.id,groupId:team.groupId,kind:'question',requestId:randomUUID(),text:'概述已提供的两行信息',directoryId:null};
+    try{
+      const rejected=await groups.send(input);
+      expect(rejected).toMatchObject({state:'blocked',detail:'原负责人推荐模型未绑定真实本机 Profile',workId:null,taskId:null,turnId:null});
+      expect(await groups.send(input)).toEqual(rejected);
+      expect(inspect).not.toHaveBeenCalled();
+      expect(existsSync(root)).toBe(false);
+
+      const unqualified=await groups.send({...input,projectId:'project',teamId:f.team.id,groupId:f.team.groupId,requestId:randomUUID()});
+      expect(unqualified).toMatchObject({state:'blocked',detail:'当前 Profile 暂不可用',workId:null,taskId:null,turnId:null});
+      expect(inspect).toHaveBeenCalledOnce();
+      expect(readdirSync(root)).toEqual([]);
+      expect(f.count('agent_tasks')).toBe(baseline);
+      expect(f.count('bot_work_runs')).toBe(0);
+      expect(kick).not.toHaveBeenCalled();
+      expect(f.db.prepare('SELECT count(*) FROM bot_group_conversations').pluck().get()).toBe(0);
+    }finally{conversations.close();}
+  });
   it('BOT-06: ordinary group messages reuse the actual hidden M14 carrier and stable member slot only with a qualified host adapter; never create WorkRun',async()=>{
     const f=admissionFixture(),runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:f.owner,pid:process.pid,startedAt:null}}),
       tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No real model in private fixture');}});
@@ -1978,13 +3996,13 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
     const groups=new BotGroupService(f.works,f.teams,f.store,new BotPreparationService({store:f.store,tasks,works:f.works,teams:f.teams,actors:f.actors}),Date.now,conv);
     const scope={projectId:'project',teamId:f.team.id,groupId:f.team.groupId},send=(text:string)=>({...scope,kind:'question' as const,requestId:randomUUID(),text,directoryId:'dir'});
     const baseline=f.count('bot_work_runs'),taskBaseline=f.count('agent_tasks'),blocked=send('普通问答 [文件](docs/spec.md)');
-    expect(groups.send(blocked)).toMatchObject({kind:'question',workId:null,taskId:null,state:'blocked'});
+    expect(await groups.send(blocked)).toMatchObject({kind:'question',workId:null,taskId:null,state:'blocked'});
     expect(f.count('agent_tasks')).toBe(taskBaseline);expect(groups.questionDirectory({...scope,requestId:blocked.requestId})).toEqual({id:'dir',path:realpathSync(f.dir)});
     const active=f.pending(f.makeWork(),f.leader);expect(f.claim(active).granted).toBe(true);
     available=true;
-    const firstInput=send('Actual first exact question'),first=groups.send(firstInput);
+    const firstInput=send('Actual first exact question'),first=await groups.send(firstInput);
     expect(first,first.detail).toMatchObject({state:'queued',workId:null,recipient:{id:f.leader.id,revisionId:f.leader.revision.id}});expect(first.taskId).toBeTruthy();
-    expect(groups.send(firstInput)).toEqual(first);
+    expect(await groups.send(firstInput)).toEqual(first);
     expect(f.count('bot_work_runs')).toBe(baseline);expect(f.count('agent_tasks')).toBe(taskBaseline+2);
     expect(tasks.list().find(t=>t.taskId===first.taskId)).toMatchObject({managedHidden:true});
     expect(conv.claim(first.taskId!,first.turnId!)).toBe(false);
@@ -1994,7 +4012,7 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
     const other=f.pending(f.makeWork(),f.leader);expect(f.claim(other).granted).toBe(false);
     // Exercise the intended earlier accepted Work in the actual order,
     // rather than giving a later accepted fixture an older wall clock.
-    const second=groups.send(send('Actual second exact question'));
+    const second=await groups.send(send('Actual second exact question'));
     expect(second.taskId).toBe(first.taskId);expect(second.turnId).not.toBe(first.turnId);
     expect(conv.claim(second.taskId!,second.turnId!)).toBe(false);
     const selection=JSON.parse(f.store.task(first.taskId!)!.selection_json),binding=f.store.createBinding({task_id:first.taskId!,driver_id:'codex-app-server',profile_id:'profile',continuation_hash:botCanonicalDigest(first.taskId),state_root:join(f.root,'group-state'),cwd_identity:f.store.task(first.taskId!)!.cwd});
@@ -2336,6 +4354,175 @@ describe('DEV37 durable project text candidate (actual local Git / controlled se
 });
 
 describe('DEV13 original operation authority (real retained M14 rows/bytes; controlled native events)',()=>{
+  it('A045: a full review counts only on the exact host-integrated version with retained proof',()=>{
+    const f=executionFixture({gitFlow:true}),author=f.reserve('one'),child=f.childFor(author.id,f.author);
+    const workspaceId=randomUUID(),commitSha='a'.repeat(40);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?,'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,child.taskId,f.dir,join(f.root,'integration'),'candidate','b'.repeat(40),'2026-12-13','2026-12-13');
+    // Exercise the policy independently of the Git verifier. The controlled
+    // proof has no author command and is insufficient without the host gate.
+    const artifacts=new BotArtifactService(f.attempts,f.repo,{verifyGit:()=>({workspaceId,commitSha,baseCommit:'b'.repeat(40),
+      receiptDigest:'c'.repeat(64),actualReceiptId:'fixture-git-receipt'})});
+    artifacts.attachGitInputs(()=>{});
+    const artifact=artifacts.submit(f.source(child),{attemptId:author.id,clientRequestId:'sealed',outputKey:'out',
+      sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha}});
+    f.record(author.id,child,[{kind:'author-self-test',key:'check',target:artifact.ref,status:'pass',changeFact:null,detail:'controlled validation'}]);
+    f.finish(author.id,child);
+    const audit=f.reserve('review'),reviewer=f.childFor(audit.id,f.reviewer);
+    const report=f.publish(audit.id,reviewer,'report','review');
+    f.validation(audit.id,reviewer,report.ref);
+    const {receipt}=f.reviewOutcome(audit.id,reviewer,artifact.ref,report.ref,'PASS');
+    const policy=()=>f.quality.artifactGates(f.runId,artifact.ref).find(g=>g.key==='ordinary-bug-policy');
+    const blocked={status:'BLOCKED',applicability:'unknown',receiptId:null};
+    expect(policy()).toMatchObject(blocked);
+    f.finish(audit.id,reviewer);
+    expect(policy()).toMatchObject(blocked);
+    const run=f.plans.hostRun(f.runId),producer=run.nodes.find(n=>n.row.node_key==='one')!;
+    const projected=vi.spyOn(f.plans,'hostRun').mockReturnValue(run);
+    producer.contract.task.integration={outputKey:'out',sources:[{node:{itemId:'input'},outputKey:'out'}]};
+    expect(policy()).toMatchObject(blocked);
+    const proof=vi.fn(()=>false);
+    f.quality.attachGitIntegration(proof);
+    expect(policy()).toMatchObject(blocked);
+    proof.mockReturnValue(true);
+    expect(policy()).toMatchObject({status:'PASS',applicability:'unknown',targetVersionId:artifact.ref.versionId,receiptId:receipt.id});
+    expect(proof).toHaveBeenCalledWith(expect.objectContaining({ref:artifact.ref,attemptId:author.id,authorId:f.author.id}));
+    proof.mockClear();
+    producer.contract.task.integration.outputKey='unrelated';
+    expect(policy()).toMatchObject(blocked);
+    expect(proof).not.toHaveBeenCalled();
+    producer.contract.task.integration.outputKey='out';
+    proof.mockImplementationOnce(()=>{throw Error('original checkout missing');});
+    expect(policy()).toMatchObject(blocked);
+    f.authority.retained=false;
+    expect(policy()).toMatchObject(blocked);
+    projected.mockRestore();
+  });
+  it('A041/A085: authorized independent reviewer sees sealed author command observations beside the frozen software report',()=>{
+    const f=executionFixture({gitFlow:true,gitPaths:['value.mjs','validate.mjs']});
+    const author=f.reserve('one'),child=f.childFor(author.id,f.author),source=f.source(child);
+    const checkout=join(f.root,'software-evidence-author');
+    const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['-C',cwd,...args],{
+      encoding:'utf8',env:{PATH:'/usr/bin:/bin',GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'},
+    }).trim();
+    git(f.dir,'init','--initial-branch=main');
+    git(f.dir,'config','user.name','Software report fixture');
+    git(f.dir,'config','user.email','fixture@example.invalid');
+    writeFileSync(join(f.dir,'value.mjs'),'export default "before"\n');
+    git(f.dir,'add','value.mjs');git(f.dir,'commit','-m','before');
+    const base=git(f.dir,'rev-parse','HEAD'),workspaceId=randomUUID();
+    git(f.dir,'worktree','add','-b','author-evidence',checkout);
+    const gitCommandDirectory=join(checkout,'git-observation');
+    mkdirSync(gitCommandDirectory);
+    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(gitCommandDirectory,child.taskId);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,child.taskId,f.dir,checkout,'author-evidence',base,'2026-12-12','2026-12-12');
+
+    const native=new M14EvidenceAuthority(f.store);
+    let evidenceTime=Date.now();
+    const evidence=new BotEvidenceService(f.attempts,f.repo,composeM14Evidence(native,{resolve:()=>{throw Error('fixture has no other evidence authority');}}),()=>evidenceTime);
+    const timeline=new TimelineProjector('codex-app-server',Date.now,true,true);
+    const operation=(name:string,command:string,exitCode:number,output:string,cwd=checkout,truncated=false)=>{
+      const [item]=timeline.project({type:'item.completed',itemType:'commandExecution',nativeItemId:name,
+        payload:{id:name,type:'commandExecution',cwd,command,status:exitCode?'failed':'completed',exitCode,aggregatedOutput:output,outputTruncated:truncated}});
+      return 'm14-item:'+f.store.upsertItem({taskId:child.taskId,runId:child.runId,turnId:child.turnId,nativeKey:child.bindingId+':1:'+item.key,
+        type:item.type,payload:item.payload,terminalState:item.terminal});
+    };
+    const program='import value from "./value.mjs"\nconsole.log(value)\n',value='export default "after"\n';
+    const command=(path:string,bytes:string)=>`/bin/zsh -c "${`printf '%s\\n' ${bytes.trimEnd().split('\n').map(line=>`'${line}'`).join(' ')} > ${path}\nnode validate.mjs`.replaceAll('\\','\\\\').replaceAll('"','\\"')}"`;
+    const red=operation('red',command('validate.mjs',program),1,'fixture assertion for before');
+    const green=operation('green',command('value.mjs',value),0,'after\n');
+    const unregistered=operation('unregistered','node validate.mjs',0,'after\n');
+    const badCwd=operation('bad-cwd','node validate.mjs',0,'after\n',f.dir);
+    const badCommand=operation('wrong-args','node validate.mjs extra',0,'after\n');
+    const badLiteral=operation('wrong-file-content',command('value.mjs','export default "different"\n'),0,'after\n');
+    const incomplete=operation('incomplete','node validate.mjs',0,'after\n',checkout,true);
+    const unrelated=operation('not-cited','node validate.mjs',0,'after\n');
+    const wrongDirectory=operation('git-directory-test','node validate.mjs',0,'after\n',gitCommandDirectory);
+    writeFileSync(join(checkout,'validate.mjs'),program);writeFileSync(join(checkout,'value.mjs'),value);
+    git(checkout,'add','validate.mjs','value.mjs');git(checkout,'commit','-m','after');
+    const commit=git(checkout,'rev-parse','HEAD'),seal=operation('candidate','fixture commit observation',0,'sealed candidate',gitCommandDirectory);
+    const late=operation('after-commit','node validate.mjs',0,'after\n');
+    const authority=new M14GitArtifactAuthority(f.store),gitInputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
+    const artifacts=new BotArtifactService(f.attempts,f.repo,authority);
+    artifacts.attachGitInputs((row,proof)=>gitInputs.verifyCandidate(row,proof));
+    const artifact=artifacts.submit(source,{attemptId:author.id,clientRequestId:'sealed-fixture-self-test',outputKey:'out',
+      sections:{...f.sections('implementation'),selftest:[red,green,unregistered,badCwd,badCommand,badLiteral,incomplete,late,wrongDirectory].join('\n')},
+      gitCandidate:{workspaceId,commitSha:commit,operationRef:seal}});
+    evidenceTime=artifact.createdAt+1;
+    for(const ref of [red,green,badCwd,badCommand,badLiteral,incomplete,unrelated,late,wrongDirectory])
+      expect(evidence.register(source,{attemptId:author.id,operationRef:ref}).createdAt).toBe(evidenceTime);
+    f.record(author.id,child,[{kind:'author-self-test',key:'check',target:artifact.ref,status:'pass',changeFact:null,detail:'controlled existing author gate'}]);
+    const recipe={node:'/private/controlled/node',executableDigest:'a'.repeat(64),libraries:[],entry:'validate.mjs',requiredFiles:['value.mjs'],
+      cases:[{id:'AC1',stdin:'',args:[],expectedStdout:'after\n',expectedStderr:'',expectedExitCode:0}]};
+    const approvalId=randomUUID(),approvalDigest=botCanonicalDigest(recipe),check={kind:'author-self-test' as const,key:'check'};
+    const nativeGit=new BotNativeGitRegistration(f.store,f.root,f.attempts);
+    const reportReader=new SoftwareEvidenceAuthority({attempts:f.attempts,artifacts:f.repo,quality:f.quality,git:authority,root:f.root,
+      authorCommands:{native,evidence,git:nativeGit},approvals:{forAttempt:(row:ReturnType<typeof f.attempts.row>)=>row.id===author.id?
+        [{id:approvalId,digest:approvalDigest,approval:{projectId:f.scope.projectId,teamId:f.scope.teamId,target:f.target,check,recipe}}]:[]} as unknown as SoftwareVerificationApprovals});
+    const sha=(text:string)=>createHash('sha256').update(text).digest('hex'),empty=sha('');
+    const softwareInput={attemptId:author.id,clientRequestId:'sealed-fixture-software-check',target:artifact.ref,check};
+    const actor=f.actors.resolve(source),authorRow=f.attempts.row(author.id),tree=git(f.dir,'rev-parse',commit+'^{tree}');
+    const intent={input:softwareInput,source,bindingId:actor.bindingId,nativeBindingId:actor.nativeBindingId,generation:actor.generation,
+      contractDigest:authorRow.contract_digest,approvalId,approvalDigest,checkId:botCanonicalDigest(softwareInput),
+      commit,tree,gitSourceDigest:'b'.repeat(64)};
+    const bytes=Buffer.from(JSON.stringify({snapshot:{commit,tree,contentsDigest:empty,repositoryIdentityDigest:empty,workspaceIdentityDigest:empty},
+      recipeDigest:botCanonicalDigest(recipe),runtimeDigest:empty,runtimeVersion:'v24.24.0',command:'node-permission-macos-seatbelt',
+      isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true},startedAt:1,endedAt:2,complete:true,
+      cases:[{id:'AC1',status:'pass',exitCode:0,stdout:Buffer.from('after\n').toString('base64'),stderr:'',stdoutDigest:sha('after\n'),stderrDigest:empty}]}));
+    const object=f.content.prepare(f.repo.owner(f.work.id),[{kind:'evidence',bytes}]);
+    const operationRef=f.db.transaction(()=>{
+      f.content.register(object);
+      const metadata={method:'fs/writeFile',taskId:child.taskId,runId:child.runId,turnId:child.turnId,bindingId:actor.nativeBindingId,
+        generation:actor.generation,nativeTurnId:actor.nativeTurnId,readReceiptId:'fixture original read',
+        requestDigest:sha('original request'),workerRequestDigest:sha('forwarded request'),targetDigest:sha(join(checkout,'value.mjs'))};
+      const retainedWrite=(name:string,content:string,time:number,generation=actor.generation,result='native-terminal')=>{
+        const payload={...metadata,operation:sha(name),generation,checkoutWrite:{path:'value.mjs',digest:sha(content),bytes:Buffer.byteLength(content)}};
+        workEvent(f.db,f.work.id,authorRow.work_run_id,'native-git-author-effect-issued','host',author.id,payload,time);
+        workEvent(f.db,f.work.id,authorRow.work_run_id,'native-git-author-effect-observed','host',author.id,{...payload,result,observationDigest:sha(name+' reply')},time+1);
+      };
+      retainedWrite('right files',value,3);
+      retainedWrite('old file','export default "before"\n',5);
+      retainedWrite('wrong generation',value,7,actor.generation+1);
+      retainedWrite('unknown worker',value,9,actor.generation,'unknown');
+      retainedWrite('after sealing',value,artifact.createdAt+100);
+      workEvent(f.db,f.work.id,authorRow.work_run_id,'software-verification-started','host','sealed-fixture-software-check',intent,1);
+      const id=String(f.db.prepare("SELECT id FROM bot_work_events WHERE work_run_id=? AND kind='software-verification-started'").pluck().get(f.runId));
+      workEvent(f.db,f.work.id,authorRow.work_run_id,'software-verification-finished','host',id,{intentDigest:botCanonicalDigest(intent),status:'pass',report:object.objects[0].ref},2);
+      return 'software-check:'+id;
+    }).immediate();
+    expect(reportReader.readReport(source,{attemptId:author.id,target:artifact.ref})).toMatchObject({reports:[{operationRef,status:'pass'}]});
+    f.finish(author.id,child);
+    const audit=f.reserve('review'),reviewer=f.childFor(audit.id,f.reviewer),reviewSource=f.source(reviewer);
+    const request={attemptId:audit.id,target:artifact.ref};
+    const events=()=>f.db.prepare('SELECT COUNT(*) FROM bot_work_events').pluck().get(),before=events();
+    const listed=reportReader.readReport(reviewSource,request);
+    expect(listed).toMatchObject({reports:[{operationRef,status:'pass',authorCommandObservations:[
+      {operationRef:red,exitCode:1,caseIds:['AC1'],entry:'validate.mjs',literalWrite:{path:'validate.mjs',digest:sha(program)},outputDigest:sha('fixture assertion for before')},
+      {operationRef:green,exitCode:0,caseIds:['AC1'],entry:'validate.mjs',literalWrite:{path:'value.mjs',digest:sha(value)},outputDigest:sha('after\n')},
+    ],authorFileWriteObservations:[{path:'value.mjs',digest:sha(value),bytes:Buffer.byteLength(value),requestDigest:sha('forwarded request'),
+      observationDigest:sha('right files reply'),issued:{observedAt:3},terminal:{observedAt:4}}]}]});
+    expect(JSON.stringify(listed)).not.toContain('fixture assertion for before');
+    expect(JSON.stringify(listed)).not.toContain(checkout);
+    expect(reportReader.readReport(reviewSource,{...request,operationRef})).toMatchObject({base64:bytes.toString('base64'),nextOffset:null});
+    expect(()=>reportReader.readReport(reviewSource,{...request,operationRef:red})).toThrow('引用不符');
+    expect(()=>reportReader.readReport(reviewSource,{...request,target:{...artifact.ref,digest:'c'.repeat(64)}})).toThrow('当前版本');
+    expect(()=>reportReader.readReport({...reviewSource,turnId:child.turnId},request)).toThrow();
+    expect(events()).toBe(before);
+
+    const ordinaryPolicy=()=>f.quality.artifactGates(f.runId,artifact.ref).find(gate=>gate.key==='ordinary-bug-policy');
+    expect(ordinaryPolicy()).toMatchObject({status:'BLOCKED',applicability:'unknown',receiptId:null});
+    const report=f.publish(audit.id,reviewer,'report','review');
+    f.validation(audit.id,reviewer,report.ref);
+    const {receipt}=f.reviewOutcome(audit.id,reviewer,artifact.ref,report.ref,'PASS');
+    expect(ordinaryPolicy()).toMatchObject({status:'BLOCKED',applicability:'unknown',receiptId:null});
+    f.finish(audit.id,reviewer);
+    expect(ordinaryPolicy()).toMatchObject({status:'PASS',applicability:'unknown',receiptId:receipt.id,targetVersionId:artifact.ref.versionId});
+    expect(f.quality.refreshNode(f.runId,'one').status).toBe('PASS');
+    expect(f.evidence.forAttempt(f.runId,author.id).flatMap(entry=>entry.proof.observations).some(entry=>entry.kind==='change-fact')).toBe(false);
+    f.authority.retained=false;
+    expect(ordinaryPolicy()).toMatchObject({status:'BLOCKED',applicability:'unknown',receiptId:null});
+  },20000);
   it.each(['native-receipt-incomplete','output-truncated','stream-partial','stream-truncated','unconfirmed'] as const)('B080 original %s remains incomplete in both timeline and search',kind=>{
     const f=executionFixture({withReview:false}),a=f.reserve('one'),child=f.childFor(a.id,f.author),p=new TimelineProjector('codex-app-server',Date.now,true,true);
     let item:ReturnType<TimelineProjector['project']>[number];
@@ -2693,15 +4880,17 @@ describe('A005 single original private document completion',()=>{
   it.each([
     {mode:'live',artifactType:'document',notices:1}, {mode:'live-markdown',artifactType:'text/markdown',notices:1},
     {mode:'live-domain-label',artifactType:'desk-placard',notices:1},
+    {mode:'live-enforced-read-only',artifactType:'text/markdown',notices:1},
     {mode:'recovered',artifactType:'text/markdown',notices:0}, {mode:'paused',artifactType:'text/markdown',notices:0},
     {mode:'missing-qualification',artifactType:'text/markdown',notices:0}, {mode:'wrong-policy',artifactType:'text/markdown',notices:0}, {mode:'unknown',artifactType:'text/markdown',notices:0},
   ])('preserves the original delivery gate and notice count in $mode',async({mode,artifactType,notices})=>{
-    const f=executionFixture({documentFlow:true,withReview:false,singleLead:true,singleLeadPolicy:mode!=='wrong-policy',singleLeadArtifactType:artifactType});
+    const accessMode=mode==='live-enforced-read-only'?'enforced-read-only':'write';
+    const f=executionFixture({documentFlow:true,withReview:false,singleLead:true,singleLeadPolicy:mode!=='wrong-policy',singleLeadArtifactType:artifactType,singleLeadAccessMode:accessMode});
     expect(f.team.members).toHaveLength(1);expect(f.team.leadInstanceId).toBe(f.leader.id);
     expect(f.leader.revision.review.kind).toBe('none');expect(f.team.ruleRevision.rules.rules).toHaveLength(0);
     const hostRun=f.plans.hostRun(f.runId),node=f.plans.hostNode(f.runId,'one').node;
     expect(hostRun.nodes).toHaveLength(1);expect(node.row.instance_id).toBe(f.leader.id);expect(node.contract.task.outputs[0]).toMatchObject({artifactType,template:{kind:'generic',version:1}});
-    expect(node.contract.task.access).toEqual({mode:'write',policyRef:mode==='wrong-policy'?'fixture-only-policy-reference':'willyou-host-private-documents-v1',workspace:'private-work-documents',paths:[]});expect(node.contract.task.methods).toEqual([]);expect(node.contract.task.validation[0].documentCheck?.match).toBe('equals');
+    expect(node.contract.task.access).toEqual({mode:accessMode,policyRef:mode==='wrong-policy'?'fixture-only-policy-reference':'willyou-host-private-documents-v1',workspace:'private-work-documents',paths:[]});expect(node.contract.task.methods).toEqual([]);expect(node.contract.task.validation[0].documentCheck?.match).toBe('equals');
     expect(hostRun.plan.document?.checks).toEqual([]);
     const taskId=f.actor.taskId,originalTask=f.store.task(taskId)!;
     const leadPin=new BotPrivateLeadWorkspace(join(realpathSync(f.root),'single-private-lead'),f.store,()=>timestamp);
@@ -2772,6 +4961,23 @@ describe('A005 single original private document completion',()=>{
       runtime.reconcile(f.work.id);runtime.reconcile(f.work.id);
       const settled=f.attempts.row(attempt.id),gate=f.quality.nodeGate(f.runId,'one'),ready=f.quality.deliveryReadiness(f.runId),released=admissions.listForWork(f.work.id).find(a=>a.input.turnId===turn.turn_id)!;
       expect(settled.state).toBe('completed');expect(settled.settled_at).not.toBeNull();expect(lifecycle.terminal(settled,{task_id:taskId,run_id:nativeRunId,turn_id:turn.turn_id,status:'completed'})).toBe(true);expect(released.state).toBe('released');expect(released.drain?.originalReceiptId).toBe(terminal.receiptId);expect(gate.status).toBe('PASS');expect(ready.ready).toBe(true);expect(ready.artifacts.some(x=>x.artifact?.digest===doc.ref.digest)).toBe(true);expect(gate.validation.some(x=>x.evidenceIds.includes(registered.id)&&x.status==='PASS')).toBe(true);
+      if(mode==='live'){
+        const request={scope:{...f.scope,workRunId:f.runId},ref:doc.ref};
+        const preview=f.repo.previewSource(request);
+        expect(readFileSync(join(preview.root,preview.relativePath),'utf8')).toBe(opened.markdown);
+        expect(()=>preview.authorize()).not.toThrow();
+        expect(()=>f.repo.previewSource({...request,scope:{...request.scope,teamId:randomUUID()}})).toThrow('不属于此 Work');
+
+        // The lead has no node on its binding. A different original turn
+        // must still invalidate this direct attempt's preview grant.
+        const setSourceTurn=f.db.prepare('UPDATE bot_execution_attempts SET source_turn_id=? WHERE id=?');
+        setSourceTurn.run(f.actor.turnId,attempt.id);
+        expect(()=>preview.authorize()).toThrow('原成果尝试与实际任务不符');
+        expect(()=>f.repo.previewSource(request)).toThrow('原成果尝试与实际任务不符');
+        setSourceTurn.run(turn.turn_id,attempt.id);
+        expect(()=>preview.authorize()).toThrow('授权或物理身份已变化');
+        expect(()=>f.repo.previewSource(request).authorize()).not.toThrow();
+      }
       expect(f.db.prepare('SELECT state FROM bot_budget_operations WHERE id=?').pluck().get(released.budgetOperationId)).toBe('settled');
       const current=f.works.getWork(f.originScope),workEvents=f.db.prepare('SELECT seq,id,kind,authority,causation_id,payload_json FROM bot_work_events WHERE work_id=? ORDER BY seq').all(f.work.id) as {seq:number;id:string;kind:string;authority:string;causation_id:string;payload_json:string}[],agentTurns=f.db.prepare('SELECT turn_id,task_id,run_id,client_input_id,source_kind,status,input_ref FROM agent_turns WHERE task_id=? ORDER BY rowid').all(taskId) as {turn_id:string;task_id:string;run_id:string|null;client_input_id:string;source_kind:string;status:string;input_ref:string}[];
       const follow=agentTurns.filter(t=>![f.actor.turnId,turn.turn_id].includes(t.turn_id));

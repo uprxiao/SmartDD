@@ -1,0 +1,81 @@
+{
+  "runId": "M17-UI191-20261212T125100Z-code-review-blocked",
+  "caseIds": [
+    "M17-A031",
+    "M18-B034"
+  ],
+  "requirement": "M17 R08",
+  "formalComplete": false,
+  "rootCause": "实际独立代码审阅观察接口只接受 PASS／FAIL，提交判决虽然支持 BLOCKED，但无法登记同一真实读取和报告所对应的受阻观察。",
+  "change": "复用原判决枚举，补充受阻观察的持久化映射与工具说明。获准全文读取、同一工作范围和同回合报告、精确差异引用等检查沿用。",
+  "red": {
+    "test": "B034 exact real Git V1/V2 artifacts",
+    "status": "failed-as-expected",
+    "reason": "原 schema 拒绝 BLOCKED",
+    "rawLogSha256": "7a86296ae60f3c589ec9427ed957d91c80274c8f36c42e9358c9b7e8992f3211"
+  },
+  "green": {
+    "passed": 1,
+    "rawLogSha256": "506d55e32e417d93ca7d42bdc6cbbaaee0416d971fb8108f050d395fc35433f5",
+    "checks": [
+      "受阻维度登记同一真实 Git 版本并保留具体原因",
+      "缺证不可提交为通过或明确失败",
+      "已知明确失败不可改报受阻",
+      "明确失败混合受阻仍保留明确失败及原返工材料",
+      "复审通过后才放行 V2"
+    ]
+  },
+  "regression": {
+    "files": 2,
+    "passed": 168,
+    "skipped": 11,
+    "skipReason": "原项目文本的 macOS 实体校验在默认 U/I 批未开启，另走专用批。",
+    "rawLogSha256": "53cf036f42deb171eb8fc965ebd63a6d0c1c7ade80fd8ebeada0571a98b7c21e",
+    "nodeTypecheckExit": 0
+  },
+  "package": {
+    "asarSha256": "710042c24ed4fbeee4174a0ed8c9c8df20e139e1fb8ac6ba78128c51cde617e5",
+    "parentAsar": "d6a23d2b91d34870ce883c46f22ba72f234a04874a42c27f9f17491cebecf798",
+    "mainSha256": "44c6f8c349d8abcd116ff8937040fe262d6e1579250554063c97d3a049b95410",
+    "renderer": {
+      "path": "out/renderer/assets/index-Br6ybEqf.js",
+      "sha256": "3df0b8be30aec3b8a03864c541be707c1a01d47903c2abddb53ff526372c883f"
+    },
+    "appExecutableSha256": "31e8d25247bac5cf94543442de28bbb3fb9be1b4036363597de6cb2fffddb8fd",
+    "nativeProcessIdentitySha256": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5",
+    "checks": {
+      "version": "0.1.7",
+      "platform": "darwin",
+      "arch": "arm64",
+      "sqlite": "passed",
+      "pty": "passed",
+      "voiceBridge": "passed",
+      "fileBroker": "passed",
+      "officeRenderer": "passed",
+      "fileWatcher": "passed"
+    },
+    "codeSignatureVerified": true,
+    "sourceInputs": {
+      "src/main/core/bots/code-review-evidence.ts": "a82609cace1e0fc6c31ba09e9a47d7eb8ef1b830c583cd66c8fe818317a6d292",
+      "src/main/core/bots/host-tools.ts": "c007589856e95fe8058febb28401358ddbd0cfb3ef43eaa00d8d29ff7487a5e0",
+      "src/main/core/bots/plan-service.test.ts": "6ebb738dcfd1083bb533ddd242468a6a2dc038df20f665d4f1696f28efc4791d",
+      "src/shared/bot-execution.ts": "cb50722051c789fa6eee635eac0092fc1dce03880f8edc26b5baa496a26ece97"
+    },
+    "buildLogSha256": "9351447d94bbcce7513770249a4f566a357f55ce2d6b51d5e06e899563c90caf",
+    "nativeSmokeLogSha256": "215dff4c1ba246fdd8d6dfec93fca3ad01f734f8ad09fd098884fb4327674b69",
+    "nativeSmokeExitCode": 0,
+    "verifiedUnchangedArchiveEntries": 8902,
+    "signedAsarHeader": "40d9e9171847c29614e8cd95e691ce9d89e86bfcc3b2096af03822b29a6830f8",
+    "verificationSha256": "50a98cfeee7ef145aa674bf06298c49e43e9bbde408a7492262865d3bb8077af",
+    "frozenProductionInputsSha256": "527f6876bd243dd2797a643401e4a40ac993faa95659f1ed1062cfc150cc27ef",
+    "sourceCommit": "8acea80a7f27a85499dd20c9b18f88c815c0c067"
+  },
+  "remaining": "正式 A031 应用内审阅仍待使用确切获准材料完成。原应用失败事件未改写。",
+  "nativeProjectTextRegression": {
+    "passed": 12,
+    "coveredDefaultSkipped": 11,
+    "includesAlreadyPassedControl": 1,
+    "trigger": "WILLYOU_PROJECT_TEXT_NATIVE=1, DEV118 and original OS-confined candidate recovery",
+    "rawLogSha256": "6687934bd182d95aba59aab9e757858de5f369c918298d771270eafbda130d6d"
+  }
+}

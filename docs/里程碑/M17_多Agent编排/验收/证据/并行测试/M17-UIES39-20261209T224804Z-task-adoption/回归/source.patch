@@ -1,0 +1,840 @@
+diff --git a/src/main/core/agent/agent-run-service.ts b/src/main/core/agent/agent-run-service.ts
+index 772811fe1..19366a891 100644
+--- a/src/main/core/agent/agent-run-service.ts
++++ b/src/main/core/agent/agent-run-service.ts
+@@ -1,6 +1,6 @@
+ import { assertManagedTransport,managedContextSpecSchema,managedContextCapabilitySchema,type ManagedContextSpec,type ManagedContextCapability,type ManagedContextTransport } from './managed-context';
+ import {assertManagedCapabilityMatches,assertManagedLaunchUnchanged,observeManagedEffectiveLaunch,observeManagedNativeLaunch,type ManagedEffectiveLaunchObservation,type ManagedLaunchObservation,type ManagedRunLaunchContext} from './managed-launch';
+-import {isPersistedWorkOwnedTask} from './managed-work-boundary';
++import {assertManagedGitSource,isPersistedWorkOwnedTask,type ManagedTaskWorkDirectory} from './managed-work-boundary';
+ import type { GoalInput } from '@shared/agent-goal';
+ // M14 运行服务（技术方案 T1.5 §3）：打开／恢复绑定、登记真实运行身份、提交输入、转发原生请求与回应。
+ // 统一接口验证 task、binding、run、generation；客户端不得自报 PID、nativeId 或真人来源。
+@@ -28,6 +28,7 @@ export interface OpenRunInput {
+   codexSubscriptionBinding?:CodexSubscriptionBinding;
+   hostBusinessInstructions?: string;
+   managedContext?:ManagedRunLaunchContext;
++  workDirectory?:ManagedTaskWorkDirectory;
+   /** Exact selected reasoning tier for a managed role (not the driver's
+    * default). Native offering/usage must still be verified by the supplier. */
+   managedEffort?:string;
+@@ -124,12 +125,23 @@ export class AgentRunService {
+    * vendor name or a requested permission string. */
+   resolveTier(driverId:DriverId,permission:unknown){return resolveRegisteredTier(driverId,permission,this.deps.drivers.get(driverId)?.permissions);}
+
+-  private assertManagedSelection(taskId:string,observation:ManagedLaunchObservation){
++  private assertManagedSelection(taskId:string,observation:ManagedLaunchObservation,workDirectory?:ManagedTaskWorkDirectory){
+     const task=this.deps.store.task(taskId);
+     const selected=task&&!task.archived_at?JSON.parse(task.selection_json) as AgentSelection:null;
+-    if(!selected||!task||canonicalPath(task.cwd)!==observation.cwd.path||selected.driverId!==observation.driverId||selected.profileId!==observation.profileId||
++    if(!selected||!task||canonicalPath(task.cwd)!==(workDirectory?.source.path??observation.cwd.path)||selected.driverId!==observation.driverId||selected.profileId!==observation.profileId||
+       selected.model!==observation.model||(selected.effort??null)!==observation.effort||selected.tier!==observation.tier||selected.pendingSwitch)
+       throw new DriverError('REJECTED','原受管任务实际模型/档位/档案与冻结启动能力凭据已变化');
++    if(workDirectory){
++      const {execution,source}=workDirectory;
++      if(task.parent_task_id||task.dir_id!==source.directoryId||execution.path===source.path||
++        execution.path!==observation.cwd.path||execution.device!==observation.cwd.device||execution.inode!==observation.cwd.inode||
++        !this.deps.store.sqlite.prepare(`SELECT 1 FROM bot_work_actor_bindings a JOIN bot_works w ON w.id=a.work_id
++          WHERE a.id=? AND a.work_id=? AND a.task_id=? AND a.state='active' AND a.node_key IS NULL
++          AND w.source_task_id=a.task_id AND w.entry_kind='task' AND w.directory_id=? AND w.project_id=? AND w.state<>'cancelled'`)
++          .get(workDirectory.bindingId,workDirectory.workId,taskId,source.directoryId,task.project_id))
++        throw new DriverError('REJECTED','原任务和实际私有运行目录无法同时核对');
++      assertManagedGitSource(this.deps.store.sqlite,task.project_id,source);
++    }
+   }
+   private assertManagedDispatchChoice(run:ActiveRun,input:QueuedTurnInput){
+     const target=run.managedLaunch;
+@@ -168,9 +180,11 @@ export class AgentRunService {
+       JSON.stringify(subscription)!==JSON.stringify(codexSubscriptionBindingSchema.parse(input.compatibility.codexSubscriptionBinding))))
+       throw new DriverError('REJECTED','受管原生订阅账号、模型和冻结绑定不可核');
+     const managedLaunch=managedContext?observeManagedNativeLaunch(input):undefined;
++    if(input.workDirectory&&(!managedContext||!input.assertCurrent||input.driverId!=='claude-sdk'||input.readOnly!==true))
++      throw new DriverError('REJECTED','原任务的独立运行目录仅限已核宿主只读会话');
+     if(managedContext&&managedLaunch){
+       assertManagedCapabilityMatches(managedContext.capability,managedLaunch);
+-      this.assertManagedSelection(input.taskId,managedLaunch);
++      this.assertManagedSelection(input.taskId,managedLaunch,input.workDirectory);
+       if(!input.managedContext?.verifyEffectiveLaunch)throw new DriverError('REJECTED','受管原生最终启动参数及真实权限尚未核证');
+     }
+     const cwdIdentity = canonicalPath(input.cwd), stateIdentity = canonicalPath(input.stateRoot);
+@@ -201,7 +215,7 @@ export class AgentRunService {
+     run.assertCurrent = managedLaunch?()=>{
+       input.assertCurrent?.();run.integration?.assertCurrent?.();
+       assertManagedLaunchUnchanged(input,managedLaunch);
+-      this.assertManagedSelection(run.taskId,managedLaunch);
++      this.assertManagedSelection(run.taskId,managedLaunch,input.workDirectory);
+     }:input.assertCurrent;
+     instance.on(e => this.onDriverEvent(run, e));
+     const startupCancelled = () => run.opening === true && (run.closing || input.startCancelled?.() === true);
+diff --git a/src/main/core/agent/agent-task-service.ts b/src/main/core/agent/agent-task-service.ts
+index 8a0d8e0e0..6aeddab89 100644
+--- a/src/main/core/agent/agent-task-service.ts
++++ b/src/main/core/agent/agent-task-service.ts
+@@ -1,4 +1,4 @@
+-import type { ManagedWorkBoundary } from './managed-work-boundary';
++import type { ManagedTaskWorkDirectory,ManagedWorkBoundary } from './managed-work-boundary';
+ import type { GoalInput } from '@shared/agent-goal';
+ import type { QueuedGoal } from './agent-store';
+ import { CODEX_LOGIN_EFFORT, CODEX_LOGIN_FALLBACK, CODEX_LOGIN_MODEL, findAgentModel, modelEffortKey, offersCodexLoginDefault, resolveModelEffort, type AgentModelOption } from '@shared/agent-model-choice';
+@@ -864,13 +864,15 @@ export class AgentTaskService {
+       }
+     }
+     const { task, selection } = this.selection(taskId);
++    const workDirectory=governed?this.managedWork?.privateWorkDirectory?.(taskId):undefined;
++    const cwd=workDirectory?.execution.path??task.cwd;
+     // 不带当前选择解析启动参数，得到档案自己的默认模型；“恢复默认”用它（复核 NR05）。
+-    const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd: task.cwd, runId: randomUUID(), carryExtensions: selection.carryExtensions,
++    const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd, runId: randomUUID(), carryExtensions: workDirectory?false:selection.carryExtensions,
+       ...(this.isHostManagedTask(taskId)?{model:selection.model,effort:selection.effort??null}:{}) });
+     if (startCancelled()) throw new DriverError('STATE', '启动已停止');
+     if (launch.driverId !== selection.driverId) throw new DriverError('REJECTED', '配置档案的执行器已变化');
+     if (this.d.runs.closingForTask(taskId)) throw new DriverError('STATE', '上一运行仍在退出，请稍后');
+-    const options = this.runInput(taskId, task.cwd, selection, launch, startCancelled);
++    const options = this.runInput(taskId, cwd, selection, launch, startCancelled,workDirectory);
+     options.assertCurrent?.();
+     const opened = await this.d.runs.open(options);
+     const run = this.d.runs.runForTask(taskId);
+@@ -879,9 +881,12 @@ export class AgentTaskService {
+     return run;
+   }
+
+-  private runInput(taskId: string, cwd: string, selection: AgentSelection, launch: ResolvedLaunch, startCancelled: () => boolean): OpenRunInput {
++  private runInput(taskId: string, cwd: string, selection: AgentSelection, launch: ResolvedLaunch, startCancelled: () => boolean,workDirectory?:ManagedTaskWorkDirectory): OpenRunInput {
+     const assertCurrent = () => {
+-      if(this.managedWork?.workspaceCleanupBlocked?.(cwd))throw new DriverError('REJECTED','原工作副本清理待核，不能开始原生运行');
++      if(this.managedWork?.workspaceCleanupBlocked?.(cwd)||workDirectory&&this.managedWork?.workspaceCleanupBlocked?.(workDirectory.source.path))
++        throw new DriverError('REJECTED','原工作副本清理待核，不能开始原生运行');
++      if(workDirectory&&JSON.stringify(this.managedWork?.privateWorkDirectory?.(taskId))!==JSON.stringify(workDirectory))
++        throw new DriverError('REJECTED','原任务的私有原生目录凭据已变化');
+       this.coordination?.assertTargetCurrent(taskId);
+       launch.assertCurrent?.();
+     };
+@@ -889,6 +894,7 @@ export class AgentTaskService {
+     const governed=this.managedWork?.isManagedTask(taskId)===true;
+     const options:OpenRunInput={ taskId, driverId: launch.driverId, modelCache: launch.modelCache, hostBusinessInstructions: !governed&&!optimization&&this.business ? HOST_BUSINESS_INSTRUCTIONS : undefined, profileId: selection.profileId, executable: launch.executable, cwd, env: launch.env, stateRoot: launch.stateRoot, compatibility: launch.compatibility, tier: selection.tier as Tier, model: governed?selection.model:selection.model ?? launch.model, defaultModel: launch.model, extraArgs: launch.extraArgs, settingSources: launch.settingSources, nativeProjectSkillRoots:optimization?undefined:launch.nativeProjectSkillRoots, capabilities: launch.capabilities, modelsWithoutImageInput: launch.modelsWithoutImageInput, contextWindows: launch.contextWindows ?? this.d.profileModelSettings?.(selection.profileId)?.contextWindows, assertCurrent, startCancelled, integrate: optimization?undefined:launch.integrate, stopWhenWaiting: optimization?undefined:() => this.coordination?.waitingChildren(taskId) ?? false, readOnly: optimization||this.managedWork?.readOnlyTask?.(taskId)||this.coordination?.readOnly?.(taskId), textOnly:optimization };
+     if(governed){
++      if(workDirectory)options.workDirectory=workDirectory;
+       options.managedEffort=selection.effort;
+       options.codexSubscriptionBinding=launch.codexSubscriptionBinding;
+       if(!this.managedWork?.contextForLaunch)throw new DriverError('REJECTED','当前受管角色的实际原生能力尚未验证，不能回退普通历史');
+@@ -1501,6 +1507,38 @@ export class AgentTaskService {
+     if (!this.d.runs.closingForTask(taskId)) await this.coordination?.settleClosedRun(taskId, run.runId);
+   }
+
++  assertOrdinaryWorkDrained(taskId:string,allowIdleRun=false){
++    const reasons=this.taskBlockers(taskId),run=this.d.runs.runForTask(taskId);
++    if(this.diffs?.capturing(taskId)||this.d.store.recoverableResultNotifications(taskId).length)
++      reasons.push('原差异或子任务结果尚未收尾');
++    if(this.workspaceTaskBusy(taskId)||run&&(!allowIdleRun||!!run.managedContext)) reasons.push('原普通执行器尚未退出');
++    if(this.d.store.sqlite.prepare("SELECT 1 FROM agent_turns WHERE task_id=? AND status IN ('dispatching','started','unknown') LIMIT 1").get(taskId))
++      reasons.push('原普通回合仍在执行或结果待核');
++    const idleRunId=allowIdleRun?run?.runId??null:null;
++    if(this.d.store.sqlite.prepare(`SELECT 1 FROM capability_runs WHERE task_id=?
++      AND state IN ('preparing','prepared','active','stopping','orphaned') AND (? IS NULL OR run_id<>?) LIMIT 1`).get(taskId,idleRunId,idleRunId))
++      reasons.push('原普通运行记录仍未排空');
++    if(reasons.length)throw new DriverError('STATE',`原普通任务不能交由团队：${[...new Set(reasons)].join('、')}`);
++  }
++
++  async drainOrdinaryWorkRun(taskId:string){
++    this.assertOrdinaryWorkDrained(taskId,true);
++    await this.closeIdleRunForRemoval(taskId);
++    this.assertOrdinaryWorkDrained(taskId);
++  }
++
++  wakeNewWorkPreparation(taskId:string,workId:string,turnId:string){
++    const queue=this.d.store.queuedTurns(taskId),turn=this.d.store.turn(turnId);
++    if(!this.managedWork?.isManagedTask(taskId)||!this.managedWork.privateWorkDirectory?.(taskId)||
++      queue.length!==1||queue[0].turn_id!==turnId||turn?.source_kind!=='system'||turn.run_id!==null||
++      !this.d.store.sqlite.prepare(`SELECT 1 FROM bot_work_actor_bindings a JOIN bot_works w ON w.id=a.work_id
++        WHERE a.task_id=? AND a.work_id=? AND a.phase='preparation' AND a.state='active' AND w.source_task_id=a.task_id`)
++        .get(taskId,workId))return;
++    this.clearPause(taskId);
++    this.stoppedByUser.delete(taskId);
++    this.d.runs.hold(taskId,false);
++  }
++
+   async withTaskRemoval(ids: string[], remove: () => void) {
+     if (ids.some(id => this.archiving.has(id))) throw new DriverError('STATE','任务正在归档或删除');
+     for (const id of ids) this.archiving.add(id);
+diff --git a/src/main/core/agent/managed-work-boundary.ts b/src/main/core/agent/managed-work-boundary.ts
+index 8c18d8a6e..9ded7c0f4 100644
+--- a/src/main/core/agent/managed-work-boundary.ts
++++ b/src/main/core/agent/managed-work-boundary.ts
+@@ -13,10 +13,17 @@ export function isPersistedWorkOwnedTask(db:Database.Database,taskId:string):boo
+     UNION ALL SELECT 1 FROM bot_works WHERE source_task_id=? AND state='accepted' LIMIT 1`).get(taskId,taskId,taskId)!==undefined;
+ }
+ export type ManagedPrivateWorkspace={path:string;identity:string;device:string;inode:string};
+-export const managedGitSourceSchema=z.object({
++export const managedProjectSourceSchema=z.object({
+   directoryId:z.string().min(1),path:z.string().min(1),device:z.string(),inode:z.string(),
+ }).strict();
++export const managedGitSourceSchema=managedProjectSourceSchema;
+ type ManagedGitSource=z.infer<typeof managedGitSourceSchema>;
++export type ManagedTaskWorkDirectory={
++  workId:string;bindingId:string;
++  source:z.infer<typeof managedProjectSourceSchema>;
++  execution:Pick<ManagedPrivateWorkspace,'path'|'device'|'inode'>;
++  receiptDigest:string;
++};
+ /** Exact read-only host observation of the source for an isolated managed
+  * worktree. Never accepted from model/renderer arguments. */
+ export type ManagedGitBase={repoRoot:string;commitSha:string;source?:ManagedGitSource};
+@@ -44,6 +51,8 @@ export interface ManagedWorkBoundary {
+    * the exact previously accepted and proved-never-issued input. */
+   canWakeRearmedOriginal?(taskId:string,turnId:string,decisionId:string):boolean;
+   readOnlyTask?(taskId:string):boolean;
++  /** Host-only receipt for the original Task's separate read-only Work session. */
++  privateWorkDirectory?(taskId:string):ManagedTaskWorkDirectory|undefined;
+   /** Actual dynamic text may be confined to the current host read entry. */
+   nativeText?(taskId:string,turnId:string):string|undefined;
+   contextForLaunch?(taskId:string,executable:DriverExecutable,observation:ManagedLaunchObservation):ManagedRunLaunchContext;
+diff --git a/src/main/core/bots/context-runtime.ts b/src/main/core/bots/context-runtime.ts
+index 3af9a42b0..fa963ce0f 100644
+--- a/src/main/core/bots/context-runtime.ts
++++ b/src/main/core/bots/context-runtime.ts
+@@ -216,7 +216,7 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
+           retryPolicy:'临时重试使用宿主给出的 safeTransientRetry 合同。当前下游有明确失败时，可用 upstreamReworkEvidence 中的准确证据和上游原 previousId 申请业务返工。若原尝试有 interruptedDependencyRework，可用它的 id 作为 previousId，按当前已核输入明确申请 business-rework。补证使用本人已授权的 missingOutputSupplement，只核同一原成果。按已核原资料准备一次，凭相同意图派发；结果未知时查询原请求。',
+           executionFaults:this.host.quality?.executionFaults(workRunId)??[]},true));
+       }
+-      const privateLead=this.host.privateLeads&&work.origin.kind==='group'?this.host.privateLeads.current({workId:actor.workId,taskId:actor.taskId,memberId:actor.memberId,revisionId:actor.memberRevisionId}):null;
++      const privateLead=this.host.privateLeads?.current({workId:actor.workId,taskId:actor.taskId,memberId:actor.memberId,revisionId:actor.memberRevisionId});
+       const methods=privateLead?.methods.map(m=>methodRef({...m,reason:'已冻结负责人可选方法；按当前步骤需要使用'},false))??[];
+       const confirmed=work.confirmation?.requirementDigest===requirement.digest;
+       // Only role duties are provided; never any other member's private memory.
+diff --git a/src/main/core/bots/m14-resource-authority.ts b/src/main/core/bots/m14-resource-authority.ts
+index 7d41fe954..33f6bfa4e 100644
+--- a/src/main/core/bots/m14-resource-authority.ts
++++ b/src/main/core/bots/m14-resource-authority.ts
+@@ -12,7 +12,8 @@ const policyProofSchema=z.object({
+   id:botReferenceIdSchema,digest:botDigestSchema,kind:botAdmissionProofSchema.shape.kind,
+   // Exact physical root evidence from the runtime's verified ACL supplier.
+   allowedIdentity:z.string().nullable(),immutableInputs:z.boolean(),
+-}).strict();
++  privateCwd:z.string().min(1).optional(),
++}).strict().refine(p=>p.privateCwd===undefined||p.kind==='private-documents');
+ type Observed={projectId:string;cwd:string;projectRoots:string[];worktree:{workspaceId:string;path:string;repoRoot:string}|null};
+ export interface NativeResourcePolicy {
+   inspect(input:BotAdmissionRequest,observed:Observed):{ready:true;proof:z.infer<typeof policyProofSchema>}|{ready:false;reason:string};
+@@ -92,7 +93,8 @@ export class M14BotResourceAuthority implements AdmissionResourceAuthority {
+       let identity:string|null=null,queueId:string|null=null;
+       if(actual.kind==='private-documents'||actual.kind==='proven-read'){
+         if(!actual.immutableInputs)return {ready:false,reason:'native-read-version-or-isolation-unverified'};
+-        const root=directoryIdentity(observed.cwd,[observed.cwd]).identity;
++        const cwd=actual.privateCwd??observed.cwd;
++        const root=directoryIdentity(cwd,[cwd]).identity;
+         if(actual.allowedIdentity!==root)return {ready:false,reason:'actual-native-private-root-drift'};
+         if(actual.kind==='proven-read')identity=root;
+       }else{
+diff --git a/src/main/core/bots/missing-output-supplement-regression.test.ts b/src/main/core/bots/missing-output-supplement-regression.test.ts
+index 4c13f7695..8d43375ba 100644
+--- a/src/main/core/bots/missing-output-supplement-regression.test.ts
++++ b/src/main/core/bots/missing-output-supplement-regression.test.ts
+@@ -2,7 +2,7 @@
+ // A deliberately inert native-carrier fixture only; no App, real provider, real native launch, or persisted qualification.
+ // Portable extraction from the independently verified DEV100 E2 fixture; not a substitute for external/OS/E acceptance.
+ import {createHash,randomUUID} from 'node:crypto';
+-import {mkdirSync,mkdtempSync,realpathSync,writeFileSync,rmSync,existsSync} from 'node:fs';
++import {mkdirSync,mkdtempSync,realpathSync,writeFileSync,readFileSync,rmSync,existsSync,renameSync,lstatSync,rmdirSync} from 'node:fs';
+ import {tmpdir} from 'node:os';
+ import {join} from 'node:path';
+ import Database from 'better-sqlite3';
+@@ -102,15 +102,16 @@ const wait=async(fn:()=>unknown)=>vi.waitFor(fn,{interval:20,timeout:15000});
+ // or talks to a model. The actual M14 Host consumes these normal event shapes.
+ let nextSyntheticPid=400000+process.pid*10;
+ class ControlledClaude implements DriverInstance{
++ constructor(private readonly allowOrdinary=false){}
+  readonly driverId='claude-sdk' as const;readonly events=new Emitter();on=this.events.on.bind(this.events);
+  options?:DriverOpenOptions;nativeId='';pid=++nextSyntheticPid;turns:TurnInput[]=[];exited=false;interrupts=0;
+  async open(options:DriverOpenOptions){
+   this.options=options;
+-  if(!options.managedContext)throw Error('fixture refuses ungoverned execution');
++  if(!options.managedContext&&!this.allowOrdinary)throw Error('fixture refuses ungoverned execution');
+   this.nativeId=options.resumeNativeId??'synthetic-session:'+randomUUID();
+   this.events.emit({type:'process',pid:this.pid});
+   return {nativeId:this.nativeId,confirmed:true,defaultModel:selected.model,nativeSelection:{model:options.model??'',effort:options.managedEffort??''},
+-    managedContextTransport:describeManagedTransport(options.managedContext,'system-preset-append','sdk-options-issued')};
++    ...(options.managedContext?{managedContextTransport:describeManagedTransport(options.managedContext,'system-preset-append','sdk-options-issued')}:{})};
+  }
+  async startTurn(t:TurnInput){this.turns.push(t);const id=this.nativeTurn();this.events.emit({type:'turn.started',nativeTurnId:id,clientInputId:t.clientInputId});return {nativeTurnId:id};}
+  nativeTurn(){return 'synthetic-turn:'+this.pid+':'+this.turns.length;}
+@@ -123,7 +124,7 @@ class ControlledClaude implements DriverInstance{
+  async close(){this.exit();}
+  exit(){if(!this.exited){this.exited=true;this.events.emit({type:'exit',code:0,signal:null});}}
+ }
+-function fixture(){
++function fixture({allowOrdinary=false}:{allowOrdinary?:boolean}={}){
+  const root=tmp(),projectDir=join(root,'project-A'),otherDir=join(root,'project-B'),state=join(root,'native-state'),syntheticBinary=join(root,'synthetic-native-identity');
+  {
+  for(const path of [projectDir,otherDir,state])mkdirSync(path,{mode:0o700});
+@@ -153,7 +154,7 @@ function fixture(){
+  const otherTeam=teams.createTeam({projectId:'other',name:'Other isolated team',source:{kind:'custom',slots,leadSlotId:slots[0].slotId}});
+  const member=(role:string)=>team.members.find(m=>m.revision.config.roleKeys.includes(role))!;
+  const author=member('author');
+- const driver:AgentDriver={id:'claude-sdk',command:'fixture-never-executed',create:()=>new ControlledClaude()};
++ const driver:AgentDriver={id:'claude-sdk',command:'fixture-never-executed',create:()=>new ControlledClaude(allowOrdinary)};
+  const epoch='A028-controlled-private-host:'+process.pid+':'+randomUUID();
+  const runs=new AgentRunService({store,drivers:new Map([['claude-sdk',driver]]),
+   processes:{read:pid=>({pid,startedAt:'controlled-birth-'+pid}),state:(_identity)=>'unknown'},host:{instanceId:epoch,pid:process.pid,startedAt:null}});
+@@ -234,7 +235,7 @@ function fixture(){
+  const boundary:ManagedWorkBoundary={isManagedTask:id=>actors.isManagedTask(id),isWorkOwnedTask:id=>isPersistedWorkOwnedTask(db,id),
+   claim:(id,turn)=>admissions.tryClaim(id,turn).granted,hasCurrentClaim:id=>admissions.hasCurrentClaim(id),
+   canWakeRearmedOriginal:(id,t,d)=>!db.prepare('SELECT 1 FROM bot_group_conversations WHERE task_id=?').get(id)&&admissions.canWakeRearmedOriginal(id,t,d),
+-  readOnlyTask:id=>native.isPrivateTask(id),contextForLaunch:(id,exe,observation)=>runtime.contextForLaunch(id,exe,observation),
++  readOnlyTask:id=>native.isPrivateTask(id),privateWorkDirectory:id=>native.privateWorkDirectory(id),contextForLaunch:(id,exe,observation)=>runtime.contextForLaunch(id,exe,observation),
+   conflictsWithIdentity:(id,identity)=>admissions.conflictsWithIdentity(id,identity),beforeNativeIssue:(id,turn,run,choice)=>{if(!runtime.verifyIssue(id,run))throw Error('original effective host-only scope not verified');return admissions.beforeNativeIssue(id,turn,run,choice);}};
+  tasks.attachManagedWork(boundary);delegations.attachManagedWork(boundary);
+  cleanups.push(async()=>{
+@@ -318,7 +319,7 @@ function fixture(){
+   expect(prepared.state).toBe('prepared');const a=launches.acceptWork(settleInput(prepared,w));expect(a.state).toBe('accepted');
+   return {input,prepared,a,runId:a.run!.id,original};
+  }
+- return {db,store,works,author,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime};
++ return {db,store,works,author,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,scope,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime,instance,privateLeads,preparation,projectDir,root};
+ }
+ function capabilityMatches(cap:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[5],o:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[6]){
+  return cap.driverId===o.target.driverId&&cap.version===o.target.version&&cap.configurationDigest===o.target.configurationDigest&&cap.executableDigest===o.target.executableDigest;
+@@ -350,6 +351,165 @@ async function checkedDocument(f:F,taskId:string,attemptId:string,key='original-
+ }
+
+
++const originalText='A004 original ordinary USER HISTORY only';
++const originalAnswer='A004 original ordinary ASSISTANT HISTORY only';
++const originalKey='a004-original-user-key';
++async function ordinary(f:F,onLive:(taskId:string)=>Promise<void>,afterTerminal:(taskId:string)=>Promise<void>){
++ const created=f.tasks.create({clientTaskId:randomUUID(),projectId:'project',dirId:'dir',cwd:f.projectDir,
++  title:'A004 original ordinary source',profileId:selected.profileId,model:selected.model,effort:selected.effort,tier:'ask',carryExtensions:false});
++ const {taskId}=created,revision=f.tasks.snapshot(taskId).selectionRevision;
++ const user=await f.tasks.submit(taskId,{clientInputId:originalKey,text:originalText,expectedSelectionRevision:revision});
++ const live=await f.actualStarted(taskId),runner=f.instance(taskId);
++ expect(user.turnId).toBe(live.turnId);
++ expect(runner.options).toMatchObject({cwd:f.projectDir,model:selected.model,tier:'ask'});
++ expect(runner.options?.managedContext).toBeUndefined();
++ expect(runner.turns[0]).toMatchObject({text:originalText});
++ const bindingId=f.runs.runForTask(taskId)!.bindingId;
++ const nativeId=runner.nativeId;
++ expect(nativeId).toBeTruthy();
++ await onLive(taskId);
++ await f.finish(taskId,originalAnswer,'completed');
++ await wait(()=>{expect(f.tasks.workspaceTaskBusy(taskId)).toBe(false);expect(f.runs.busy(live.runId)).toBe(false);});
++ expect(f.runs.runForTask(taskId)?.runId).toBe(live.runId);
++ expect(runner.exited).toBe(false);
++ await afterTerminal(taskId);
++ expect(runner.exited).toBe(true);
++ const run=f.store.run(live.runId),binding=f.store.binding(bindingId);
++ expect(run).toMatchObject({binding_id:bindingId,state:'stopped'});
++ expect(run?.ended_at).not.toBeNull();
++ expect(binding).toMatchObject({task_id:taskId,native_id:nativeId,cwd_identity:f.projectDir});
++ expect(binding?.native_confirmed_at).not.toBeNull();
++ const turn=f.store.turn(live.turnId);
++ expect(turn).toMatchObject({task_id:taskId,status:'completed',run_id:live.runId,native_turn_id:runner.nativeTurn()});
++ const items=f.db.prepare('SELECT item_id,turn_id,task_id,type,payload_ref,revision,ordinal FROM agent_items WHERE task_id=? AND turn_id=? ORDER BY ordinal').all(taskId,live.turnId);
++ expect(JSON.stringify(items)).toContain(originalText);
++ expect(JSON.stringify(items)).toContain(originalAnswer);
++ // The immutable closure boundary now has real persisted M14 identifiers and turn projection.
++ return {taskId,binding,nativeId,runner,run,turn,items,live,revision};
++}
++
++const counts=(f:F)=>Object.fromEntries(['tasks','agent_tasks','agent_bindings','agent_turns','capability_runs','bot_work_actor_bindings','bot_work_runs','bot_plan_revisions','bot_execution_attempts','agent_delegations'].map(t=>[t,f.count(t)]));
++function sameOriginal(f:F,o:Awaited<ReturnType<typeof ordinary>>){
++ const fields=f.store.task(o.taskId);
++ expect(fields).toMatchObject({id:o.taskId,project_id:'project',dir_id:'dir',cwd:f.projectDir});
++ expect(f.tasks.snapshot(o.taskId)).toMatchObject({taskId:o.taskId,cwd:f.projectDir,projectId:'project'});
++ expect(f.store.binding(o.binding!.binding_id)).toEqual(o.binding);
++ expect(f.store.run(o.live.runId)).toEqual(o.run);
++ expect(f.store.turn(o.live.turnId)).toEqual(o.turn);
++ const rows=f.db.prepare('SELECT item_id,turn_id,task_id,type,payload_ref,revision,ordinal FROM agent_items WHERE task_id=? AND turn_id=? ORDER BY ordinal').all(o.taskId,o.live.turnId);
++ expect(rows).toEqual(o.items);
++}
++
++it('A004 host-only Task-origin refuses busy ordinary work and reuses the same Task once idle',async()=>{
++ const f=fixture({allowOrdinary:true});
++ await f.qualify();
++ let draft!:ReturnType<F['draft']>;
++ let originalTaskCount=0;
++ const o=await ordinary(f,async taskId=>{
++  draft=f.draft({ordinaryTaskId:taskId,confirmed:false,title:'A004 Task-origin same Work'});
++  const before=counts(f),source=f.source(taskId);
++  originalTaskCount=before.tasks;
++  await expect(f.preparation.startByUser(f.scope(draft))).rejects.toThrow('原普通任务不能交由团队');
++  expect(f.source(taskId)).toEqual(source);
++  expect(counts(f)).toEqual(before);
++  expect(f.actors.hostBindingForTask(taskId)).toBeNull();
++  expect(existsSync(join(f.root,'bot-private-leads',taskId))).toBe(false);
++  expect(f.tasks.snapshot(taskId).workReadOnly).toBeUndefined();
++ },async taskId=>{
++  const start=await f.preparation.startByUser(f.scope(draft));
++  expect(start).toMatchObject({state:'queued',taskId});
++ });
++ const scope=f.scope(draft);
++
++ const actual=await f.actualStarted(o.taskId),runner=f.instance(o.taskId);
++ const owner=f.actors.hostBindingForTask(o.taskId);
++ expect(owner?.binding).toMatchObject({task_id:o.taskId,work_id:draft.id,phase:'preparation',work_run_id:null});
++ if(!owner)throw Error('exact current preparation owner absent');
++ const privateLead=f.privateLeads.current({workId:draft.id,taskId:o.taskId,memberId:owner.binding.instance_id,revisionId:owner.binding.instance_revision_id});
++ expect(privateLead.path).not.toBe(f.projectDir);
++ expect(f.native.privateWorkDirectory(o.taskId)).toMatchObject({
++  workId:draft.id,bindingId:owner.binding.id,source:{directoryId:'dir',path:f.projectDir},
++  execution:{path:privateLead.path,device:privateLead.device,inode:privateLead.inode},
++ });
++ expect(f.native.privateWorkDirectory(o.taskId)?.receiptDigest).toMatch(/^[a-f0-9]{64}$/);
++ expect(runner.options).toMatchObject({cwd:privateLead.path,readOnly:true,model:selected.model,tier:'ask'});
++ expect(runner.options?.resumeNativeId).toBeUndefined();
++ expect(runner.nativeId).not.toBe(o.nativeId);
++ expect(f.runs.runForTask(o.taskId)!.bindingId).not.toBe(o.binding!.binding_id);
++ expect(JSON.stringify(runner.turns)).not.toContain(originalText);
++ expect(JSON.stringify(runner.turns)).not.toContain(originalAnswer);
++ sameOriginal(f,o);
++ expect(f.tasks.snapshot(o.taskId)).toMatchObject({workReadOnly:true,workSourceTeamId:draft.teamId});
++ await expect(f.tasks.submit(o.taskId,{clientInputId:'ordinary-blocked-by-work',text:'must stay readonly',expectedSelectionRevision:o.revision})).rejects.toThrow();
++ expect(f.count('tasks')).toBe(originalTaskCount);
++ expect(f.count('bot_work_runs')).toBe(0);expect(f.count('bot_execution_attempts')).toBe(0);
++ for(const path of [f.projectDir,privateLead.path]){
++  const preserved=path+'.a004-original',original=lstatSync(path,{bigint:true}),beforeDrift=counts(f);
++  renameSync(path,preserved);mkdirSync(path,{mode:0o700});
++  try{
++   expect(lstatSync(path,{bigint:true}).ino).not.toBe(original.ino);
++   expect(()=>f.native.privateWorkDirectory(o.taskId)).toThrow();
++   expect(()=>f.runs.runForTask(o.taskId)!.assertCurrent?.()).toThrow();
++   await expect(f.call(o.taskId,'wy_work_context')).rejects.toThrow();
++   expect(counts(f)).toEqual(beforeDrift);
++  }finally{
++   rmdirSync(path);renameSync(preserved,path);
++  }
++  expect(lstatSync(path,{bigint:true}).ino).toBe(original.ino);
++ }
++ const originalPreparation=metadata((await f.readAll(o.taskId)).current);
++ expect(originalPreparation).toMatchObject({confirmed:false,candidatePlanning:{tool:null}});
++ const w=f.confirm(draft);
++ const entry=f.doc(w).entries[0];
++ if(entry.kind!=='task')throw Error('expected a direct document leaf');
++ const plan=await f.submit(w,o.taskId,f.doc(w,[{...entry,ownerInstanceId:owner.binding.instance_id,roleKey:'lead'}]));
++ expect(plan).toMatchObject({state:'validated',source:{taskId:o.taskId,runId:actual.runId,turnId:actual.turnId,actorBindingId:owner.binding.id}});
++ const accepted=await f.accepted(w,o.taskId,plan);
++ expect(accepted.a.state).toBe('accepted');
++ expect(f.actors.hostBindingForTask(o.taskId)?.binding).toMatchObject({id:owner.binding.id,task_id:o.taskId,work_id:w.id,phase:'accepted',work_run_id:accepted.runId,node_key:null});
++ expect(f.works.getWork(scope)).toMatchObject({id:w.id,origin:{kind:'task',taskId:o.taskId},state:'accepted',run:{id:accepted.runId}});
++ expect(f.count('tasks')).toBe(originalTaskCount);
++ expect(f.count('bot_work_runs')).toBe(1);
++ expect(f.count('agent_delegations')).toBe(0);
++ sameOriginal(f,o);
++ expect(sha(readFileSync(join(f.projectDir,'project-only.txt')))).toBe(sha('PROJECT ROOT CONTENT NEVER AN APPROVED HOST INPUT'));
++
++
++ const direct=await f.actualStarted(o.taskId);
++ expect(direct.turnId).not.toBe(actual.turnId);
++ await f.readAll(o.taskId);
++ const reserved=await f.call(o.taskId,'wy_work_prepare_attempt',reserveInput(f,accepted.runId,'one'));
++ await f.readAll(o.taskId);
++ const dispatched=await f.call(o.taskId,'wy_work_dispatch',{attemptId:reserved.id});
++ expect(dispatched).toMatchObject({direct:true,mayIssueNative:false,attempt:{id:reserved.id,state:'active'}});
++ expect(f.attempts.row(reserved.id)).toMatchObject({agent_task_id:o.taskId,agent_run_id:direct.runId,agent_turn_id:direct.turnId,delegation_id:null,agent_attempt_id:null});
++ expect(f.quality.deliveryReadiness(accepted.runId).ready).toBe(false);
++ const artifact=await submittedDocument(f,o.taskId,reserved.id,'Count: 17');
++ const check=await checkedDocument(f,o.taskId,reserved.id,'a004-original-author-check');
++ expect(check.receipt.proof.observations).toMatchObject([{kind:'validation',key:'check',target:artifact.ref,status:'pass'}]);
++ await f.readAll(o.taskId);
++ await f.call(o.taskId,'wy_work_register_evidence',{attemptId:reserved.id,operationRef:check.receipt.operationRef});
++ await f.finish(o.taskId,'Controlled author completed the private document.','completed');
++ await wait(()=>expect(f.attempts.row(reserved.id).state).toBe('completed'));
++ expect(f.attempts.terminalVerified(f.attempts.row(reserved.id))).toBe(true);
++ expect(f.quality.nodeGate(accepted.runId,'one').status).toBe('PASS');
++ const handover=await f.actualStarted(o.taskId);
++ expect(f.store.turn(handover.turnId)).toMatchObject({client_input_id:'bot-direct-document-completed:'+reserved.id,source_kind:'notification'});
++
++ await f.readAll(o.taskId);
++ const delivery=await f.call(o.taskId,'wy_work_request_delivery',{clientRequestId:'a004-original-delivery-key',summary:'Current Count: 17 and author validation pass.'});
++ expect(delivery.state).toBe('awaiting-original-drain');
++ expect(f.plans.hostRun(accepted.runId).run.state).toBe('running');
++ await f.finish(o.taskId,'Controlled lead finished the request for delivery.','completed');
++ await wait(()=>expect(f.plans.hostRun(accepted.runId).run.state).toBe('delivered'));
++ const rows=f.db.prepare("SELECT id,kind,causation_id FROM bot_work_events WHERE work_run_id=? AND kind IN ('work-delivery-requested','work-delivery-verified') ORDER BY seq").all(accepted.runId);
++ expect(rows).toMatchObject([{id:delivery.receiptId,kind:'work-delivery-requested',causation_id:'a004-original-delivery-key'},
++  {kind:'work-delivery-verified',causation_id:delivery.receiptId}]);
++ expect(f.count('tasks')).toBe(originalTaskCount);
++ expect(f.count('agent_delegations')).toBe(0);
++ sameOriginal(f,o);
++},45000);
++
+ it('A005 tells the preparation lead to submit a candidate in the current turn after requirement confirmation',async()=>{
+  const f=fixture();await f.qualify();
+  const draft=f.draft({confirmed:false}),lead=await f.start(draft);
+diff --git a/src/main/core/bots/native-document-work.ts b/src/main/core/bots/native-document-work.ts
+index f89987039..6a44045dc 100644
+--- a/src/main/core/bots/native-document-work.ts
++++ b/src/main/core/bots/native-document-work.ts
+@@ -1,11 +1,12 @@
+ import {lstatSync,realpathSync} from 'node:fs';
+ import {z} from 'zod';
+ import {botModelBindingSchema,botDigestSchema,botInstanceIdSchema,botInstanceRevisionIdSchema} from '@shared/bot-config';
+-import {botLaunchCheckKeys,botWorkIdSchema,botWorkRunIdSchema,type BotLaunchCheck,type BotPreflightProof} from '@shared/bot-work';
++import {botLaunchCheckKeys,botWorkIdSchema,botWorkRunIdSchema,type BotLaunchCheck,type BotPreflightProof,type BotWorkSource} from '@shared/bot-work';
+ import {botPlanNodeKey,type BotPlanDocument,type BotPlanTask,type BotPlanTicket} from '@shared/bot-plan';
+ import {botBudgetUsageProofSchema,type BotAdmissionRequest,type BotAdmissionProof} from '@shared/bot-admission';
+ import type {AgentStore} from '../agent/agent-store';
+ import type {AgentRunService} from '../agent/agent-run-service';
++import type {ManagedTaskWorkDirectory} from '../agent/managed-work-boundary';
+ import type {BotActorService,ActualBotActor} from './actor-service';
+ import type {BotWorkService} from './work-service';
+ import type {BotTeamService} from './team-service';
+@@ -71,6 +72,29 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+     const row=z.object({path:z.string()}).parse(this.db.prepare('SELECT path FROM project_dirs WHERE project_id=? AND id=?').get(projectId,directoryId));
+     return registeredPhysical(row.path);
+   }
++  private originalSource(origin:BotWorkSource,projectId:string,directoryId:string|null):ManagedTaskWorkDirectory['source']|undefined{
++    if(origin.kind==='group')return undefined;
++    const task=this.d.store.task(origin.taskId);
++    if(!directoryId||!task||task.archived_at||task.parent_task_id||task.project_id!==projectId||task.dir_id!==directoryId)
++      throw Error('原任务实际项目、登记目录或身份已变化');
++    const registered=this.registered(projectId,directoryId);
++    if(!same(registeredPhysical(task.cwd),registered))throw Error('原任务实际目录与登记物理身份不符');
++    return {...registered,directoryId};
++  }
++  private leadLocation(binding:Pick<HostBinding['binding'],'work_id'|'task_id'|'instance_id'|'instance_revision_id'>,origin:BotWorkSource,projectId:string,directoryId:string|null){
++    const lead=this.d.privateLeads.current({workId:binding.work_id,taskId:binding.task_id,memberId:binding.instance_id,revisionId:binding.instance_revision_id});
++    const source=this.originalSource(origin,projectId,directoryId);
++    if(origin.kind==='task'?origin.taskId!==binding.task_id||!same(lead.source??null,source??null)||lead.path===source?.path:
++      !!lead.source||this.d.store.task(binding.task_id)?.cwd!==lead.path)throw Error('原负责人资料目录与实际任务来源不符');
++    return lead;
++  }
++  private checkTaskSelection(taskId:string,model:Model,original:boolean){
++    const task=this.d.store.task(taskId);
++    const selection=z.object({profileId:z.string(),driverId:z.string(),model:z.string(),effort:z.string().optional(),tier:z.string(),
++      carryExtensions:z.boolean().optional(),pendingSwitch:z.unknown().optional()}).parse(JSON.parse(task?.selection_json??'null'));
++    if(selection.profileId!==model.profileId||selection.driverId!=='claude-sdk'||selection.model!==model.model||(selection.effort??null)!==model.effort||selection.tier!=='ask'||
++      selection.pendingSwitch||!original&&selection.carryExtensions!==false)throw Error('原实际任务没有精确私有资料原生配置');
++  }
+   private method(id:string,digest:string,frozen:boolean){
+     if(!this.d.methods.owns(id))throw Error('此宿主专用作用域不能执行未核原生方法：'+id);
+     const p=this.d.methods.read(id,digest,frozen);
+@@ -151,10 +175,11 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+   }
+   readonly preparation:QualifiedNativeRuntime['preparation']={inspect:(work,lead,_cwd)=>{
+     try{
+-      if(work.origin.kind!=='group')throw Error('原普通项目任务的实际原生路径 ACL 尚未核证；不能改用替身任务');
+       const model=lead.revision.config.model;if(model.kind!=='profile')throw Error('原负责人未绑定实际 Profile');
+       const profile=this.profile(model),registered=this.registered(work.projectId,work.directoryId);
+       if(registered.path!==_cwd)throw Error('原登记项目目录已变化');
++      const source=this.originalSource(work.origin,work.projectId,work.directoryId);
++      if(work.origin.kind==='task')this.checkTaskSelection(work.origin.taskId,model,true);
+       let methods=this.leadMethods(lead.revision.config.skills);this.budget(work.id);
+       const existing=this.db.prepare("SELECT task_id FROM bot_work_actor_bindings WHERE work_id=? AND phase='preparation'").all(work.id);
+       if(existing.length>1)throw Error('原准备负责人身份冲突');
+@@ -169,11 +194,11 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+         // an unrelated action. Selected required methods are checked below.
+         methods=physical.methods;
+       }
+-      return {ready:true,driverId:profile.driverId,tier:profile.tier,proof:{id:profile.id,digest:botCanonicalDigest({profile,registered,methods,policy:documentWorkPolicyId})},privateDocuments:{methods}};
++      return {ready:true,driverId:profile.driverId,tier:profile.tier,proof:{id:profile.id,digest:botCanonicalDigest({profile,registered,methods,policy:documentWorkPolicyId,...(source?{source}:{})})},privateDocuments:{methods,...(source?{source}:{})}};
+     }catch(e){return {ready:false,reason:e instanceof Error?e.message:'实际负责人准备资格不可核'};}
+   }};
+   private leadFromPlan(context:BotPreflightContext){
+-    if(context.input.origin.kind!=='group'||!context.directory.actual||!context.directory.registered||!context.directory.registeredId||!same(context.directory.actual,context.directory.registered))throw Error('原项目授权与群来源不可核；当前不支持原任务路径 ACL');
++    if(!context.directory.actual||!context.directory.registered||!context.directory.registeredId||!same(context.directory.actual,context.directory.registered))throw Error('原项目登记目录和来源身份不可核');
+     this.d.works.authorized(context.input,true);
+     const check=this.d.plans.checkForLaunch(context);if(check.state!=='verified')throw Error(check.actual);
+     const plan=this.d.plans.getPlan({projectId:context.input.projectId,teamId:context.input.teamId,workId:context.input.workId,revisionId:context.input.plan.id});
+@@ -181,8 +206,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+     const owner=this.d.actors.hostBindingForTask(plan.source.taskId);
+     if(!owner||owner.binding.phase!=='preparation'||owner.binding.id!==plan.source.actorBindingId||owner.binding.work_id!==context.input.workId||
+       owner.binding.instance_id!==context.configuration.team.leadInstanceId)throw Error('原候选不是同一个实际准备负责人');
+-    const lead=this.d.privateLeads.current({workId:owner.binding.work_id,taskId:owner.binding.task_id,memberId:owner.binding.instance_id,revisionId:owner.binding.instance_revision_id});
+-    if(this.d.store.task(owner.binding.task_id)?.cwd!==lead.path)throw Error('原负责人私有 cwd 已变化');
++    const lead=this.leadLocation(owner.binding,context.input.origin,context.input.projectId,context.directory.registeredId);
+     const terminal=originalM14TurnTerminal(this.d.store,plan.source.taskId,plan.source.turnId);
+     const admission=z.object({id:z.string(),state:z.literal('released'),run_id:z.string(),drain_proof_json:z.string(),drain_proof_digest:botDigestSchema}).parse(this.db.prepare(
+       "SELECT id,state,run_id,drain_proof_json,drain_proof_digest FROM bot_admissions WHERE task_id=? AND turn_id=? AND work_id=? AND run_id=?").get(plan.source.taskId,plan.source.turnId,context.input.workId,plan.source.runId));
+@@ -209,7 +233,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+           this.d.plans.checkForLaunch(context),
+           readyCheck('profile-and-model','本计划具体成员的当前真实 Claude Profile/模型/档位及已核运行内核',planId,f.profiles),
+           readyCheck('required-methods','本计划必要官方完整文档包已核；真实执行时逐文件读取门独立验证',planId,f.methods),
+-          readyCheck('authorization','原用户需求确认、当前群/团队及本计划只申请已核宿主专用边界',context.input.confirmationId,known),
++          readyCheck('authorization','原用户需求确认、当前来源/团队及本计划只申请已核宿主专用边界',context.input.confirmationId,known),
+           readyCheck('enforced-access',f.projectReads?'仅授权所列普通文件的已提交冻结版本 '+f.projectReads.commit+'；不读取未提交改动或其他路径，不授予原生文件/命令或写入权限。':'不授予原项目路径、原生工具或应用；具体角色/输入/成果由真实宿主门约束',leadId,{policy:documentWorkPolicyId,profiles:f.profiles,...(f.projectReads?{projectReads:f.projectReads}:{})}),
+           readyCheck('resources','原登记目录已核且实际准备任务持有独立私有物理 cwd；子尝试各自实际目录另核',leadId,{lead:f.lead.receipt,directory:f.registered}),
+           readyCheck('independent-review','本计划相应文档核对判据、具体独立成员及原冻结规则结构已核；结果另验',planId,f.plan.document!.checks),
+@@ -228,7 +252,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+       if(!member)throw Error('原冻结负责人不可核');
+       const owner=z.object({id:z.string(),instance_revision_id:botInstanceRevisionIdSchema,task_id:z.string()}).parse(this.db.prepare("SELECT id,instance_revision_id,task_id FROM bot_work_actor_bindings WHERE work_id=? AND work_run_id=? AND instance_id=? AND phase='accepted' AND node_key IS NULL AND state='active'").get(context.input.workId,runId,member.id));
+       if(owner.id!==plan.source.actorBindingId||owner.task_id!==plan.source.taskId)throw Error('正式负责人不是原准备计划实际任务');
+-      const lead=this.d.privateLeads.current({workId:context.input.workId,taskId:owner.task_id,memberId:member.id,revisionId:owner.instance_revision_id});
++      const lead=this.leadLocation({...owner,work_id:context.input.workId,instance_id:member.id},context.input.origin,context.input.projectId,context.directory.registeredId);
+       const profiles=this.selected(plan.document,frozen.team.leadInstanceId,frozen.team.allMemberBindings);
+       const projectReads=this.captureProjectReads(plan.document,context.directory.actual);
+       // Compare the new local read-only observation to the actual accepted
+@@ -254,9 +278,14 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+   }
+   private currentPlan(runId:string,workId:string,grant:Grant){
+     const cur=this.d.plans.hostRun(runId),frozen=this.d.actors.snapshot(runId,workId);
+-    if(cur.run.work_id!==workId||cur.work.origin.kind!=='group'||cur.run.ended_at!==null||!cur.plan.document||
++    if(cur.run.work_id!==workId||cur.run.ended_at!==null||!cur.plan.document||
+       !same(frozen.plan,{id:grant.planId,digest:grant.planDigest})||!same(frozen.directory.actual,grant.registered)||
+       !same(this.registered(cur.run.project_id,cur.work.row.directory_id),grant.registered))throw Error('原正式私有资料 Work 作用域已变化');
++    if(cur.work.origin.kind==='task'){
++      const lead=this.leadLocation({work_id:grant.workId,task_id:grant.lead.taskId,instance_id:grant.lead.memberId,instance_revision_id:grant.lead.revisionId},
++        cur.work.origin,cur.run.project_id,cur.work.row.directory_id);
++      if(!same(lead.receipt,grant.lead.receipt))throw Error('原正式工作负责人目录凭据已变化');
++    }
+     this.supportedPlan(cur.plan.document,frozen.team.ruleRevision.rules,true);
+     this.verifyProjectReads(cur.plan.document,grant);
+     const selected=new Set([frozen.team.leadInstanceId,...planTasks(cur.plan.document).map(t=>t.task.ownerInstanceId)]);
+@@ -271,12 +300,11 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+   private target(taskId:string){
+     const owner=this.d.actors.hostBindingForTask(taskId);if(!owner)throw Error('当前任务没有真实 Work 成员绑定');
+     const {binding,scope,model}=owner,work=this.d.works.hostWork({workId:scope.id,projectId:scope.project_id,teamId:scope.team_id});
+-    if(work.origin.kind!=='group')throw Error('原任务真实项目 ACL 未核');
+     const task=this.d.store.task(taskId);if(!task||task.archived_at||task.project_id!==scope.project_id)throw Error('原实际任务归属不可核');
+-    const selection=z.object({profileId:z.string(),driverId:z.string(),model:z.string(),effort:z.string().optional(),tier:z.string(),carryExtensions:z.boolean().optional()}).parse(JSON.parse(task.selection_json));
+-    if(selection.profileId!==model.profileId||selection.driverId!=='claude-sdk'||selection.model!==model.model||(selection.effort??null)!==model.effort||selection.tier!=='ask'||selection.carryExtensions!==false)throw Error('原实际任务没有精确私有资料原生配置');
++    const original=work.origin.kind==='task'&&work.origin.taskId===taskId&&binding.node_key===null;
++    this.checkTaskSelection(taskId,model,original);
+     let profile=this.profile(model),grant:Grant|null=null,attempt:ExecutionAttemptRow|null=null,
+-      root:{path:string;identity:string;device:string;inode:string};
++      root:{path:string;identity:string;device:string;inode:string},workDirectory:ManagedTaskWorkDirectory|undefined;
+     if(binding.work_run_id){
+       grant=this.grant(binding.work_run_id,binding.work_id).grant;this.currentPlan(binding.work_run_id,binding.work_id,grant);
+       profile=this.permittedProfile(grant,binding.instance_id,model);
+@@ -291,14 +319,21 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+       this.taskContract(node.contract.task,true);root=this.d.privateWorkspaces.current(attempt);
+       if(Number(lstatSync(root.path).mode)&0o077)throw Error('原私有成员目录权限变化');
+     }else{
+-      const lead=this.d.privateLeads.current({workId:binding.work_id,taskId,memberId:binding.instance_id,revisionId:binding.instance_revision_id});
++      const lead=this.leadLocation(binding,work.origin,scope.project_id,work.row.directory_id);
+       if(grant&&(grant.lead.taskId!==taskId||grant.lead.memberId!==binding.instance_id||grant.lead.revisionId!==binding.instance_revision_id||!same(grant.lead.receipt,lead.receipt)))
+         throw Error('原冻结领导工作区变化');
+       root=lead;
++      if(original&&lead.source)workDirectory={workId:binding.work_id,bindingId:binding.id,source:lead.source,
++        execution:{path:lead.path,device:lead.device,inode:lead.inode},receiptDigest:lead.receipt.digest};
+     }
+-    if(task.cwd!==root.path)throw Error('原任务实际 cwd 与独立物理资料范围不符');
++    if(!workDirectory&&task.cwd!==root.path)throw Error('原任务实际 cwd 与独立物理资料范围不符');
+     const native:NativeHostOnlyScope={model,root:root.path,device:root.device,inode:root.inode};
+-    return {owner,attempt,profile,root,native,grant};
++    return {owner,attempt,profile,root,native,grant,workDirectory};
++  }
++  privateWorkDirectory(taskId:string){
++    const owner=this.d.actors.hostBindingForTask(taskId);
++    if(!owner||!this.db.prepare('SELECT 1 FROM bot_works WHERE id=? AND source_task_id=?').get(owner.binding.work_id,taskId))return undefined;
++    return this.target(taskId).workDirectory;
+   }
+   isPrivateTask(taskId:string){try{this.target(taskId);return true;}catch{return false;}}
+   private active(actor:ActualBotActor,spec?:ManagedContextSpec){
+@@ -466,11 +501,14 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
+       try{
+         const t=this.target(input.taskId),b=t.owner.binding,m=t.owner.model;
+         if(b.work_id!==input.workId||b.work_run_id!==input.workRunId||b.instance_id!==input.memberId||(t.attempt?.id??null)!==input.attemptId||
+-          m.profileId!==input.profileId||m.model!==input.model||m.effort!==input.effort||observed.projectId!==t.owner.scope.project_id||observed.cwd!==t.root.path||observed.worktree)
++          m.profileId!==input.profileId||m.model!==input.model||m.effort!==input.effort||observed.projectId!==t.owner.scope.project_id||
++          observed.cwd!==(t.workDirectory?.source.path??t.root.path)||observed.worktree)
+           throw Error('当前真实私有资源或成员请求不属于原作用域');
+         const cap={policy:documentWorkPolicyId,proof:t.profile.id,digest:t.profile.digest,work:input.workId,member:input.memberId,
+-          revision:b.instance_revision_id,attempt:input.attemptId,contract:t.attempt?.contract_digest??null,root:{path:t.root.path,device:t.root.device,inode:t.root.inode}};
+-        return {ready:true,proof:{id:t.profile.id,digest:botCanonicalDigest(cap),kind:'private-documents',allowedIdentity:t.root.identity,immutableInputs:true}};
++          revision:b.instance_revision_id,attempt:input.attemptId,contract:t.attempt?.contract_digest??null,root:{path:t.root.path,device:t.root.device,inode:t.root.inode},
++          ...(t.workDirectory?{source:t.workDirectory.source,receiptDigest:t.workDirectory.receiptDigest}:{})};
++        return {ready:true,proof:{id:t.profile.id,digest:botCanonicalDigest(cap),kind:'private-documents',allowedIdentity:t.root.identity,immutableInputs:true,
++          ...(t.workDirectory?{privateCwd:t.root.path}:{})}};
+       }catch(e){return {ready:false,reason:e instanceof Error?e.message:'实际私有资源不可核'};}
+     },
+     drain:(...args)=>this.drained(...args),
+diff --git a/src/main/core/bots/preparation-service.ts b/src/main/core/bots/preparation-service.ts
+index 7f69a301d..0ba0108b9 100644
+--- a/src/main/core/bots/preparation-service.ts
++++ b/src/main/core/bots/preparation-service.ts
+@@ -6,6 +6,7 @@ import type {DriverId} from '../agent/capabilities';
+ import type {Tier} from '../agent/permissions';
+ import type {AgentStore} from '../agent/agent-store';
+ import type {AgentTaskService} from '../agent/agent-task-service';
++import type {ManagedTaskWorkDirectory} from '../agent/managed-work-boundary';
+ import type {BotWorkService} from './work-service';
+ import type {BotTeamService} from './team-service';
+ import type {BotActorService} from './actor-service';
+@@ -18,10 +19,11 @@ type Check={key:string;state:'verified'|'blocked'|'needs-confirmation';detail:st
+ export interface BotPreparationAuthority{
+   // Exact actual native profile/permission, method package, context and
+   // resource proof. A stored recommendation is not a grant.
+-  inspect(work:ReturnType<BotWorkService['getWork']>,lead:Lead,cwd:string):{ready:true;driverId:DriverId;tier:Tier;proof:{id:string;digest:string};privateDocuments?:{methods:readonly LeadMethodVersion[]}}|{ready:false;reason:string};
++  inspect(work:ReturnType<BotWorkService['getWork']>,lead:Lead,cwd:string):{ready:true;driverId:DriverId;tier:Tier;proof:{id:string;digest:string};privateDocuments?:{methods:readonly LeadMethodVersion[];source?:ManagedTaskWorkDirectory['source']}}|{ready:false;reason:string};
+ }
+ export class BotPreparationService{
+-  constructor(private readonly host:{store:AgentStore;tasks:AgentTaskService;works:BotWorkService;teams:BotTeamService;actors:BotActorService;privateLeads?:BotPrivateLeadWorkspace},private readonly authority?:BotPreparationAuthority){}
++  constructor(private readonly host:{store:AgentStore;tasks:AgentTaskService;works:BotWorkService;teams:BotTeamService;actors:BotActorService;privateLeads?:BotPrivateLeadWorkspace;
++    ordinaryTaskBusy?:(taskId:string)=>boolean},private readonly authority?:BotPreparationAuthority){}
+   private evaluate(scope:BotWorkOriginScope){
+     const work=this.host.works.getWork(scope),team=this.host.teams.getTeam({projectId:scope.projectId,teamId:scope.teamId}),lead=team.members.find(m=>m.id===team.leadInstanceId),checks:Check[]=[];
+     const put=(key:string,ready:boolean,success:string,blocked:string)=>checks.push({key,state:ready?'verified':'blocked',detail:ready?success:blocked});
+@@ -57,15 +59,34 @@ export class BotPreparationService{
+       originalTurn:turn?{id:turn.turn_id,status:turn.status,errorCode:turn.error_code?
+         (/^(?:API Error:\s*)?stream interrupted$/i.test(turn.error_code.trim())?'stream-interrupted':'original-executor-error'):null}:null};
+   }
+-  start(input:unknown){
++  private intent({work,lead,team,cwd,proof}:ReturnType<BotPreparationService['evaluate']>){
++    return botCanonicalDigest({revision:work.requirement.id,lead:lead?.revision.id,configuration:team.executionDigest,cwd,
++      proof:proof?.ready?proof.proof:null,privateDocuments:proof?.ready?proof.privateDocuments??null:null});
++  }
++  async startByUser(input:unknown){
++    const scope=botWorkOriginScopeSchema.parse(input),evaluated=this.evaluate(scope),{work,checks,proof}=evaluated;
++    if(work.origin.kind==='task'&&proof?.ready&&proof.privateDocuments?.source&&checks.every(c=>c.state==='verified')&&
++      !this.host.actors.hostBindingForTask(work.origin.taskId)){
++      this.host.works.authorized(scope,true);
++      this.assertNoOrdinaryTerminal(work.origin.taskId);
++      await this.host.tasks.drainOrdinaryWorkRun(work.origin.taskId);
++      return this.start(scope,this.intent(evaluated));
++    }
++    return this.start(scope);
++  }
++  private assertNoOrdinaryTerminal(taskId:string){
++    if(this.host.ordinaryTaskBusy?.(taskId))throw Error('原普通任务的终端或业务尚未排空');
++  }
++  start(input:unknown,originalIntent?:string){
+     const scope=botWorkOriginScopeSchema.parse(input),evaluated=this.evaluate(scope);
++    const expected=this.intent(evaluated);
++    if(originalIntent&&expected!==originalIntent)throw Error('原任务在排空期间，准备合同或实际目录已变化');
+     if(evaluated.checks.some(c=>c.state!=='verified')||!evaluated.proof?.ready||!evaluated.lead||!evaluated.cwd)return this.status(scope);
+     const {work,lead,cwd,proof}=evaluated,model=lead.revision.config.model;
+     if(model.kind!=='profile')throw new Error('实际负责人模型未绑定');
+-    const expected=botCanonicalDigest({revision:work.requirement.id,lead:lead.revision.id,configuration:evaluated.team.executionDigest,cwd,proof:proof.proof,privateDocuments:proof.privateDocuments??null});
+-    const taskId=this.host.store.tx(()=>{
++    const {taskId,newPreparationTurn}=this.host.store.tx(()=>{
+       const fresh=this.evaluate(scope);
+-      if(!fresh.proof?.ready||fresh.checks.some(c=>c.state!=='verified')||botCanonicalDigest({revision:fresh.work.requirement.id,lead:fresh.lead?.revision.id,configuration:fresh.team.executionDigest,cwd:fresh.cwd,proof:fresh.proof.proof,privateDocuments:fresh.proof.privateDocuments??null})!==expected)
++      if(!fresh.proof?.ready||fresh.checks.some(c=>c.state!=='verified')||this.intent(fresh)!==expected)
+         throw new Error('准备阶段真实配置已变化');
+       const prior=this.host.store.sqlite.prepare("SELECT task_id,state FROM bot_work_actor_bindings WHERE work_id=? AND phase='preparation' ORDER BY rowid LIMIT 1").get(work.id) as {task_id:string;state:string}|undefined;
+       if(prior&&prior.state!=='active')throw new Error('原准备任务已结束或待核，不能另建替身任务');
+@@ -74,12 +95,23 @@ export class BotPreparationService{
+       const owner=this.host.actors.hostBindingForTask(taskId);
+       if(owner&&(owner.binding.work_id!==work.id||owner.binding.phase!=='preparation'||owner.binding.instance_id!==lead.id))throw new Error('原任务已有其他受管 Work 或负责人');
+       const bindingRevision=owner?.binding.instance_revision_id??lead.revision.id;
++      const existing=this.host.store.task(taskId);
++      const inputKey=preparationInputKey(work.id,work.requirement.id);
++      const priorInput=this.host.store.sqlite.prepare('SELECT input_ref,source_kind FROM agent_turns WHERE task_id=? AND client_input_id=?').get(taskId,inputKey) as {input_ref:string;source_kind:string}|undefined;
++      if(priorInput&&(priorInput.source_kind!=='system'||JSON.parse(priorInput.input_ref).text!==preparationPrompt))throw new Error('原准备输入键已用于其他真实意图');
++      if(work.origin.kind==='task'){
++        if(!existing||existing.dir_id!==work.directoryId||existing.parent_task_id)throw Error('原普通任务或登记目录已变化');
++        if(!owner){
++          this.assertNoOrdinaryTerminal(taskId);
++          this.host.tasks.assertOrdinaryWorkDrained(taskId);
++        }
++      }
++      const directoryOwner={workId:work.id,taskId,memberId:lead.id,revisionId:bindingRevision};
+       let taskCwd=cwd;
+-      if(proof.privateDocuments){
+-        if(work.origin.kind!=='group'||!this.host.privateLeads)throw Error('实际私有负责人工作区不可用于原普通任务');
+-        taskCwd=this.host.privateLeads.prepare({workId:work.id,taskId,memberId:lead.id,revisionId:bindingRevision},proof.privateDocuments.methods).path;
++      if(proof.privateDocuments&&work.origin.kind==='group'){
++        if(!this.host.privateLeads)throw Error('原准备任务缺独立资料目录');
++        taskCwd=this.host.privateLeads.prepare(directoryOwner,proof.privateDocuments.methods).path;
+       }
+-      const existing=this.host.store.task(taskId);
+       if(existing){
+         const selected=z.object({profileId:z.string(),driverId:z.string(),model:z.string().optional(),effort:z.string().optional(),tier:z.string()}).parse(JSON.parse(existing.selection_json));
+         if(existing.project_id!==scope.projectId||existing.archived_at||existing.cwd!==taskCwd||selected.profileId!==model.profileId||selected.driverId!==proof.driverId||selected.model!==model.model||(selected.effort??null)!==model.effort||selected.tier!==proof.tier)
+@@ -95,12 +127,14 @@ export class BotPreparationService{
+         throw new Error('原普通任务还未安全排空');
+       if(!owner&&this.host.store.queuedTurns(taskId).length)throw new Error('原普通任务有待执行输入');
+       this.host.actors.register({projectId:scope.projectId,teamId:scope.teamId,workId:scope.workId,instanceId:lead.id,instanceRevisionId:bindingRevision,taskId,context:{phase:'preparation'}});
+-      const inputKey=preparationInputKey(work.id,work.requirement.id);
+-      const priorInput=this.host.store.sqlite.prepare('SELECT input_ref,source_kind FROM agent_turns WHERE task_id=? AND client_input_id=?').get(taskId,inputKey) as {input_ref:string;source_kind:string}|undefined;
+-      if(priorInput&&(priorInput.source_kind!=='system'||JSON.parse(priorInput.input_ref).text!==preparationPrompt))throw new Error('原准备输入键已用于其他真实意图');
+-      this.host.store.acceptTurn({taskId,clientInputId:inputKey,text:preparationPrompt,sourceKind:'system'});
+-      return taskId;
++      if(proof.privateDocuments&&work.origin.kind==='task'){
++        if(!this.host.privateLeads||!proof.privateDocuments.source)throw Error('原普通任务缺独立资料目录及来源凭据');
++        this.host.privateLeads.prepare(directoryOwner,proof.privateDocuments.methods,proof.privateDocuments.source);
++      }
++      const accepted=this.host.store.acceptTurn({taskId,clientInputId:inputKey,text:preparationPrompt,sourceKind:'system'});
++      return {taskId,newPreparationTurn:originalIntent&&!owner&&!accepted.duplicate?accepted.turn.turn_id:null};
+     });
++    if(newPreparationTurn)this.host.tasks.wakeNewWorkPreparation(taskId,work.id,newPreparationTurn);
+     this.host.tasks.kick(taskId);
+     return {state:'queued' as const,checks:evaluated.checks,taskId};
+   }
+diff --git a/src/main/core/bots/private-lead-workspace.ts b/src/main/core/bots/private-lead-workspace.ts
+index 4795f8a40..5ed154d23 100644
+--- a/src/main/core/bots/private-lead-workspace.ts
++++ b/src/main/core/bots/private-lead-workspace.ts
+@@ -5,6 +5,7 @@ import {botDigestSchema,botInstanceIdSchema,botInstanceRevisionIdSchema,botRefer
+ import {botWorkIdSchema,type BotWorkId} from '@shared/bot-work';
+ import type {AgentStore} from '../agent/agent-store';
+ import {directoryIdentity} from '../agent/directory-queue';
++import {managedProjectSourceSchema} from '../agent/managed-work-boundary';
+ import {botCanonicalDigest} from './content-store';
+ import {workEvent} from './work-ledger';
+
+@@ -15,10 +16,11 @@ const claimSchema=z.object({
+   workId:botWorkIdSchema,taskId:z.string().uuid(),memberId:botInstanceIdSchema,revisionId:botInstanceRevisionIdSchema,
+   path:z.string().min(1),identity:z.string().min(1),device:z.string(),inode:z.string(),
+   methods:z.array(leadMethodVersionSchema).max(256),
++  source:managedProjectSourceSchema.optional(),
+ }).strict();
+ type Owner=Pick<z.infer<typeof claimSchema>,'workId'|'taskId'|'memberId'|'revisionId'>;
+
+-/** A group-origin coordinator has one original private cwd from preparation
++/** A Work coordinator has one original private cwd from preparation
+  * through the accepted Work. Canonical input and submissions remain in the
+  * host content repository. A directory/event is not a native permission. */
+ export class BotPrivateLeadWorkspace{
+@@ -44,14 +46,15 @@ export class BotPrivateLeadWorkspace{
+       throw Error('原负责人工作归属、成员版本或资料合同不符');
+     const p=this.physical(claim.path);
+     if(p.identity!==claim.identity||p.device!==claim.device||p.inode!==claim.inode)throw Error('原负责人私有目录已被替换，保留原身份');
+-    return {...p,methods:claim.methods,receipt:{id:row.id,digest:claimDigest}};
++    return {...p,methods:claim.methods,source:claim.source,receipt:{id:row.id,digest:claimDigest}};
+   }
+-  prepare(owner:Owner,methods:readonly LeadMethodVersion[]){
++  prepare(owner:Owner,methods:readonly LeadMethodVersion[],source?:z.infer<typeof managedProjectSourceSchema>){
+     if(!this.store.sqlite.inTransaction)throw Error('负责人目录和实际任务必须同事务登记');
+     const existing=this.row(owner.workId);
+     if(existing){
+       const current=this.current(owner);
+-      if(botCanonicalDigest(current.methods)!==botCanonicalDigest(methods))throw Error('原准备方法版本已变化，不静默改变同一负责人会话');
++      if(botCanonicalDigest(current.methods)!==botCanonicalDigest(methods)||botCanonicalDigest(current.source??null)!==botCanonicalDigest(source??null))
++        throw Error('原准备方法版本或原任务目录身份已变化');
+       return current;
+     }
+     if(!z.uuid().safeParse(owner.taskId).success)throw Error('负责人私有目录须绑定实际宿主任务 ID');
+@@ -60,7 +63,7 @@ export class BotPrivateLeadWorkspace{
+     // mkdir is exclusive; a prior unregistered/failed directory is never
+     // silently adopted or cleaned as another Work's workspace.
+     mkdirSync(directory,{mode:0o700});
+-    const p=this.physical(directory),claim=claimSchema.parse({...owner,...p,methods});
++    const p=this.physical(directory),claim=claimSchema.parse({...owner,...p,methods,...(source?{source}:{})});
+     workEvent(this.store.sqlite,owner.workId,null,'lead-private-workspace-created','host',owner.taskId,{claim,claimDigest:botCanonicalDigest(claim)},this.now());
+     return this.current(owner);
+   }
+diff --git a/src/main/core/bots/work-controller.ts b/src/main/core/bots/work-controller.ts
+index b72a52c99..b845fd49c 100644
+--- a/src/main/core/bots/work-controller.ts
++++ b/src/main/core/bots/work-controller.ts
+@@ -14,7 +14,7 @@ export function createBotWorkController(works:BotWorkService,launches:BotLaunchS
+   const authorize=(event:IpcMainInvokeEvent)=>{if(!trustedRenderer(event))throw new Error('仅可信主界面可以访问原工作、确认与启动收据');};
+   return createScopedRPCController({
+     planningStatus:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);if(!preparation)throw new Error('实际准备服务不可用');return preparation.status(input);},
+-    startPlanning:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);if(!preparation)throw new Error('实际准备服务不可用');return preparation.start(input);},
++    startPlanning:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);if(!preparation)throw new Error('实际准备服务不可用');return preparation.startByUser(input);},
+     frozenMembers:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);return launches.frozenMembers(input);},
+     list:(event,input:z.input<typeof botWorkListSchema>)=>{authorize(event);return works.listWorks(input);},
+     get:(event,input:z.input<typeof botWorkOriginScopeSchema>)=>{authorize(event);return works.getWork(input);},
+diff --git a/src/main/index.ts b/src/main/index.ts
+index 2ba6eaa22..05b7fa2f9 100644
+--- a/src/main/index.ts
++++ b/src/main/index.ts
+@@ -327,7 +327,8 @@ async function main(): Promise<void> {
+   const botNative=new BotNativeQualification({agents,registry:capabilityRegistry,methods:botMethods,plans:botPlans,budget:botBudget,
+     subscriptionBinding:agentWorkspace.currentSubscriptionBinding,softwareApprovals:botSoftwareApprovals},botDocumentNative,botNativeProfiles.group);
+   botEvidence.attachAuthority(composeM14Evidence(new M14EvidenceAuthority(agentWorkspace.store),botNative.evidence,botSoftwareEvidence));
+-  const botPreparation=new BotPreparationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,works:botWorks,teams:botTeams,actors:botActors,privateLeads:botPrivateLeads},botNative.preparation);
++  const botPreparation=new BotPreparationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,works:botWorks,teams:botTeams,actors:botActors,privateLeads:botPrivateLeads,
++    ordinaryTaskBusy:id=>!!agentWorkspace.terminals?.activePty(id)||agentWorkspace.delegations.businessBusy(id)},botNative.preparation);
+   const botResourceAuthority=new M14BotResourceAuthority(agentWorkspace.store,agentWorkspace.delegations.queue,botNative.resources,()=>agentWorkspace.terminals?.activeDirectories()??[],input=>botGitInputs.admission(input),botProjectTextCandidates);
+   const botAdmissions=new BotAdmissionService(agentWorkspace.store,agentWorkspace.delegations.queue,botActors,botPlans,botAttempts,botQuality,botBudget,agentHostIdentity.instanceId,botResourceAuthority);
+   const botGroupConversations=new BotGroupConversationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,runs:agentWorkspace.runs,teams:botTeams,works:botWorks,
+@@ -381,6 +382,7 @@ async function main(): Promise<void> {
+     hasCurrentClaim:id=>botGroupConversations.owns(id)?botGroupConversations.hasCurrentClaim(id):botAdmissions.hasCurrentClaim(id),
+     canWakeRearmedOriginal:(id,turn,decision)=>!botGroupConversations.owns(id)&&botAdmissions.canWakeRearmedOriginal(id,turn,decision),
+     readOnlyTask:id=>botGroupConversations.owns(id)||botDocumentNative.isPrivateTask(id),
++    privateWorkDirectory:id=>botDocumentNative.privateWorkDirectory(id),
+     nativeText:(id,turn)=>botGroupConversations.owns(id)?botGroupConversations.nativeText(id,turn):undefined,
+     contextForLaunch:(id,executable,observation)=>botGroupConversations.owns(id)?botGroupConversations.contextForLaunch(id,executable,observation):botRuntime.contextForLaunch(id,executable,observation),
+     conflictsWithIdentity:(id,identity)=>{

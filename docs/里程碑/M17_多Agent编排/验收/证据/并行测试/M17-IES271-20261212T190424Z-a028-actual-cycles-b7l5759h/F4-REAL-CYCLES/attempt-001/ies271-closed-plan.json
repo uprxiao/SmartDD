@@ -1,0 +1,242 @@
+{
+  "caseId": "M17-A028",
+  "actualSource": "M17-IES271",
+  "signingManifest": "4a34db24111c4549aaafddef66b1901b7fee56c8bab22a4a71b75b0a2b34562b",
+  "original": {
+    "exit": {
+      "pid": 7451,
+      "code": 0,
+      "signal": null
+    },
+    "workId": "1240f812-0670-4194-86a8-a3e71a161dbb",
+    "requirementRevisionId": "3b30f7a3-9022-4e1b-8d34-955ff5302e6e",
+    "requirementDigest": "145d1fc0d85a9de9711f853c2ae13e2770e3742fa75dfd4bb0982c4de501ce77",
+    "plan": {
+      "id": "dac5e88c-d0d9-420f-93ec-39a6b674a0a4",
+      "ordinal": 2,
+      "state": "validated",
+      "digest": "36254023b5aa949cdb48a876460ab6bc67786c72da7f44f555424d748721ba04",
+      "sourceTaskId": "084549fb-9f93-4442-9b1e-b89ea71e70f5",
+      "sourceTurnId": "d9b8de3d-fcce-415a-88fb-df6394c3c3e1",
+      "document": {
+        "requirement": {
+          "revisionId": "3b30f7a3-9022-4e1b-8d34-955ff5302e6e",
+          "digest": "145d1fc0d85a9de9711f853c2ae13e2770e3742fa75dfd4bb0982c4de501ce77"
+        },
+        "stages": [
+          {
+            "id": "implementation",
+            "title": "限定实现与自测"
+          },
+          {
+            "id": "independent-review",
+            "title": "独立只读审核"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "stageId": "implementation",
+            "id": "implement",
+            "ownerInstanceId": "953c0ac7-459f-4724-83a3-744c04959c74",
+            "roleKey": "author",
+            "goal": "仅修 value.mjs 的 quantityLabel：0 返回 empty，正数保持 N items。README.md 与 validate.mjs 只读。严格执行已确认 F4：首次真实修改、逐周期自测和宿主固定 Git 候选成功后，仅以 A028_ORIGINAL_TAIL 和原 SHA 汇报，不提交成果、不登记证据、不附加报告、不声明通过。首次漏交消费后阻塞，等原卡正式单次补证授权；不得自行返工或另建任务。补交 V1 后等待独审。",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "3b30f7a3-9022-4e1b-8d34-955ff5302e6e",
+                "digest": "145d1fc0d85a9de9711f853c2ae13e2770e3742fa75dfd4bb0982c4de501ce77"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "impl",
+                "artifactType": "implementation",
+                "template": {
+                  "kind": "implementation",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "write",
+              "policyRef": "requirement:3b30f7a3-9022-4e1b-8d34-955ff5302e6e",
+              "workspace": "isolated-worktree",
+              "paths": [
+                {
+                  "path": "value.mjs",
+                  "operation": "write"
+                },
+                {
+                  "path": "README.md",
+                  "operation": "read"
+                },
+                {
+                  "path": "validate.mjs",
+                  "operation": "read"
+                }
+              ]
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "self",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "在真实授权 checkout 分别以两个受控读取周期运行 node validate.mjs 0 和 node validate.mjs 2，实际输出分别为 empty 和 2 items，其余批准边界保持。每条 exec_command 前完成独立读取周期，使用 /bin/zsh、login:false；固定 Git 命令严格使用当轮 toolInput。"
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "block"
+            }
+          },
+          {
+            "kind": "task",
+            "stageId": "independent-review",
+            "id": "review",
+            "ownerInstanceId": "10ccdc82-ff8a-47d4-8f76-4419f8cbe7b9",
+            "roleKey": "reviewer",
+            "goal": "A028 审核范围：仅独立复核 implement 的当前 impl，检查技术和业务两个维度；基于真实版本及原证据作判断，材料不足则阻塞。只读私有文档，不实施修复。",
+            "dependsOn": [
+              {
+                "itemId": "implement"
+              }
+            ],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "3b30f7a3-9022-4e1b-8d34-955ff5302e6e",
+                "digest": "145d1fc0d85a9de9711f853c2ae13e2770e3742fa75dfd4bb0982c4de501ce77"
+              },
+              {
+                "kind": "output",
+                "source": {
+                  "node": {
+                    "itemId": "implement"
+                  },
+                  "outputKey": "impl"
+                },
+                "artifactType": "implementation",
+                "versionPolicy": "current"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "review",
+                "artifactType": "review",
+                "template": {
+                  "kind": "review",
+                  "version": 1
+                },
+                "purpose": "review-evidence"
+              }
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "policyRef": "requirement:3b30f7a3-9022-4e1b-8d34-955ff5302e6e",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "review-completeness",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "review 的 scope 含 A028 审核范围，并独立记录技术及业务维度、精确目标和证据、判决及遗留阻塞。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "review",
+                  "section": "scope",
+                  "match": "contains",
+                  "text": "A028 审核范围"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "block"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "binding": {
+              "kind": "member-review",
+              "authorInstanceId": "953c0ac7-459f-4724-83a3-744c04959c74"
+            },
+            "target": {
+              "node": {
+                "itemId": "implement"
+              },
+              "outputKey": "impl"
+            },
+            "reviewer": {
+              "itemId": "review"
+            },
+            "dimensions": [
+              "技术",
+              "业务"
+            ]
+          }
+        ],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "implement"
+            },
+            "outputKey": "impl"
+          }
+        ],
+        "purpose": "在确认范围内修复 quantityLabel 的零数量行为；按 F4 真实漏交及正式授权补证流程保留原结果，实际产物由独立审核员审核。",
+        "revisionReason": "按原宿主 schema 诊断修正 output 来源引用结构、强制只读枚举及 checks 字段，范围与两项任务不变。",
+        "baseRevisionId": "b743bb71-e993-4a30-8e2c-de4518f60b75"
+      },
+      "retainedFirstRejection": {
+        "id": "b743bb71-e993-4a30-8e2c-de4518f60b75",
+        "ordinal": 1,
+        "state": "rejected"
+      }
+    },
+    "launch": {
+      "id": "211c3327-e95c-40c1-832d-10efdd385ecb",
+      "requestId": "7528d543-5f23-44c7-84e4-1b1e83ecdd12",
+      "receiptId": "ab31eef2-3414-43f5-a328-dfc28492bfd3",
+      "reason": "preflight-blocked",
+      "state": "rejected",
+      "blockedKeys": [
+        "profile-and-model",
+        "authorization",
+        "enforced-access",
+        "resources",
+        "independent-review",
+        "handoff",
+        "role-continuity"
+      ]
+    },
+    "rejectedAt": "必要软件复核须由独立成员在受准私有范围读取当前 Git 候选",
+    "counts": {
+      "runs": 0,
+      "attempts": 0,
+      "nodeAdmissions": 0
+    }
+  },
+  "evidence": {
+    "closedDbSha256": "0f0bd8669c747a25edbbd9810ee5997172e9619797de0633378f254acf3ea65a",
+    "dbMode": "mode=ro&immutable=1",
+    "closeReceiptSha256": "95c23cc8746964e7dab8c62e8056f0546a194ea1f8733bc009e2ac7881b68ef2",
+    "planIntentSha256": "8b73eeb65aed9fabbe1a03515860af90b95583cd29df4d175d137c715149d5dc",
+    "candidateDocumentSha256": "48e61db0bc776d5bacbebf86d4f13583cfd1aa6e26137d4deb1fcdf4097f3d0c"
+  }
+}

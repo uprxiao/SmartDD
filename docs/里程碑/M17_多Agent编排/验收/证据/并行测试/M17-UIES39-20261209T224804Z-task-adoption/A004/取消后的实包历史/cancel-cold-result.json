@@ -1,0 +1,270 @@
+{
+  "case": "M17-A004",
+  "coverage": "readonly fresh current App checks of the previously cancelled exact Work plus original Task history and non-stale active route",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "62c22b7ffe13be002c21d9fe571e80dbc645383324ef16a2cd637af57fce4763",
+    "executableSha256": "ed0498f116a974024b344938729bbca1ea55a877475fbaea629945801b4432ba",
+    "verificationSha256": "5b34688f212e4c5afa84c60a4a622e71d4910e60107ef1ddee2b1c8ca3718f75"
+  },
+  "root": "/private/tmp/willyou-a004-cancel-return.jWytEMK3",
+  "mode": "--execute",
+  "startedAt": "2026-12-09T22:42:02.060Z",
+  "input": [
+    {
+      "pid": 94231,
+      "selector": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "x": 105,
+      "y": 21
+    },
+    {
+      "pid": 94231,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-agent-task\"][data-task-id=\"538e3dde-68b9-42de-b46d-cc96a8a5f0a5\"]"
+      },
+      "x": 157,
+      "y": 336
+    },
+    {
+      "pid": 94231,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-agent-task\"][data-task-id=\"66f3a896-e03f-4b71-a18d-6833ea976454\"]"
+      },
+      "x": 157,
+      "y": 305
+    },
+    {
+      "pid": 94231,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"20ab611c-d6ae-497e-89bb-26c792fd9a1e\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 211.5,
+      "y": 241
+    },
+    {
+      "pid": 94231,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A004 当前原任务准备 Work"
+      },
+      "x": 437.5,
+      "y": 359
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-original-readonly-history-with-no-stale-route",
+      "sha256": "9e2110a4bc5bbaa0bbfcb75ad86f4bf82c3f915feba41e5c4ecb2d1cc74806d1"
+    },
+    {
+      "name": "02-independent-original-Task-still-editable",
+      "sha256": "921286b75f0433284a45331c45938616dbabd86b7c449d52a2e1bd8785f8ee16"
+    },
+    {
+      "name": "03-cold-original-cancelled-Work-history",
+      "sha256": "5dca40a3fd6d6596a84fb7b0ed2eac51a219828d1443fca1bae3b45311dee476"
+    }
+  ],
+  "steps": [
+    {
+      "name": "original-Task-source-preserved-without-active-route-and-cancelled-history-readable",
+      "payload": {
+        "originalCold": {
+          "view": {
+            "title": "A004 原普通任务 T",
+            "hasOriginal": true,
+            "foreign": false,
+            "composerEditable": false,
+            "hasTeamRoute": false
+          },
+          "facts": {
+            "taskId": "538e3dde-68b9-42de-b46d-cc96a8a5f0a5",
+            "team": null,
+            "cwd": "/private/tmp/willyou-a004-cancel-return.jWytEMK3/project",
+            "item": {
+              "itemId": "36f78ce1-7027-4aea-824a-22ff5ba86380",
+              "turnId": "7256ea4a-9d1e-4f0a-8f55-807651353926",
+              "runId": null,
+              "type": "user_message",
+              "ordinal": 1,
+              "revision": 1,
+              "payload": {
+                "text": "A004 原 T 用户输入：保留一份只属于原任务的书架说明。",
+                "sourceKind": "user"
+              },
+              "terminal": "completed",
+              "createdAt": "2026-12-09T22:39:23.610Z",
+              "updatedAt": "2026-12-09T22:39:23.610Z"
+            },
+            "turn": {
+              "turn_id": "7256ea4a-9d1e-4f0a-8f55-807651353926",
+              "client_input_id": "4af40a3a-d75f-4523-89a6-049d2b518ce6",
+              "status": "completed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-09T22:39:23.610Z",
+              "started_at": null,
+              "ended_at": "2026-12-09T22:39:23.610Z",
+              "error_code": null,
+              "run_id": null,
+              "source_kind": "user"
+            }
+          }
+        },
+        "control": {
+          "view": {
+            "title": "A004 另一普通任务 O",
+            "hasOriginal": true,
+            "foreign": false,
+            "composerEditable": true,
+            "hasTeamRoute": false
+          },
+          "facts": {
+            "taskId": "66f3a896-e03f-4b71-a18d-6833ea976454",
+            "team": null,
+            "cwd": "/private/tmp/willyou-a004-cancel-return.jWytEMK3/project",
+            "item": {
+              "itemId": "1d521dde-ab0c-44ef-87ea-a30e3c68ac7c",
+              "turnId": "fab95466-7cf1-4278-97a8-21f627d7c475",
+              "runId": null,
+              "type": "user_message",
+              "ordinal": 1,
+              "revision": 1,
+              "payload": {
+                "text": "A004 原 O 用户输入：独立工作对照，不属于原 T。",
+                "sourceKind": "user"
+              },
+              "terminal": "completed",
+              "createdAt": "2026-12-09T22:39:23.612Z",
+              "updatedAt": "2026-12-09T22:39:23.612Z"
+            },
+            "turn": {
+              "turn_id": "fab95466-7cf1-4278-97a8-21f627d7c475",
+              "client_input_id": "e31977ff-42ed-47c7-a659-8b161919f808",
+              "status": "completed",
+              "native_turn_id": null,
+              "accepted_at": "2026-12-09T22:39:23.612Z",
+              "started_at": null,
+              "ended_at": "2026-12-09T22:39:23.613Z",
+              "error_code": null,
+              "run_id": null,
+              "source_kind": "user"
+            }
+          }
+        },
+        "history": {
+          "screen": {
+            "sameWork": true,
+            "title": "A004 当前原任务准备 Work",
+            "exactDigest": true,
+            "cancelled": true,
+            "controls": [
+              "历史"
+            ]
+          },
+          "work": {
+            "id": "f0a5b847-7da9-4b73-9807-a2404d89ad12",
+            "projectId": "20ab611c-d6ae-497e-89bb-26c792fd9a1e",
+            "teamId": "06b60c0c-4474-4900-9691-9c4f826b96b7",
+            "origin": {
+              "kind": "task",
+              "taskId": "538e3dde-68b9-42de-b46d-cc96a8a5f0a5"
+            },
+            "directoryId": "98d20ecd-4b89-49b2-b620-392d67ff6d9c",
+            "state": "cancelled",
+            "createdAt": 1796855963630,
+            "requirement": {
+              "id": "1a93b324-685e-40e0-bbb5-20db2f64a82c",
+              "number": 1,
+              "savedAt": 1796855963630,
+              "digest": "93bb94263112bca02105a934bce4803037487124effd7c097c6935f854e920b2",
+              "title": "A004 当前原任务准备 Work",
+              "markdown": "只整理原 T 用户书架说明，保留原任务身份与原目录。",
+              "workTypeId": null,
+              "acceptanceCriteria": [],
+              "content": {
+                "id": "1ca85cc0-0fd3-4d19-82ab-c85d1fc22670",
+                "digest": "ed2957c69ea6e80b3ceed833a4ef966e74fcedecc72a68e4fc376ac0f4b7accc",
+                "bytes": 72
+              },
+              "attachments": []
+            },
+            "confirmation": null,
+            "run": null
+          }
+        }
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "name": "cold-observation-after-original-cancellation",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 94231,
+        "startedAt": "darwin-proc-v1:1796856122:97379"
+      },
+      "port": 56057,
+      "target": "B157DBAA4AA4F3CF5A6EDA36CCCDA69D",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 94750426
+      },
+      "launch": {
+        "pid": 94231,
+        "exe": "/private/tmp/M17-A004-preparation-link.t0cYlo2e/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a004-cancel-return.jWytEMK3/home",
+        "cli": "/private/tmp/willyou-a004-cancel-return.jWytEMK3/cli",
+        "userData": "/private/tmp/willyou-a004-cancel-return.jWytEMK3/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/M17-A004-preparation-link.t0cYlo2e/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=56057"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 94231,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    }
+  ],
+  "status": "passed-cold-cancellation-history-and-original-Task-boundary",
+  "finishedAt": "2026-12-09T22:42:21.929Z"
+}

@@ -1,0 +1,95 @@
+{
+  "caseId": "M17-A085",
+  "scope": "partial packaged-App E for exact artifact version history and app-level read-only preview on controlled synthetic prepared data",
+  "formalCaseComplete": false,
+  "duration": {
+    "startedAt": "2026-12-09T11:29:34.530Z",
+    "finishedAt": "2026-12-09T11:29:46.445Z"
+  },
+  "environment": {
+    "os": "26.6.1",
+    "architecture": "arm64"
+  },
+  "packageVerification": {
+    "path": "/private/tmp/willyou-m17-full-cd4lle9o/a059-hg4fq09s/recovery-package-verification.json",
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "d94618b680f49e706aa41042b1f35da8de81fadd66836eb2a51f6404d69808ee",
+    "executableSha256": "fb4d9ebe4b7962b2a58c1da1c2a20c435f2913f9acf4bc18a1d63fdc103d256a",
+    "changedProductionPaths": [
+      "src/main/core/agent/agent-store.ts"
+    ],
+    "sourcePatchSha256": "f47a92b4593d0cbbee236b4e125458739e9d5b6de64507548ce95973cf6d340f",
+    "nativeProcessIdentitySha256": "33b8ae6adbbb937c0905da08f576ea0493b45a1a052fa879b6a8694b698a76a3"
+  },
+  "cases": {
+    "setup": {
+      "selectedPassed": 1,
+      "deselected": 1,
+      "countsAsAppE": false
+    },
+    "app": {
+      "physicalInputs": 18,
+      "screenshots": 5,
+      "version1HistoryReceipt": "FAIL, scoped to V1 only",
+      "version2CurrentGate": "waiting for original native attempt to be verified as drained"
+    }
+  },
+  "cleanup": {
+    "releasedOwnAppAndCDP": true,
+    "appExit": {
+      "pid": 90133,
+      "code": 0,
+      "signal": null
+    },
+    "exactProcessIdentity": {
+      "schema": 1,
+      "state": "running",
+      "pid": 90133,
+      "startedAt": "darwin-proc-v1:1796815774:595767"
+    },
+    "physicalProcess": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "pageFocusEmulationRestored": true,
+    "databaseQuickCheck": "ok",
+    "sidecarsAbsent": true,
+    "privateEvidenceRetained": true
+  },
+  "previousAttempts": {
+    "actual-red1": "no input, driver used BrowserWindow instead of BaseWindow and synthetic pending delegates blocked quit; stopped via own session fallback",
+    "actual-red2": "real V2 to V1 input observed; driver expected English FAIL although App correctly showed localized 不通过; normal quit",
+    "actual-red3": "historical receipt and V1 read-only preview observed; driver attempted keyboard traversal from the removed preview close control; normal quit"
+  },
+  "untested": [
+    "native author and reviewer qualification",
+    "prior native PASS ceases authorizing an actual downstream operation after V2",
+    "same-binding canonical current document native read receipt",
+    "native filesystem ACL and actual rewrite/redirection probe",
+    "full original A085 U/I/E contract"
+  ],
+  "includedFileSha256": {
+    "evidence/actual-app.json": "6a1a9690933cf23172fa87e40f10f3d1570e991ad2df85808742d4ee75b98626",
+    "evidence/app-driver.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evidence/app-driver.stdout": "6f7ecf80d269ebb6e2676af881d14d1cbec3d1d00140cb925b34b0599106f9f8",
+    "evidence/app-driver.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/app-seed-before.json": "b77838a5f283b08f54aa9d5187c18a4f73fe30937127fcd0082bfd3da0252c03",
+    "evidence/seed-vitest.json": "3b8f3390032db076177f681dcb490bbe2b5bca57dc9681f957d37a6602759105",
+    "evidence/seed-vitest.log": "07a94b6dc0f7245eb1845f99e6f22673e8bcc75e15feae3a7217615abc717ebf",
+    "evidence/seed-vitest.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evidence/proof-and-input.json": "03cab32185b3fb6079118c323ba7d58ec5fbce1e606e77b413bb0b9677f33a9e",
+    "evidence/review-v1-original.md": "8ef97cb898eddfaae46f7495468b26f5783ed8f041b0e4bfed9df16f48540a9d",
+    "evidence/review-v2-original.md": "00346769cc0add9d8032001c86bfed5be6603ac4e752751311b3c9b232117655",
+    "driver.mjs": "c421ffa2a57a224fb8a5e8359555217cb9e4421d14f8d689e2c4f867f7077502",
+    "geometry.mjs": "3467a3362a5c182870afb91885e2915b3b1be1b97c292294c1b82fcfc47ef38d",
+    "source/src/main/core/bots/a085-current-selected-ui-seed.test.ts": "3a5c391b6957b9f116d44a76d7fb6b2cd298abb5a81684d539a3f0dbd8e8b1fa",
+    "evidence/actual-red1/actual-app.json": "60f9f6ecc3b33d4df5d84e17f800e3e7ea8378abd94f39737d210cc3a5842c59",
+    "evidence/actual-red2/actual-app.json": "b03f17a74403c25d7e4c213025fe41aa5a1c620292265155741efb9c9bf7bc50",
+    "evidence/actual-red3/actual-app.json": "b15b2544973241dd849922fd70b4684c0022051b1ea0caa6ae84b748d72cae61",
+    "evidence/01-current-v2.png": "1f4772c037875b901f592fb531d9c9216d97a3c27cfa1647428aa9de800ec27f",
+    "evidence/02-history-v1.png": "98bffd17151726287980c6286b08ec97f1ea7478620d93b108edda7ebffc94ac",
+    "evidence/03-v1-readonly-file-complete.png": "9dd692715d544b283b2682f4d883a500339b018e253a64ba6c54e68628848581",
+    "evidence/04-current-v2-restored.png": "42413d1bb2f1346189ebb00fe633d59099fb6e86dd21c6dcf87439e05524464b",
+    "evidence/05-v2-readonly-file-complete.png": "f2c8ebbf6deedeb33b5442ce731ba58b84d6dabe65d6f9982fed11e60744106b"
+  }
+}

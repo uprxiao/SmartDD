@@ -1,0 +1,145 @@
+{
+  "case": "M17-A004",
+  "coverage": "real App draft cancellation of the precise Task-origin preparation, retained read-only source, and no stale active Work route",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "62c22b7ffe13be002c21d9fe571e80dbc645383324ef16a2cd637af57fce4763",
+    "executableSha256": "ed0498f116a974024b344938729bbca1ea55a877475fbaea629945801b4432ba",
+    "verificationSha256": "5b34688f212e4c5afa84c60a4a622e71d4910e60107ef1ddee2b1c8ca3718f75"
+  },
+  "root": "/private/tmp/willyou-a004-cancel-return.jWytEMK3",
+  "mode": "--execute",
+  "startedAt": "2026-12-09T22:40:37.379Z",
+  "input": [
+    {
+      "pid": 93766,
+      "selector": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "x": 105,
+      "y": 21
+    },
+    {
+      "pid": 93766,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-agent-task\"][data-task-id=\"538e3dde-68b9-42de-b46d-cc96a8a5f0a5\"]"
+      },
+      "x": 157,
+      "y": 336
+    },
+    {
+      "pid": 93766,
+      "selector": {
+        "selector": ".agent-task-head button[aria-label=\"查看团队工作\"]"
+      },
+      "x": 1294,
+      "y": 21
+    },
+    {
+      "pid": 93766,
+      "selector": {
+        "selector": "[data-testid=\"bot-requirement-card\"] button",
+        "text": "取消工作"
+      },
+      "x": 857,
+      "y": 694.921875
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-original-prepared-work-before-cancel",
+      "sha256": "2302c1cc7d629fa2978d8947eeff02e5e908701f4c3506637de7dcd59d249eb8"
+    },
+    {
+      "name": "failure",
+      "sha256": "f160addf28826351410834681996b22cd1f81e89f5e5b00106d0b707ccd43158"
+    }
+  ],
+  "steps": [],
+  "sessions": [
+    {
+      "name": "actual-isolated-cancellation-boundary",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 93766,
+        "startedAt": "darwin-proc-v1:1796856037:479115"
+      },
+      "port": 55859,
+      "target": "8827EBD4F86756C9BFB99D9F272114A6",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 94750426
+      },
+      "launch": {
+        "pid": 93766,
+        "exe": "/private/tmp/M17-A004-preparation-link.t0cYlo2e/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a004-cancel-return.jWytEMK3/home",
+        "cli": "/private/tmp/willyou-a004-cancel-return.jWytEMK3/cli",
+        "userData": "/private/tmp/willyou-a004-cancel-return.jWytEMK3/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/M17-A004-preparation-link.t0cYlo2e/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=55859"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 93766,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    }
+  ],
+  "dialog": {
+    "prompt": {
+      "url": "file:///private/tmp/M17-A004-preparation-link.t0cYlo2e/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+      "frameId": "8827EBD4F86756C9BFB99D9F272114A6",
+      "message": "取消此未受理 Work？原需求和历史会保留。",
+      "type": "confirm",
+      "hasBrowserHandler": true,
+      "defaultPrompt": ""
+    },
+    "expectedTarget": "8827EBD4F86756C9BFB99D9F272114A6",
+    "expectedPid": 93766,
+    "accepted": true
+  },
+  "status": "failed",
+  "failure": {
+    "message": "Error: cancelled Work retains original version and digest timed out: {\"sameWork\":false,\"exactDigest\":false,\"cancelled\":false,\"controls\":[]}",
+    "stack": "Error: cancelled Work retains original version and digest timed out: {\"sameWork\":false,\"exactDigest\":false,\"cancelled\":false,\"controls\":[]}\n    at until (file:///private/tmp/willyou-a004-cancel-return.jWytEMK3/driver.mjs:88:8)\n    at async verifyCancelled (file:///private/tmp/willyou-a004-cancel-return.jWytEMK3/driver.mjs:263:15)\n    at async file:///private/tmp/willyou-a004-cancel-return.jWytEMK3/driver.mjs:310:18"
+  },
+  "finishedAt": "2026-12-09T22:41:16.387Z"
+}

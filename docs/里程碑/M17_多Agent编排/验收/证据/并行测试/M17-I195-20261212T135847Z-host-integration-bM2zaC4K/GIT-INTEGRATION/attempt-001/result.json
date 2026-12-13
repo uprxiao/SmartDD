@@ -1,0 +1,691 @@
+{
+  "runId": "M17-I195-20261212T135847Z-host-integration-bM2zaC4K",
+  "groupId": "GIT-INTEGRATION",
+  "recordedAt": "2026-12-12T14:03:12.853190+00:00",
+  "sourceCommit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "branch": "feature/0.1.8",
+  "environment": {
+    "system": "Darwin",
+    "release": "25.6.0",
+    "architecture": "arm64",
+    "testRuntime": "A65 配套 Electron Node ABI 146，仅运行私有 Vitest I 夹具",
+    "sourceInputs": {
+      "src/main/core/agent/delegation-service.ts": "81ef68641e1d46038bd8954866f04ef4bbb0c00de2f795113858b3156870847a",
+      "src/main/core/agent/git-workspaces.ts": "e10d6679d5d021764c842a76dc9cb7c4bd098d44a852436ce58c89a3c836c649",
+      "src/main/core/agent/managed-work-boundary.ts": "fce57bb93ac62e3e4cd7283af40ac999435d2ce9fdb21e35ad3fd105239903c4",
+      "src/main/core/bots/artifact-service.ts": "fb0a94ff7ba4a4e9a5a79d5bfcac11cda29efaac326278bbf5a6f736f41e4754",
+      "src/main/core/bots/attempt-service.ts": "f30c1526e66ed5b6273cd4358e2e881f0352eba187d5e164af38aae4325cc476",
+      "src/main/core/bots/context-runtime.ts": "403ca4529dfbfda6cbd029f72b55b337ce9d3ea7645f613ad306bde551c5e7f4",
+      "src/main/core/bots/git-integration-service.ts": "5087158e8c38f2aa3b0d3d13d506747376142ffde709bf12642f4de258b77e36",
+      "src/main/core/bots/host-tools.ts": "e5c8e3e0dc9e841bc6651122a0e4546f54c8eef40a93a047ba2ce983320cc4b1",
+      "src/main/core/bots/m14-git-input-authority.ts": "fa9e651466d0562b420dabb3e0cee6deaaf5ba3491ec2c5855697e0dd8fd3bb3",
+      "src/main/core/bots/native-document-work.ts": "a87f7e9d47198bac3da1da67b61222c8aaf444a7087c482ce298957613a96879",
+      "src/main/index.ts": "e91fb8918e9f2c7822a870cb8046412ec6815d5f0e3e1288dd4de57a86ac18de"
+    }
+  },
+  "cases": [
+    {
+      "caseId": "M17-A021",
+      "level": "I",
+      "state": "部分",
+      "actual": "真实已审核前票快进、单次宿主收据、正确后票 Git 基线、旧登记根与三种脏状态保留。越界和失效输入拒绝。",
+      "remaining": "原 F2 正式角色和实际原生票据执行。"
+    },
+    {
+      "caseId": "M17-A038",
+      "level": "I",
+      "state": "部分",
+      "actual": "宿主先登记意图，再在专属工作树实际 read-tree 和 CAS，封存前验证宿主效果，再由真实 M14 后票精确领取。",
+      "remaining": "原 F2 后票的确切原生开始，以及由同一真实下游提交旧前置成果被拒。"
+    },
+    {
+      "caseId": "M17-A053",
+      "level": "I",
+      "state": "部分",
+      "actual": "真实同仓 Git 变更与竞争工作树创建按原顺序串行，独立读取在门闩时正常完成。",
+      "remaining": "同场真实原生作者并行及原系统层资源排空。"
+    }
+  ],
+  "related": [
+    "M17-A039",
+    "M17-A043"
+  ],
+  "evidenceBoundary": "本轮为产品宿主和真实 Git、SQLite、M14 的隔离定向测试。正式原生派发和实包后续业务未发生。一个快进只发出一次 read-tree 与一次 CAS。分叉负控不会推进，原冲突处置、实际业务和全 28 AC 仍待。",
+  "sourceFixtureSha256": "ad7c0a9aa42b7e4b83913f163c4e598941bbf686c420a918eb6e622c2e93e553",
+  "baseFixtureSha256": "5f574134a3372199d89c6b24e0ad79a1822805dea041bb5cd85b0f2fa2d689b2",
+  "originalDeliveryListSha256": "6f235fc311d1fb446b929900ebcf15756bd2860be9b854ab15e561857667522c",
+  "primaryLogSha256": "2e84f6ed3c3cfbf25064d66f74d3d9d018b6aa3441cb29864b2eb2e219eda281",
+  "observations": {
+    "dedicated-work-ref": {
+      "mode": "dedicated-work-ref",
+      "workId": "9c021ba5-acac-4ed0-9348-fbd711b061ae",
+      "workRunId": "1cacd3a0-178e-4602-8124-981ffe34ad79",
+      "caseIds": [
+        "M17-A021",
+        "M17-A038"
+      ],
+      "physical": {
+        "registeredHead": "4a985db4c6f6f48880f056a3a65a742d6ba473b0",
+        "registeredIndex": "d525ffb904b91a3a3ee5340f8bb713af749e23c0dd0610ada9577c314408c527",
+        "dedicatedRef": "refs/heads/main_willyou_exact-work-integration",
+        "dedicatedHead": "9a6e8fd461ac51765de81bcb25c6697ba63b0fd3",
+        "originalBase": "4a985db4c6f6f48880f056a3a65a742d6ba473b0",
+        "originalIndex": "95225995c862f99f8e4ef64e390b5151e9ebbdeecec7b350cd88d6d632d876d0"
+      },
+      "first": {
+        "artifact": {
+          "artifactId": "84d7ef98-5145-4a6b-bb5f-bf046c9c8192",
+          "versionId": "76f4b5dd-f1d1-4ea1-b85e-aef634b62132",
+          "ordinal": 1,
+          "digest": "19d83d2c071b5e08cd7f83bd4d179ebeec2af56d6707c866f798f75ede9b3c67"
+        },
+        "sha": "9a6e8fd461ac51765de81bcb25c6697ba63b0fd3",
+        "reviewReceiptId": "a01496b2-123c-46c7-a3bd-2c2ddfab14d8",
+        "verdict": "PASS"
+      },
+      "integrationSelectionRow": {
+        "artifact_id": "0644918b-c2b5-426c-bfad-d15e99ecbc9a",
+        "artifact_run": "1cacd3a0-178e-4602-8124-981ffe34ad79",
+        "current_version_id": "debe11b4-1e0f-41d9-85eb-b2e921b3b18d",
+        "version_id": "debe11b4-1e0f-41d9-85eb-b2e921b3b18d",
+        "digest": "e7dd333528ffecd61ca87d40ef085a4c1c48c4610af3c41f3a24b923e0cf017a",
+        "artifact_type": "document",
+        "attempt_id": "6386cade-af25-40cb-b57e-387caf6e538e",
+        "state": "completed",
+        "attempt_run": "1cacd3a0-178e-4602-8124-981ffe34ad79"
+      },
+      "integration": {
+        "artifact": {
+          "artifactId": "0644918b-c2b5-426c-bfad-d15e99ecbc9a",
+          "versionId": "debe11b4-1e0f-41d9-85eb-b2e921b3b18d",
+          "ordinal": 1,
+          "digest": "e7dd333528ffecd61ca87d40ef085a4c1c48c4610af3c41f3a24b923e0cf017a"
+        },
+        "attemptId": "6386cade-af25-40cb-b57e-387caf6e538e",
+        "sha": "9a6e8fd461ac51765de81bcb25c6697ba63b0fd3",
+        "gate": "PASS",
+        "actualEffectBy": "actual integration host",
+        "hostReceipt": {
+          "id": "624284b3-64dd-4788-89c2-cf77a08c5aa8",
+          "requestKey": "i170-integration-6386cade-af25-40cb-b57e-387caf6e538e",
+          "attemptId": "6386cade-af25-40cb-b57e-387caf6e538e",
+          "workRunId": "1cacd3a0-178e-4602-8124-981ffe34ad79",
+          "workspaceId": "3fc8950e-e235-4219-89d4-c15b5862a4b7",
+          "precedingArtifact": {
+            "artifactId": "84d7ef98-5145-4a6b-bb5f-bf046c9c8192",
+            "versionId": "76f4b5dd-f1d1-4ea1-b85e-aef634b62132",
+            "ordinal": 1,
+            "digest": "19d83d2c071b5e08cd7f83bd4d179ebeec2af56d6707c866f798f75ede9b3c67"
+          },
+          "beforeSha": "4a985db4c6f6f48880f056a3a65a742d6ba473b0",
+          "afterSha": "9a6e8fd461ac51765de81bcb25c6697ba63b0fd3"
+        },
+        "registeredDuringIntegration": {
+          "head": "4a985db4c6f6f48880f056a3a65a742d6ba473b0",
+          "index": "d525ffb904b91a3a3ee5340f8bb713af749e23c0dd0610ada9577c314408c527",
+          "staged": "registered project staged contents",
+          "unstaged": "registered project unstaged contents\n",
+          "untracked": "registered project untracked contents\n"
+        },
+        "deniedBeforeApplied": true,
+        "effectCommands": [
+          "read-tree:0",
+          "update-ref:0"
+        ],
+        "metadataOrder": [
+          "real integration CAS finished"
+        ],
+        "intentEvents": 1,
+        "appliedEvents": 1,
+        "producerCreation": {
+          "state": "done",
+          "base": "4a985db4c6f6f48880f056a3a65a742d6ba473b0",
+          "physicalCheckout": {
+            "checkout": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/m14-integration-producer/.willyou/worktrees/exact-f2-integration-fixture-projec/main_willyou_exact-work-integration",
+              "device": "16777234",
+              "inode": "121842486"
+            },
+            "repo": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/project",
+              "device": "16777234",
+              "inode": "121841487"
+            },
+            "common": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/project/.git",
+              "device": "16777234",
+              "inode": "121841669"
+            },
+            "gitDir": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/project/.git/worktrees/main_willyou_exact-work-integration",
+              "device": "16777234",
+              "inode": "121842484"
+            }
+          }
+        }
+      },
+      "after": {
+        "attempt": "cda09faa-0d81-4e52-83db-fc0578823d6e",
+        "currentState": "dispatching",
+        "actualError": null,
+        "issuedBase": {
+          "repoRoot": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/project",
+          "commitSha": "9a6e8fd461ac51765de81bcb25c6697ba63b0fd3",
+          "source": {
+            "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/project",
+            "device": "16777234",
+            "inode": "121841487",
+            "directoryId": "dir"
+          },
+          "integration": {
+            "workRunId": "1cacd3a0-178e-4602-8124-981ffe34ad79",
+            "attemptId": "6386cade-af25-40cb-b57e-387caf6e538e",
+            "workspaceId": "3fc8950e-e235-4219-89d4-c15b5862a4b7",
+            "artifactId": "0644918b-c2b5-426c-bfad-d15e99ecbc9a",
+            "versionId": "debe11b4-1e0f-41d9-85eb-b2e921b3b18d",
+            "digest": "e7dd333528ffecd61ca87d40ef085a4c1c48c4610af3c41f3a24b923e0cf017a",
+            "receiptDigest": "af8e07050db5361b923c87c2f31cc7a03400e5d305a4b9048fb298db00595fca",
+            "registeredHead": "4a985db4c6f6f48880f056a3a65a742d6ba473b0",
+            "physical": {
+              "checkout": {
+                "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/m14-integration-producer/.willyou/worktrees/exact-f2-integration-fixture-projec/main_willyou_exact-work-integration",
+                "device": "16777234",
+                "inode": "121842486"
+              },
+              "repo": {
+                "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/project",
+                "device": "16777234",
+                "inode": "121841487"
+              },
+              "common": {
+                "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/project/.git",
+                "device": "16777234",
+                "inode": "121841669"
+              },
+              "gitDir": {
+                "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/project/.git/worktrees/main_willyou_exact-work-integration",
+                "device": "16777234",
+                "inode": "121842484"
+              }
+            }
+          }
+        },
+        "newDispatchIntents": 1,
+        "newTasks": 0
+      },
+      "legacyShape": {
+        "currentM14PlainSourceError": "Error: 原项目当前 Git 版本已不包含原受理基线",
+        "currentNativeAuthorBaseError": "Error: 原项目当前 Git 版本已不包含原受理基线"
+      },
+      "dirtyRegistered": {
+        "head": "4a985db4c6f6f48880f056a3a65a742d6ba473b0",
+        "index": "d525ffb904b91a3a3ee5340f8bb713af749e23c0dd0610ada9577c314408c527",
+        "staged": "registered project staged contents",
+        "unstaged": "registered project unstaged contents\n",
+        "untracked": "registered project untracked contents\n"
+      },
+      "scope": "Production Plan, attempt, quality, exact artifact/content and Git-input services with real Git/SQLite; role/semantics via original fixture."
+    },
+    "registered-head-control": {
+      "mode": "registered-head-control",
+      "workId": "3bbbbb88-3268-465a-aa1e-f6ff177b9c91",
+      "workRunId": "cf662585-997e-4e6f-a4a5-2e2e12da7a29",
+      "caseIds": [
+        "M17-A021",
+        "M17-A038"
+      ],
+      "physical": {
+        "registeredHead": "13901302eb0163686a2a7c58d8a116c091ff958d",
+        "registeredIndex": "bd82077063c0e087a9aa7879dc2287f7d17a587af7c2e43c244e6371a5c41113",
+        "dedicatedRef": "refs/heads/main_willyou_exact-work-integration",
+        "dedicatedHead": "13901302eb0163686a2a7c58d8a116c091ff958d",
+        "originalBase": "beba4a683703aee18f130b352d248ea9e237a2ff",
+        "originalIndex": "91a3d366d6da33b40e28da8ae6e86f097442ca2e32ea2471dc550cff572c099b"
+      },
+      "first": {
+        "artifact": {
+          "artifactId": "8c8bea05-04cb-4a5c-90bc-6edd7befade1",
+          "versionId": "50cca08a-9c29-41cc-b2bd-e7f21b6ae427",
+          "ordinal": 1,
+          "digest": "6bd07860a170d6c95d55c46499c97f8befc4c1f061895fcdf6273424b3267575"
+        },
+        "sha": "13901302eb0163686a2a7c58d8a116c091ff958d",
+        "reviewReceiptId": "b91cc4b8-f7f7-435b-8c1e-51335e5abc7a",
+        "verdict": "PASS"
+      },
+      "integrationSelectionRow": {
+        "artifact_id": "be181f9d-3fd4-4bba-8ae3-3caaf562f0d9",
+        "artifact_run": "cf662585-997e-4e6f-a4a5-2e2e12da7a29",
+        "current_version_id": "71ec3fbd-06ea-41c8-9f9b-4f50512957cf",
+        "version_id": "71ec3fbd-06ea-41c8-9f9b-4f50512957cf",
+        "digest": "0f5c796370b0c2eb4a315d0917b3b6c7b71a933d465df9ae7ed0b8e3f9a215a2",
+        "artifact_type": "document",
+        "attempt_id": "258d548a-9bb2-4609-a253-4d4dc2a413b0",
+        "state": "completed",
+        "attempt_run": "cf662585-997e-4e6f-a4a5-2e2e12da7a29"
+      },
+      "integration": {
+        "artifact": {
+          "artifactId": "be181f9d-3fd4-4bba-8ae3-3caaf562f0d9",
+          "versionId": "71ec3fbd-06ea-41c8-9f9b-4f50512957cf",
+          "ordinal": 1,
+          "digest": "0f5c796370b0c2eb4a315d0917b3b6c7b71a933d465df9ae7ed0b8e3f9a215a2"
+        },
+        "attemptId": "258d548a-9bb2-4609-a253-4d4dc2a413b0",
+        "sha": "13901302eb0163686a2a7c58d8a116c091ff958d",
+        "gate": "PASS",
+        "actualEffectBy": "actual integration host",
+        "hostReceipt": {
+          "id": "56c474b3-2677-411f-9f5b-1d5216c08e30",
+          "requestKey": "i170-integration-258d548a-9bb2-4609-a253-4d4dc2a413b0",
+          "attemptId": "258d548a-9bb2-4609-a253-4d4dc2a413b0",
+          "workRunId": "cf662585-997e-4e6f-a4a5-2e2e12da7a29",
+          "workspaceId": "cafcac61-eecc-4b99-b0c1-cba8140a057f",
+          "precedingArtifact": {
+            "artifactId": "8c8bea05-04cb-4a5c-90bc-6edd7befade1",
+            "versionId": "50cca08a-9c29-41cc-b2bd-e7f21b6ae427",
+            "ordinal": 1,
+            "digest": "6bd07860a170d6c95d55c46499c97f8befc4c1f061895fcdf6273424b3267575"
+          },
+          "beforeSha": "beba4a683703aee18f130b352d248ea9e237a2ff",
+          "afterSha": "13901302eb0163686a2a7c58d8a116c091ff958d"
+        },
+        "registeredDuringIntegration": {
+          "head": "beba4a683703aee18f130b352d248ea9e237a2ff",
+          "index": "9afd85441d466244a34cd4f1a638bc780263a9843f8534de8c57fc9d16a8be5e",
+          "staged": "registered project staged contents",
+          "unstaged": "registered project unstaged contents\n",
+          "untracked": "registered project untracked contents\n"
+        },
+        "deniedBeforeApplied": true,
+        "effectCommands": [
+          "read-tree:0",
+          "update-ref:0"
+        ],
+        "metadataOrder": [
+          "real integration CAS finished"
+        ],
+        "intentEvents": 1,
+        "appliedEvents": 1,
+        "producerCreation": {
+          "state": "done",
+          "base": "beba4a683703aee18f130b352d248ea9e237a2ff",
+          "physicalCheckout": {
+            "checkout": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-881Gni/m14-integration-producer/.willyou/worktrees/exact-f2-integration-fixture-projec/main_willyou_exact-work-integration",
+              "device": "16777234",
+              "inode": "121844573"
+            },
+            "repo": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-881Gni/project",
+              "device": "16777234",
+              "inode": "121843818"
+            },
+            "common": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-881Gni/project/.git",
+              "device": "16777234",
+              "inode": "121844031"
+            },
+            "gitDir": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-881Gni/project/.git/worktrees/main_willyou_exact-work-integration",
+              "device": "16777234",
+              "inode": "121844571"
+            }
+          }
+        }
+      },
+      "after": {
+        "attempt": "4c0f7855-a584-4c18-a294-a3fbe1f9a056",
+        "currentState": "dispatching",
+        "actualError": null,
+        "issuedBase": {
+          "repoRoot": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-881Gni/project",
+          "commitSha": "13901302eb0163686a2a7c58d8a116c091ff958d",
+          "source": {
+            "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-881Gni/project",
+            "device": "16777234",
+            "inode": "121843818",
+            "directoryId": "dir"
+          }
+        },
+        "newDispatchIntents": 1,
+        "newTasks": 0
+      },
+      "legacyShape": {
+        "currentM14PlainSourceError": null,
+        "currentNativeAuthorBaseError": null
+      },
+      "dirtyRegistered": {
+        "head": "13901302eb0163686a2a7c58d8a116c091ff958d",
+        "index": "bd82077063c0e087a9aa7879dc2287f7d17a587af7c2e43c244e6371a5c41113",
+        "staged": "registered project staged contents",
+        "unstaged": "registered project unstaged contents\n",
+        "untracked": "registered project untracked contents\n"
+      },
+      "scope": "Production Plan, attempt, quality, exact artifact/content and Git-input services with real Git/SQLite; role/semantics via original fixture."
+    },
+    "repository-mutation-lock": {
+      "mode": "repository-mutation-lock",
+      "workId": "25491972-d833-4945-a883-1fc7c98d4776",
+      "workRunId": "a9a10b97-9fb5-45e3-ad30-1f40bf0fc261",
+      "caseIds": [
+        "M17-A021",
+        "M17-A038"
+      ],
+      "physical": {
+        "registeredHead": "1acd7bd99af5d1f388a1bc85798e2103d2bfea85",
+        "registeredIndex": "e781dc62f68750cbe678d7ee0d505cd9e94d7d10d0043820b87ec74cd17f7b97",
+        "dedicatedRef": "refs/heads/main_willyou_exact-work-integration",
+        "dedicatedHead": "ac39bb6b694ac2d29e797a8e63c1890f8d609746",
+        "originalBase": "1acd7bd99af5d1f388a1bc85798e2103d2bfea85",
+        "originalIndex": "b2a2f91035d59e657d4d04b752dd03320e4d68e65afcc2e4b90e7d72cc679d56"
+      },
+      "first": {
+        "artifact": {
+          "artifactId": "70162e77-c8b9-4d45-88d1-926801dfaa0f",
+          "versionId": "9ce06b99-3b7d-4da2-b611-b3a59dd31314",
+          "ordinal": 1,
+          "digest": "6c16d6281b699d818a1927b612185e8ff160bd0f23476b79c3bd328c0943c12d"
+        },
+        "sha": "ac39bb6b694ac2d29e797a8e63c1890f8d609746",
+        "reviewReceiptId": "50e25040-c063-4268-9244-c48eca95f115",
+        "verdict": "PASS"
+      },
+      "integrationSelectionRow": {
+        "artifact_id": "6a1bc37e-baac-4fb2-a00d-3c0c85c7b9ee",
+        "artifact_run": "a9a10b97-9fb5-45e3-ad30-1f40bf0fc261",
+        "current_version_id": "497c8fec-570c-4e79-9560-1301dd315b15",
+        "version_id": "497c8fec-570c-4e79-9560-1301dd315b15",
+        "digest": "a12b2590e2dcb5dbe317e7a8caf427f6eb4cd3b29d0eeabeef4c4f0785aec307",
+        "artifact_type": "document",
+        "attempt_id": "a023757b-ccdd-44d0-9feb-a97c91637dc3",
+        "state": "completed",
+        "attempt_run": "a9a10b97-9fb5-45e3-ad30-1f40bf0fc261"
+      },
+      "integration": {
+        "artifact": {
+          "artifactId": "6a1bc37e-baac-4fb2-a00d-3c0c85c7b9ee",
+          "versionId": "497c8fec-570c-4e79-9560-1301dd315b15",
+          "ordinal": 1,
+          "digest": "a12b2590e2dcb5dbe317e7a8caf427f6eb4cd3b29d0eeabeef4c4f0785aec307"
+        },
+        "attemptId": "a023757b-ccdd-44d0-9feb-a97c91637dc3",
+        "sha": "ac39bb6b694ac2d29e797a8e63c1890f8d609746",
+        "gate": "PASS",
+        "actualEffectBy": "actual integration host",
+        "hostReceipt": {
+          "id": "e15b86c6-5566-4dd7-88d8-f2f5235f8feb",
+          "requestKey": "i170-integration-a023757b-ccdd-44d0-9feb-a97c91637dc3",
+          "attemptId": "a023757b-ccdd-44d0-9feb-a97c91637dc3",
+          "workRunId": "a9a10b97-9fb5-45e3-ad30-1f40bf0fc261",
+          "workspaceId": "3edbb253-7527-41dd-bd97-748292bcea04",
+          "precedingArtifact": {
+            "artifactId": "70162e77-c8b9-4d45-88d1-926801dfaa0f",
+            "versionId": "9ce06b99-3b7d-4da2-b611-b3a59dd31314",
+            "ordinal": 1,
+            "digest": "6c16d6281b699d818a1927b612185e8ff160bd0f23476b79c3bd328c0943c12d"
+          },
+          "beforeSha": "1acd7bd99af5d1f388a1bc85798e2103d2bfea85",
+          "afterSha": "ac39bb6b694ac2d29e797a8e63c1890f8d609746"
+        },
+        "registeredDuringIntegration": {
+          "head": "1acd7bd99af5d1f388a1bc85798e2103d2bfea85",
+          "index": "e781dc62f68750cbe678d7ee0d505cd9e94d7d10d0043820b87ec74cd17f7b97",
+          "staged": "registered project staged contents",
+          "unstaged": "registered project unstaged contents\n",
+          "untracked": "registered project untracked contents\n"
+        },
+        "deniedBeforeApplied": true,
+        "effectCommands": [
+          "read-tree:0",
+          "update-ref:0"
+        ],
+        "metadataOrder": [
+          "real read-tree finished; CAS held",
+          "independent registered Git read finished",
+          "real integration CAS finished",
+          "competing same-repository worktree add finished"
+        ],
+        "intentEvents": 1,
+        "appliedEvents": 1,
+        "producerCreation": {
+          "state": "done",
+          "base": "1acd7bd99af5d1f388a1bc85798e2103d2bfea85",
+          "physicalCheckout": {
+            "checkout": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/m14-integration-producer/.willyou/worktrees/exact-f2-integration-fixture-projec/main_willyou_exact-work-integration",
+              "device": "16777234",
+              "inode": "121849525"
+            },
+            "repo": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/project",
+              "device": "16777234",
+              "inode": "121848723"
+            },
+            "common": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/project/.git",
+              "device": "16777234",
+              "inode": "121848912"
+            },
+            "gitDir": {
+              "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/project/.git/worktrees/main_willyou_exact-work-integration",
+              "device": "16777234",
+              "inode": "121849523"
+            }
+          }
+        }
+      },
+      "after": {
+        "attempt": "2226a7c6-aa46-40fb-a6a6-f915df1612b5",
+        "currentState": "dispatching",
+        "actualError": null,
+        "issuedBase": {
+          "repoRoot": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/project",
+          "commitSha": "ac39bb6b694ac2d29e797a8e63c1890f8d609746",
+          "source": {
+            "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/project",
+            "device": "16777234",
+            "inode": "121848723",
+            "directoryId": "dir"
+          },
+          "integration": {
+            "workRunId": "a9a10b97-9fb5-45e3-ad30-1f40bf0fc261",
+            "attemptId": "a023757b-ccdd-44d0-9feb-a97c91637dc3",
+            "workspaceId": "3edbb253-7527-41dd-bd97-748292bcea04",
+            "artifactId": "6a1bc37e-baac-4fb2-a00d-3c0c85c7b9ee",
+            "versionId": "497c8fec-570c-4e79-9560-1301dd315b15",
+            "digest": "a12b2590e2dcb5dbe317e7a8caf427f6eb4cd3b29d0eeabeef4c4f0785aec307",
+            "receiptDigest": "a76ec613fae5bd8e00a6404d849dc7f9c942b0552777d11dfebc310da76dc137",
+            "registeredHead": "1acd7bd99af5d1f388a1bc85798e2103d2bfea85",
+            "physical": {
+              "checkout": {
+                "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/m14-integration-producer/.willyou/worktrees/exact-f2-integration-fixture-projec/main_willyou_exact-work-integration",
+                "device": "16777234",
+                "inode": "121849525"
+              },
+              "repo": {
+                "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/project",
+                "device": "16777234",
+                "inode": "121848723"
+              },
+              "common": {
+                "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/project/.git",
+                "device": "16777234",
+                "inode": "121848912"
+              },
+              "gitDir": {
+                "path": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/project/.git/worktrees/main_willyou_exact-work-integration",
+                "device": "16777234",
+                "inode": "121849523"
+              }
+            }
+          }
+        },
+        "newDispatchIntents": 1,
+        "newTasks": 0
+      },
+      "legacyShape": {
+        "currentM14PlainSourceError": null,
+        "currentNativeAuthorBaseError": null
+      },
+      "dirtyRegistered": {
+        "head": "1acd7bd99af5d1f388a1bc85798e2103d2bfea85",
+        "index": "e781dc62f68750cbe678d7ee0d505cd9e94d7d10d0043820b87ec74cd17f7b97",
+        "staged": "registered project staged contents",
+        "unstaged": "registered project unstaged contents\n",
+        "untracked": "registered project untracked contents\n"
+      },
+      "scope": "Production Plan, attempt, quality, exact artifact/content and Git-input services with real Git/SQLite; role/semantics via original fixture."
+    },
+    "non-fast-forward-input": {
+      "mode": "non-fast-forward-input",
+      "reason": "已审核的实际集成输入存在分叉",
+      "receiverBase": "f49c34ad967fa37ed2693064ed99b15ac63e64e8",
+      "approvedSha": "d8449e71b0683bc3817752496553b5e9b11d02cd",
+      "commonAncestor": "0fe944ef50ffa47f489433147f4575ea0580d4b6",
+      "actualChangedPaths": [
+        "local.txt"
+      ],
+      "writePaths": [
+        "local.txt"
+      ],
+      "registered": {
+        "head": "f49c34ad967fa37ed2693064ed99b15ac63e64e8",
+        "index": "9f839e2932ec7e877c82a39ceac68047b7b645039d0101739de2c7e98d7c81db",
+        "staged": "registered project staged contents",
+        "unstaged": "registered project unstaged contents\n",
+        "untracked": "registered project untracked contents\n"
+      },
+      "effects": [],
+      "integrationIntent": 0,
+      "appliedReceipt": 0,
+      "sourceRef": {
+        "artifactId": "c22b6672-3023-404c-8a29-95ba0d40dff8",
+        "versionId": "8561c836-d18f-4d72-94eb-7d19de3c4eea",
+        "ordinal": 1,
+        "digest": "08d26b6886d1b8f7a8720fe20a106f73862f746ddd6c90c2d45f30eca138446d"
+      },
+      "sourceGate": "PASS"
+    },
+    "out-of-scope-input": {
+      "mode": "out-of-scope-input",
+      "reason": "实际 Git 候选改动不属于当前冻结写入范围",
+      "receiverBase": "1a0f0429fb5b6624c513373d5fe9d1e0a3cf74e1",
+      "approvedSha": "f3377b342c1bbc039ddd827beb8666cef4341cea",
+      "commonAncestor": "1a0f0429fb5b6624c513373d5fe9d1e0a3cf74e1",
+      "actualChangedPaths": [
+        "local.txt",
+        "outside.txt"
+      ],
+      "writePaths": [
+        "local.txt"
+      ],
+      "registered": {
+        "head": "1a0f0429fb5b6624c513373d5fe9d1e0a3cf74e1",
+        "index": "f59b6e767b7ebcdf84c801afe2eb68f38fd1c01b78582d16e40612a8c8e4a852",
+        "staged": "registered project staged contents",
+        "unstaged": "registered project unstaged contents\n",
+        "untracked": "registered project untracked contents\n"
+      },
+      "effects": [],
+      "integrationIntent": 0,
+      "appliedReceipt": 0,
+      "sourceRef": {
+        "artifactId": "197f52d5-6017-4cca-9107-4056c611e138",
+        "versionId": "41d1590f-c881-4f29-b1cd-85179782b6bc",
+        "ordinal": 1,
+        "digest": "d6969a3a268f1fd404747a5e194fb887e953cf7b15996c5cbca3f0229b33e5e9"
+      },
+      "sourceGate": "PASS"
+    }
+  },
+  "worktreeObservations": {
+    "dedicated-work-ref": {
+      "receipt": {
+        "delegationId": "eb8d0e1d-29f1-4e3f-82aa-2083540b7ae2",
+        "childTaskId": "1c7bf835-24ca-463c-a05f-3af8d3a7d99a",
+        "state": "queued",
+        "resultRevision": 0,
+        "asynchronous": true,
+        "workspaceMode": "worktree",
+        "baseCommit": "9a6e8fd461ac51765de81bcb25c6697ba63b0fd3",
+        "uncommittedFiles": 2,
+        "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 9a6e8fd461ac51765de81bcb25c6697ba63b0fd3；主目录有 2 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+      },
+      "worktree": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-W8SZsN/m14-integration-checkouts/.willyou/worktrees/real-git-cross-m14-fixture-projec/main_willyou_exact-downstream-worktree",
+      "baseCommit": "9a6e8fd461ac51765de81bcb25c6697ba63b0fd3",
+      "worktreeAddCommands": 1,
+      "nativeLaunches": 0,
+      "registered": {
+        "head": "4a985db4c6f6f48880f056a3a65a742d6ba473b0",
+        "index": "d525ffb904b91a3a3ee5340f8bb713af749e23c0dd0610ada9577c314408c527",
+        "staged": "registered project staged contents",
+        "unstaged": "registered project unstaged contents\n",
+        "untracked": "registered project untracked contents\n"
+      },
+      "currentGateProof": "21b7ff6d63aab8401ae181d375735db1c56a438b1c4b54fc1fbcddb601ccab4b",
+      "staleArtifactRefused": true,
+      "wrongWorkRefused": true,
+      "physicalReplacementRefused": true,
+      "revokedActorRefused": true
+    },
+    "registered-head-control": {
+      "receipt": {
+        "delegationId": "fe2932cb-ca23-40d9-893f-02dcf5b43917",
+        "childTaskId": "d1b75f6e-8062-46b5-9c69-763d7cc5c3d9",
+        "state": "queued",
+        "resultRevision": 0,
+        "asynchronous": true,
+        "workspaceMode": "worktree",
+        "baseCommit": "13901302eb0163686a2a7c58d8a116c091ff958d",
+        "uncommittedFiles": 2,
+        "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 13901302eb0163686a2a7c58d8a116c091ff958d；主目录有 2 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+      },
+      "worktree": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-881Gni/m14-integration-checkouts/.willyou/worktrees/real-git-cross-m14-fixture-projec/main_willyou_exact-downstream-worktree",
+      "baseCommit": "13901302eb0163686a2a7c58d8a116c091ff958d",
+      "worktreeAddCommands": 1,
+      "nativeLaunches": 0,
+      "registered": {
+        "head": "13901302eb0163686a2a7c58d8a116c091ff958d",
+        "index": "bd82077063c0e087a9aa7879dc2287f7d17a587af7c2e43c244e6371a5c41113",
+        "staged": "registered project staged contents",
+        "unstaged": "registered project unstaged contents\n",
+        "untracked": "registered project untracked contents\n"
+      },
+      "currentGateProof": "03556b58c76e2f3aa9dbfaa4e8d1ccd089ea3d01599615e3454059a48ad7077d",
+      "staleArtifactRefused": true,
+      "wrongWorkRefused": true,
+      "physicalReplacementRefused": true,
+      "revokedActorRefused": true
+    },
+    "repository-mutation-lock": {
+      "receipt": {
+        "delegationId": "284487a5-a5bf-478b-b7e1-de1e18ba4504",
+        "childTaskId": "ae3d4121-233b-4b43-a530-7e95372f662f",
+        "state": "queued",
+        "resultRevision": 0,
+        "asynchronous": true,
+        "workspaceMode": "worktree",
+        "baseCommit": "ac39bb6b694ac2d29e797a8e63c1890f8d609746",
+        "uncommittedFiles": 2,
+        "message": "已持久接受；不要在 shell 循环等待。 工作副本基于 ac39bb6b694ac2d29e797a8e63c1890f8d609746；主目录有 2 个未提交文件，没有带进子任务。要带改动请先提交再派出。"
+      },
+      "worktree": "/private/tmp/willyou-i170-host-final.jUC14OMu/evidence-e10d6679/tmp/wy-plan-9c7wk8/m14-integration-checkouts/.willyou/worktrees/real-git-cross-m14-fixture-projec/main_willyou_exact-downstream-worktree",
+      "baseCommit": "ac39bb6b694ac2d29e797a8e63c1890f8d609746",
+      "worktreeAddCommands": 1,
+      "nativeLaunches": 0,
+      "registered": {
+        "head": "1acd7bd99af5d1f388a1bc85798e2103d2bfea85",
+        "index": "e781dc62f68750cbe678d7ee0d505cd9e94d7d10d0043820b87ec74cd17f7b97",
+        "staged": "registered project staged contents",
+        "unstaged": "registered project unstaged contents\n",
+        "untracked": "registered project untracked contents\n"
+      },
+      "currentGateProof": "3d5b65cd43662967d44160434aff100d542d3717c8c42f648d4605a1d79efa2c",
+      "staleArtifactRefused": true,
+      "wrongWorkRefused": true,
+      "physicalReplacementRefused": true,
+      "revokedActorRefused": true
+    }
+  }
+}

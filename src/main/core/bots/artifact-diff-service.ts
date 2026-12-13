@@ -7,6 +7,7 @@ import type {BotArtifactRepository} from './artifact-repository';
 import type {BotPlanService} from './plan-service';
 import type {M14GitArtifactAuthority} from './m14-git-artifact-authority';
 import {botCanonicalDigest} from './content-store';
+import {projectSnapshotFilePathSchema} from './project-snapshot-inputs';
 
 const request=botArtifactLookupSchema;
 const offset=z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
@@ -20,18 +21,30 @@ const bodyRequest=patchRequest.extend({hash:z.string().regex(/^[a-f0-9]{64}$/),o
  * arguments derive from the exact sealed artifact and current host access. */
 export class BotArtifactDiffService {
   constructor(private readonly plans:BotPlanService,private readonly artifacts:BotArtifactRepository,
-    private readonly authority:M14GitArtifactAuthority,private readonly diffs:Pick<TurnDiffs,'historicalChanges'|'historicalPatch'>){}
-  private source(input:z.output<typeof request>){
+    private readonly authority:M14GitArtifactAuthority,private readonly diffs:Pick<TurnDiffs,'historicalChanges'|'historicalPatch'>&Partial<Pick<TurnDiffs,'historicalReview'>>){}
+  private source(input:z.output<typeof request>,current=false){
     const {scope,ref}=input,actual=this.plans.hostRun(scope.workRunId);
     if(actual.run.project_id!==scope.projectId||actual.run.team_id!==scope.teamId||actual.run.work_id!==scope.workId)
       throw Error('原成果差异不属于此 Work');
-    const artifact=this.artifacts.exact(actual.run.id,ref);
+    const artifact=this.artifacts.exact(actual.run.id,ref,current);
     return this.authority.historicalSource(artifact,scope.projectId,scope.teamId);
   }
-  private async verified<T>(input:z.output<typeof request>,read:(source:ReturnType<BotArtifactDiffService['source']>)=>Promise<T>){
-    const source=this.source(input),result=await read(source);
-    if(botCanonicalDigest(this.source(input))!==botCanonicalDigest(source))throw Error('读取期间原成果 Git 来源或权限已变化');
+  private async verified<T>(input:z.output<typeof request>,read:(source:ReturnType<BotArtifactDiffService['source']>)=>Promise<T>,current=false){
+    const source=this.source(input,current),result=await read(source);
+    if(botCanonicalDigest(this.source(input,current))!==botCanonicalDigest(source))throw Error('读取期间原成果 Git 来源或权限已变化');
     return result;
+  }
+  /** Called only from the actual review attempt's material preparation. */
+  async reviewMaterial(input:z.input<typeof request>){
+    const d=request.parse(input);
+    return this.verified(d,async source=>{
+      const material=await this.diffs.historicalReview?.(source);
+      if(!material)throw Error('实际审阅缺完整 Git 差异读取服务');
+      const {files,patch}=material;
+      if(files.some(file=>!projectSnapshotFilePathSchema.safeParse(file.path).success))
+        throw Error('原审阅成果包含未获准提供的路径');
+      return {baseCommit:source.before.commit,commit:source.after.commit,files,patch};
+    },true);
   }
   async files(input:z.input<typeof filesRequest>){
     const d=filesRequest.parse(input),{files:all}=await this.verified(d,source=>this.diffs.historicalChanges(source));

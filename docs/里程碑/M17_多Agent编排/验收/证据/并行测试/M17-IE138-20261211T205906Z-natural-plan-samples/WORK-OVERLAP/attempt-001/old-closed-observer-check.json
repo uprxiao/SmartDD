@@ -1,0 +1,68 @@
+{
+  "caseId": "M17-A010",
+  "checkedAt": "2026-12-11T21:46:21.323033+00:00",
+  "observedOriginalPackage": "fc3afd9ecbf21435de05c009da9ae22712461731afc9bd8c6829d7b3410cb2a1",
+  "collectorSha256": "0d0acce38e00500807451db812aa86f7a2e0ade18019e8d9fe0acbb04ade5966",
+  "privateClosedReportSha256": "43ca71581a5d156877dc8bda59b297d38e6314e1abe382cc42e3a2b5eb11d064",
+  "observed": {
+    "verdict": "single-driver-overlap",
+    "drivers": {
+      "w1": "claude-sdk",
+      "w2": "claude-sdk",
+      "p2": "claude-sdk"
+    },
+    "closedIntervalIntersection": {
+      "start": 1796981602066,
+      "end": 1796981641033,
+      "durationMs": 38967
+    },
+    "w1PauseEvent": {
+      "seq": 151,
+      "persisted_at": 1796981606395,
+      "id": "e7e10919-d793-442a-af0c-41cd112b8d16",
+      "action": "pause"
+    },
+    "w3CancellationEvent": {
+      "seq": 152,
+      "persisted_at": 1796981607982,
+      "causation_id": "3e54656e-b290-4004-84de-92edead61961"
+    },
+    "w2SameTurnArtifactsAfterControls": [
+      {
+        "seq": 153,
+        "persisted_at": 1796981624444,
+        "version_id": "01c72671-317a-4719-9971-0868288486dd",
+        "artifact_id": "5df12f45-390d-4f81-8dc3-1dbc47421495",
+        "ordinal": 1,
+        "digest": "610a67f56f09bab5fa0eecb8e8675f7decfdad1976ecd186fdaa43cb299a7107"
+      }
+    ],
+    "databaseChecks": {
+      "all_work_message_scopes": true,
+      "three_exact_original_work_runs": true,
+      "three_distinct_persisted_process_bindings": true,
+      "three_turn_process_overlap": true,
+      "required_w1_w2_f1_driver_pair": false,
+      "all_recorded_launch_proofs_match_exact_selections": true,
+      "w1_kept_exact_pause": true,
+      "w1_original_turn_window_covers_pause": true,
+      "w3_original_draft_cancelled_without_launch_or_run": true,
+      "no_w2_or_p2_local_work_decisions": true,
+      "one_original_native_child_dispatch_for_w1_and_w2": true,
+      "w2_original_turn_published_after_both_controls": true,
+      "w1_original_history_record_retained": true
+    },
+    "outstandingEvidence": [
+      "Package signature and actual provider qualification (stored proof state alone can be fixture-backed).",
+      "Real CDP actions and target identity for history, project switch, W1 pause, W3 confirmation and W2 UI.",
+      "Remaining F1 configuration (B/D exact relations, alternate same-name member, original G/T/O/Q, methods/scope).",
+      "Physical live-process witness and normal isolated exit/drain; database timestamps cannot replace either."
+    ]
+  },
+  "includedNegativeControls": [
+    "W2 错原 Turn 拒绝归因",
+    "W3 错需求修订拒绝归因"
+  ],
+  "boundary": "旧闭库确有重叠、暂停与原 W2 回合的连续产物。当前 F1 的真实 Codex 与另一驱动组合尚未执行。",
+  "newFormalPasses": []
+}

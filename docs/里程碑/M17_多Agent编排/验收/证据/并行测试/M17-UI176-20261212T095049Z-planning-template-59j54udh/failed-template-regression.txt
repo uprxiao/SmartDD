@@ -1,0 +1,38 @@
+
+ RUN  v4.1.11 /Users/hx/hx/hxWork/SmartDD
+
+stderr | src/main/core/bots/missing-output-supplement-regression.test.ts > A097 exposes the confirmed software contract and recipe selectors to the original planning lead
+Controlled document regression diagnostics retained: /private/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/willyou-missing-output-supplement-tW1diJ
+
+ ❯ src/main/core/bots/missing-output-supplement-regression.test.ts (21 tests | 1 failed | 20 skipped) 1361ms
+   × A097 exposes the confirmed software contract and recipe selectors to the original planning lead 1360ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/missing-output-supplement-regression.test.ts > A097 exposes the confirmed software contract and recipe selectors to the original planning lead
+AssertionError: expected { …(16) } to match object { state: 'validated' }
+(28 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "state": "validated",
++   "state": "rejected",
+  }
+
+ ❯ src/main/core/bots/missing-output-supplement-regression.test.ts:674:20
+    672|   validation:[{key:selector.check.key,criterionIds:selector.criterionI…
+    673|  })])});
+    674|  expect(candidate).toMatchObject({state:'validated'});
+       |                    ^
+    675|  const original=await f.finish(lead,'The candidate was submitted for s…
+    676|  await wait(()=>expect(f.admission(work,lead,original.turnId)?.state).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 skipped (21)
+   Start at  17:48:04
+   Duration  2.70s (transform 943ms, setup 0ms, import 1.28s, tests 1.36s, environment 0ms)

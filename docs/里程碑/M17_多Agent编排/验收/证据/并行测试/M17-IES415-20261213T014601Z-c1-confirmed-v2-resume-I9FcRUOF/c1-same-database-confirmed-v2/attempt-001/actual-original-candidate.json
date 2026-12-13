@@ -1,0 +1,388 @@
+{
+  "id": "5e9a0cfe-fc80-443c-b013-606d6fef014e",
+  "workId": "fe05eed2-c62e-4365-ba03-8f12e2922079",
+  "ordinal": 3,
+  "state": "validated",
+  "document": {
+    "requirement": {
+      "revisionId": "e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+      "digest": "acbf531a5d9dc4a4323d4ba693390d41ab768be8c4f67c2682a2c39990e52e13"
+    },
+    "stages": [
+      {
+        "id": "delivery",
+        "title": "实施与独立复核"
+      }
+    ],
+    "entries": [
+      {
+        "kind": "task",
+        "stageId": "delivery",
+        "id": "implement",
+        "ownerInstanceId": "0730a210-4b63-47d6-b52f-accebc4bc17d",
+        "roleKey": "author",
+        "goal": "在宿主实际受理的隔离合成项目中，仅修改 value.mjs，把未传入值时的默认 pending 改为 ready，保留传入值原样返回及已有 validate.mjs。使用批准配方在改动前后实际运行同一仅涵盖默认状态的测试，保存真实红绿回执，封存准确 Git 候选与原软件验证报告。交付实际代码及 implementation 成果；不以文案替代代码。",
+        "dependsOn": [],
+        "acceptanceCriteriaIds": [
+          "AC1"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+            "digest": "acbf531a5d9dc4a4323d4ba693390d41ab768be8c4f67c2682a2c39990e52e13"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "impl",
+            "artifactType": "implementation",
+            "template": {
+              "kind": "implementation",
+              "version": 1
+            },
+            "purpose": "deliverable"
+          }
+        ],
+        "access": {
+          "mode": "write",
+          "policyRef": "requirement:e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+          "workspace": "isolated-worktree",
+          "paths": [
+            {
+              "path": "value.mjs",
+              "operation": "read"
+            },
+            {
+              "path": "value.mjs",
+              "operation": "write"
+            },
+            {
+              "path": "validate.mjs",
+              "operation": "read"
+            }
+          ]
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "self",
+            "criterionIds": [
+              "AC1"
+            ],
+            "expected": "按原批准配方执行同一个仅涵盖默认状态的测试：改前原回执真实记录 pending 导致不满足 ready 的失败；仅修改 value.mjs 后原回执记录 value() 返回 ready 并通过。保留 validate.mjs，报告准确绑定实际封存 Git 候选。"
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "block"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "delivery",
+        "id": "review",
+        "ownerInstanceId": "f0142088-f95a-4a05-a0e9-4d0088c065be",
+        "roleKey": "reviewer",
+        "goal": "由宿主依据作者真实封存版本、自验、排空和原结果消费启动独立复核，负责人不为本节点准备、派发或重发。完整读取 impl current 的精确封存 Git 版本、当前 Git 差异、批准原软件报告及同版 hold 输入证据，仅审默认 ready 和传入 hold 原样返回。缺少原候选或测试证据则保持待执行，不自报通过。分别给出 technical、business 真实判决，并提交结构化 report。只有实际读毕才在 verdict 写入“已核精确候选软件报告”。",
+        "dependsOn": [
+          {
+            "itemId": "implement"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+            "digest": "acbf531a5d9dc4a4323d4ba693390d41ab768be8c4f67c2682a2c39990e52e13"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "implement"
+              },
+              "outputKey": "impl"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "review-evidence",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "policyRef": "willyou-host-private-documents-v1",
+          "workspace": "private-work-documents",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "report-check",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "独立复核已完整读取准确封存候选及批准原软件报告，逐项记录范围、证据、技术与业务判决及问题，verdict 含已核精确候选软件报告。文档核对仅验证报告文本，不能代替软件验收。",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "verdict",
+              "match": "contains",
+              "text": "已核精确候选软件报告"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "block"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "0730a210-4b63-47d6-b52f-accebc4bc17d"
+        },
+        "target": {
+          "node": {
+            "itemId": "implement"
+          },
+          "outputKey": "impl"
+        },
+        "reviewer": {
+          "itemId": "review"
+        },
+        "dimensions": [
+          "technical",
+          "business"
+        ]
+      }
+    ],
+    "delivery": [
+      {
+        "node": {
+          "itemId": "implement"
+        },
+        "outputKey": "impl"
+      }
+    ],
+    "purpose": "在宿主预检与受理后实现已确认的缺省状态就绪需求：value() 无传入值返回 ready，有传入值原样返回。仅改 value.mjs，保留 validate.mjs，以同一默认状态测试的改前、改后原回执和精确封存版本独立复核验收。",
+    "revisionReason": "依据原 criterion-validation 诊断，将实施节点验收声明限定为已批准 self 配方的 AC1；AC2 保留由独立复核节点按精确封存同版 hold 证据核对。保留完整业务实现范围与技术、业务独立判决。",
+    "baseRevisionId": "eb471120-fdb7-4e27-9296-3ad8f786386b"
+  },
+  "original": {
+    "baseRevisionId": "eb471120-fdb7-4e27-9296-3ad8f786386b",
+    "revisionReason": "依据原 criterion-validation 诊断，将实施节点验收声明限定为已批准 self 配方的 AC1；AC2 保留由独立复核节点按精确封存同版 hold 证据核对。保留完整业务实现范围与技术、业务独立判决。",
+    "requirement": {
+      "revisionId": "e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+      "digest": "acbf531a5d9dc4a4323d4ba693390d41ab768be8c4f67c2682a2c39990e52e13"
+    },
+    "purpose": "在宿主预检与受理后实现已确认的缺省状态就绪需求：value() 无传入值返回 ready，有传入值原样返回。仅改 value.mjs，保留 validate.mjs，以同一默认状态测试的改前、改后原回执和精确封存版本独立复核验收。",
+    "stages": [
+      {
+        "id": "delivery",
+        "title": "实施与独立复核"
+      }
+    ],
+    "entries": [
+      {
+        "kind": "task",
+        "id": "implement",
+        "stageId": "delivery",
+        "ownerInstanceId": "0730a210-4b63-47d6-b52f-accebc4bc17d",
+        "roleKey": "author",
+        "goal": "在宿主实际受理的隔离合成项目中，仅修改 value.mjs，把未传入值时的默认 pending 改为 ready，保留传入值原样返回及已有 validate.mjs。使用批准配方在改动前后实际运行同一仅涵盖默认状态的测试，保存真实红绿回执，封存准确 Git 候选与原软件验证报告。交付实际代码及 implementation 成果；不以文案替代代码。",
+        "dependsOn": [],
+        "acceptanceCriteriaIds": [
+          "AC1"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+            "digest": "acbf531a5d9dc4a4323d4ba693390d41ab768be8c4f67c2682a2c39990e52e13"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "impl",
+            "artifactType": "implementation",
+            "purpose": "deliverable",
+            "template": {
+              "kind": "implementation",
+              "version": 1
+            }
+          }
+        ],
+        "access": {
+          "mode": "write",
+          "workspace": "isolated-worktree",
+          "policyRef": "requirement:e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+          "paths": [
+            {
+              "path": "value.mjs",
+              "operation": "read"
+            },
+            {
+              "path": "value.mjs",
+              "operation": "write"
+            },
+            {
+              "path": "validate.mjs",
+              "operation": "read"
+            }
+          ]
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "self",
+            "criterionIds": [
+              "AC1"
+            ],
+            "expected": "按原批准配方执行同一个仅涵盖默认状态的测试：改前原回执真实记录 pending 导致不满足 ready 的失败；仅修改 value.mjs 后原回执记录 value() 返回 ready 并通过。保留 validate.mjs，报告准确绑定实际封存 Git 候选。"
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "block"
+        }
+      },
+      {
+        "kind": "task",
+        "id": "review",
+        "stageId": "delivery",
+        "ownerInstanceId": "f0142088-f95a-4a05-a0e9-4d0088c065be",
+        "roleKey": "reviewer",
+        "goal": "由宿主依据作者真实封存版本、自验、排空和原结果消费启动独立复核，负责人不为本节点准备、派发或重发。完整读取 impl current 的精确封存 Git 版本、当前 Git 差异、批准原软件报告及同版 hold 输入证据，仅审默认 ready 和传入 hold 原样返回。缺少原候选或测试证据则保持待执行，不自报通过。分别给出 technical、business 真实判决，并提交结构化 report。只有实际读毕才在 verdict 写入“已核精确候选软件报告”。",
+        "dependsOn": [
+          {
+            "itemId": "implement"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1",
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+            "digest": "acbf531a5d9dc4a4323d4ba693390d41ab768be8c4f67c2682a2c39990e52e13"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "implement"
+              },
+              "outputKey": "impl"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "review-evidence",
+            "purpose": "review-evidence",
+            "template": {
+              "kind": "review",
+              "version": 1
+            }
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "workspace": "private-work-documents",
+          "policyRef": "willyou-host-private-documents-v1",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "report-check",
+            "criterionIds": [
+              "AC1",
+              "AC2"
+            ],
+            "expected": "独立复核已完整读取准确封存候选及批准原软件报告，逐项记录范围、证据、技术与业务判决及问题，verdict 含已核精确候选软件报告。文档核对仅验证报告文本，不能代替软件验收。",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "verdict",
+              "match": "contains",
+              "text": "已核精确候选软件报告"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "block"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "0730a210-4b63-47d6-b52f-accebc4bc17d"
+        },
+        "target": {
+          "node": {
+            "itemId": "implement"
+          },
+          "outputKey": "impl"
+        },
+        "reviewer": {
+          "itemId": "review"
+        },
+        "dimensions": [
+          "technical",
+          "business"
+        ]
+      }
+    ],
+    "delivery": [
+      {
+        "node": {
+          "itemId": "implement"
+        },
+        "outputKey": "impl"
+      }
+    ]
+  },
+  "diagnostics": [],
+  "digest": "168146005c267ab32d667c43dd8e3155ceb4eb6d6f917039b11d052ed4537b58",
+  "requirementRevisionId": "e8544ba0-3ed2-4373-b748-b103a1ded3f0",
+  "requirementDigest": "acbf531a5d9dc4a4323d4ba693390d41ab768be8c4f67c2682a2c39990e52e13",
+  "configDigest": "89780a62e4ff63e59f52830ea9dd7748e2fb391a5d2ea57c98bb52777662044f",
+  "baseRevisionId": "eb471120-fdb7-4e27-9296-3ad8f786386b",
+  "source": {
+    "actorBindingId": "ae911d6a-abcd-44c8-86d3-a8dfd2775069",
+    "taskId": "a0008435-bed9-4944-aeee-127ea9b996af",
+    "runId": "158d8a02-5dc6-4c91-a2d9-ae7fd3b1e36e",
+    "turnId": "36b8ae6c-5c5d-473c-b2ef-dfc8b44d0367",
+    "clientRequestId": "candidate-e8544ba0-criterion-correction"
+  },
+  "createdAt": 1797126746088,
+  "sealedAt": null,
+  "workRunId": null
+}

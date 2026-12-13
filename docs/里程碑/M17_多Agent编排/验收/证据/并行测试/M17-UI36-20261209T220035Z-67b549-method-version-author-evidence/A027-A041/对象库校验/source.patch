@@ -1,0 +1,107 @@
+diff --git a/src/main/core/bots/git-object-identity.ts b/src/main/core/bots/git-object-identity.ts
+index d988ff600..4c1cb56d0 100644
+--- a/src/main/core/bots/git-object-identity.ts
++++ b/src/main/core/bots/git-object-identity.ts
+@@ -1,0 +2,14 @@ import { createHash } from 'node:crypto';
++import { lstatSync, realpathSync } from 'node:fs';
++import { join } from 'node:path';
++
++/** Managed candidates and their independent verifier must use one local object store. */
++export function exactLocalGitObjectStore(commonDirectory:string) {
++  const path=join(commonDirectory,'objects'),stat=lstatSync(path,{bigint:true});
++  if(!stat.isDirectory()||realpathSync(path)!==path)throw Error('Git 对象库物理身份不可核');
++  for(const name of ['alternates','http-alternates']) {
++    try { lstatSync(join(path,'info',name)); }
++    catch(error) { if((error as NodeJS.ErrnoException).code==='ENOENT')continue;throw error; }
++    throw Error('软件 Git 成果需要同一已核本地 Git 对象库');
++  }
++  return {path,device:String(stat.dev),inode:String(stat.ino)};
++}
+diff --git a/src/main/core/bots/m14-git-artifact-authority.ts b/src/main/core/bots/m14-git-artifact-authority.ts
+index 9adb8767e..89009016d 100644
+--- a/src/main/core/bots/m14-git-artifact-authority.ts
++++ b/src/main/core/bots/m14-git-artifact-authority.ts
+@@ -15,0 +16 @@ import {isProjectTextCandidateRegistration} from '../agent/host-artifact-workspa
++import {exactLocalGitObjectStore} from './git-object-identity';
+@@ -32,0 +34,3 @@ export class M14GitArtifactAuthority implements ArtifactAuthority{
++  private commonDirectory(cwd:string){
++    return physical(this.read(cwd,'rev-parse','--path-format=absolute','--git-common-dir'));
++  }
+@@ -42,0 +47 @@ export class M14GitArtifactAuthority implements ArtifactAuthority{
++    const common=this.commonDirectory(repo);
+@@ -44 +49 @@ export class M14GitArtifactAuthority implements ArtifactAuthority{
+-      physical(this.read(path,'rev-parse','--path-format=absolute','--git-common-dir'))!==physical(this.read(repo,'rev-parse','--path-format=absolute','--git-common-dir')))
++      this.commonDirectory(path)!==common)
+@@ -45,0 +51 @@ export class M14GitArtifactAuthority implements ArtifactAuthority{
++    const objectStore=exactLocalGitObjectStore(common);
+@@ -57,0 +64,2 @@ export class M14GitArtifactAuthority implements ArtifactAuthority{
++    if(botCanonicalDigest(exactLocalGitObjectStore(this.commonDirectory(path)))!==botCanonicalDigest(objectStore))
++      throw Error('真实 Git 候选的对象库在核验期间已变化');
+@@ -80 +88 @@ export class M14GitArtifactAuthority implements ArtifactAuthority{
+-        physical(this.read(path,'rev-parse','--path-format=absolute','--git-common-dir'))!==physical(this.read(repo,'rev-parse','--path-format=absolute','--git-common-dir')))
++        this.commonDirectory(path)!==this.commonDirectory(repo))
+@@ -99,0 +108 @@ export class M14GitArtifactAuthority implements ArtifactAuthority{
++    const objectStore=exactLocalGitObjectStore(this.commonDirectory(readRoot));
+@@ -107 +116,4 @@ export class M14GitArtifactAuthority implements ArtifactAuthority{
+-    return {before:ref(base),after:ref(head),versionId:artifact.ref.versionId};
++    const before=ref(base),after=ref(head);
++    if(botCanonicalDigest(exactLocalGitObjectStore(this.commonDirectory(readRoot)))!==botCanonicalDigest(objectStore))
++      throw Error('原封存 Git 版本的对象库在核验期间已变化');
++    return {before,after,versionId:artifact.ref.versionId};
+diff --git a/src/main/core/bots/plan-service.test.ts b/src/main/core/bots/plan-service.test.ts
+index 93063f0d3..f4416d23a 100644
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -1476,0 +1477,34 @@ describe('DEV10 real local original document, admission and authority boundaries
++  it('A027/A041: stops publication and historical Git reads when a candidate repository uses alternate object storage',()=>{
++    const f=executionFixture({withReview:false,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
++    const tree=join(f.root,'published-tree'),git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',
++      env:{...process.env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();
++    git(f.dir,'init','--initial-branch=main');git(f.dir,'config','user.name','Fixture');git(f.dir,'config','user.email','fixture@example.invalid');
++    writeFileSync(join(f.dir,'note.md'),'base content\n');git(f.dir,'add','note.md');git(f.dir,'commit','-m','original base');
++    const base=git(f.dir,'rev-parse','HEAD'),branch='author-draft';git(f.dir,'worktree','add','-b',branch,tree);
++    writeFileSync(join(tree,'note.md'),'approved candidate content\n');git(tree,'add','note.md');git(tree,'commit','-m','original candidate');
++    const head=git(tree,'rev-parse','HEAD'),workspaceId=randomUUID();
++    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,child.taskId);
++    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
++      .run(workspaceId,f.actor.taskId,child.taskId,f.dir,tree,branch,base,'2026-12-07','2026-12-07');
++    const hashes=new M14GitArtifactAuthority(f.store),scope=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
++    const service=new BotArtifactService(f.attempts,f.repo,hashes);service.attachGitInputs((row,proof)=>scope.verifyCandidate(row,proof));
++    const input={attemptId:attempt.id,clientRequestId:'original-candidate',outputKey:'out',sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:head}};
++    const submit=()=>service.submit(f.source(child),input);
++    const alternate=join(f.root,'other-objects'),fixturePointer=join(f.dir,'.git','objects','info','alternates');
++    mkdirSync(alternate);writeFileSync(fixturePointer,alternate+'\n');
++    try {
++      expect(git(tree,'status','--porcelain=v1','--untracked-files=all')).toBe('');
++      expect(git(tree,'rev-parse','HEAD')).toBe(head);
++      expect(submit).toThrow('需要同一已核本地 Git 对象库');
++      expect(f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get()).toBe(0);
++    } finally {rmSync(fixturePointer);}
++    const artifact=submit();
++    expect(artifact.gitProof?.commitSha).toBe(head);
++    const historical=()=>hashes.historicalSource(artifact,f.scope.projectId,f.scope.teamId);
++    expect(historical().after.commit).toBe(head);
++    writeFileSync(fixturePointer,alternate+'\n');
++    try {expect(historical).toThrow('需要同一已核本地 Git 对象库');}
++    finally {rmSync(fixturePointer);}
++    expect(submit().ref).toEqual(artifact.ref);
++    expect(historical().after.commit).toBe(head);
++  });
+diff --git a/src/main/core/bots/software-test-git-tree.ts b/src/main/core/bots/software-test-git-tree.ts
+index e3085b669..dfb85d41d 100644
+--- a/src/main/core/bots/software-test-git-tree.ts
++++ b/src/main/core/bots/software-test-git-tree.ts
+@@ -9 +9 @@ import { botCanonicalDigest } from './content-store';
+-import { assertGitObjectIdentity } from './git-object-identity';
++import { assertGitObjectIdentity, exactLocalGitObjectStore } from './git-object-identity';
+@@ -34,5 +33,0 @@ async function directory(path:string){
+-async function rejectAlternate(path:string){
+-  try{await lstat(path);}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return;throw error;}
+-  throw Error('软件验证快照需要同一已核本地 Git 对象库');
+-}
+-
+@@ -62,3 +57 @@ async function identify(ref:TreeRef){
+-  const objects=await directory(join(common.path,'objects'));
+-  await rejectAlternate(join(objects.path,'info','alternates'));
+-  await rejectAlternate(join(objects.path,'info','http-alternates'));
++  const objects=exactLocalGitObjectStore(common.path);

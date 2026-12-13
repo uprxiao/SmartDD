@@ -1,0 +1,165 @@
+{
+  "caseId": "M17-A018",
+  "asarSha256": "59e3e2854453f35ebaf09877e323ee37d328ea9496bbe45b852d81e3cccdb785",
+  "time": "2026-12-11T21:30:22.900279+00:00",
+  "workId": "0e72fbd1-0e34-4832-821f-7a171b220ada",
+  "sourceTurnStatusAtCapture": "completed",
+  "sourcePlanningTurnId": "ba8c70b0-7c9c-4921-99bd-cf13b6a14b5a",
+  "ordinal": 4,
+  "candidateState": "rejected",
+  "documentDigest": "d5e29f7e84d71b64b30f15bb3ce436a85e25481152f45a90ad6fb5798613ea1b",
+  "implementationOutputs": 1,
+  "requiredBindings": [
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "940c5e50-9c28-59ec-9518-7a7e0dfb3c3f",
+        "checkKey": "check"
+      },
+      "target": {
+        "node": {
+          "itemId": "qa-cases"
+        },
+        "outputKey": "cases"
+      },
+      "reviewer": {
+        "itemId": "coverage"
+      },
+      "dimensions": [
+        "业务覆盖",
+        "验收预期"
+      ],
+      "ruleName": "QA 用例业务覆盖",
+      "authorRole": "tester",
+      "reviewRole": "product"
+    },
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "a733dd6c-729c-5dae-ac58-da4ba2f6abad",
+        "checkKey": "check"
+      },
+      "target": {
+        "node": {
+          "itemId": "implementation"
+        },
+        "outputKey": "software"
+      },
+      "reviewer": {
+        "itemId": "code-review"
+      },
+      "dimensions": [
+        "技术/工程",
+        "业务/规格"
+      ],
+      "ruleName": "实现独立评审",
+      "authorRole": "developer",
+      "reviewRole": "spec"
+    },
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "9a3c6598-6efb-5be7-be50-6f0232079d2b",
+        "checkKey": "check"
+      },
+      "target": {
+        "node": {
+          "itemId": "implementation"
+        },
+        "outputKey": "software"
+      },
+      "reviewer": {
+        "itemId": "qa-run"
+      },
+      "dimensions": [
+        "实际验收"
+      ],
+      "ruleName": "当前实现实际测试",
+      "authorRole": "developer",
+      "reviewRole": "tester"
+    }
+  ],
+  "originalHostDiagnostics": [
+    {
+      "code": "check-input",
+      "path": "checks.0.reviewer",
+      "message": "复核合同必须读取指定产物的当前准确版本"
+    },
+    {
+      "code": "check-input",
+      "path": "checks.1.reviewer",
+      "message": "复核合同必须读取指定产物的当前准确版本"
+    },
+    {
+      "code": "check-input",
+      "path": "checks.2.reviewer",
+      "message": "复核合同必须读取指定产物的当前准确版本"
+    },
+    {
+      "code": "check-input",
+      "path": "checks.3.reviewer",
+      "message": "复核合同必须读取指定产物的当前准确版本"
+    },
+    {
+      "code": "required-coverage-input",
+      "path": "entries.5.outputs.software",
+      "message": "当前实际测试缺已受独立业务覆盖检查的用例输入；不能通过漏排用例省略必要关卡"
+    },
+    {
+      "code": "unreachable-delivery",
+      "path": "entries.8",
+      "message": "任务未连接到最终交付或必要质量核验"
+    }
+  ],
+  "sameCycleRuleReceiptAndSubmit": {
+    "ref": "team-quality-rules:10c09acf-b4c3-497c-8e63-9402d36c69b6",
+    "digest": "ae27e667c5530c70053243c44b9e34b627ccf46f3a6199260c1db3b01650ec78",
+    "bytes": 2459,
+    "readSeq": 169,
+    "readReceipt": "ff64da5c-7b8f-41ec-8fe6-39e8f1fd5f0a",
+    "contextSeq": 157,
+    "contextReceipt": "7e9a80c9-357c-4c5b-9815-cc75ba62ea89",
+    "storedRevisionMatch": {
+      "revisionDigest": "dff0542b15914e19249ffa9785d2b3ba265044922e09133493589876d888ff25",
+      "exactContentDigestVerified": true,
+      "exactContentLengthVerified": true
+    },
+    "submitSeq": 178,
+    "submitReceipt": "8d6af8e2-f703-4302-9c9c-918341b248c5",
+    "allInputsDigest": "4eb87c246dbecdf4bfddceef026d96d210000f714e3dcf01484ae58fc6cb47e7"
+  },
+  "revisionsAtCapture": [
+    {
+      "ordinal": 1,
+      "state": "rejected",
+      "diagnosticCount": 121
+    },
+    {
+      "ordinal": 2,
+      "state": "rejected",
+      "diagnosticCount": 90
+    },
+    {
+      "ordinal": 3,
+      "state": "rejected",
+      "diagnosticCount": 27
+    },
+    {
+      "ordinal": 4,
+      "state": "rejected",
+      "diagnosticCount": 6
+    },
+    {
+      "ordinal": 5,
+      "state": "rejected",
+      "diagnosticCount": 48
+    },
+    {
+      "ordinal": 6,
+      "state": "validated",
+      "diagnosticCount": 0
+    }
+  ],
+  "formalWorkRuns": 0,
+  "formalPasses": 0
+}

@@ -1,0 +1,61 @@
+{
+  "scope": "controlled-content fixture with actual packaged App, background CDP renderer chrome",
+  "caseId": "M17-A085",
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "asarSha256": "d94618b680f49e706aa41042b1f35da8de81fadd66836eb2a51f6404d69808ee",
+  "binarySha256": "fb4d9ebe4b7962b2a58c1da1c2a20c435f2913f9acf4bc18a1d63fdc103d256a",
+  "helperSha256": "33b8ae6adbbb937c0905da08f576ea0493b45a1a052fa879b6a8694b698a76a3",
+  "seedDbSha256": "ed2fb6d76299094fc694d1be6682320616bc037c9addd08518a2eba409903c6a",
+  "status": "observed-fail",
+  "steps": [
+    {
+      "name": "before-app-readonly-database",
+      "details": {
+        "artifacts": {
+          "bot_artifacts": "79ef6c725d659121a76ef1f2d31bd9f7feee6f5ee2dc021196e5926412f89985",
+          "bot_artifact_versions": "277e43e9d70ae83c86a50e309b03cc56947197610f36c09c6aaa78c6ed984ceb",
+          "bot_review_receipts": "bb6a6ae1061f4b45b8b2998d97f8c0ff40ba946a44522a2bf0b37e6566dcf5b7",
+          "bot_operation_evidence": "7404299fc776d7085821b538f1b7ad27db8970901c003c0f84f7fd9b713f873f",
+          "bot_content_objects": "82959353724cfd835b1d2721687a7f78a7b8cdfec4476d21c009de89b3175460",
+          "bot_content_operations": "fe8b7fac53902c3127a1d11f9ff99d686a2ea74fd2af618b7431d8fbbc6bc90e"
+        },
+        "counts": {
+          "bot_work_runs": 1,
+          "bot_work_decisions": 0,
+          "agent_tasks": 3,
+          "agent_turns": 5,
+          "bot_artifact_versions": 4,
+          "bot_review_receipts": 2,
+          "ai_providers": 0,
+          "app_secrets": 0
+        },
+        "contentFiles": [
+          {
+            "versionId": "7c1e4fb5-b29d-4660-8dc0-ad0266b01af2",
+            "sha256": "628e8fc15912071b93b184e95b3c8235dc9164d63629291778e170834b5d9c12"
+          },
+          {
+            "versionId": "7c2a3e98-edac-4dc6-a2ce-8fc08d8070b1",
+            "sha256": "497ab53e655920b4330163c674b745e55cd70dba5cee814712961467058cb51c"
+          }
+        ]
+      }
+    }
+  ],
+  "inputs": [],
+  "screenshots": [
+    {
+      "file": "failure-current-state.png",
+      "sha256": "69412b810e4e84490ff6ec3d12e2926a08d0529819e468a586ef089a8e5f7add"
+    }
+  ],
+  "at": "2026-12-09T11:23:18.679Z",
+  "error": {
+    "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    cliHome: '/private/tmp/willyou-m17-a085-e-mXMq0ppW/cli-home',\n    exe: '/private/tmp/willyou-m17-full-cd4lle9o/a059-hg4fq09s/recovery-package/mac-arm64/WillYou.app/Contents/MacOS/WillYou',\n    home: '/private/tmp/willyou-m17-a085-e-mXMq0ppW/home',\n    packaged: true,\n...\n    userData: '/private/tmp/willyou-m17-a085-e-mXMq0ppW/userData',\n+   windows: 0\n-   windows: 1\n  }\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    cliHome: '/private/tmp/willyou-m17-a085-e-mXMq0ppW/cli-home',\n    exe: '/private/tmp/willyou-m17-full-cd4lle9o/a059-hg4fq09s/recovery-package/mac-arm64/WillYou.app/Contents/MacOS/WillYou',\n    home: '/private/tmp/willyou-m17-a085-e-mXMq0ppW/home',\n    packaged: true,\n...\n    userData: '/private/tmp/willyou-m17-a085-e-mXMq0ppW/userData',\n+   windows: 0\n-   windows: 1\n  }\n\n    at file:///private/tmp/willyou-m17-a085-e-mXMq0ppW/driver.mjs:175:9\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+  },
+  "closeIssue": "Isolated App did not finish its normal exit",
+  "rendererErrors": [],
+  "finalizationIssue": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    artifacts: {\n      bot_artifact_versions: '277e43e9d70ae83c86a50e309b03cc56947197610f36c09c6aaa78c6ed984ceb',\n      bot_artifacts: '79ef6c725d659121a76ef1f2d31bd9f7feee6f5ee2dc021196e5926412f89985',\n+     bot_content_objects: 'a0e0c523bc9576ba3d5516bbd8faa97a34be02996bf4978274084fa56978e25d',\n+     bot_content_operations: '3bfcb63feac18a8ebae0a0c32bd22983cae212bccbad1f900d3b9e3d397d965d',\n-     bot_content_objects: '82959353724cfd835b1d2721687a7f78a7b8cdfec4476d21c009de89b3175460',\n-     bot_content_operations: 'fe8b7fac53902c3127a1d11f9ff99d686a2ea74fd2af618b7431d8fbbc6bc90e',\n      bot_operation_evidence: '7404299fc776d7085821b538f1b7ad27db8970901c003c0f84f7fd9b713f873f',\n      bot_review_receipts: 'bb6a6ae1061f4b45b8b2998d97f8c0ff40ba946a44522a2bf0b37e6566dcf5b7'\n    },\n    contentFiles: [\n      {\n",
+  "completedAt": "2026-12-09T11:23:48.527Z"
+}

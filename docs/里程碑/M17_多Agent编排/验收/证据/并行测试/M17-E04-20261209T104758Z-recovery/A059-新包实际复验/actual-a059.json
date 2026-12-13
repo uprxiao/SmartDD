@@ -1,0 +1,234 @@
+{
+  "caseId": "M17-A059",
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "asarSha256": "d94618b680f49e706aa41042b1f35da8de81fadd66836eb2a51f6404d69808ee",
+  "sourcePatchSha256": "f47a92b4593d0cbbee236b4e125458739e9d5b6de64507548ce95973cf6d340f",
+  "started": "2026-12-09T11:00:48.226Z",
+  "status": "passed",
+  "steps": [
+    {
+      "label": "before actual App SIGKILL",
+      "at": "2026-12-09T11:00:53.124Z",
+      "waitingVisible": true,
+      "matchedTitle": "A059 隔离恢复 · 当前三态合成前置",
+      "runId": "7c741983-871b-4395-8b21-8a23870410a9"
+    },
+    {
+      "label": "actual isolated App crashed after restored fixture",
+      "at": "2026-12-09T11:00:53.182Z"
+    },
+    {
+      "label": "same Work after real App crash and new owner",
+      "at": "2026-12-09T11:00:56.075Z",
+      "waitingVisible": true,
+      "matchedTitle": "A059 隔离恢复 · 当前三态合成前置",
+      "runId": "7c741983-871b-4395-8b21-8a23870410a9"
+    },
+    {
+      "label": "no response or issuance across three actual coordinator intervals",
+      "at": "2026-12-09T11:00:59.376Z",
+      "observedMs": 3301
+    }
+  ],
+  "appliedInputs": [
+    {
+      "selector": "[data-testid=\"nav-home\"]"
+    },
+    {
+      "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+    },
+    {
+      "selector": ".wy-bot-work-list button",
+      "childSelector": "strong",
+      "childText": "A059 隔离恢复 · 当前三态合成前置"
+    },
+    {
+      "selector": "[data-testid=\"nav-home\"]"
+    },
+    {
+      "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+    },
+    {
+      "selector": ".wy-bot-work-list button",
+      "childSelector": "strong",
+      "childText": "A059 隔离恢复 · 当前三态合成前置"
+    },
+    {
+      "selector": "button[aria-label=\"工作信息\"]"
+    },
+    {
+      "selector": ".wy-bot-work-detail input",
+      "label": "控制原因（真实宿主决策）"
+    },
+    {
+      "selector": ".wy-bot-work-detail button",
+      "text": "继续"
+    }
+  ],
+  "owners": [
+    {
+      "label": "first-real-app",
+      "pid": 39834,
+      "startedAt": "darwin-proc-v1:1796814048:254309",
+      "instanceId": "fea40634-39b1-4f08-954c-92ea64927b65",
+      "privateDbDevice": "16777234",
+      "privateDbInode": "81942216",
+      "target": "3B0FA8C331BF5DF77B7BDA9FFCB8D139"
+    },
+    {
+      "label": "second-real-app",
+      "pid": 39942,
+      "startedAt": "darwin-proc-v1:1796814053:184275",
+      "instanceId": "b8c779d8-9885-4557-9455-73ab28b1305b",
+      "privateDbDevice": "16777234",
+      "privateDbInode": "81942216",
+      "target": "5824F96B69A6C88FC34A9937E4C84FB3"
+    }
+  ],
+  "reports": [
+    {
+      "file": "01-before-actual-crash.png",
+      "sha256": "a5e53f51a3e2533d7ae437feb1f9b2a7212de8b6b930303189f934b19390f406"
+    },
+    {
+      "file": "02-continue-rejected.png",
+      "sha256": "d1ed04daec0680667b20e051b74b6226f7d2d26bf147de83a333c53a1d4f836f"
+    }
+  ],
+  "recoveryRecords": [
+    {
+      "label": "original-fixture",
+      "dbState": {
+        "work_state": "running",
+        "work_version": 1,
+        "y_state": "started",
+        "z_state": "accepted",
+        "b_state": "dispatched",
+        "runs": 1,
+        "decisions": 0,
+        "tasks": 5,
+        "turns": 5,
+        "charged": 2,
+        "admissions": 4,
+        "artifacts": 1,
+        "reviews": 0,
+        "providers": 0,
+        "secrets": 0
+      }
+    },
+    {
+      "label": "first-app-observed-recovered-fixture",
+      "dbState": {
+        "work_state": "awaiting-continue",
+        "work_version": 2,
+        "y_state": "unknown",
+        "z_state": "accepted",
+        "b_state": "dispatched",
+        "runs": 1,
+        "decisions": 0,
+        "tasks": 5,
+        "turns": 5,
+        "charged": 2,
+        "admissions": 4,
+        "artifacts": 1,
+        "reviews": 0,
+        "providers": 0,
+        "secrets": 0
+      }
+    },
+    {
+      "label": "new-owner-after-process-crash",
+      "dbState": {
+        "work_state": "awaiting-continue",
+        "work_version": 2,
+        "y_state": "unknown",
+        "z_state": "accepted",
+        "b_state": "dispatched",
+        "runs": 1,
+        "decisions": 0,
+        "tasks": 5,
+        "turns": 5,
+        "charged": 2,
+        "admissions": 4,
+        "artifacts": 1,
+        "reviews": 0,
+        "providers": 0,
+        "secrets": 0
+      }
+    },
+    {
+      "label": "after-actual-rejected-continue",
+      "dbState": {
+        "work_state": "awaiting-continue",
+        "work_version": 2,
+        "y_state": "unknown",
+        "z_state": "accepted",
+        "b_state": "dispatched",
+        "runs": 1,
+        "decisions": 0,
+        "tasks": 5,
+        "turns": 5,
+        "charged": 2,
+        "admissions": 4,
+        "artifacts": 1,
+        "reviews": 0,
+        "providers": 0,
+        "secrets": 0
+      }
+    }
+  ],
+  "originalKeys": {
+    "turns": [
+      {
+        "turn_id": "7689d653-209e-4104-abfd-f58faafa9ddd",
+        "task_id": "9c3c57ba-6622-4d99-9f54-4ca266ae1881",
+        "client_input_id": "original-child-bot-06eef5cc3cd68d9d5c4f8d47752aeadb19c0f906f91032cf74b6ba172591a854",
+        "source_kind": "delegation",
+        "run_id": null,
+        "native_turn_id": null,
+        "inputSha256": "0090d6115893a0b12dd4bb52bdc683067e69805e7b7e0c945a89bb49ea74be79"
+      },
+      {
+        "turn_id": "c3f94078-8689-44f6-b3aa-8de4c82ec6d4",
+        "task_id": "0ddf285b-8064-4763-b0d6-7798f98c072f",
+        "client_input_id": "original-child-bot-53795443ba8086cfd32bcd4b5cb317ffaf19e3761c1854f1c30959705c9d3c22",
+        "source_kind": "delegation",
+        "run_id": "d0e96f60-f245-4607-8ae0-6ec5210da3f4",
+        "native_turn_id": "fixture-native-turn",
+        "inputSha256": "1d1f10c1d2ffbe437977835f48c6d4a44c7625b5fee333b6093343962a85443d"
+      }
+    ],
+    "admissions": [
+      {
+        "id": "eccbc815-243a-4375-9eab-aa425bb4cc0a",
+        "sequence": 3,
+        "state": "claimed",
+        "turn_id": "c3f94078-8689-44f6-b3aa-8de4c82ec6d4"
+      },
+      {
+        "id": "0d77a67c-71ac-4018-94e2-360c36526eaf",
+        "sequence": 4,
+        "state": "queued",
+        "turn_id": "7689d653-209e-4104-abfd-f58faafa9ddd"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "d706c99f-20fc-4eed-a1c0-b91466cb0171",
+        "artifact_id": "3dbbc762-7266-4824-a034-6b48453bfb37",
+        "digest": "e231b8deed3533d19790b4180253ad92f7fab5b631b24715306207b57072bf5a"
+      }
+    ]
+  },
+  "actualCrash": {
+    "pid": 39834,
+    "code": null,
+    "signal": "SIGKILL"
+  },
+  "oldOwnerStateAfterActualCrash": "stopped",
+  "visibleDenial": [
+    "原成员占用待按原键核实，不能续发"
+  ],
+  "normalExitError": "Isolated App did not finish its normal exit",
+  "finished": "2026-12-09T11:01:23.315Z"
+}

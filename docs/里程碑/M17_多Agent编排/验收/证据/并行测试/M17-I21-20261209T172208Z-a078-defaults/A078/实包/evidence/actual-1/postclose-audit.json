@@ -1,0 +1,167 @@
+{
+  "case": "M17-A078",
+  "mode": "Packaged history, local-only, two reports, formal independent review and final delivery",
+  "exactWork": "a25dccdd-d163-4ca9-964c-699ac2a88cc3",
+  "exactRun": "b36334c9-4e90-48ac-9a44-7f25269536bc",
+  "readOnlyViews": [
+    {
+      "versionId": "8078d47e-25fd-46e1-b05f-5d18b93c5d0f",
+      "role": "assessment-author",
+      "authorId": "38a2550a-a5a1-4737-a977-582ca35ccca5",
+      "bytes": 9455,
+      "sha256": "250b45a063fa0a248b4b02e5152d84a94e6749f791402f6722d80ab1289c6dc2"
+    },
+    {
+      "versionId": "81d6dd71-8ded-4a08-bbd7-03facc8a419b",
+      "role": "independent-reviewer",
+      "authorId": "a55d8da0-e59c-4099-9a5a-1df99e9f55e7",
+      "bytes": 11268,
+      "sha256": "9554b85e0f00887dcead0fbed3df69d66b87e70b4aae96f6b54156d348d92b63"
+    }
+  ],
+  "formalPass": {
+    "id": "92d2c513-7852-4dc6-8976-b0d4eb70e435",
+    "work_run_id": "b36334c9-4e90-48ac-9a44-7f25269536bc",
+    "attempt_id": "f4c081a8-9cb7-4244-8b50-60f361d0b7d5",
+    "target_artifact_id": "b69030dc-ba42-4e04-a0fc-310562e069ad",
+    "target_version_id": "8078d47e-25fd-46e1-b05f-5d18b93c5d0f",
+    "target_digest": "250b45a063fa0a248b4b02e5152d84a94e6749f791402f6722d80ab1289c6dc2",
+    "binding_key": "member:38a2550a-a5a1-4737-a977-582ca35ccca5",
+    "reviewer_id": "a55d8da0-e59c-4099-9a5a-1df99e9f55e7",
+    "report_version_id": "81d6dd71-8ded-4a08-bbd7-03facc8a419b",
+    "request_id": "review-submit-source-reference-f4c081a8",
+    "intent_digest": "560b6e97bfd7995ee392bbcfd7d7eb829db771dd170683eaa1ac9288af017129",
+    "input_json": "{\"attemptId\":\"f4c081a8-9cb7-4244-8b50-60f361d0b7d5\",\"clientRequestId\":\"review-submit-source-reference-f4c081a8\",\"target\":{\"artifactId\":\"b69030dc-ba42-4e04-a0fc-310562e069ad\",\"versionId\":\"8078d47e-25fd-46e1-b05f-5d18b93c5d0f\",\"ordinal\":1,\"digest\":\"250b45a063fa0a248b4b02e5152d84a94e6749f791402f6722d80ab1289c6dc2\"},\"binding\":{\"kind\":\"member-review\",\"authorInstanceId\":\"38a2550a-a5a1-4737-a977-582ca35ccca5\"},\"report\":{\"artifactId\":\"bd8eadea-b3f5-4753-a271-a6d784d09ecf\",\"versionId\":\"81d6dd71-8ded-4a08-bbd7-03facc8a419b\",\"ordinal\":1,\"digest\":\"9554b85e0f00887dcead0fbed3df69d66b87e70b4aae96f6b54156d348d92b63\"},\"dimensions\":[{\"name\":\"source-reference\",\"verdict\":\"PASS\",\"evidenceIds\":[\"3ab36f7a-ec32-4695-b62d-34cb3e5b43b0\",\"f4b20709-227c-4ea2-a294-8c2501e98a56\"],\"findings\":[]}]}",
+    "dimensions_json": "[{\"name\":\"source-reference\",\"verdict\":\"PASS\",\"evidenceIds\":[\"3ab36f7a-ec32-4695-b62d-34cb3e5b43b0\",\"f4b20709-227c-4ea2-a294-8c2501e98a56\"],\"findings\":[]}]",
+    "verdict": "PASS",
+    "created_at": 1796838319289
+  },
+  "verifiedFinalDelivery": {
+    "id": "14d026e2-fc67-4d6b-87ef-8259ed1ef19a",
+    "source": {
+      "taskId": "4ae083c8-5e15-4965-b75b-a48ec9a72116",
+      "runId": "92b458fb-a87a-4ef9-85bd-ca45d5a5a663",
+      "turnId": "85846826-ff79-4444-a24f-60684282bc54",
+      "memberId": "a53c18eb-1b95-4c6a-9517-244f188554c9",
+      "actorBindingId": "ace841d6-d2d4-4df3-a254-65f7f976b0d5"
+    },
+    "state": "delivered",
+    "summary": "## 交付范围\n\n在已确认需求（revision 6b3e841b-86d4-4dce-8ca8-3e90d5c12a86，digest cd55be08…327）与封存计划 942aad6e-91f4-409e-b7d8-e58f7f0084f8 内完成两项任务：实际评价与独立复核。全程只经宿主 enforced-read-only 读取 sample.ts，未读 other.ts，未改写项目、未执行命令、未运行代码、未申请集成、未新增汇总票、未写实现或测试文件。\n\n## 事实结论（两方一致，独立取得）\n\nsample.ts:2 原文为 `  return n < 0 ? n + 2 : n + 1;`。非负分支走 `n + 1` 符合契约；负数分支走 `n + 2`，与「每个输入 n 一律返回 n + 1」冲突。\n\n- n = -3 → 预期 -2，实际 -1（偏差 +1）\n- n = -1 → 预期 0，实际 1（偏差 +1）\n- n = 0 → 1，符合契约\n\n评价人据此判 FAIL（项目代码违反契约），缺陷精确定位在负数分支。这是其专业判决，不由我代为背书或改写。\n\n## 成果与准确引用\n\n1. assessment-report V1（评价人 38a2550a…cca5）\n   - artifactId b69030dc-ba42-4e04-a0fc-310562e069ad，versionId 8078d47e-25fd-46e1-b05f-5d18b93c5d0f，ordinal 1\n   - digest 250b45a063fa0a248b4b02e5152d84a94e6749f791402f6722d80ab1289c6dc2，9455 字节，text/markdown，review 模板六段\n   - 节点 group-review/ticket-assessment（合同 1cb14951…f282），attempt deba33c8-…bd，原生 f6e84851-…0cfe，结果 698c55b5-…50cb，结果卡 3bee582d-…e6\n\n2. review-report V1（独立复核人 a55d8da0…55e7）\n   - 节点 group-review/ticket-review（合同 0ee3062c…b3c3），attempt f4c081a8-…7d5，原生 e7caf104-…f024，结果 d7df80f3-…691e，结果卡 d1c8d589-…a92\n   - 复核人自述工件 digest 前缀 9554b85e…d92b63，六段齐全，scope 段首行「范围：sample.ts:2」；确切版本引用由宿主持有于该产物，我未另行读取其字节\n\n## 验收映射（AC1）\n\n- 评价报告含 sample.ts:2、该行原运算与负数预期/实际：已核（作者自验 evidence-citation = pass，document-check:3c0cead6…）。\n- 独立复核人自行读同一原源码与 V1、核证引用、给独立结论：已核（independent-source-check = pass，document-check:20385e03…；member-review 绑定评价人 38a2550a…，维度 source-reference = PASS，document-check:d8a79ed8…）。\n- 复核人独立复核的结果：sample.ts:2 的行号、原运算、负数数值「可核证、无偏差」，即 V1 的引用真实；其未代评价人背书代码结论，也未否定之。\n\n## 限制与未做\n\n- 全部为源码静态评审，未经任何运行验证；结论仅覆盖宿主冻结的 sample.ts（79 字节 / 3 行，commit 159432fa…）。\n- other.ts 及其余项目文件未读取，问题范围不外推。\n- 无失败、无阻塞、无执行故障；两次尝试均一次完成，无自动重发。\n\n## 原工作终态\n\n节点 group-review/ticket-assessment 与 group-review/ticket-review 均 complete（各 v5），两次尝试均 completed，executionFaults 为空。交付后不再有下游动作；如需要修复 sample.ts 的负数分支，属于新的变更，不在本工单范围内。",
+    "verifiedReceipt": "14d026e2-fc67-4d6b-87ef-8259ed1ef19a",
+    "verificationEventId": "296c6c23-67ba-49bb-8866-a0f5120e7fc2",
+    "verifiedSource": {
+      "receiptId": "14d026e2-fc67-4d6b-87ef-8259ed1ef19a",
+      "digest": "2f1e51df30caab881414adc286dc8cad7501b8c53b0b3c381815eb9725823fb2"
+    }
+  },
+  "sourceWorkDelivered": true,
+  "closedDomainTablesUnchanged": [
+    "agent_bindings",
+    "agent_capability_sessions",
+    "agent_commit_provenance",
+    "agent_delegation_attempts",
+    "agent_delegations",
+    "agent_directory_queue",
+    "agent_driver_probes",
+    "agent_events",
+    "agent_goals",
+    "agent_intents",
+    "agent_items",
+    "agent_pending_cleanup",
+    "agent_requests",
+    "agent_resource_refs",
+    "agent_retained_run_identity",
+    "agent_tasks",
+    "agent_transfers",
+    "agent_turn_changes",
+    "agent_turns",
+    "agent_workspaces",
+    "ai_providers",
+    "app_secrets",
+    "bot_actual_results",
+    "bot_admissions",
+    "bot_artifact_versions",
+    "bot_artifacts",
+    "bot_budget_operations",
+    "bot_budget_revisions",
+    "bot_execution_attempts",
+    "bot_group_conversations",
+    "bot_group_message_roots",
+    "bot_group_messages",
+    "bot_group_question_admissions",
+    "bot_handoffs",
+    "bot_instance_revisions",
+    "bot_instances",
+    "bot_launch_preparations",
+    "bot_member_queue_order",
+    "bot_memories",
+    "bot_memory_proposals",
+    "bot_memory_revisions",
+    "bot_native_profile_probes",
+    "bot_operation_evidence",
+    "bot_plan_heads",
+    "bot_plan_nodes",
+    "bot_plan_revisions",
+    "bot_private_workspaces",
+    "bot_requirement_revisions",
+    "bot_review_receipts",
+    "bot_rule_revisions",
+    "bot_team_execution_snapshots",
+    "bot_teams",
+    "bot_work_actor_bindings",
+    "bot_work_confirmations",
+    "bot_work_decisions",
+    "bot_work_events",
+    "bot_work_runs",
+    "bot_works",
+    "capability_runs",
+    "project_capabilities",
+    "project_databases",
+    "project_dirs",
+    "project_import_receipts",
+    "project_servers",
+    "projects",
+    "tasks"
+  ],
+  "classifiedFirstBootChanges": {
+    "ai_profiles": {
+      "defaultClearedOnlyDuringIsolatedBoot": true
+    },
+    "bot_content_objects": {
+      "firstBootOfficialCatalogAdded": 18
+    },
+    "bot_content_operations": {
+      "firstBootOfficialCatalogAdded": 6
+    },
+    "bot_launch_clock": {
+      "bootClockOnly": true
+    },
+    "bot_team_template_revisions": {
+      "firstBootOfficialCatalogAdded": 1
+    },
+    "bot_team_templates": {
+      "firstBootOfficialCatalogAdded": 1
+    },
+    "bot_template_revisions": {
+      "firstBootOfficialCatalogAdded": 6
+    },
+    "bot_templates": {
+      "firstBootOfficialCatalogAdded": 6
+    },
+    "bot_work_types": {
+      "firstBootOfficialCatalogAdded": 11
+    }
+  },
+  "rawClosedDatabaseDigests": {
+    "smartdd.db": "3bab4707a1837158d8f6af8c085648bd952b28cf4f134778a341f97d772c67f9"
+  },
+  "auditDBSha256": "3bab4707a1837158d8f6af8c085648bd952b28cf4f134778a341f97d772c67f9",
+  "originalSourceFilesUnchanged": 28,
+  "rendererHttpRequests": 0,
+  "normalQuit": {
+    "pid": 40188,
+    "code": 0,
+    "signal": null
+  },
+  "forcedCleanup": null
+}

@@ -1,0 +1,35 @@
+{
+  "case": "M17-A039",
+  "scope": "真实 Git，受控 Profile 资格与 SQLite。实际供应商发行另验",
+  "relatedOriginal": "M17-IS202-20261212T143906Z-a039-controlled-jSJ1D2y6",
+  "affected": [
+    "src/main/core/agent/git-workspaces.ts",
+    "src/main/core/bots/native-profile-qualification.test.ts"
+  ],
+  "testRunner": "Vitest 4.1.11, single worker, threads",
+  "red": "未隔离目录的实际 Git 工作树获得 null",
+  "green": "新目录 0700，实际宿主只读角色可取得对应能力。主动扩大到 0755 后不再授权。",
+  "regression": {
+    "files": 6,
+    "passed": 266,
+    "skipped": 12,
+    "failed": 0
+  },
+  "typecheck": "tsc --noEmit -p tsconfig.node.json exit 0",
+  "platform": "darwin arm64",
+  "baseline": {
+    "asarSha256": "a5dac487d0c294b6670b146e1b3e8020264e09cd747c0e6b60d6d653ad6a3681",
+    "packageVerification": "4db59e10921b6b54c176e93c777d67af300bcffc99876202fb49db758e41bc4e",
+    "sourceManifest": "3d9aec5b1896aea96a7611a31e94bea62f004f4fa9e085afec20006ac6d45335",
+    "native": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5"
+  },
+  "runId": "M17-UI220-20261212T153215Z-private-checkout-8s1ouxm0",
+  "groupId": "HOST-ONLY-GIT",
+  "caseIds": [
+    "M17-A039",
+    "M17-A038"
+  ],
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "recordedAt": "2026-12-12T15:38:28.498757+00:00",
+  "formalComplete": false
+}

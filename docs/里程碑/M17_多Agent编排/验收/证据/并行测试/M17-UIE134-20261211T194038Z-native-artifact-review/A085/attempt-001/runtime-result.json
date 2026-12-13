@@ -1,0 +1,155 @@
+{
+  "caseId": "M17-A085",
+  "resultScope": "Signed app and actual native CLI against deterministic loopback responses",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "375a185be547694c5b91ec8c82f327944550b9e5018180d348fd01c977d6ef7b",
+    "executableSha256": "b65677ec002ccf6eee090e38607eb9e7766f8d74f27b16a5a02875339ddda5b6",
+    "verificationSha256": "4b38c272f8c32451d03e977d588278b525b33d1db6fe386113b163f3db7b0371"
+  },
+  "startedAt": "2026-12-11T19:40:38.743Z",
+  "finishedAt": "2026-12-11T19:41:38.892Z",
+  "stage": "a085-actual-source-registered",
+  "testStatus": "incomplete: exact App/relay cleanup or physical host transition not proven",
+  "driverError": "Local scenario responder refused the owned request: A085 fixture: original actual distinct child dispatch missing",
+  "qualification": {
+    "state": "verified",
+    "normalAppExit": {
+      "pid": 91829,
+      "code": 0,
+      "signal": null
+    },
+    "loopbackClosed": true
+  },
+  "workState": "running",
+  "original": {
+    "w1-confirmed-custom-team": {
+      "projectId": "93574147-2179-4680-b277-650ca6565e5a",
+      "teamId": "880faa8b-fdf7-4ce6-be45-68d70a8f3be5",
+      "leadId": "baf3772b-9867-4bca-b4db-ad666150e230",
+      "authorId": "a3bf11f3-9780-4191-8954-48d3aa3f1ff5",
+      "reviewerId": "207323df-2fe0-4f65-be2c-a16837a97817"
+    },
+    "actual-original-five-node-plan": {
+      "id": "5f969727-591d-4e9c-92da-5ca98a692ead",
+      "digest": "c7be0ac777e3fcf6f373e4c2fc33f1fc1f589cabf349131341e36546764811d2",
+      "nodes": [
+        "one",
+        "review",
+        "after",
+        "audit",
+        "independent"
+      ],
+      "check": {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "a3bf11f3-9780-4191-8954-48d3aa3f1ff5"
+        },
+        "target": {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "review"
+        },
+        "dimensions": [
+          "exact-stock"
+        ],
+        "documentChecks": [
+          {
+            "dimension": "exact-stock",
+            "check": {
+              "kind": "section-text",
+              "outputKey": "out",
+              "section": "result",
+              "match": "contains",
+              "text": "每箱原数量 17 件"
+            }
+          }
+        ]
+      }
+    },
+    "w1-accepted-original-prepared-key": {
+      "workId": "fab82c56-9e5e-4e38-b697-e6d6c83c1959",
+      "runId": "e46dfa78-fbb5-4634-81e6-16893f78c217",
+      "requestId": "9a4a76bb-fa69-428e-a568-a091bec621eb",
+      "prepareId": "da136605-654a-4896-b0b9-a820f98ccab4",
+      "receiptId": "4f2982f5-02d9-460a-8c35-845ec483f4a2",
+      "snapshotId": "7e2a7029-667d-43fa-8454-15dc86eee64f"
+    },
+    "dispatchReceiptChecks": []
+  },
+  "attempts": [
+    {
+      "id": "1b0c071d-7166-44aa-b9ca-70993958dcfe",
+      "member_id": "a3bf11f3-9780-4191-8954-48d3aa3f1ff5",
+      "node_key": "one",
+      "state": "completed",
+      "delegation_id": "0026522f-a5bc-47b7-a11e-a2f8c8ea37e5",
+      "agent_task_id": "11db4814-bd86-4cd7-afe7-fb2526f5b320",
+      "agent_run_id": "afc573bf-a4b1-4d57-b037-907afddc210b",
+      "agent_turn_id": "3eb2d865-216a-445d-8baa-69297848c1e9",
+      "native_turn_id": "7ad87c45-b487-40ff-acbd-cb6b49761ac0:1",
+      "native_status": "completed",
+      "pid": 93359,
+      "process_started_at": "darwin-proc-v1:1797018071:744533"
+    }
+  ],
+  "artifacts": [
+    {
+      "output_key": "out",
+      "id": "e0075de3-dd77-41c0-933f-0175a9d25d8b",
+      "ordinal": 1,
+      "digest": "c2d2c5114c756fad49efcd6333391f6ca1bdcba2c375819b3eaccfb09da7e723",
+      "author_id": "a3bf11f3-9780-4191-8954-48d3aa3f1ff5",
+      "source_task_id": "11db4814-bd86-4cd7-afe7-fb2526f5b320",
+      "source_run_id": "afc573bf-a4b1-4d57-b037-907afddc210b",
+      "source_turn_id": "3eb2d865-216a-445d-8baa-69297848c1e9",
+      "attempt_id": "1b0c071d-7166-44aa-b9ca-70993958dcfe"
+    }
+  ],
+  "operationProofs": [
+    {
+      "id": "0e099612-8c00-411b-90fb-1bb7e17eceff",
+      "attempt_id": "1b0c071d-7166-44aa-b9ca-70993958dcfe",
+      "proof_digest": "7088f159b26f97ba8a0f16919321e9adc7b7f5627e96b0dc57d40ff51b706277",
+      "operation_ref": "document-check:d9903a4b-db37-4382-b3b9-7c8dae15a7dc",
+      "origin_task_id": "11db4814-bd86-4cd7-afe7-fb2526f5b320",
+      "origin_run_id": "afc573bf-a4b1-4d57-b037-907afddc210b",
+      "origin_turn_id": "3eb2d865-216a-445d-8baa-69297848c1e9"
+    }
+  ],
+  "reviewReceipts": [],
+  "events": {
+    "actor-bound": 1,
+    "actual-evidence-registered": 1,
+    "actual-result-consumed": 1,
+    "actual-result-observed": 1,
+    "artifact-version-submitted": 1,
+    "budget-actual-receipt": 2,
+    "budget-issued": 2,
+    "budget-reserved": 3,
+    "document-validation-executed": 1,
+    "handoff-prepared": 1,
+    "launch-accepted": 1,
+    "launch-activation-authorized": 1,
+    "member-admission-acquired": 3,
+    "member-admission-queued": 3,
+    "member-admission-released": 2,
+    "native-delegation-receipt": 1,
+    "native-dispatch-intent": 1,
+    "native-terminal-verified": 1,
+    "native-turn-issue-authorized": 2,
+    "node-gate-observed": 6,
+    "plan-sealed": 1,
+    "preparation-lead-transferred": 1,
+    "private-document-launch-authority": 1,
+    "private-workspace-prepared": 1
+  },
+  "ownsLoopbackConversationsOnly": true,
+  "rawDriverResultSha256": "9485466887dbeaa7aedd871e6dc1e374be924fbde3681b0203356d46f52d1f6a",
+  "driverSha256": "503b5906e29adb562e6854582e249b5b2a848203642ccf984a5e564c9bb801b0",
+  "responderSha256": "18514d6794f55c451fb32254711c021dbe5c5548c87da371191f4a2ea78d5409"
+}

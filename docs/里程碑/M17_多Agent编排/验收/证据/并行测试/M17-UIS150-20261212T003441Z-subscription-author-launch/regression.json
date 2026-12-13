@@ -1,0 +1,57 @@
+{
+  "baseCommit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "branch": "feature/0.1.8",
+  "environment": {
+    "platform": "macOS arm64",
+    "node": "26.5.0",
+    "codex": "0.173.0"
+  },
+  "productionAndTestChanges": {
+    "src/main/core/agent/codex-managed-writer-policy.test.ts": "1bdbf0dda21b28b5ed64e207caba3c656d3b1e4d7c0b717c3ff8535113994413",
+    "src/main/core/agent/codex-managed-writer-policy.ts": "38203d66ff395dd36c41bf70a415c3708ccaae4a12f924f95acbc66d3893db1b",
+    "src/main/core/agent/profile-launch.test.ts": "edace09f42e82b116785bce17987dec04fccd74d4dba62577a2026057163d550",
+    "src/main/core/agent/profile-launch.ts": "5608f36330b6ff9e0ea60b0528f022279cff6ac3af3babc70cfe1af84c1d4884",
+    "src/main/core/agent/subscription-catalog.ts": "dbec848eef32e0e65177e75e8666ff789c8bdb6cf59ecf4638364e1f07e89f10",
+    "src/main/core/agent/wiring.test.ts": "213fc2f1c1a634153ebd5eb8fcf5e3888afc32603f7dea47b99ec33e1980c589",
+    "src/main/core/agent/wiring.ts": "cdf94602845a85b7e3750eb5fdc74d74b366293352a0f60cf7fbf71295ffe377",
+    "src/main/core/bots/native-git-author-policy.ts": "3e80df42eeb14b9cbf0ab5efaac99ab0ad1ab688d2475a1e0d7ed9e6d97bd762"
+  },
+  "regression": {
+    "initialCase": "profile-launch 独立订阅作者由旧 provider-only 门拒绝",
+    "files": [
+      {
+        "path": "src/main/core/agent/agent-run-service.test.ts",
+        "passed": 64
+      },
+      {
+        "path": "src/main/core/agent/codex-managed-writer-policy.test.ts",
+        "passed": 20
+      },
+      {
+        "path": "src/main/core/agent/profile-launch.test.ts",
+        "passed": 15
+      },
+      {
+        "path": "src/main/core/agent/wiring.test.ts",
+        "passed": 29
+      },
+      {
+        "path": "src/main/core/bots/native-git-author-policy.test.ts",
+        "passed": 2
+      },
+      {
+        "path": "src/main/core/bots/native-profile-qualification.test.ts",
+        "passed": 12
+      },
+      {
+        "path": "src/main/core/agent/drivers/codex-app-server.test.ts",
+        "passed": 105
+      }
+    ],
+    "passed": 247,
+    "greenReportSha256": "b345881d3adde78ad7bb131927e01c74902df3a0b0d68d0d199f5724f2299839",
+    "typecheck": "passed"
+  },
+  "nativeScope": "独立真实订阅、真实 CLI、临时文件与只读可发现桥夹具。实际会话打开，无业务提交、执行器登记或文件写入。",
+  "formalWholeCasesAdded": 0
+}

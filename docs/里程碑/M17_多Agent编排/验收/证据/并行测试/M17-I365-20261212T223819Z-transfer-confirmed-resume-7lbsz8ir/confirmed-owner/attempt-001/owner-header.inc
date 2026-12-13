@@ -1,0 +1,23 @@
+const root=dirname(realpathSync(fileURLToPath(import.meta.url)));
+assert.equal(root,'/private/tmp/willyou-transfer-confirmed-resume.7lbsz8ir');
+const phase=process.argv[2];
+assert(process.argv.length===3&&['--offline','--cold-live'].includes(phase));
+const {source,verificationFile,manifest,appPath,appExe,asar,processIdentity,sourceProof,frozenInputHash}=bindA76();
+const sha=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+const asarDigest=manifest.asarSha256,executableDigest=manifest.appExecutableSha256;
+const trusted=pathToFileURL(join(asar,'out/renderer/index.html')).href;
+const retainedRaw=execFileSync('/usr/bin/python3',['-I','-B',join(root,'retained.py')],{encoding:'utf8',timeout:12000,
+  env:{PATH:'/usr/bin:/bin',LANG:'en_US.UTF-8',HOME:join(root,'offline-home'),TMPDIR:join(root,'offline-tmp')}});
+const retained=JSON.parse(retainedRaw);
+const dbFile=retained.databasePath,userData=dirname(dbFile),runtime=dirname(userData);
+const projectDir=retained.git.clarified.origin.path,p2=retained.git.O2.origin.path;
+const workSourceBoundaries={clarified:retained.git.clarified};
+const originalPhysicalProject={device:Number(retained.git.clarified.origin.device),inode:Number(retained.git.clarified.origin.inode)};
+const nativeIdentity=pid=>JSON.parse(execFileSync(processIdentity,[String(pid)],{encoding:'utf8',timeout:4000}));
+const identity=p=>{const stat=statSync(p);return {device:stat.dev,inode:stat.ino};};
+const projectIdentity=path=>snapshotProject(path,gitReader(root,path));
+const teamTitle='M17-A004-B025 真实计划与精确依赖';
+const resultName='owned-app-result';
+let result,evidence,tmp,cache,home,cli,dataIdentity,openElectron,pause;
+const model=retained.model;
+const qualification=retained.qualifications;

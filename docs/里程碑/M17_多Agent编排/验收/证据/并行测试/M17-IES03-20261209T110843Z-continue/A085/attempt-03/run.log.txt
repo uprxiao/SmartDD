@@ -1,0 +1,40 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-a061-i-W8iyny/source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a085-i-clmxJE/vitest.json src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts -t 'all approved'
+
+[1209/191629.726213:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a061-i-W8iyny/source
+
+[1209/191629.858428:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts (2 tests | 1 failed | 1 skipped) 741ms
+   × A085 all approved v1 template kinds persist with host-owned metadata; wrong template, required sections and actual author fail atomically 740ms
+   ↓ A085 PASS text or raw exits cannot replace original independent evidence, and a retained old input cannot authorize a current review
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts > A085 all approved v1 template kinds persist with host-owned metadata; wrong template, required sections and actual author fail atomically
+AssertionError: [{"code":"plan-base","path":"baseRevisionId","message":"计划修订未引用准确的原修订"},{"code":"plan-reason","path":"revisionReason","message":"修订必须记录缘由及范围"}]: expected 'rejected' to be 'validated' // Object.is equality
+
+Expected: "validated"
+Received: "rejected"
+
+ ❯ executionFixture src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts:221:61
+    219|   const checked=f.submit(candidate);
+    220|   if(templateMatrix&&checked.state!=='validated')save('fixture-plan-di…
+    221|   expect(checked.state,JSON.stringify(checked.diagnostics)).toBe('vali…
+       |                                                             ^
+    222|   const textCandidateSetup=()=>{
+    223|     const repo=realpathSync(f.dir),git=(...args:string[])=>execFileSyn…
+ ❯ src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts:353:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  19:16:29
+   Duration  1.44s (transform 534ms, setup 0ms, import 632ms, tests 741ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a085-i-clmxJE/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

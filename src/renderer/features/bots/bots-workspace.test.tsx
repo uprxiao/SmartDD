@@ -13,7 +13,7 @@ import {panelsFor} from '@renderer/features/agent-tasks/workspace-panels-store';
 
 const m=vi.hoisted(()=>({
   templates:vi.fn(),templateHistory:vi.fn(),copyTemplate:vi.fn(),updateTemplate:vi.fn(),types:vi.fn(),teamTemplates:vi.fn(),teams:vi.fn(),team:vi.fn(),createTeam:vi.fn(),copySources:vi.fn(),updateMember:vi.fn(),setMemberState:vi.fn(),saveRules:vi.fn(),
-  works:vi.fn(),create:vi.fn(),confirm:vi.fn(),requirements:vi.fn(),planningStatus:vi.fn(),startPlanning:vi.fn(),plan:vi.fn(),launches:vi.fn(),prepare:vi.fn(),receipt:vi.fn(),withdraw:vi.fn(),accept:vi.fn(),
+  works:vi.fn(),preparations:vi.fn(),create:vi.fn(),confirm:vi.fn(),requirements:vi.fn(),planningStatus:vi.fn(),startPlanning:vi.fn(),plan:vi.fn(),launches:vi.fn(),prepare:vi.fn(),receipt:vi.fn(),withdraw:vi.fn(),accept:vi.fn(),
   memory:vi.fn(),proposals:vi.fn(),registry:vi.fn(),openGroup:vi.fn(),workspace:vi.fn(),openProject:vi.fn(),openTask:vi.fn(),admissions:vi.fn(),frozenMembers:vi.fn(),nodes:vi.fn(),profiles:vi.fn(),generate:vi.fn(),cancel:vi.fn(),groupMessages:vi.fn(),groupSend:vi.fn(),groupReceipt:vi.fn(),nativeProfileStatus:vi.fn(),nativeProfileStart:vi.fn(),nativeProfileReceipt:vi.fn(),
   artifacts:vi.fn(),artifact:vi.fn(),artifactHistory:vi.fn(),artifactQuality:vi.fn(),budget:vi.fn(),planHistory:vi.fn(),planGet:vi.fn(),
   attempts:vi.fn(),handoff:vi.fn(),gates:vi.fn(),workspaceRetention:vi.fn(),cleanupWorkspace:vi.fn(),missingOutputSupplements:vi.fn(),decide:vi.fn(),
@@ -22,7 +22,7 @@ const project={id:'project-ui-test',name:'证据项目',archivedAt:null,dirs:[{i
 vi.mock('@renderer/lib/ipc',()=>({rpc:{
   botConfig:{templates:m.templates,templateHistory:m.templateHistory,copyTemplate:m.copyTemplate,updateTemplate:m.updateTemplate,workTypes:m.types},
   botTeams:{templates:m.teamTemplates,templateHistory:vi.fn(async()=>[]),list:m.teams,team:m.team,createTeam:m.createTeam,copySources:m.copySources,memberHistory:async()=>[],updateMember:m.updateMember,setMemberState:m.setMemberState,saveRules:m.saveRules},
-  botWorks:{list:m.works,createDraft:m.create,confirmRequirement:m.confirm,requirementHistory:m.requirements,planningStatus:m.planningStatus,startPlanning:m.startPlanning,
+  botWorks:{list:m.works,preparationMaterials:m.preparations,createDraft:m.create,confirmRequirement:m.confirm,requirementHistory:m.requirements,planningStatus:m.planningStatus,startPlanning:m.startPlanning,
     launchHistory:m.launches,prepare:m.prepare,launchReceipt:m.receipt,withdraw:m.withdraw,accept:m.accept,frozenMembers:m.frozenMembers},
   botPlans:{current:m.plan,nodes:m.nodes,history:m.planHistory,get:m.planGet},botControls:{admissions:m.admissions,budget:m.budget,workspaceRetention:m.workspaceRetention,cleanupWorkspace:m.cleanupWorkspace,decide:m.decide},botMemory:{list:m.memory,proposals:m.proposals},capabilities:{managedList:m.registry},
   botExecution:{artifacts:m.artifacts,artifact:m.artifact,artifactHistory:m.artifactHistory,artifactQuality:m.artifactQuality,
@@ -58,6 +58,7 @@ beforeEach(()=>{
   m.templates.mockResolvedValue(sampleTemplates);m.templateHistory.mockResolvedValue([]);m.types.mockResolvedValue([]);m.registry.mockResolvedValue({items:[]});
   m.teamTemplates.mockResolvedValue([teamTemplate]);m.teams.mockResolvedValue([]);m.team.mockResolvedValue(team);
   m.memory.mockResolvedValue([]);m.proposals.mockResolvedValue([]);m.works.mockResolvedValue([]);m.plan.mockResolvedValue({candidate:null,sealed:null});
+  m.preparations.mockResolvedValue([]);
   m.planningStatus.mockResolvedValue(readiness);m.startPlanning.mockResolvedValue(readiness);m.launches.mockResolvedValue([]);m.admissions.mockResolvedValue([]);
   m.copySources.mockResolvedValue([]);m.profiles.mockReturnValue([]);m.nodes.mockResolvedValue([]);m.frozenMembers.mockResolvedValue(null);m.cancel.mockResolvedValue({state:'cancelled'});
   m.groupMessages.mockResolvedValue({items:[],before:null});m.groupReceipt.mockResolvedValue(null);
@@ -70,6 +71,80 @@ beforeEach(()=>{
 });
 afterEach(()=>{cleanup();client?.clear();});
 describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC boundary)',()=>{
+  it('shows only the original preparation work and revision without confirming or starting a plan',async()=>{
+    const user=userEvent.setup();
+    m.works.mockResolvedValue([draft]);
+    const current={requestId:id(90),requirementRevisionId:requirement.id,memberName:'产品经理',template:'requirements',
+      sent:[{kind:'question',requestId:id(88),recipient:'设计',text:'能关闭提醒吗？'}],instruction:'核实提醒保存范围',result:{versionId:id(94),digest:'e'.repeat(64),markdown:'原稿只修改提醒开关'}};
+    m.preparations.mockResolvedValue([current,{...current,requestId:id(91),requirementRevisionId:id(92),instruction:'旧的其它范围'}]);
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    const view=await screen.findByText('产品经理 · 需求建议稿');
+    expect(m.preparations).toHaveBeenCalledWith({workId:draft.id,origin:draft.origin,teamId:draft.teamId,projectId:draft.projectId});
+    await user.click(view);
+    expect(screen.getByText(current.instruction)).toBeTruthy();
+    expect(screen.getByText('能关闭提醒吗？')).toBeTruthy();
+    expect(screen.getByText(current.result.markdown)).toBeTruthy();
+    expect(screen.queryByText('旧的其它范围')).toBeNull();
+    expect(m.confirm).not.toHaveBeenCalled();
+    expect(m.startPlanning).not.toHaveBeenCalled();
+    expect(m.prepare).not.toHaveBeenCalled();
+  });
+  it('keeps the selected specialist evidence visible from the exact manager revision',async()=>{
+    m.works.mockResolvedValue([draft]);
+    m.preparations.mockResolvedValue([{requestId:id(90),requirementRevisionId:id(99),summaryRevisions:[requirement.id],memberName:'产品经理',
+      template:'prototype',instruction:'原稿约束',taskId:'original-product',result:{versionId:id(94),digest:'e'.repeat(64),markdown:'原型保留提醒开关'}}]);
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    await userEvent.setup().click(await screen.findByText('产品经理 · 原型建议稿'));
+    expect(screen.getByText('原型保留提醒开关')).toBeTruthy();
+  });
+  it.each([['failed','准备任务已结束，未提交建议稿'],['blocked','执行结果待核实，请查看原准备会话']])('reports a %s preparation without suggesting a result or dispatch',async(state,label)=>{
+    const user=userEvent.setup();
+    m.works.mockResolvedValue([draft]);
+    m.preparations.mockResolvedValue([{requestId:id(90),requirementRevisionId:requirement.id,memberName:'产品经理',
+      template:'requirements',instruction:'核实提醒保存范围',taskId:'original-product',result:null,state}]);
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    await user.click(await screen.findByText('产品经理 · 需求建议稿'));
+    expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.queryByText('尚无提交的建议稿')).toBeNull();
+    expect(m.confirm).not.toHaveBeenCalled();
+    expect(m.startPlanning).not.toHaveBeenCalled();
+  });
+  it('B039 shows the scoped fault report and opens its original lead without sending a message',async()=>{
+    const user=userEvent.setup(),accepted={...confirmed,state:'accepted',run:{id:id(850),version:7,state:'needs-user'}};
+    const report={faultId:id(940),reviewReceiptId:id(941),taskId:id(942),turnId:id(943),itemId:id(944),memberName:'原负责人',
+      text:'V1 到 V4 均未通过。等待当前故障的有界授权。',createdAt:new Date(when).toISOString()};
+    m.works.mockResolvedValue([accepted]);
+    m.groupMessages.mockImplementation(async input=>({items:[],before:null,faultReports:input.workId===accepted.id?[report]:[]}));
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    const card=await screen.findByTestId('bot-work-fault-report');
+    expect(within(card).getByText(report.text)).toBeTruthy();
+    expect(within(card).getByText('原复核收据 '+report.reviewReceiptId)).toBeTruthy();
+    await user.click(within(card).getByRole('button',{name:'查看原负责人会话'}));
+    expect(m.openTask).toHaveBeenCalledWith(report.taskId,true);
+    expect(m.groupSend).not.toHaveBeenCalled();
+    expect(m.decide).not.toHaveBeenCalled();
+  });
+  it('A033/B040 identifies a verified review blockage separately from a missing prerequisite',async()=>{
+    const user=userEvent.setup(),accepted={...confirmed,state:'accepted',run:{id:id(850),version:7,state:'running'}};
+    const author={id:id(871),nodeKey:'author',ordinal:1,memberId:id(48),memberRevisionId:id(875),state:'completed',
+      reason:'initial',contractDigest:'a'.repeat(64),inputDigest:'b'.repeat(64),requestKey:'original-author',actual:{taskId:id(876),turnId:id(877)}};
+    const review={key:'member:'+author.memberId,status:'BLOCKED',receiptId:id(878),targetVersionId:id(879),reportVersionId:id(880),
+      reviewerInstanceId:id(881),reason:'系统拒绝加载隔离策略',clearFailureCount:0,evidenceIds:[id(882)],
+      dimensions:[{name:'准确性',verdict:'BLOCKED',evidenceIds:[id(882)],findings:[]}]};
+    const missing={key:'ordinary-bug-policy',status:'BLOCKED',receiptId:null,reason:'当前变更事实缺证',evidenceIds:[]};
+    m.works.mockResolvedValue([accepted]);m.attempts.mockResolvedValue([author]);
+    m.gates.mockResolvedValue({status:'BLOCKED',reason:'当前必要验证待处理',gates:[review,missing]});
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    await user.click(await screen.findByRole('tab',{name:'任务'}));
+    await user.click(await screen.findByRole('button',{name:/author/}));
+    const status=await screen.findByText('待处理 · 审核受阻');
+    expect(status.getAttribute('data-state')).toBe('BLOCKED');
+    const row=status.parentElement!;
+    expect(within(row).getByText(new RegExp(review.reason+'.*'+review.receiptId))).toBeTruthy();
+    expect(within(row).getByText(new RegExp(review.targetVersionId))).toBeTruthy();
+    expect(within(row).getByText('连续明确失败：0 次')).toBeTruthy();
+    expect(screen.getByText(missing.reason+' · 尚无独立判决').parentElement?.parentElement?.firstElementChild?.textContent).toBe('受阻');
+  });
   it('A028 displays an exact missing-output offer and records only the explicit targeted authorization',async()=>{
     const user=userEvent.setup(),accepted={...confirmed,state:'accepted',run:{id:id(850),version:7,state:'running'}};
     const offer={previousAttemptId:id(851),nodeKey:'author',missingOutputKeys:['document','self-check'],resultRevision:1,decisionId:null,state:'awaiting-user'};
@@ -105,6 +180,18 @@ describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC 
     mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
     const card=await screen.findByTestId('bot-missing-output-supplement');
     expect(within(card).getByText(/当前质量仍受阻/)).toBeTruthy();
+    expect(within(card).queryByRole('button',{name:'授权一次原任务补证'})).toBeNull();
+    expect(m.decide).not.toHaveBeenCalled();
+  });
+  it('A028 displays the missing original output when current permission blocks supplementation',async()=>{
+    const accepted={...confirmed,state:'accepted',run:{id:id(850),version:7,state:'awaiting-continue'}};
+    m.works.mockResolvedValue([accepted]);
+    m.missingOutputSupplements.mockResolvedValue([{previousAttemptId:id(851),nodeKey:'author',
+      missingOutputKeys:['document'],resultRevision:1,decisionId:null,state:'blocked'}]);
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    const card=await screen.findByTestId('bot-missing-output-supplement');
+    expect(within(card).getByText(/缺项 document/)).toBeTruthy();
+    expect(within(card).getByText(/暂不能授权补证/)).toBeTruthy();
     expect(within(card).queryByRole('button',{name:'授权一次原任务补证'})).toBeNull();
     expect(m.decide).not.toHaveBeenCalled();
   });
@@ -395,6 +482,42 @@ describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC 
     await waitFor(()=>expect(localStorage.getItem(storage)).toBeNull());expect(await screen.findByTitle(terminal.receipt.id)).toBeTruthy();
     expect(m.prepare).not.toHaveBeenCalled();expect(m.accept).not.toHaveBeenCalled();
   });
+  it('A011 shows preflight requirements beside actual diagnostics for the original and terminal checks',async()=>{
+    const user=userEvent.setup();
+    const original={key:'resources',state:'verified',expected:'核对原工作目录身份',actual:'已核对登记目录'};
+    const terminal={key:'resources',state:'blocked',expected:'受理时仍须核对原工作目录身份',actual:'原工作目录已移除'};
+    const prepared={state:'prepared',clientRequestId:'directory-preflight',prepareId:id(983),intentDigest:'c'.repeat(64),preparedAt:when,checks:[original],receipt:null};
+    const planCheck={key:'goal-and-plan',state:'blocked',expected:'实际负责人当前已核计划',actual:'两项合同需要修订',planDiagnostics:[
+      {code:'method-version',path:'entries.0.methods.0',message:'当前方法原件不可用'},
+      {code:'implementation-worktree',path:'entries.1.access',message:'实现节点须申请独立工作树'},
+    ]};
+    const rejected={...prepared,state:'rejected',settlementChecks:[terminal,planCheck],receipt:{id:id(984),state:'rejected',reason:'configuration-unavailable'}};
+    const candidate={id:id(985),ordinal:1,state:'validated',digest:'d'.repeat(64),diagnostics:[],document:null};
+    m.works.mockResolvedValue([confirmed]);
+    m.plan.mockResolvedValue({candidate,sealed:null});
+    m.launches.mockResolvedValue([prepared]);
+    m.accept.mockResolvedValue(rejected);
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+
+    expect(await screen.findByText(original.actual)).toBeTruthy();
+    expect(screen.getByText(original.expected)).toBeTruthy();
+    await user.click(screen.getByRole('button',{name:'确认启动'}));
+    expect(await screen.findByText(terminal.actual)).toBeTruthy();
+    expect(screen.getByText(terminal.expected)).toBeTruthy();
+    const diagnostics=await screen.findByText('计划诊断（2 项）');
+    await user.click(diagnostics);
+    const detail=within(diagnostics.closest('details')!);
+    for(const {code,path,message} of planCheck.planDiagnostics){
+      expect(detail.getByText(code)).toBeTruthy();
+      expect(detail.getByText(path)).toBeTruthy();
+      expect(detail.getByText(message)).toBeTruthy();
+    }
+    const history=screen.getByText('原准备检查（历史，不代表当前已核）');
+    await user.click(history);
+    expect(within(history.closest('details')!).getByText(original.expected)).toBeTruthy();
+    expect(within(history.closest('details')!).getByText(original.actual)).toBeTruthy();
+    expect(m.accept).toHaveBeenCalledExactlyOnceWith({...scope,clientRequestId:prepared.clientRequestId,prepareId:prepared.prepareId,intentDigest:prepared.intentDigest});
+  });
   it('B023 shows the exact queried older original key without switching to the latest accepted receipt',async()=>{
     const user=userEvent.setup(),accepted={...confirmed,state:'accepted',run:{id:id(984),version:1,state:'paused'}};
     const current={state:'accepted',clientRequestId:'latest-accepted-key',prepareId:id(985),intentDigest:'b'.repeat(64),preparedAt:when,checks:[],
@@ -672,6 +795,31 @@ describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC 
     expect(screen.getByText('尚无实际任务回执')).toBeTruthy();
     await user.click(screen.getByRole('tab',{name:'成员'}));expect(screen.getByRole('heading',{name:'成员与实际资源'})).toBeTruthy();
     await user.click(screen.getByRole('tab',{name:'成果'}));expect(screen.getByText('暂无已提交真实成果')).toBeTruthy();
+  });
+  it('sends an explicitly selected independent verification attachment with the current user draft',async()=>{
+    const user=userEvent.setup();
+    m.works.mockResolvedValue([]);m.create.mockResolvedValue(draft);
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    await user.click(await screen.findByRole('button',{name:'新建 Work'}));
+    const form=within(screen.getByTestId('bot-work-draft'));
+    fireEvent.change(form.getByLabelText('工作目标 / 标题'),{target:{value:requirement.title}});
+    fireEvent.change(form.getByLabelText('需求正文（Markdown）'),{target:{value:requirement.markdown}});
+    fireEvent.change(form.getByLabelText('验收条件 1'),{target:{value:requirement.acceptanceCriteria[0].description}});
+    const script=new File(['A'],'private-oracle.py',{type:'text/plain'});
+    Object.defineProperty(script,'arrayBuffer',{value:async()=>new Uint8Array([65]).buffer});
+    await user.upload(form.getByLabelText('添加独立验证材料'),script);
+    expect(await form.findByText('独立验证专用')).toBeTruthy();
+    const recipe=new File(['{}'],'verification.json',{type:'application/json'});
+    Object.defineProperty(recipe,'arrayBuffer',{value:async()=>new Uint8Array([123,125]).buffer});
+    await user.upload(form.getByLabelText('添加验证配方'),recipe);
+    expect(await form.findByText('verification.json')).toBeTruthy();
+    await user.click(form.getByRole('button',{name:'保存需求草稿'}));
+    await waitFor(()=>expect(m.create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({requirement:expect.objectContaining({attachments:[{
+      kind:'upload',access:'verification-only',name:'private-oracle.py',mime:'text/plain',base64:'QQ==',
+    },{
+      kind:'upload',access:'verification-recipe',name:'verification.json',mime:'application/json',base64:'e30=',
+    }]})})));
+    expect(m.confirm).not.toHaveBeenCalled();
   });
   it('shows the original failed preparation and the explicit same-Work continuation instead of a fresh issuance button',async()=>{
     m.works.mockResolvedValue([confirmed]);

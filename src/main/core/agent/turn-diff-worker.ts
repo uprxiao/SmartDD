@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import { createDeflate } from 'node:zlib';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-export interface DiffJob { action:'capture'|'changes'|'patch'|'release'|'collect'|'space'|'discardPrivate';cwd:string;storage:string;turnId:string;side?:'before'|'after';before?:TreeRef;after?:TreeRef;path?:string;excluded?:string[];timeoutMs?:number;knownPrivateBytes?:number;afterReclaim?:boolean;exactCommit?:true;limits?:{files?:number;bytes?:number;storage?:number;reserve?:number} }
+export interface DiffJob { action:'capture'|'changes'|'patch'|'review'|'release'|'collect'|'space'|'discardPrivate';cwd:string;storage:string;turnId:string;side?:'before'|'after';before?:TreeRef;after?:TreeRef;path?:string;excluded?:string[];timeoutMs?:number;knownPrivateBytes?:number;afterReclaim?:boolean;exactCommit?:true;limits?:{files?:number;bytes?:number;storage?:number;reserve?:number} }
 export interface TreeRef {cwd:string;dev:string;ino:string;gitDir:string;workTree:string;ref:string;commit:string;tree:string;private:boolean;privateBytes?:number}
 const inside=(root:string,path:string)=>{const p=relative(root,path);return !p||!isAbsolute(p)&&p!=='..'&&!p.startsWith('../');};
 const commandBudgets=new WeakMap<object,number>();const commandSignals=new WeakMap<object,AbortSignal>();
@@ -65,6 +65,16 @@ async function compareTrees(job:DiffJob,before:TreeRef,after:TreeRef,cwd:string,
  const files=listing.split('\0').filter(Boolean).map(line=>{const [added,removed,...name]=line.split('\t');return{path:name.join('\t'),added:added==='-'?null:Number(added),removed:removed==='-'?null:Number(removed),binary:added==='-'};});
  if(exact&&files.some(f=>!f.path||!f.binary&&(!Number.isSafeInteger(f.added)||!Number.isSafeInteger(f.removed))))throw Error('原成果 Git 改动清单不可核');
  if(job.action==='changes')return {files};
+ if(job.action==='review'){
+  if(!files.length||files.some(f=>f.binary))throw Error('独立代码审阅缺可完整读取的文本差异');
+  // The frozen tree determines the bytes. Never produce a successful
+  // preview fallback or abbreviated object names for a required read.
+  const rawPatch=await call([...options,'--patch','--full-index','--unified=3','--inter-hunk-context=0','--text',...range]);
+  if(!rawPatch.length||rawPatch.length>1024*1024)throw Error('独立代码审阅差异为空或超过完整读取上限');
+  const patch=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(rawPatch);
+  if(patch.includes('\0'))throw Error('独立代码审阅差异包含不可核的文本');
+  return {files,patch};
+ }
  if(!job.path||!files.some(f=>f.path===job.path))throw Error('文件不在本轮差异中');
  const info=files.find(f=>f.path===job.path)!;if(info.binary)return{...info,patch:null,reason:'二进制文件只显示改动元数据'};
  const counts=await call(['--literal-pathspecs',...options,'--numstat',...range,job.path]);if(counts.length>8192||Number(info.added)+Number(info.removed)>10000)return{...info,patch:null,reason:'差异过大，不在面板预览'};
@@ -103,7 +113,8 @@ async function compareExactTrees(job:DiffJob,before:TreeRef,after:TreeRef,cwd:st
 function missing(error:unknown){return (error as NodeJS.ErrnoException).code==='ENOENT';}
 export async function runDiffJob(job:DiffJob,control:DiffControl={}):Promise<unknown>{
  control.signal?.throwIfAborted();
- if(job.exactCommit&&job.action!=='changes'&&job.action!=='patch')throw Error('封存 Git 差异只允许读取');
+ const describesDiff=['changes','patch','review'].includes(job.action);
+ if(job.exactCommit&&!describesDiff||job.action==='review'&&!job.exactCommit)throw Error('封存 Git 差异只允许读取');
  if(!/^[A-Za-z0-9_-]{1,128}$/.test(job.turnId))throw Error('回合标识无效');
  const cwd=await fs.realpath(job.cwd),identity=await fs.stat(cwd);if(!identity.isDirectory())throw Error('工作根不可用');
  const configuredStorage=resolve(job.storage);

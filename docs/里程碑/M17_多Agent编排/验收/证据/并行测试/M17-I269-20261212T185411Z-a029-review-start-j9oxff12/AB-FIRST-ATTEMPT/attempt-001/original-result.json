@@ -1,0 +1,54 @@
+{
+  "caseIds": [
+    "M17-A029",
+    "M18-B037"
+  ],
+  "baseline": "A71",
+  "classification": "reproduced production I failure with controlled M14 carrier",
+  "formalPassesAdded": 0,
+  "caseAssertions": [
+    {
+      "title": "A029 current actual host: same display/model distinct A/B; explicit B to C review relation does not recursively review a review-evidence report",
+      "status": "passed",
+      "failureMessages": []
+    },
+    {
+      "title": "A029 current negative control: same B ordinary output still requires its configured independent C",
+      "status": "passed",
+      "failureMessages": []
+    },
+    {
+      "title": "A029/B037 auto-registers the exact first B review with no new L tool request",
+      "status": "failed",
+      "failureMessages": [
+        "AssertionError: expected { registeredReviewAttempts: +0, …(2) } to deeply equal { registeredReviewAttempts: 1, …(2) }\n    at /private/tmp/willyou-a029-review-start.j9oxff12/source/src/main/core/bots/a029-independent-review-start.private.test.ts:676:5\n    at file:///private/tmp/willyou-review-blocked-build.apb6alhi/source/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ]
+    }
+  ],
+  "proof": {
+    "path": "evidence/I269-automatic-review-cut.json",
+    "sha256": "9d93c8d2829d72ce7cef162b9d6a05745e11e39f25b3d9f63e3fcd907584af50",
+    "AValidation": "PASS",
+    "AOriginalTerminal": "completed",
+    "AAdmission": "released",
+    "AResult": "consumed",
+    "AQualityGate": "WAITING",
+    "BDependencyReady": true,
+    "LNotification": "accepted-unissued",
+    "BPlanState": "pending",
+    "BReserved": 0,
+    "BHandoffs": 0,
+    "BRealM14Task": 0
+  },
+  "previousRuns": {
+    "run1": "Retained fixture failure looking for the notification via a public wrapper field instead of the persisted M14 attempt key. Both controls passed.",
+    "run2": "First representative product red after correcting the original key. Run3 tolerates asynchronous dispatch during the bounded clock and checks same-key stability."
+  },
+  "currentRun": {
+    "invocation": "/private/tmp/willyou-a029-review-start.j9oxff12/run.sh run3",
+    "exitCode": 1,
+    "passedControls": 2,
+    "failedFormalAssertions": 1
+  },
+  "limits": "Synthetic Work, controlled driver and qualification adapter, original production role and host checks, actual SQLite/M14 receipt chain and immutable files. Neither the full signed App nor an external provider was exercised."
+}

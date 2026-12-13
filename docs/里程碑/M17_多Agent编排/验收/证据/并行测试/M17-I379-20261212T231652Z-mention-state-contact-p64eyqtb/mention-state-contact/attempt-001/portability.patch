@@ -1,0 +1,26 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -1158,11 +1158,22 @@
+     const dispatchTables=['bot_execution_attempts','bot_handoffs','bot_admissions','bot_budget_operations','agent_tasks','agent_delegations','agent_delegation_attempts','capability_runs'];
+     const snapshot=(tables:string[])=>tables.map(table=>botCanonicalDigest(f.db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()));
+     const beforeArtifact=snapshot(dispatchTables);
++    const authorRows=()=>f.db.prepare('SELECT * FROM bot_execution_attempts ORDER BY rowid').all() as Record<string,unknown>[];
++    const beforeWriterRows=authorRows();
+     const art=f.artifacts.submit(source,{attemptId:a.id,clientRequestId:'original-output',outputKey:'out',
+       sections:{...f.sections('generic'),result:annotation},gitCandidate:null});
+     expect(f.repo.exact(f.runId,art.ref).markdown).toContain(annotation);
+     expect(renderBotDocument(annotation)).toContain(annotation);
+-    expect(snapshot(dispatchTables)).toEqual(beforeArtifact);
++    const afterWriterRows=authorRows(),afterArtifact=snapshot(dispatchTables);
++    // The act of submitting from the original author binds its already-started
++    // M14 run/turn. An @ annotation grants nothing beyond that exact activation.
++    expect(f.store.turn(author.turnId)).toMatchObject({task_id:author.taskId,run_id:author.runId,status:'started'});
++    const existing=beforeWriterRows.filter(row=>row.id===a.id);
++    expect(existing).toHaveLength(1);
++    expect(existing[0]).toMatchObject({state:'dispatched',agent_task_id:author.taskId,agent_run_id:null,agent_turn_id:null});
++    expect(afterWriterRows).toEqual(beforeWriterRows.map(row=>row.id===a.id
++      ?{...row,state:'active',agent_run_id:author.runId,agent_turn_id:author.turnId}:row));
++    expect(dispatchTables.filter((_,i)=>afterArtifact[i]!==beforeArtifact[i])).toEqual(['bot_execution_attempts']);
+     const guarded=[...dispatchTables,'bot_plan_revisions','bot_plan_heads','bot_plan_nodes','bot_work_runs','bot_work_events'];
+     const group=f.db.prepare('SELECT count(*) FROM bot_group_messages').pluck();
+     const turns=f.db.prepare('SELECT count(*) FROM agent_turns').pluck();

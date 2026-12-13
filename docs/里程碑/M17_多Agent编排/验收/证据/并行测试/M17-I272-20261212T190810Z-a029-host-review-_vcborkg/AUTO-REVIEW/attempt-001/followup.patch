@@ -1,0 +1,18 @@
+--- a029-independent-review-start.private.test.ts
++++ a029-review-followup.private.test.ts
+@@ -82 +82 @@
+-if(rootBase!=='/private/tmp/willyou-a029-host-review._vcborkg'||realpathSync(process.env.TMPDIR??'/never')!==join(rootBase,'tmp'))throw Error('exact A042 private temp required');
++if(rootBase!=='/private/tmp/willyou-a029-host-review._vcborkg/followup'||realpathSync(process.env.TMPDIR??'/never')!==join(rootBase,'tmp'))throw Error('exact A042 private temp required');
+@@ -448 +448 @@
+-const assertF4Private=(f:F)=>{expect(realpathSync(f.root)).toMatch(/^\/private\/tmp\/willyou-a029-host-review\._vcborkg\/tmp\/case-[^/]+\/userData$/);expect(f.count('app_secrets')).toBe(0);expect(f.count('ai_providers')).toBe(0);};
++const assertF4Private=(f:F)=>{expect(realpathSync(f.root)).toMatch(/^\/private\/tmp\/willyou-a029-host-review\._vcborkg\/followup\/tmp\/case-[^/]+\/userData$/);expect(f.count('app_secrets')).toBe(0);expect(f.count('ai_providers')).toBe(0);};
+@@ -565 +565,8 @@
+- const reviewer=await childFor(f,lead,runId,'review'),reviewerActor=f.actors.resolve(reviewer.source);
++ // The original explicit second dispatch now has a different instruction.
++ // Assert the exact rejection and continue with the host-created task.
++ await expect(childFor(f,lead,runId,'review')).rejects.toThrow('节点已有原尝试，异意图须显式核原键/返工');
++ const auto=f.attempts.latestForNode(runId,'review')!;expect(auto.agent_task_id).toBeTruthy();
++ await f.actualStarted(auto.agent_task_id!);
++ const prepared=f.attempts.listInternal(runId).find(a=>a.id===auto.id)!;
++ const reviewer={a:prepared,childId:auto.agent_task_id!,source:f.source(auto.agent_task_id!),input:reserveInput(f,runId,'review'),dispatched:{childTaskId:auto.agent_task_id!}};
++ const reviewerActor=f.actors.resolve(reviewer.source);

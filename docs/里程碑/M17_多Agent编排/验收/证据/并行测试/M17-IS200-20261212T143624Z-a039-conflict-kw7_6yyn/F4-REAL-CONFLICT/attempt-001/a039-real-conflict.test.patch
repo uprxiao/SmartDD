@@ -1,0 +1,163 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -3251,13 +3251,18 @@
+     f.db.prepare('UPDATE bot_artifact_versions SET git_proof_json=? WHERE id=?').run(JSON.stringify(proof),artifact.ref.versionId);expect(guard.admission(input)).toBe(ready);
+     expect(git(f.dir,'rev-parse','HEAD')).toBe(verifiedSha);expect(git(candidate.root,'rev-parse','HEAD')).toBe(verifiedSha);
+   },30000);
+-  it.each(['dedicated-work-ref','registered-head-control','non-fast-forward-input','out-of-scope-input','repository-mutation-lock'] as const)('A021/A038 dedicated integration dispatch contract: %s',async mode=>{
++  it.each(['dedicated-work-ref','registered-head-control','non-fast-forward-input','out-of-scope-input','repository-mutation-lock','a039-real-conflict','a039-wrong-branch','a039-incomplete-lineage'] as const)('A021/A038 dedicated integration dispatch contract: %s',async mode=>{
+     const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['-C',cwd,'-c','core.hooksPath=/dev/null',...args],{
+       encoding:'utf8',timeout:5000,env:{PATH:'/usr/bin:/bin',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0'}}).trim();
+     const f=executionFixture({gitFlow:true,gitAfterPath:'local.txt',privateLead:true,dedicatedIntegrationFixture:repo=>{
+       git(repo,'init','--initial-branch=main');
+       git(repo,'config','user.name','Local fixture');
+       git(repo,'config','user.email','fixture@example.invalid');
++      if(mode==='a039-real-conflict'){
++        writeFileSync(join(repo,'local.txt'),'common ancestor content\n');
++        git(repo,'add','local.txt');
++        git(repo,'commit','-m','real common ancestor before both overlapping edits');
++      }
+       writeFileSync(join(repo,'local.txt'),'original base\n');
+       git(repo,'add','local.txt');git(repo,'commit','-m','frozen original project base');
+       if(mode==='out-of-scope-input'){
+@@ -3463,6 +3468,140 @@
+       readPhysicalEffects:()=>effectCommands.filter(command=>command==='update-ref:0').length,
+     });
+     const host=integrationHost();
++    if(mode.startsWith('a039-')){
++      const file=join(receiver.root,'local.txt');
++      const readMergeHead=()=>{
++        const path=git(receiver.root,'rev-parse','--path-format=absolute','--git-path','MERGE_HEAD');
++        return existsSync(path)?readFileSync(path,'utf8').trim():null;
++      };
++      const conflictSnapshot=()=>({
++        ...readProducer(),mergeHead:readMergeHead(),unmerged:git(receiver.root,'ls-files','--unmerged','--','local.txt'),
++        treeBytes:readFileSync(file,'utf8'),registeredBranch:git(f.dir,'rev-parse','refs/heads/'+workBranch),
++      });
++      const evidenceRoot=process.env.WILLYOU_A021_A038_PRIVATE_EVIDENCE;
++      if(!evidenceRoot)throw Error('Private A039 test evidence directory required');
++      const save=(value:unknown)=>writeFileSync(join(evidenceRoot,mode+'.json'),JSON.stringify(value,null,2)+'\n',{mode:0o600});
++      let mergeResult:Awaited<ReturnType<typeof runWorkspaceCommand>>|null=null;
++      let conflictTip:string|null=null, expectedHead=receiverBase;
++      if(mode==='a039-real-conflict'){
++        const other=join(f.root,'independent-conflicting-side');
++        git(f.dir,'worktree','add','-b','a039-private-conflicting-side',other,receiverBase+'^');
++        writeFileSync(join(other,'local.txt'),'other branch edits same line\n');
++        git(other,'add','--','local.txt');
++        git(other,'commit','-m','independent actual conflicting line');
++        conflictTip=git(other,'rev-parse','HEAD');
++        expect(git(f.dir,'merge-base',receiverBase,conflictTip)).toBe(git(f.dir,'rev-parse',receiverBase+'^'));
++        mergeResult=await runWorkspaceCommand(receiver.root,'/usr/bin/git',
++          ['-c','core.hooksPath=/dev/null','-c','rerere.enabled=false','merge','--no-commit','--no-ff',conflictTip],
++          5000,{strictLocalGit:true});
++        expect(mergeResult.code).toBe(1);
++        expect(mergeResult.stdout).toContain('CONFLICT (content)');
++      }else if(mode==='a039-wrong-branch'){
++        git(receiver.root,'switch','-c','a039-unapproved-branch-at-same-base');
++      }else{
++        writeFileSync(file,git(front.root,'show','HEAD:local.txt')+'\n');
++        git(receiver.root,'add','--','local.txt');
++        git(receiver.root,'commit','-m','same final tree with the actual reviewed history absent');
++        expectedHead=git(receiver.root,'rev-parse','HEAD');
++        expect(git(receiver.root,'rev-parse','HEAD^{tree}')).toBe(git(front.root,'rev-parse','HEAD^{tree}'));
++        expect(git(receiver.root,'merge-base',expectedHead,firstSha)).toBe(receiverBase);
++        expect(expectedHead).not.toBe(firstSha);
++      }
++      const before=conflictSnapshot();
++      expect(before.head).toBe(expectedHead);
++      if(mode==='a039-real-conflict'){
++        expect(before.mergeHead).toBe(conflictTip);
++        expect(before.unmerged.split('\n')).toHaveLength(3);
++        expect(before.status).toBe('UU local.txt');
++        expect(before.treeBytes).toContain('<<<<<<< HEAD');
++      }else{
++        expect(before.mergeHead).toBeNull();
++        expect(before.unmerged).toBe('');
++        expect(before.status).toBe('');
++        if(mode==='a039-wrong-branch')expect(before.branch).toBe('refs/heads/a039-unapproved-branch-at-same-base');
++      }
++      const versionBefore=f.repo.exact(f.runId,source.ref,true);
++      const reviewBefore=f.db.prepare('SELECT * FROM bot_review_receipts WHERE id=?').get(acceptedReview.id);
++      expect(reviewBefore).toBeTruthy();
++      const workBefore=f.plans.hostRun(f.runId).run;
++      const originalActor=f.actors.resolve(f.source(integrator));
++      const counters=()=>({
++        tasks:f.count('agent_tasks'),workspaces:f.count('agent_workspaces'),
++        dispatch:f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='native-dispatch-intent'").pluck().get(f.runId),
++        applied:readHostEvent('git-integration-applied')?1:0,
++        deliveryRequested:f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='work-delivery-requested'").pluck().get(f.runId),
++        deliveryVerified:f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='work-delivery-verified'").pluck().get(f.runId),
++      });
++      const countsBefore=counters();
++      const refused=async (act:()=>unknown)=>{
++        try{return {accepted:true as const,result:await act()};}
++        catch(error){return {accepted:false as const,message:(error as Error).message};}
++      };
++      const integration=await refused(()=>integrateService.integrate(f.source(integrator),checkpoint.request));
++      const originalIntent=readHostEvent('git-integration-intent');
++      const sameKey=await refused(()=>integrateService.integrate(f.source(integrator),checkpoint.request));
++      const candidate=await refused(()=>service.submit(f.source(integrator),{
++        attemptId:integrated.id,clientRequestId:'a039-force-candidate-'+mode,outputKey:'out',sections:f.sections('implementation'),
++        gitCandidate:{workspaceId:receiver.id,commitSha:before.head},
++      }));
++      const downstream=await refused(()=>f.reserve('after'));
++      const queue=new DirectoryQueue(f.store),budget=new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store),()=>timestamp);
++      const admissions=new BotAdmissionService(f.store,queue,f.actors,f.plans,f.attempts,f.quality,budget,'a039-no-native-launch',undefined,()=>timestamp);
++      const runtime=new BotHostWorkRuntime({store:f.store,plans:f.plans,admissions,attempts:f.attempts,budget,quality:f.quality,results:f.results} as unknown as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
++      const control=new BotWorkControl(f.works,f.plans,admissions,f.quality,runtime,()=>timestamp);
++      const readiness=f.quality.deliveryReadiness(f.runId);
++      const leader=f.actors.resolve(lead);
++      expect(leader).toMatchObject({phase:'accepted',nodeKey:null,workRunId:f.runId,taskId:lead.taskId});
++      try{
++        const forceRequest=await refused(()=>runtime.requestDelivery(leader,'a039-force-delivery-'+mode,'Synthetic requested delivery while original Git gate is blocked'));
++        const forceFinalize=await refused(()=>control.finalizeDelivery(f.runId));
++        const after=conflictSnapshot(),countsAfter=counters();
++        const permission=f.plans.hostNode(f.runId,'integrate').node.contract.task.access;
++        const receipt=f.repo.exact(f.runId,source.ref,true);
++        const rolesUnchanged=botCanonicalDigest(f.actors.resolve(f.source(integrator)))===botCanonicalDigest(originalActor);
++        const currentAuthority=f.attempts.verifyActor(f.source(integrator),integrated.id,'integrate-git').row;
++        const approvedAfter=f.db.prepare('SELECT * FROM bot_review_receipts WHERE id=?').get(acceptedReview.id);
++        save({caseId:'M17-A039',scope:'step 4, actual Git and product host/SQLite with declared controlled model identities',mode,
++          workId:f.work.id,workRunId:f.runId,attemptId:integrated.id,requestKey:checkpoint.request.clientRequestId,
++          workspaceId:receiver.id,approvedSha:firstSha,approvedArtifact:source.ref,approvedReviewId:acceptedReview.id,
++          before,after,receiverBase,expectedHead,conflictTip,mergeResult,
++          effectCommands,originalIntent,appliedReceipt:readHostEvent('git-integration-applied'),countsBefore,countsAfter,
++          integration,sameKey,candidate,downstream,forceRequest,forceFinalize,
++          quality:{ready:readiness.ready,nodes:readiness.nodes.map(node=>({key:node.nodeKey,status:node.status}))},
++          physicalRegistration:producerReceipt.physicalCheckout,registeredBefore:beforeIntegration,registeredAfter:registered(),
++          permission,rolesUnchanged,originalContractDigest:currentAuthority.contract_digest,
++          artifactUnchanged:botCanonicalDigest(receipt)===botCanonicalDigest(versionBefore),reviewUnchanged:botCanonicalDigest(approvedAfter)===botCanonicalDigest(reviewBefore),
++          runUnchanged:botCanonicalDigest(f.plans.hostRun(f.runId).run)===botCanonicalDigest(workBefore)});
++        expect(integration.accepted).toBe(false);
++        expect(sameKey.accepted).toBe(false);
++        expect(candidate.accepted).toBe(false);
++        expect(downstream).toMatchObject({accepted:false,message:expect.stringContaining('前置')});
++        expect(forceRequest).toMatchObject({accepted:false,message:expect.stringContaining('必要成果或复核/验收未完')});
++        expect(forceFinalize).toMatchObject({accepted:false,message:expect.stringContaining('未全部安全完成')});
++        if(mode==='a039-real-conflict'){
++          expect(integration).toMatchObject({message:expect.stringMatching(/未完成|未结束|未合并|冲突/)});
++          expect(candidate).toMatchObject({message:expect.stringMatching(/未完成|未结束|未合并|冲突/)});
++        }else if(mode==='a039-wrong-branch'){
++          expect(integration).toMatchObject({message:expect.stringMatching(/分支|登记/)});
++          expect(candidate).toMatchObject({message:expect.stringMatching(/分支|登记/)});
++        }else expect(candidate).toMatchObject({message:expect.stringContaining('尚未实际集成')});
++        if(originalIntent)expect(sameKey).toMatchObject({message:expect.stringContaining('原结果待核')});
++        expect(readHostEvent('git-integration-intent')).toEqual(originalIntent);
++        expect(after).toEqual(before);
++        expect(registered()).toEqual(beforeIntegration);
++        expect(countsAfter).toEqual(countsBefore);
++        expect(effectCommands).toEqual([]);
++        expect(readiness.ready).toBe(false);
++        expect(f.repo.current(f.runId,{node:{itemId:'integrate'},outputKey:'out'})).toBeNull();
++        expect(receipt).toEqual(versionBefore);
++        expect(approvedAfter).toEqual(reviewBefore);
++        expect(rolesUnchanged).toBe(true);
++        expect(currentAuthority).toMatchObject({id:integrated.id,state:'active'});
++        expect(permission.paths).toEqual([{path:'local.txt',operation:'write'}]);
++        expect(f.plans.hostRun(f.runId).run).toEqual(workBefore);
++      }finally{await runtime.close();}
++      return;
++    }
+     if(mode==='non-fast-forward-input'||mode==='out-of-scope-input'){
+       const headAncestry=git(f.dir,'merge-base',receiverBase,firstSha);
+       const paths=git(f.dir,'diff','--no-ext-diff','--name-only',receiverBase,firstSha,'--').split('\n');

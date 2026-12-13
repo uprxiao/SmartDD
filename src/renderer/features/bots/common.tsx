@@ -37,12 +37,12 @@ export function ReferenceIssues({issues}:{issues:BotReferenceIssue[]}){
   if(!issues.length)return null;
   return <details className="wy-bot-issues"><summary><AlertCircle size={14}/> 当前有 {issues.length} 项实际配置/能力待核</summary><ul>{issues.map((issue,i)=><li key={i}>{issueLabel(issue)}</li>)}</ul></details>;
 }
-export function Status({value}:{value:string}){
+export function Status({value,label}:{value:string;label?:string}){
   const names:Record<string,string>={recorded:'已记录',canceled:'已取消',interrupted:'已中断',verified:'已核', 'needs-confirmation':'需确认', claimed:'实际占用',queued:'等待资源',released:'已释放',active:'启用',disabled:'停用',archived:'归档',draft:'需求草稿',confirmed:'需求已确认',accepted:'已受理',cancelled:'已取消',
     'awaiting-continue':'等待继续',running:'运行中',waiting:'等待',paused:'已暂停',blocked:'受阻','needs-user':'需要你',unknown:'待核原回执',delivered:'已交付',failed:'失败',
     pending:'待前置',prepared:'已准备',dispatching:'待原受理',dispatched:'已实际受理','in-flight':'执行中',complete:'完成',completed:'原执行完成',received:'已接收原结果',consumed:'已核实际消费',validated:'候选已核验',rejected:'拒绝',sealed:'已封存',superseded:'历史版本',
     PASS:'通过',FAIL:'不通过',BLOCKED:'受阻',WAITING:'等待',NOT_EXECUTED:'未执行',NOT_REQUIRED:'不适用',STALE:'旧版待复核',DEFERRED:'延至集成（非通过）',stopped:'停止使用',published:'已共享'};
-  return <span className="wy-bot-status" data-state={value}>{names[value]??value}</span>;
+  return <span className="wy-bot-status" data-state={value}>{label??names[value]??value}</span>;
 }
 export const memberDisplayLabel=(m:ProjectTeam['members'][number])=>m.revision.config.name+' · '+m.id;
 export function MemberName({team,id}:{team:ProjectTeam;id:string|null|undefined}){

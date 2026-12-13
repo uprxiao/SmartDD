@@ -1,0 +1,51 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-m17-unit-sqbckqok/config-source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a005-i-8TRpOF/vitest.json src/main/core/bots/a005-frozen-review.private.test.ts
+
+[1209/180105.786428:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-m17-unit-sqbckqok/config-source
+
+[1209/180105.904987:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a005-frozen-review.private.test.ts (2 tests | 1 failed) 1339ms
+     × related actual team rule evaluated by Plan/Quality/Work/SQLite 637ms
+     ✓ unrelated actual team rule evaluated by Plan/Quality/Work/SQLite  701ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a005-frozen-review.private.test.ts > A005 R22 frozen independent review versus unrelated rule > related actual team rule evaluated by Plan/Quality/Work/SQLite
+AssertionError: expected [ { …(6) } ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+    {
+      "applicability": "applicable",
++     "evidenceIds": [],
+      "key": "rule:a9fa8f8e-a22f-4825-a366-0484020f9c05:frozen-second-person",
++     "reason": "当前目标缺独立检查原收据",
+      "receiptId": null,
+-     "status": "WAITING",
++     "status": "NOT_EXECUTED",
+    },
+  ]
+
+ ❯ src/main/core/bots/a005-frozen-review.private.test.ts:442:23
+    440|       if(trace.related){
+    441|         expect(attemptedSelfSign).toMatch(/复核|作者/);
+    442|         expect(gates).toEqual([expect.objectContaining({key:'rule:'+tr…
+       |                       ^
+    443|         expect(readiness.ready).toBe(false);expect(f.plans.hostNode(f.…
+    444|         expect(f.attempts.latestForNode(f.runId,'review')).toBeUndefin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  18:01:05
+   Duration  1.92s (transform 414ms, setup 0ms, import 519ms, tests 1.34s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a005-i-8TRpOF/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

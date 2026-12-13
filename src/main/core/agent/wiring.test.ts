@@ -1,9 +1,9 @@
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash,randomUUID } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
 import { providerModelSchema, type CodeAgentTool, type ProviderView, type RunConfigView } from '@shared/ai-agents';
 import { runBundledMigrations } from '../../db/migrations';
@@ -23,6 +23,11 @@ import { probeAndRecord } from './discovery';
 import { DRIVERS } from './registry';
 import { createAgentWorkspace, type AgentWorkspaceDeps } from './wiring';
 import { confirmCodexSkillDiscovery,supportsCodexSkillOnlyDiscovery } from './codex-skill-discovery';
+import { codexSubscriptionTargetSubject } from './codex-subscription-binding';
+import {codexWriterConfigurationToml,codexWriterFilesystemDefaults} from './codex-managed-writer-policy';
+import {compileManagedContext,type ManagedContextCapability} from './managed-context';
+import { managedNativeOptionsDigest, observeManagedNativeLaunch } from './managed-launch';
+import type {ManagedNativeGitPreparation} from './managed-work-boundary';
 
 vi.mock('./discovery', async importOriginal => ({
   ...await importOriginal<typeof import('./discovery')>(),
@@ -75,10 +80,10 @@ class RecordingDriver implements DriverInstance {
   }
 }
 
-function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp = false, withProjection = false, shellPath = '/usr/bin:/bin') {
+function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp = false, withProjection = false, shellPath = '/usr/bin:/bin', providerBackedCodex=false, scopedFileLogin=false) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'willyou-project-launch-')));
   const home = join(root, 'home');
-  mkdirSync(home);
+  mkdirSync(home,{mode:0o700});
   const sqlite = new Database(':memory:');
   sqlite.pragma('foreign_keys=ON');
   runBundledMigrations(sqlite);
@@ -101,13 +106,13 @@ function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp 
     authType: 'password', privateKeyPath: null, defaultRoot: false, sudoPolicy: 'none', appRoot: null,
     logsPath: null, note: '', password: 'fixture-ssh-credential',
   });
-  const managed = kind === 'antigravity';
-  const driverId = managed ? 'antigravity-acp' : kind === 'codex' ? 'codex-app-server' : 'claude-sdk';
+  const managed = kind === 'antigravity'||providerBackedCodex;
+  const driverId = kind === 'antigravity' ? 'antigravity-acp' : kind === 'codex' ? 'codex-app-server' : 'claude-sdk';
   const tool: CodeAgentTool = { id: 'fixture-tool', kind, executable: '/bin/sh', installed: true, login: managed ? 'none' : 'subscription', version };
   const provider: ProviderView = {
     id: 'fixture-provider', name: 'Fixture', preset: null, authType: 'api-key', hasKey: true,
-    endpoints: { gemini: 'http://127.0.0.1:9' }, identityRevision: 1,
-    models: [providerModelSchema.parse({ id: 'fixture-model', name: 'Fixture model', availability: { antigravity: 'available' } })],
+    endpoints: providerBackedCodex?{responses:'http://127.0.0.1:9/v1'}:{gemini:'http://127.0.0.1:9'}, identityRevision: 1,
+    models: [providerModelSchema.parse({ id: 'fixture-model', name: 'Fixture model', availability: { [kind]: 'available' } })],
     recommended: {}, refreshedAt: null,
   };
   const config: RunConfigView = {
@@ -133,6 +138,7 @@ function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp 
   });
   const deps = {
     sqlite, capabilities, userData: root,
+    scopedCliHome: scopedFileLogin?home:undefined,
     agents: { configs: () => [config], tools: () => [tool], providers: () => managed ? [provider] : [] } as unknown as AgentWorkspaceDeps['agents'],
     providers: { runtimeConnection: () => ({ target: { key: 'fixture-gemini-key' }, assertCurrent() {} }) } as unknown as AgentWorkspaceDeps['providers'],
     baseEnv: () => ({
@@ -151,6 +157,7 @@ function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp 
   const workspace = createAgentWorkspace({ ...deps, capabilityRegistry: skills, skillProjection: new SkillProjectionService(db, skills), ...(withProjection?{mcpProjection:new McpProjectionService(skills,{userData:root,executable:'/fixture/WillYou',launcherSource:'// fixture carrier'})}:{}) });
   const { taskId } = workspace.tasks.create({
     projectId: project.id, dirId: project.dirs[0].id, cwd: root, title: 'Fixture', profileId: config.id, tier: 'ask',
+    ...(providerBackedCodex?{model:'fixture-model',effort:'high'}:{}),
   });
   async function submit(text = 'Read the project fixture') {
     const { turnId } = await workspace.tasks.submit(taskId, {
@@ -160,11 +167,281 @@ function fixture(kind: 'codex' | 'claude' | 'antigravity', version: string, mcp 
     return workspace.store.turn(turnId);
   }
   return {
-    root, home, workspace, taskId, project, projects, capabilities, database, server, instances, submit, secrets, skills,emitted,
+    root, home, workspace, taskId, project, projects, capabilities, database, server, instances, submit, secrets, skills,emitted,tool,config,
     failBeforeFork() { failBeforeFork = true; },
     async close() { await workspace.closeAll(); capabilities.dispose(); sqlite.close(); rmSync(root, { recursive: true, force: true }); },
   };
 }
+
+it('A038 sends the admitted author root and one frozen provider model catalog to the final launch gate',async()=>{
+  const f=fixture('codex','0.173.0',true,false,undefined,true),sha=(bytes:string|Buffer)=>createHash('sha256').update(bytes).digest('hex');
+  const objects=join(f.root,'objects'),shared=join(f.root,'shared');
+  mkdirSync(objects);mkdirSync(shared);
+  const identity=(path:string)=>{const st=statSync(path,{bigint:true});return {path,device:String(st.dev),inode:String(st.ino)};};
+  const configToml='default_permissions = "fixture_author"\n';
+  const permit={receiptDigest:sha('original agent worktree'),commandDigest:sha('approved fixed command'),codex:{profile:'fixture_author',filesystem:{},configSha256:sha(configToml)}};
+  const project=vi.fn(()=>({permit,configToml}));
+  f.workspace.attachNativeGitAuthorLaunch(project);
+  const prepareAgent=vi.fn(async()=>({extraArgs:['-c','test_bridge_flag=true'],cancelBeforeFork:async()=>{}}));
+  f.workspace.attachBusiness({agentDelivery:()=> 'verified',prepareAgent,attachAgentTools(){},attachAgentRequests(){}} as unknown as Parameters<typeof f.workspace.attachBusiness>[0]);
+  const spec=compileManagedContext({soul:'fixture author',scope:'one file',sop:'approved method',common:'role bundle'});
+  const verify=vi.fn((_observation:unknown,_options:Readonly<DriverOpenOptions>)=>false);
+  const before=vi.fn(()=>false);
+  f.workspace.tasks.attachManagedWork({isManagedTask:id=>id===f.taskId,isWorkOwnedTask:id=>id===f.taskId,
+    claim:()=>true,hasCurrentClaim:()=>true,conflictsWithIdentity:()=>false,beforeNativeIssue:before,
+    prepareNativeGit:(taskId,turnId):ManagedNativeGitPreparation=>({taskId,turnId,attemptId:'original-attempt',workRunId:'original-run',workspaceId:'original-worktree',
+      contractDigest:sha('contract'),receiptDigest:permit.receiptDigest,sourceHead:'a'.repeat(40),checkout:identity(f.root),objects:identity(objects),sharedGit:identity(shared),
+      readRoots:['note.md'],writeRoots:['note.md']}),
+    contextForLaunch:(_taskId,_executable,observation)=>{
+      const cap:ManagedContextCapability={proofId:'fixture',proofDigest:sha('proof'),driverId:observation.driverId,version:observation.version,
+        executableDigest:observation.executableDigest,configurationDigest:observation.configurationDigest,channel:'developer-instructions',continuity:'controlled-reload',
+        staticProof:sha('role'),manualCompressionProof:sha('manual'),automaticCompressionProof:sha('auto'),currentReadProof:sha('read'),
+        effectBoundaryProof:sha('effect'),frozenRestoreProof:sha('restore'),notification:{kind:'none'}};
+      return {spec,capability:cap,nativeGitAuthor:permit,verifyEffectiveLaunch:verify};
+    },
+  });
+  try{
+    const {turn}=f.workspace.tasks.enqueueHost(f.taskId,randomUUID(),'fixture author input','system');
+    await vi.waitFor(()=>expect(f.workspace.store.turn(turn.turn_id)?.status).toBe('failed'));
+    expect(project).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({taskId:f.taskId,turnId:turn.turn_id,receiptDigest:permit.receiptDigest}),
+      expect.objectContaining({driverId:'codex-app-server',executableDigest:sha(readFileSync('/bin/sh'))}));
+    expect(verify).toHaveBeenCalledTimes(1);
+    const options=verify.mock.calls[0][1],root=options.env.CODEX_HOME;
+    expect(prepareAgent).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({applicationScope:'host-only',task:expect.objectContaining({stateRoot:root})}));
+    expect(readFileSync(join(root,'config.toml'),'utf8')).toBe(configToml);
+    const catalogs=options.extraArgs!.filter(arg=>arg.startsWith('model_catalog_json='));
+    expect(catalogs).toHaveLength(1);
+    expect(existsSync(JSON.parse(catalogs[0].slice('model_catalog_json='.length)))).toBe(true);
+    expect(options.extraArgs!.filter(arg=>arg.startsWith('model_providers.'))).toHaveLength(1);
+    expect(options.env.OPENAI_API_KEY).toBe('fixture-gemini-key');
+    expect(options.codexCliPermissions).toBe(permit.codex.profile);
+    expect(f.instances.every(instance=>!instance.openOptions)).toBe(true);
+    expect(before).not.toHaveBeenCalled();
+  }finally{await f.close();}
+});
+
+it.each(typeof process.getuid==='function'?[false,true]:[false])('wires current subscription profile and exact launch scopes without opening a task thread (isolated file mode=%s)',async scoped=>{
+  const version='0.173.0',f=fixture('codex',version,false,false,undefined,false,scoped),binary=join(f.root,'codex-fixture'),script=join(f.root,'codex-fixture.cjs');
+  const first=join(f.root,'qualification'),second=join(f.root,'work'),record=join(f.root,'native-requests.jsonl');
+  const allowSecondAccount=join(f.root,'allow-second-account');
+  const nativeRoot=join(f.home,'.codex'),auth=join(nativeRoot,'auth.json');
+  const model='fixture-sol',effort='high',selection={profileId:f.config.id,model,effort};
+  const quote=(path:string)=>"'"+path.replaceAll("'","'\\''")+"'";
+  try{
+    mkdirSync(nativeRoot,{mode:0o700});mkdirSync(first);mkdirSync(second);
+    writeFileSync(auth,'private synthetic account state',{mode:0o600});
+    if(scoped)writeFileSync(join(nativeRoot,'config.toml'),'cli_auth_credentials_store = "file"\n',{mode:0o600});
+    writeFileSync(binary,`#!/bin/sh\nif [ "$1" = --version ]; then printf 'codex-cli 0.173.0\\n'; exit; fi\nexec /usr/bin/env ELECTRON_RUN_AS_NODE=1 ${quote(process.execPath)} ${quote(script)} "$@"\n`,{mode:0o700});
+    writeFileSync(script,`const {appendFileSync,existsSync}=require('node:fs');
+const lines=require('node:readline').createInterface({input:process.stdin});
+lines.on('line',line=>{
+  const input=JSON.parse(line);
+  appendFileSync(${JSON.stringify(record)},JSON.stringify({dir:process.cwd(),method:input.method,params:input.params,args:process.argv.slice(2),state:process.env.CODEX_HOME,hostProfile:process.env.PROJECT_DB_CONFIG})+'\\n');
+  if(input.id===undefined)return;
+  const replies={initialize:{},'account/read':{requiresOpenaiAuth:true,userId:'private-fixture-user',account:{type:'chatgpt',email:null,planType:'plus'},
+    workspaceRouting:{chatgptAccountId:'private-fixture-account',backendOrigin:'https://example.invalid',accountRoutingOverride:'NO_CONSTRAINT'}},
+    'model/list':{data:[{model:${JSON.stringify(model)},displayName:'Fixture Sol',supportedReasoningEfforts:[{reasoningEffort:${JSON.stringify(effort)}}],defaultReasoningEffort:${JSON.stringify(effort)}}],nextCursor:null}};
+  if(!Object.hasOwn(replies,input.method)){process.exitCode=2;return;}
+  const respond=()=>process.stdout.write(JSON.stringify({id:input.id,result:replies[input.method]})+'\\n');
+  if(process.cwd()===${JSON.stringify(second)}&&input.method==='account/read'&&!existsSync(${JSON.stringify(allowSecondAccount)})){
+    const wait=setInterval(()=>{if(existsSync(${JSON.stringify(allowSecondAccount)})){clearInterval(wait);respond();}},10);
+    wait.unref();
+  }else respond();
+});`);
+    f.tool.executable=binary;
+    vi.mocked(probeAndRecord).mockResolvedValue({...evaluateCapabilities('codex-app-server',version),binaryPath:binary,realpath:binary,shellPath:'/usr/bin:/bin'});
+    if(scoped){
+      const visible=await f.workspace.modelCatalog({kind:'standalone'},selection.profileId,'wait');
+      expect(visible).toMatchObject({status:'ready',models:[{id:model}]});
+    }
+    expect(() => f.workspace.delegations.managedTarget(selection.profileId, model, effort)).toThrow('配置或模型已经变化');
+    const secondAccountReads=()=>readFileSync(record,'utf8').trim().split('\n').map(row=>JSON.parse(row))
+      .filter(call=>call.dir===second&&call.method==='account/read').length;
+    const waitForSecondAccount=(previousReads:number)=>vi.waitFor(()=>expect(secondAccountReads()).toBeGreaterThan(previousReads));
+    const a=await f.workspace.resolveQualificationLaunch({...selection,runId:randomUUID(),cwd:first});
+    const pending=f.workspace.resolveQualificationLaunch({...selection,runId:randomUUID(),cwd:second});
+    try{
+      await waitForSecondAccount(0);
+      expect(f.workspace.currentSubscriptionBinding(selection)).toEqual(a.codexSubscriptionBinding);
+      expect(f.workspace.delegations.managedTarget(selection.profileId,model,effort)).toMatchObject({profileId:selection.profileId});
+    }finally{
+      writeFileSync(allowSecondAccount,'allow');
+      await pending;
+    }
+    const b=await pending;
+    const old=a.codexSubscriptionBinding,next=b.codexSubscriptionBinding;
+    expect(old?.profileScopeDigest).toMatch(/^[a-f0-9]{64}$/);expect(next?.profileScopeDigest).toBe(old?.profileScopeDigest);
+    expect(next?.scopeDigest).not.toEqual(old?.scopeDigest);
+    expect(codexSubscriptionTargetSubject(next!)).toBe(codexSubscriptionTargetSubject(old!));
+    expect(b.compatibility.codexSubscriptionBinding).not.toHaveProperty('profileScopeDigest');
+    expect(f.workspace.currentSubscriptionBinding(selection)).toEqual(next);
+    const clock=vi.spyOn(Date,'now');
+    try{
+      const checked=Date.now();
+      expect(f.workspace.subscriptionRefreshDue(selection)).toBe(false);
+      clock.mockReturnValue(checked+297_000);
+      expect(f.workspace.subscriptionRefreshDue(selection)).toBe(true);
+      expect(f.workspace.subscriptionRefreshDue({...selection,effort:'low'})).toBe(false);
+      expect(f.workspace.currentSubscriptionBinding(selection)).toEqual(next);
+    }finally{clock.mockRestore();}
+    expect(f.workspace.delegations.managedTarget(selection.profileId, model, effort)).toMatchObject({ profileId: selection.profileId });
+    expect(() => f.workspace.delegations.managedTarget(selection.profileId, model, 'low')).toThrow('配置或模型已经变化');
+    const calls=readFileSync(record,'utf8').trim().split('\n').map(row=>JSON.parse(row));
+    if(scoped){
+      expect(calls.some(call=>call.dir===f.root&&call.method==='model/list')).toBe(true);
+      for(const call of calls){
+        expect(call.args).toContain('cli_auth_credentials_store="file"');
+        expect(call.state).toBe(nativeRoot);
+        expect(call.hostProfile).toBeUndefined();
+      }
+    }
+    for(const dir of [first,second]){
+      const rows=calls.filter(c=>c.dir===dir);
+      expect(rows.map(c=>c.method)).toEqual(['initialize','initialized','account/read','model/list','account/read']);
+      expect(rows.filter(c=>c.method==='account/read').map(c=>c.params)).toEqual([{refreshToken:false},{refreshToken:false}]);
+    }
+    const original=observeManagedNativeLaunch({...a,...selection,cwd:first,managedEffort:effort,tier:'ask',readOnly:true});
+    const originalQualification={profileDigest:codexSubscriptionTargetSubject(old!),version:original.version,
+      executableDigest:original.executableDigest,profileRuntimeFingerprint:original.profileRuntimeFingerprint};
+    const recheck=(reference:typeof originalQualification)=>f.workspace.resolveQualificationLaunch({
+      ...selection,runId:randomUUID(),cwd:second,originalQualification:reference,
+    });
+    await expect(recheck({...originalQualification,profileRuntimeFingerprint:'a'.repeat(64)})).rejects.toThrow('与原资格回执不符');
+    expect(f.workspace.currentSubscriptionBinding(selection)).toBeNull();
+    await expect(recheck({...originalQualification,profileDigest:'b'.repeat(64)})).rejects.toThrow('与原资格回执不符');
+    expect(f.workspace.currentSubscriptionBinding(selection)).toBeNull();
+    await recheck(originalQualification);
+    expect(codexSubscriptionTargetSubject(f.workspace.currentSubscriptionBinding(selection)!)).toBe(originalQualification.profileDigest);
+
+    const whileEarlierCheckWaits=async (check:()=>Promise<void>)=>{
+      const previousReads=secondAccountReads();
+      rmSync(allowSecondAccount);
+      const earlier=recheck(originalQualification);
+      try{
+        await waitForSecondAccount(previousReads);
+        await check();
+      }finally{
+        writeFileSync(allowSecondAccount,'allow');
+        await earlier;
+      }
+    };
+    await whileEarlierCheckWaits(async()=>{
+      await f.workspace.resolveQualificationLaunch({...selection,runId:randomUUID(),cwd:first,originalQualification});
+    });
+    expect(f.workspace.currentSubscriptionBinding(selection)).toEqual(old);
+    await whileEarlierCheckWaits(async()=>{
+      await expect(f.workspace.resolveQualificationLaunch({...selection,runId:randomUUID(),cwd:first,
+        originalQualification:{...originalQualification,profileDigest:'b'.repeat(64)}})).rejects.toThrow('与原资格回执不符');
+      expect(f.workspace.currentSubscriptionBinding(selection)).toBeNull();
+    });
+    expect(f.workspace.currentSubscriptionBinding(selection)).toBeNull();
+    await recheck(originalQualification);
+    expect(f.workspace.currentSubscriptionBinding(selection)).toEqual(next);
+
+    if(scoped){
+      const root=join(f.root,'bot-native-probes','author-fixture'),checkout=join(root,'checkout');
+      mkdirSync(checkout,{recursive:true});
+      const profile='fixture_author',filesystem={...codexWriterFilesystemDefaults,[join(checkout,'note.txt')]:'write'} as const;
+      const configToml=codexWriterConfigurationToml(profile,filesystem);
+      const authorProbePolicy={permit:{receiptDigest:'a'.repeat(64),commandDigest:'b'.repeat(64),codex:{profile,filesystem,
+        configSha256:createHash('sha256').update(configToml).digest('hex')}},configToml};
+      const original=f.workspace.currentSubscriptionBinding(selection)!;
+      const launch=await f.workspace.resolveQualificationLaunch({...selection,cwd:checkout,runId:randomUUID(),authorProbePolicy});
+      expect(launch.nativeGitAuthor).toEqual(authorProbePolicy.permit);
+      expect(launch.extraArgs).toContain('default_permissions="fixture_author"');
+      expect(codexSubscriptionTargetSubject(launch.codexSubscriptionBinding!)).toBe(originalQualification.profileDigest);
+      expect(f.workspace.currentSubscriptionBinding(selection)).toEqual(original);
+      await expect(f.workspace.resolveQualificationLaunch({...selection,cwd:first,runId:randomUUID(),authorProbePolicy})).rejects.toThrow('独立作者验证目录');
+      const outside={...authorProbePolicy,permit:{...authorProbePolicy.permit,codex:{...authorProbePolicy.permit.codex,
+        filesystem:{...filesystem,[join(first,'note.txt')]:'write' as const}}}};
+      await expect(f.workspace.resolveQualificationLaunch({...selection,cwd:checkout,runId:randomUUID(),authorProbePolicy:outside})).rejects.toThrow('写入范围超出独立夹具');
+    }
+
+    const { taskId } = f.workspace.tasks.create({
+      ...selection, projectId: f.project.id, dirId: f.project.dirs[0].id, cwd: f.root, title: 'Managed question', tier: 'ask',
+    });
+    const bridgeArgs = ['-c', 'fixture_host_bridge=true'];
+    const prepareAgent = vi.fn(async () => ({ extraArgs: bridgeArgs, cancelBeforeFork: async () => {} }));
+    f.workspace.attachBusiness({ agentDelivery: () => 'verified', prepareAgent, attachAgentTools() {}, attachAgentRequests() {} } as unknown as Parameters<typeof f.workspace.attachBusiness>[0]);
+    const proofDigest = createHash('sha256').update('fixture subscription proof').digest('hex');
+    const spec = compileManagedContext({ soul: 'fixture lead', scope: 'ordinary question', sop: 'answer read-only', common: 'role bundle' });
+    const matchesFrozenLaunch = vi.fn<(matches: boolean) => void>();
+    f.workspace.tasks.attachManagedWork({
+      isManagedTask: id => id === taskId, isWorkOwnedTask: id => id === taskId, readOnlyTask: id => id === taskId,
+      claim: () => true, hasCurrentClaim: () => true, conflictsWithIdentity: () => false, beforeNativeIssue: () => false,
+      contextForLaunch: (_taskId, _executable, observation) => {
+        const capability: ManagedContextCapability = {
+          proofId: 'fixture', proofDigest, driverId: observation.driverId, version: observation.version,
+          executableDigest: observation.executableDigest, configurationDigest: observation.configurationDigest,
+          channel: 'developer-instructions', continuity: 'native-persistent', staticProof: proofDigest,
+          manualCompressionProof: proofDigest, automaticCompressionProof: proofDigest, currentReadProof: proofDigest,
+          effectBoundaryProof: proofDigest, frozenRestoreProof: proofDigest, notification: { kind: 'none' },
+        };
+        return { spec, capability, verifyEffectiveLaunch: (current, options) => {
+          const args = options.extraArgs ?? [];
+          matchesFrozenLaunch(current.environmentUnchanged
+            && JSON.stringify(args.slice(-bridgeArgs.length)) === JSON.stringify(bridgeArgs)
+            && managedNativeOptionsDigest({ ...options, extraArgs: args.slice(0, -bridgeArgs.length) }) === observation.nativeOptionsDigest);
+          return false;
+        } };
+      },
+    });
+    const question = f.workspace.tasks.enqueueHost(taskId, randomUUID(), 'Summarize the fixture note', 'system');
+    await vi.waitFor(() => expect(f.workspace.store.turn(question.turn.turn_id)?.status).toBe('failed'));
+    expect(prepareAgent).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ applicationScope: 'host-only' }));
+    expect(matchesFrozenLaunch).toHaveBeenCalledExactlyOnceWith(true);
+    expect(f.instances.every(instance => !instance.openOptions)).toBe(true);
+
+    if(scoped){
+      const approved=f.workspace.currentSubscriptionBinding(selection)!;
+      const writer=f.workspace.tasks.create({...selection,projectId:f.project.id,dirId:f.project.dirs[0].id,
+        cwd:f.root,title:'Managed fixture author',tier:'ask'});
+      const objects=join(f.root,'objects'),shared=join(f.root,'shared');
+      mkdirSync(objects);mkdirSync(shared);
+      const identity=(path:string)=>{const st=statSync(path,{bigint:true});return {path,device:String(st.dev),inode:String(st.ino)};};
+      const profile='fixture_author',filesystem={...codexWriterFilesystemDefaults,[join(f.root,'note.md')]:'write'} as const;
+      const configToml=codexWriterConfigurationToml(profile,filesystem);
+      const sha=(value:string)=>createHash('sha256').update(value).digest('hex');
+      const permit={receiptDigest:sha('subscription checkout'),commandDigest:sha('approved command'),
+        codex:{profile,filesystem,configSha256:sha(configToml)}};
+      const project=vi.fn(()=>({permit,configToml})),before=vi.fn(()=>false);
+      const verify=vi.fn((_observation:unknown,_options:Readonly<DriverOpenOptions>)=>false);
+      f.workspace.attachNativeGitAuthorLaunch(project);
+      f.workspace.tasks.attachManagedWork({
+        isManagedTask:id=>id===writer.taskId,isWorkOwnedTask:id=>id===writer.taskId,
+        claim:()=>true,hasCurrentClaim:()=>true,conflictsWithIdentity:()=>false,beforeNativeIssue:before,
+        prepareNativeGit:(taskId,turnId)=>({taskId,turnId,attemptId:'author-attempt',workRunId:'author-run',workspaceId:'author-worktree',
+          contractDigest:sha('author contract'),receiptDigest:permit.receiptDigest,sourceHead:'a'.repeat(40),checkout:identity(f.root),
+          objects:identity(objects),sharedGit:identity(shared),readRoots:['note.md'],writeRoots:['note.md']}),
+        contextForLaunch:(_taskId,_executable,observation)=>({spec,nativeGitAuthor:permit,verifyEffectiveLaunch:verify,
+          capability:{proofId:'fixture-author',proofDigest,driverId:observation.driverId,version:observation.version,
+            executableDigest:observation.executableDigest,configurationDigest:observation.configurationDigest,
+            channel:'developer-instructions',continuity:'native-persistent',staticProof:proofDigest,
+            manualCompressionProof:proofDigest,automaticCompressionProof:proofDigest,currentReadProof:proofDigest,
+            effectBoundaryProof:proofDigest,frozenRestoreProof:proofDigest,notification:{kind:'none'}}}),
+      });
+      const requested=f.workspace.tasks.enqueueHost(writer.taskId,randomUUID(),'Update the fixture note','system');
+      await vi.waitFor(()=>expect(f.workspace.store.turn(requested.turn.turn_id)?.status).toBe('failed'));
+      expect(project).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({taskId:writer.taskId,turnId:requested.turn.turn_id}),
+        expect.objectContaining({driverId:'codex-app-server'}));
+      expect(verify).toHaveBeenCalledOnce();
+      const options=verify.mock.calls[0][1];
+      expect(options).toMatchObject({codexCliPermissions:profile,nativeGitAuthor:permit,env:{CODEX_HOME:nativeRoot}});
+      expect(options.extraArgs).toContain(`default_permissions="${profile}"`);
+      expect(codexSubscriptionTargetSubject(options.codexSubscriptionBinding!)).toBe(codexSubscriptionTargetSubject(approved));
+      expect(options.codexSubscriptionBinding!.scopeDigest).not.toBe(approved.scopeDigest);
+      expect(f.workspace.currentSubscriptionBinding(selection)).toEqual(approved);
+      expect(readFileSync(join(nativeRoot,'config.toml'),'utf8')).toBe('cli_auth_credentials_store = "file"\n');
+      expect(existsSync(join(nativeRoot,'environments.toml'))).toBe(false);
+      expect(before).not.toHaveBeenCalled();
+      expect(f.instances.every(instance=>!instance.openOptions)).toBe(true);
+    }
+
+    writeFileSync(auth,'replaced private synthetic account state');
+    expect(()=>b.assertCurrent?.()).toThrow(scoped?'请重新检测':'须重核');
+    expect(f.workspace.currentSubscriptionBinding(selection)).toBeNull();
+  }finally{await f.close();}
+},15000);
 
 // A Finder/Dock launch only has the system PATH; a Node-based CLI (e.g. the Codex npm shim, `#!/usr/bin/env node`)
 // must still receive the login-shell PATH even when the run also prepares project resources or managed Skills.

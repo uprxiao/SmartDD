@@ -1,0 +1,107 @@
+{
+  "head": "0383866329a5ebd111853d5430ff91107e34bacf",
+  "tree": "6e2de57bc5ea8d59098392b18199ee65cea2eaf9",
+  "identity": {
+    "node": "/private/tmp/willyou-parent-delivery-build.7jq79w9_/package/mac-arm64/WillYou.app/Contents/Resources/native/software-node/arm64/node",
+    "executableDigest": "83f766c7d54f39f0f8f99bf6ae4364c1db505399c2fb270155d3d975d2789c37",
+    "libraries": []
+  },
+  "trackedFiles": [
+    {
+      "name": "author-check.mjs",
+      "sha256": "23be3be784fdfcd804c62d5b32812915d67dabf3fc2bc9c1727190aeed552d6c"
+    },
+    {
+      "name": "counter.mjs",
+      "sha256": "d7c191a63654205a9b468c5df2c0d51ec57f0bc015442e09793328efd2eb914f"
+    },
+    {
+      "name": "qa-final.mjs",
+      "sha256": "70584c664bad536de3a4583af1b99170af791885d224c1c71db6fbda41c96970"
+    },
+    {
+      "name": "spec.md",
+      "sha256": "8f77f8c55e6f48812bcd17dee048f13c43a00a8135037b96ca5096eb577a7f6e"
+    }
+  ],
+  "softwareApprovals": [
+    {
+      "node": "author",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "target": {
+        "node": {
+          "itemId": "author"
+        },
+        "outputKey": "candidate"
+      },
+      "softwareApproval": {
+        "id": "software-verification:fc83bc029298ab5849cea3de14f0e1cf732a7298cd103df8a07975b23e631c41",
+        "digest": "29a2db1d9d2ee84e40db269b758633b57321d12f3a2158ab97e2a451c3e0ab5b"
+      }
+    },
+    {
+      "node": "integrate",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "target": {
+        "node": {
+          "itemId": "integrate"
+        },
+        "outputKey": "release"
+      },
+      "softwareApproval": {
+        "id": "software-verification:a13dca37722309e38d10848dbe7ff730d79cafdfb5960e7b7e47a39bc18f11d6",
+        "digest": "f5a97e5930a710b4836ab6685afd11f59ef5f18d8d0bd5d5f1271783619fd660"
+      }
+    },
+    {
+      "node": "qa-final",
+      "check": {
+        "kind": "actual-test",
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "10000000-0000-4000-8000-000000000017",
+          "checkKey": "final-test"
+        },
+        "dimension": "final-first"
+      },
+      "target": {
+        "node": {
+          "itemId": "integrate"
+        },
+        "outputKey": "release"
+      },
+      "softwareApproval": {
+        "id": "software-verification:9f1c0532a088377cc82ba575afbb70863798521060c4fbfbb461e97301380d90",
+        "digest": "5b29f98b775652d3c89843e8f65f8361e54e3b27658762e48c39a8a257ac4bcb"
+      }
+    },
+    {
+      "node": "qa-final",
+      "check": {
+        "kind": "actual-test",
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "10000000-0000-4000-8000-000000000017",
+          "checkKey": "final-test"
+        },
+        "dimension": "final-repeat"
+      },
+      "target": {
+        "node": {
+          "itemId": "integrate"
+        },
+        "outputKey": "release"
+      },
+      "softwareApproval": {
+        "id": "software-verification:674f34464917deeec4f53ca8d0291e5a7a44cec1897fd36ebae6d8ab33be47ca",
+        "digest": "898d3f5d74ac35ef1f6654b6554052c17e5b60f52a08e4cd1d77186bc51b5f13"
+      }
+    }
+  ]
+}

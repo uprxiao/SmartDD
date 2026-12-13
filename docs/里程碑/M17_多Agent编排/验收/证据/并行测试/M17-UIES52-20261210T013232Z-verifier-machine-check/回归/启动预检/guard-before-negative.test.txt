@@ -1,0 +1,15 @@
+import {afterEach,expect,it} from 'vitest';
+import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {probeBundledSoftwareNode} from '/Users/hx/hx/hxWork/SmartDD/src/main/core/bots/software-node-runtime';
+import release from '/Users/hx/hx/hxWork/SmartDD/resources/software-verification/node-release.json';
+const roots:string[]=[];
+afterEach(()=>{for(const root of roots.splice(0))rmSync(root,{force:true,recursive:true});});
+it('requires actual loopback TCP listen and connect denial before accepting a local software runtime',()=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'guard-')));roots.push(root);
+  const resources=process.env.WY_PACKAGE_RESOURCES!;
+  const exe=join(resources,'software-node','arm64','node');
+  expect(probeBundledSoftwareNode(resources,root,{node:exe,executableDigest:release.darwin.arm64.executableSha256,libraries:[]}))
+    .toMatchObject({version:'v'+release.version,isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true,tcpLoopbackDenied:true}});
+});

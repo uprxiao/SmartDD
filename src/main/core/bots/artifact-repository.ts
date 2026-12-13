@@ -10,6 +10,7 @@ import { botPlanNodeKey,botPlanNodeRefSchema,type BotPlanOutputRef } from '@shar
 import { BotContentStore,botCanonicalDigest,type BotContentOwner } from './content-store';
 import { markdownTemplate } from './work-markdown';
 import type { BotPlanService } from './plan-service';
+import {nativeCommandObservationSchema} from './native-command-observation';
 const artifactRow=z.object({
   id:botArtifactIdSchema,work_id:botWorkIdSchema,work_run_id:botWorkRunIdSchema,node_key:z.string(),output_key:z.string(),
   current_version_id:botArtifactVersionIdSchema.nullable(),created_at:z.number().int(),
@@ -21,7 +22,8 @@ const versionRow=z.object({
   content_ref_json:z.string(),relative_path:z.string(),digest:botDigestSchema,inputs_json:z.string(),git_proof_json:z.string().nullable(),created_at:z.number().int(),
 });
 export const gitArtifactProofSchema=z.object({workspaceId:botReferenceIdSchema,commitSha:z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/),
-  baseCommit:z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/),actualReceiptId:botReferenceIdSchema,receiptDigest:botDigestSchema}).strict();
+  baseCommit:z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/),actualReceiptId:botReferenceIdSchema,receiptDigest:botDigestSchema,
+  nativeCommand:nativeCommandObservationSchema.optional()}).strict();
 export type GitArtifactProof=z.infer<typeof gitArtifactProofSchema>;
 export type ArtifactRow=z.infer<typeof artifactRow>;
 export type ArtifactVersionRow=z.infer<typeof versionRow>;
@@ -32,24 +34,34 @@ export const artifactLogicalPath=(kind:string,id:string,ordinal:number)=>'artifa
  * identity and from permission to run the original author again. */
 export function assertArtifactReadable(db:Database.Database,artifact:BotArtifactView,projectId:string,teamId:string){
   const owner=db.prepare(`SELECT t.state AS team_state,p.archived_at AS project_archive,
-      a.state AS binding_state,a.task_id,a.instance_id,a.work_run_id,a.node_key,w.source_task_id,
+      a.state AS binding_state,a.phase AS binding_phase,a.task_id,a.instance_id,a.work_run_id,a.node_key,w.source_task_id,
       source.project_id AS task_project,source.archived_at AS task_archive,m.archived_at AS agent_archive
       FROM bot_works w JOIN bot_teams t ON t.id=w.team_id AND t.project_id=w.project_id JOIN projects p ON p.id=w.project_id
       JOIN bot_work_actor_bindings a ON a.work_id=w.id AND a.id=?
       JOIN tasks source ON source.id=a.task_id JOIN agent_tasks m ON m.task_id=source.id
       WHERE w.id=? AND w.project_id=? AND w.team_id=?`).get(artifact.actorBindingId,artifact.workId,projectId,teamId) as
-    {team_state:string;project_archive:number|null;binding_state:string;task_id:string;instance_id:string;work_run_id:string|null;node_key:string|null;
+    {team_state:string;project_archive:number|null;binding_state:string;binding_phase:string;task_id:string;instance_id:string;work_run_id:string|null;node_key:string|null;
       task_project:string|null;task_archive:number|null;agent_archive:string|null;source_task_id:string|null}|undefined;
   if(!owner||owner.team_state!=='active'||owner.project_archive!==null||owner.binding_state!=='active'||owner.task_id!==artifact.source.taskId||
-    owner.instance_id!==artifact.authorId||owner.work_run_id!==artifact.workRunId||owner.node_key!==artifact.nodeKey||
+    owner.instance_id!==artifact.authorId||owner.work_run_id!==artifact.workRunId||
+    (owner.node_key===null?owner.binding_phase!=='accepted':owner.node_key!==artifact.nodeKey)||
     owner.task_project!==projectId||owner.task_archive!==null||owner.agent_archive!==null)
     throw Error('原成果项目、团队或任务授权已失效');
   if(owner.source_task_id&&!db.prepare('SELECT 1 FROM tasks t JOIN agent_tasks a ON a.task_id=t.id WHERE t.id=? AND t.project_id=? AND t.archived_at IS NULL AND a.archived_at IS NULL').get(owner.source_task_id,projectId))
     throw Error('原 Work 入口任务已撤权或归档');
-  const attempt=db.prepare('SELECT work_id,work_run_id,node_key,member_id,agent_task_id,agent_run_id,agent_turn_id FROM bot_execution_attempts WHERE id=?').get(artifact.attemptId) as
-    {work_id:string;work_run_id:string;node_key:string;member_id:string;agent_task_id:string|null;agent_run_id:string|null;agent_turn_id:string|null}|undefined;
+  const attempt=db.prepare(`SELECT work_id,work_run_id,node_key,member_id,agent_task_id,agent_run_id,agent_turn_id,
+    source_actor_id,source_task_id,source_run_id,source_turn_id,delegation_id,agent_attempt_id
+    FROM bot_execution_attempts WHERE id=?`).get(artifact.attemptId) as
+    {work_id:string;work_run_id:string;node_key:string;member_id:string;agent_task_id:string|null;agent_run_id:string|null;agent_turn_id:string|null;
+      source_actor_id:string;source_task_id:string;source_run_id:string;source_turn_id:string;delegation_id:string|null;agent_attempt_id:string|null}|undefined;
   if(!attempt||attempt.work_id!==artifact.workId||attempt.work_run_id!==artifact.workRunId||attempt.node_key!==artifact.nodeKey||attempt.member_id!==artifact.authorId||
     attempt.agent_task_id!==artifact.source.taskId||attempt.agent_run_id!==artifact.source.runId||attempt.agent_turn_id!==artifact.source.turnId)
+    throw Error('原成果尝试与实际任务不符');
+  // A lead binding has no node. A direct attempt supplies its node and
+  // must have been issued by this very actor in the same task, run and turn.
+  if(owner.node_key===null&&(attempt.delegation_id!==null||attempt.agent_attempt_id!==null||
+    attempt.source_actor_id!==artifact.actorBindingId||attempt.source_task_id!==artifact.source.taskId||
+    attempt.source_run_id!==artifact.source.runId||attempt.source_turn_id!==artifact.source.turnId))
     throw Error('原成果尝试与实际任务不符');
 }
 
@@ -171,7 +183,7 @@ export class BotArtifactRepository {
       if(input.kind==='requirement'){
         if(input.revisionId!==work.requirement.id||input.digest!==work.requirement.digest||botCanonicalDigest(input.content)!==botCanonicalDigest(work.requirement.content))throw new Error('输入需求版本已变化');
       }else if(input.kind==='attachment'){
-        if(input.revisionId!==work.requirement.id||!work.requirement.attachments.some(a=>a.name===input.name&&a.mime===input.mime&&botCanonicalDigest(a.content)===botCanonicalDigest(input.content)))throw new Error('输入附件已过期');
+        if(input.revisionId!==work.requirement.id||!work.requirement.attachments.some(a=>!a.access&&a.name===input.name&&a.mime===input.mime&&botCanonicalDigest(a.content)===botCanonicalDigest(input.content)))throw new Error('输入附件已过期');
       }else{
         const current=this.current(runId,input.source);
         if(!current||botCanonicalDigest(current.ref)!==botCanonicalDigest(input.artifact)||botCanonicalDigest(current.content)!==botCanonicalDigest(input.content))

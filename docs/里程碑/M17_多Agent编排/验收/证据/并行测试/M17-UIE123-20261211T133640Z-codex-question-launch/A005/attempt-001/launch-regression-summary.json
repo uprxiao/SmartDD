@@ -1,0 +1,49 @@
+{
+  "recordedAt": "2026-12-11T13:42:50.816494+00:00",
+  "branch": "feature/0.1.8",
+  "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+  "baseAsarSha256": "f3f3e749a4f9309fd8b421b49d046b8b67f8a236e7e38d3ad0382865b0a72c65",
+  "red": {
+    "passed": 0,
+    "failed": 2,
+    "total": 29,
+    "reportSha256": "3946810f05ace94efb9f6e0a1fc1c11c97a62f2007c3d80f2cc59ef410ca2db9",
+    "conditions": [
+      "normal subscription",
+      "isolated file subscription"
+    ],
+    "assertion": "The process final inputs before the sole bridge suffix must have the frozen native options digest."
+  },
+  "sameChecksAfterChange": [
+    {
+      "case": "wires current subscription profile and exact launch scopes without opening a task thread (isolated file mode=false)",
+      "result": "passed"
+    },
+    {
+      "case": "wires current subscription profile and exact launch scopes without opening a task thread (isolated file mode=true)",
+      "result": "passed"
+    }
+  ],
+  "agentWiringAndQualification": {
+    "passed": 40,
+    "failed": 0,
+    "nativeAuthorFrozenFlagsCovered": true
+  },
+  "localBridge": {
+    "passed": 1,
+    "failed": 0,
+    "total": 86,
+    "reportSha256": "b1adc46aabf80e2a093efbebf0f47fa40e5d6fcfc765b7d506660e0b93cbf2fd",
+    "selected": 1,
+    "initialEnvironmentBlocked": 86,
+    "initialFailureLocation": "本机应用套接字未建立；相关用例改用短私有临时目录和允许本机套接字的执行环境复验。",
+    "initialMixedReportSha256": "b4dd41b9365d2499b9f9d21cb626997506af2a8f32e112b9aca6c93b6a952e8e"
+  },
+  "mainTypes": "passed",
+  "changedSourceSha256": {
+    "src/main/core/agent/wiring.ts": "02cd500f918dc9b5fea1d057ef102cca271a925ac8931063cf5f2ef133e73b12",
+    "src/main/core/agent/wiring.test.ts": "f44204ffed7272f6f47b1915401a1b10c9e6adc48445168091fe7da481ee55a8"
+  },
+  "cause": "主进程通过普通业务入口启动受管 Codex 时，冻结参数与 run 级桥接合并重复添加同一原参数。剥离授权桥后，原参数摘要不匹配，最终核证拒绝。修复在两种订阅下复用同一份已冻结启动配置，只追加实际业务桥配置。",
+  "boundary": "定向 U/I 与本机连接回归。保留真实前置拒绝记录，整条仍以正式实包业务验证为准。"
+}

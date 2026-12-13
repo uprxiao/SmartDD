@@ -1,0 +1,59 @@
+{
+  "candidate": "78890cb6c8e0b08c972e3e0b8c2e76d8a22b54e2",
+  "verdict": "PASS",
+  "observerPID": 16503,
+  "candidateCLIpid": 16499,
+  "workerEvidence": {
+    "stopped": true,
+    "databaseGone": true,
+    "callbacks": [
+      {
+        "op": "fixture",
+        "resultType": "dict"
+      },
+      {
+        "op": "invalid-host-probe",
+        "resultType": "dict"
+      },
+      {
+        "op": "start-http",
+        "resultType": "dict"
+      },
+      {
+        "op": "stop-http",
+        "resultType": "dict"
+      }
+    ],
+    "appPorts": [
+      33007
+    ],
+    "invalidHostProbe": {
+      "rejection": {
+        "name": "ValueError",
+        "message": "The HTTP API must bind to 127.0.0.1"
+      },
+      "actualCandidateBindCalls": 0,
+      "interception": "actual candidate socket.socket.bind"
+    },
+    "storageReopen": null
+  },
+  "http": [
+    {
+      "method": "POST",
+      "path": "/tickets",
+      "status": 400,
+      "allow": null,
+      "merged": null,
+      "bodySha256": "1488f4d343ce3c251276d7ccc11e06e818f620075d4df14262a2870435b3ba3b"
+    },
+    {
+      "method": "GET",
+      "path": "/tickets",
+      "status": 200,
+      "allow": null,
+      "merged": null,
+      "bodySha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "independentAssertCount": 1
+}

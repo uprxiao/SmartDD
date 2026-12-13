@@ -1,0 +1,82 @@
+diff --git a/src/main/core/bots/launch-service.ts b/src/main/core/bots/launch-service.ts
+index 4a61adf16..7f1a02097 100644
+--- a/src/main/core/bots/launch-service.ts
++++ b/src/main/core/bots/launch-service.ts
+@@ -62 +62 @@ export interface BotPreflightAuthority {
+-  accept(context:BotPreflightContext,runId:string,snapshotId:string):void;
++  accept(context:BotPreflightContext,runId:string,snapshotId:string,acceptedProof:BotPreflightProof):void;
+@@ -322 +322 @@ export class BotLaunchService {
+-      this.authority.accept(actual.context,runId,snapshotId);
++      this.authority.accept(actual.context,runId,snapshotId,acceptedSnapshot.proof);
+diff --git a/src/main/core/bots/native-qualification.ts b/src/main/core/bots/native-qualification.ts
+index 17cdb75ac..5b8f3a6eb 100644
+--- a/src/main/core/bots/native-qualification.ts
++++ b/src/main/core/bots/native-qualification.ts
+@@ -31 +31 @@ export interface QualifiedNativeRuntime {
+-    registerAdmission:BotPreflightAuthority['accept'];
++    registerAdmission(context:BotPreflightContext,runId:string,snapshotId:string):void;
+@@ -175 +175 @@ export class BotNativeQualification{
+-    accept:(context,runId,snapshotId)=>{
++    accept:(context,runId,snapshotId,acceptedProof)=>{
+@@ -177,0 +178 @@ export class BotNativeQualification{
++      if(proof.executionFactsDigest!==acceptedProof.executionFactsDigest)throw new Error('实际原生或软件验证事实在受理期间已变化');
+diff --git a/src/main/core/bots/plan-service.test.ts b/src/main/core/bots/plan-service.test.ts
+index ac03455ef..93063f0d3 100644
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -275,0 +276,55 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
++  it.each([false,true])('A011/A041: keeps the original software environment bound through acceptance (late drift: %s)',lateDrift=>{
++    const f=fixture({officialMethod:true}),methods=f.methodStore!;
++    const implementation=f.task('one',f.author,{outputs:[output('out','implementation',{kind:'implementation',version:1})],
++      access:{mode:'write',policyRef:'test-software-writer',workspace:'isolated-worktree',paths:[{path:'entry.mjs',operation:'write'}]}});
++    const plan=f.submit(f.doc([implementation]));
++    expect(plan.state).toBe('validated');
++    const input=f.launchInput(plan),recipe={workId:input.workId,projectId:input.projectId,teamId:input.teamId,confirmationId:input.confirmationId,
++      planId:plan.id,planDigest:plan.digest,nodeKey:'one',memberId:f.author.id,memberRevisionId:f.author.revision.id,
++      target:{node:{itemId:'one'},outputKey:'out'},check:{kind:'author-self-test',key:'check'},
++      recipe:{node:'/fixed-fixture/node',executableDigest:'a'.repeat(64),entry:'entry.mjs',cases:[{id:'case',stdin:'',args:[],expectedStdout:'ok',expectedExitCode:0}]}};
++    const observed:string[]=[];
++    const approvals=new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment:()=>{
++      const policyDigest=(lateDrift&&observed.length===2?'b':'a').repeat(64);
++      observed.push(policyDigest);
++      return {version:'v24.24.0',policyDigest,isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true}};
++    }});
++    const agents={
++      configs:()=>[{id:'profile',name:'Synthetic metadata',toolId:'tool',kind:'codex',source:'provider' as const,providerId:'provider',models:['sample'],defaultModel:'sample',homeVisible:true,isDefault:true,loggedOut:false,nameCustomized:true,order:1,available:true,legacyReason:null}],
++      tools:()=>[{id:'tool',kind:'codex',executable:'fixture-native',version:'fixture-version',installed:true,login:'api' as const}],
++      providers:()=>[{id:'provider',name:'Fixture',preset:null,endpoints:{responses:'http://127.0.0.1:1'},authType:'bearer' as const,hasKey:true,identityRevision:1,recommended:{},refreshedAt:null,
++        models:[{id:'sample',name:'Sample',contextWindow:null,offline:false,availability:{codex:'available' as const,claude:'untested' as const},codex:{reasoningLevels:['high'],defaultReasoning:'high',inputModalities:['text' as const],supportVerbosity:false}}]}],
++    };
++    // Only the qualification and environment observations are controlled. The
++    // launch, plan sealing, snapshot, recipe and role transactions are real.
++    const registerAdmission=vi.fn();
++    const qualification=new BotNativeQualification({agents,methods,plans:f.plans,budget:new BotBudgetService(f.works),softwareApprovals:approvals,
++      registry:{list:()=>({items:[],skillAgents:[],autoManage:false,newCount:0})}}, {
++      preparation:{inspect:()=>({ready:false,reason:'test inputs only'})},
++      launch:{inspect:()=>({executionFactsDigest:'1'.repeat(64),softwareVerifications:[recipe],
++        checks:botLaunchCheckKeys.map(key=>({key,state:'verified',expected:'qualified fixture',actual:'original frozen contract',
++          evidence:['authorization','enforced-access'].includes(key)?[softwareVerificationApprovalEvidence(recipe)]:[{id:'fixture-'+key,digest:botCanonicalDigest(key)}]}))}),registerAdmission},
++      context:{capabilityForLaunch:()=>null,currentCapability:()=>null,authorize:()=>false,dispatchAllowed:()=>false,terminal:()=>false},
++      resources:{inspect:()=>({ready:false,reason:'test inputs only'}),drain:()=>{throw Error('no execution expected');}},
++    });
++    const launch=new BotLaunchService(f.works,f.teams,qualification.launch),prepared=launch.prepareWork(input);
++    expect(prepared.checks.filter(check=>check.state==='blocked')).toEqual([]);
++    expect(prepared.state).toBe('prepared');
++    const accept=()=>launch.acceptWork({...f.originScope,clientRequestId:prepared.clientRequestId,prepareId:prepared.prepareId,intentDigest:prepared.intentDigest});
++    if(lateDrift){
++      expect(accept).toThrow('实际原生或软件验证事实在受理期间已变化');
++      expect(registerAdmission).not.toHaveBeenCalled();
++      expect(f.count('bot_work_runs')).toBe(0);
++      expect(f.count('bot_plan_nodes')).toBe(0);
++      expect(f.db.prepare('SELECT count(*) FROM bot_team_execution_snapshots').pluck().get()).toBe(0);
++      expect(f.plans.getCurrentPlan(f.scope).candidate?.id).toBe(plan.id);
++      expect(launch.getLaunchReceipt({...f.originScope,clientRequestId:prepared.clientRequestId})).toEqual(prepared);
++    }else{
++      expect(accept()).toMatchObject({state:'accepted',run:{state:'awaiting-continue'}});
++      expect(registerAdmission).toHaveBeenCalledTimes(1);
++      expect(f.count('bot_work_runs')).toBe(1);
++      expect(f.count('bot_plan_nodes')).toBe(1);
++    }
++    expect(observed).toEqual(['a','a',lateDrift?'b':'a'].map(ch=>ch.repeat(64)));
++    expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE kind='software-verification-approved'").pluck().get()).toBe(lateDrift?0:1);
++  });

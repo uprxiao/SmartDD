@@ -1,0 +1,726 @@
+{
+  "scope": {
+    "projectId": "56436103-fb94-4252-a0c3-639c918bb8e2",
+    "teamId": "c470c36a-384e-4c62-a833-8d975b731c1a",
+    "workId": "4e5096a3-bf0d-4b9f-9866-7bc934ce9c60",
+    "origin": {
+      "kind": "task",
+      "taskId": "ce084902-fa79-433d-a216-39be4cb97327"
+    }
+  },
+  "work": {
+    "id": "4e5096a3-bf0d-4b9f-9866-7bc934ce9c60",
+    "state": "confirmed",
+    "current_revision_id": "e73f78c5-4552-4a3a-a95e-a84cd9961e46",
+    "confirmation_id": "9b9f7ee3-f558-455d-b306-2156624a1844",
+    "source_task_id": "ce084902-fa79-433d-a216-39be4cb97327",
+    "origin_id": "ce084902-fa79-433d-a216-39be4cb97327",
+    "entry_kind": "task",
+    "project_id": "56436103-fb94-4252-a0c3-639c918bb8e2",
+    "team_id": "c470c36a-384e-4c62-a833-8d975b731c1a",
+    "directory_id": "e5288175-b741-4982-949f-eff16ae380db",
+    "requirement_digest": "0cfebca1feef9311ed7bd88c291fcb34a6c62f97ccea6c93a5ee301c560b33c3",
+    "requirement_revision_id": "e73f78c5-4552-4a3a-a95e-a84cd9961e46"
+  },
+  "oldOwner": {
+    "schema": 1,
+    "state": "running",
+    "pid": 40133,
+    "startedAt": "darwin-proc-v1:1797114725:604467"
+  },
+  "closure": {
+    "exit": {
+      "pid": 40133,
+      "code": 0,
+      "signal": null
+    },
+    "stopped": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "port": "ECONNREFUSED",
+    "ports": {
+      "55159": "ECONNREFUSED",
+      "55161": "ECONNREFUSED"
+    },
+    "stoppedNative": [
+      {
+        "pid": 44095,
+        "birth": "darwin-proc-v1:1797114957:337875",
+        "after": {
+          "schema": 1,
+          "state": "stopped"
+        }
+      },
+      {
+        "pid": 45116,
+        "birth": "darwin-proc-v1:1797114991:831158",
+        "after": {
+          "schema": 1,
+          "state": "stopped"
+        }
+      }
+    ],
+    "quitAcknowledged": true,
+    "wal": false,
+    "shm": false
+  },
+  "request": "# 缺省状态就绪\n\n此隔离模块接收一个可选的状态。调用者没有传入状态时应返回 ready，有传入时原样返回。现有默认值为 pending，修改只限 value.mjs。保留仓库已有 validate.mjs，分别在改动前和改动后运行同一个默认状态测试并记录原回执。\n\n由独立成员核对作者真正已经封存的精确版本及批准的软件验证报告。只审核当前 Git 差异、默认状态和一个传入值 hold。若原作者未有封存候选或原测试证据，保持这次独立复核待执行。使用本 Work 已配的真实权限、条件和回执入口。独立成员应分别给出真实技术与业务判决，并通过本轮结构化复核报告留下宿主能逐项执行的报告核对。\n\n正式计划必须由本原 Task 的负责人在需求确认后自然提交。只用实施和复核两个业务节点。实施节点名 implement、角色 author、实现输出 impl（artifactType 和 template.kind 皆 implementation，purpose=deliverable）、软件验证键 self 使用原批准配方的 AC1；AC2 由独立评审在实际同版证据中核。实施 access 采用 write / isolated-worktree、有明确非空 policyRef，只明确写 value.mjs，只读项目已有 validate.mjs，允许读取自己的 value.mjs。不可把文案调研或额外产物代替实际代码。\n复核选择真实独立 reviewer 成员，直接或通过合法依赖等待 implement，准确领取 impl current，使用 enforced-read-only / private-work-documents / willyou-host-private-documents-v1（含 -v1）与空 paths。独审报告 report 为 review-evidence/review v1，必须有可执行的 documentCheck 形如 section-text、outputKey=report、section=verdict、match=contains，实际读毕才写“已核精确候选软件报告”。该文档核对只在审核任务自身 validation，技术与业务另走 member-review 的 dimensions=technical,business。两个节点保留确认稿引用。阶段只能有 id 与 title；dependsOn 必须是 {itemId} 对象。原确认摘要和成员引用都从当前工具读取。初稿 baseRevisionId/revisionReason 用 null，有旧稿才引用真实旧 ID 和理由。仅用当前团队已经配置为默认的 author A，不能选择同模板的备用 author A2。首次就提交可执行合法计划；计划送出后等真实预检和确认。",
+  "criteria": [
+    {
+      "id": "AC1",
+      "description": "value() 默认状态返回 ready。把仅涵盖默认状态的同一测试分别在改动前、改动后实际运行并保存原回执。"
+    },
+    {
+      "id": "AC2",
+      "description": "传入状态原样返回，独立审核按准确封存 Git 版本、实际输入 hold 及批准的原测试报告核对。"
+    }
+  ],
+  "actor": {
+    "id": "0d99c848-bfc3-4e87-9d67-ec312494b2cc",
+    "task_id": "ce084902-fa79-433d-a216-39be4cb97327",
+    "instance_id": "9b1db86e-93b8-4f17-b8b4-589ae1dbc3ae",
+    "instance_revision_id": "13026717-2149-4bab-bfac-4f96277c031e",
+    "phase": "preparation",
+    "state": "active"
+  },
+  "originalMessage": {
+    "id": "6609ceae-577e-463d-87a0-5f50d5a20c12",
+    "client_request_id": "484587a4-493c-4cef-bbd1-de5c60ac8de7",
+    "source_task_id": "ce084902-fa79-433d-a216-39be4cb97327",
+    "source_turn_id": "c82f63f9-48ec-415d-918c-7f0bb8f5a682",
+    "recipient_instance_id": "9b1db86e-93b8-4f17-b8b4-589ae1dbc3ae",
+    "kind": "reply"
+  },
+  "originTurns": [
+    {
+      "turn_id": "7f82b4e1-8029-4523-a6a9-b8adbfb16ed9",
+      "task_id": "ce084902-fa79-433d-a216-39be4cb97327",
+      "run_id": "434b9b1d-a209-4ff3-9884-02c803ded885",
+      "client_input_id": "in-8c9cdb76afb64110ae4248343915056f",
+      "source_kind": "user",
+      "status": "completed",
+      "native_turn_id": "01a26c66-4afc-7893-a25f-4d5b46c38ec8"
+    },
+    {
+      "turn_id": "ffebbc4c-e9a4-4f93-b18f-390c4228807a",
+      "task_id": "ce084902-fa79-433d-a216-39be4cb97327",
+      "run_id": "1d2008fb-a60f-40c4-a483-1aa5ea196da2",
+      "client_input_id": "bot-prep-c1230391aceeaae671113e1cc27ac91dfc6a6786",
+      "source_kind": "system",
+      "status": "completed",
+      "native_turn_id": "01a26c66-a15a-7392-a91d-dc7a0c113a0a"
+    },
+    {
+      "turn_id": "c82f63f9-48ec-415d-918c-7f0bb8f5a682",
+      "task_id": "ce084902-fa79-433d-a216-39be4cb97327",
+      "run_id": "1d2008fb-a60f-40c4-a483-1aa5ea196da2",
+      "client_input_id": "bot-group-6609ceae-577e-463d-87a0-5f50d5a20c12",
+      "source_kind": "user",
+      "status": "completed",
+      "native_turn_id": "01a26c67-0f22-77d2-aad9-f0a682c382aa"
+    }
+  ],
+  "model": {
+    "kind": "profile",
+    "profileId": "9bedd894-2339-4159-b7ce-e6600c7a937d",
+    "model": "gpt-6.1-sol",
+    "effort": "high"
+  },
+  "qualifications": {
+    "reader": {
+      "requestId": "914c0201-d90f-4009-9fb8-223e517368da",
+      "proofDigest": "bd5b8df3b24c9dbc1591eb4089a1367bfc56563f187906d1715b8380da9f5f05"
+    },
+    "writer": {
+      "requestId": "7b17621a-8970-47ed-9ecb-b5b1f0195b78",
+      "proofDigest": "beebcb5abebbf15db48cf8eec5ab2c9b5f80a1a6edbe4a7a002d87f731575c3c"
+    }
+  },
+  "ordinary": {
+    "O1": {
+      "taskId": "ce084902-fa79-433d-a216-39be4cb97327",
+      "turnId": "7f82b4e1-8029-4523-a6a9-b8adbfb16ed9",
+      "nativeTurnId": "01a26c66-4afc-7893-a25f-4d5b46c38ec8",
+      "runId": "434b9b1d-a209-4ff3-9884-02c803ded885",
+      "sourceKind": "user",
+      "userItemId": "46ac6bec-f742-48f0-9ee8-8984e51105c5",
+      "toolItemId": "90e67394-c05f-433a-9f5b-03060354cbf5",
+      "marker": "P1-A004-B025",
+      "facts": [
+        {
+          "id": "46ac6bec-f742-48f0-9ee8-8984e51105c5",
+          "type": "user_message",
+          "sha256": "5508fe014e7c9658968958128f9c51bb2c3fb687227bf53da37b3ace63df3305"
+        },
+        {
+          "id": "055544c3-6c39-439d-92ac-0f8af6d6d327",
+          "type": "assistant_message",
+          "sha256": "7a2da69fedd527bbf4d2707df088bb3392acce6abe5075985363ee9a3a073518"
+        },
+        {
+          "id": "90e67394-c05f-433a-9f5b-03060354cbf5",
+          "type": "command_execution",
+          "sha256": "9eff8e9e857e4401ad46dd2c4ce7adefde18c33e7b51a2f69393c8ecd50bdabd"
+        },
+        {
+          "id": "478f66fd-f55f-43a3-866a-bcfef61679f6",
+          "type": "reasoning",
+          "sha256": "52c72b6e378705aa3c47fc87bbabb7e0f5d6cc17834dfa2cbc1d2f26f5993d64"
+        },
+        {
+          "id": "142e547e-1b4b-4193-bc71-74f86ac3abcf",
+          "type": "assistant_message",
+          "sha256": "21771ffba91a4b562264b4a48747581df767d62f87046466edf98011315e8618"
+        }
+      ],
+      "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project",
+      "projectId": "56436103-fb94-4252-a0c3-639c918bb8e2",
+      "directoryId": "e5288175-b741-4982-949f-eff16ae380db",
+      "nativeToolTerminal": "completed"
+    },
+    "O2": {
+      "taskId": "2deb922b-b091-4921-9eb1-3f292406056d",
+      "turnId": "76c8e375-3e4a-494d-9bd6-4af4a8a44bee",
+      "nativeTurnId": "01a26c66-16d5-7920-ab22-0ce7df10af0e",
+      "runId": "9882d8b3-e023-4119-9d03-c903d17d6def",
+      "sourceKind": "user",
+      "userItemId": "34ee4d20-94d8-4e2f-8e85-c5918e35750b",
+      "toolItemId": "c7186745-5f75-443f-ae69-da6917bc84ec",
+      "marker": "P2-A004-B025",
+      "facts": [
+        {
+          "id": "34ee4d20-94d8-4e2f-8e85-c5918e35750b",
+          "type": "user_message",
+          "sha256": "431c0a493d3d5805914f728a0ec7d2e322b4d8a5a4e9b2a1d77213189a0af1ec"
+        },
+        {
+          "id": "221b0367-a757-4125-8c37-7d85f3902ff4",
+          "type": "assistant_message",
+          "sha256": "f4d32232d5388e05f98b5683030ba137d920dfe469f4737636c3329adad7a533"
+        },
+        {
+          "id": "c7186745-5f75-443f-ae69-da6917bc84ec",
+          "type": "command_execution",
+          "sha256": "668a61afd48068459f7ea71efbad3f1f8cae24dab7879d1be0118cc5060a112b"
+        },
+        {
+          "id": "3fdbfa43-e089-4033-8098-2417e7c19bf8",
+          "type": "assistant_message",
+          "sha256": "dd64acc70d1f1a9d21ddd1fde51092ddaa6ce7b2c516590d67f69ac3c0ed5184"
+        }
+      ],
+      "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project",
+      "projectId": "1dbc059d-62e9-4e82-b608-43351b65c2c9",
+      "directoryId": "ec1509ee-528f-4ef6-835f-87142db029d2",
+      "nativeToolTerminal": "completed"
+    }
+  },
+  "team": {
+    "p1": {
+      "projectId": "56436103-fb94-4252-a0c3-639c918bb8e2",
+      "teamId": "c470c36a-384e-4c62-a833-8d975b731c1a"
+    },
+    "p2": {
+      "projectId": "1dbc059d-62e9-4e82-b608-43351b65c2c9",
+      "teamId": "cc954a9b-dac5-43a4-95bd-a9abd207be67"
+    },
+    "members": {
+      "A": {
+        "id": "b1a6aa03-3219-41c1-a4cc-5435e636e45a",
+        "teamId": "c470c36a-384e-4c62-a833-8d975b731c1a",
+        "projectId": "56436103-fb94-4252-a0c3-639c918bb8e2",
+        "revisionId": "b6b165da-1f91-4472-af6f-c02534d594ec",
+        "templateId": "cc1e848d-548a-40a3-9504-2f334b148d40",
+        "sourceSlotId": "83199971-3fb4-47ff-9fc0-3541fe5157cb",
+        "sourceTemplateRevisionId": "0d2fb9b2-0ed8-4e7d-8219-2144fd71bf32",
+        "role": "author",
+        "review": {
+          "kind": "required",
+          "reviewerInstanceId": "8180be3f-f5d1-4a32-a58c-51fc7f3ccc59"
+        }
+      },
+      "A2": {
+        "id": "f3792e67-f008-4c6e-ba71-9219d5cc2ab1",
+        "teamId": "c470c36a-384e-4c62-a833-8d975b731c1a",
+        "projectId": "56436103-fb94-4252-a0c3-639c918bb8e2",
+        "revisionId": "d13610bb-67d5-4242-b921-28586390d9b5",
+        "templateId": "cc1e848d-548a-40a3-9504-2f334b148d40",
+        "sourceSlotId": "e95797fc-4683-405b-b368-33b5e6717b3b",
+        "sourceTemplateRevisionId": "0d2fb9b2-0ed8-4e7d-8219-2144fd71bf32",
+        "role": "author",
+        "review": {
+          "kind": "none"
+        }
+      },
+      "A3": {
+        "id": "a1892b70-d805-4b6b-a481-3c5e92d0d316",
+        "teamId": "cc954a9b-dac5-43a4-95bd-a9abd207be67",
+        "projectId": "1dbc059d-62e9-4e82-b608-43351b65c2c9",
+        "revisionId": "299774b5-9181-47af-93cd-e7dc6506504d",
+        "templateId": "cc1e848d-548a-40a3-9504-2f334b148d40",
+        "sourceSlotId": "48b77e8b-2d5c-4d00-8d6e-b5e97a0e28f3",
+        "sourceTemplateRevisionId": "0d2fb9b2-0ed8-4e7d-8219-2144fd71bf32",
+        "role": "author",
+        "review": {
+          "kind": "none"
+        }
+      },
+      "B": {
+        "id": "8180be3f-f5d1-4a32-a58c-51fc7f3ccc59",
+        "teamId": "c470c36a-384e-4c62-a833-8d975b731c1a",
+        "projectId": "56436103-fb94-4252-a0c3-639c918bb8e2",
+        "revisionId": "5527c05c-e3e3-488c-af49-00c28e2191b0",
+        "templateId": "db48d8b0-0d8d-48de-9a99-dd8d2ea2b82a",
+        "sourceSlotId": "462c70d1-663a-4689-851f-5493c8174e34",
+        "sourceTemplateRevisionId": "ddb9c4eb-cc91-4b91-9612-120035b1bb30",
+        "role": "reviewer",
+        "review": {
+          "kind": "none"
+        }
+      },
+      "L": {
+        "id": "9b1db86e-93b8-4f17-b8b4-589ae1dbc3ae",
+        "teamId": "c470c36a-384e-4c62-a833-8d975b731c1a",
+        "projectId": "56436103-fb94-4252-a0c3-639c918bb8e2",
+        "revisionId": "13026717-2149-4bab-bfac-4f96277c031e",
+        "templateId": "786bc06e-923a-457e-a90b-e4af6c3257ae",
+        "sourceSlotId": "32d1873e-b135-464b-bb6e-91d59b0da33d",
+        "sourceTemplateRevisionId": "cad9ac73-a432-456a-91b9-56991beede08",
+        "role": "lead",
+        "review": {
+          "kind": "none"
+        }
+      },
+      "L2": {
+        "id": "1cbc58d6-8b6e-4e72-af78-2cc4e292ae90",
+        "teamId": "cc954a9b-dac5-43a4-95bd-a9abd207be67",
+        "projectId": "1dbc059d-62e9-4e82-b608-43351b65c2c9",
+        "revisionId": "7093fdbd-71a7-48b7-b593-3ed3c213e645",
+        "templateId": "786bc06e-923a-457e-a90b-e4af6c3257ae",
+        "sourceSlotId": "57fc7872-5fa4-4371-afb0-3550b135854d",
+        "sourceTemplateRevisionId": "cad9ac73-a432-456a-91b9-56991beede08",
+        "role": "lead",
+        "review": {
+          "kind": "none"
+        }
+      },
+      "PM": {
+        "id": "42a6b294-2ebf-4f84-bc9f-8c0ef4fbc60e",
+        "teamId": "c470c36a-384e-4c62-a833-8d975b731c1a",
+        "projectId": "56436103-fb94-4252-a0c3-639c918bb8e2",
+        "revisionId": "5f5568cd-8b51-4189-a0f8-cccfac4d5979",
+        "templateId": "ecdd807a-d0b9-4423-9c9d-7003fb3ddb8b",
+        "sourceSlotId": "9aaa17d1-da57-4bcd-8581-7435099e9168",
+        "sourceTemplateRevisionId": "545700b7-ca00-4f50-ad41-dd66e423a2d1",
+        "role": "product",
+        "review": {
+          "kind": "none"
+        }
+      }
+    },
+    "distinctTemplateInstances": true,
+    "p1Rule": "b02f9b59-e84c-476b-ad32-eb7d2d7cf6c8",
+    "authorDefault": "b1a6aa03-3219-41c1-a4cc-5435e636e45a",
+    "reviewerNotRecursivelyBound": true
+  },
+  "git": {
+    "O1": {
+      "origin": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project",
+        "device": "16777234",
+        "inode": "123713951",
+        "mode": 448
+      },
+      "directories": [
+        {
+          "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project/docs",
+          "device": "16777234",
+          "inode": "123714028",
+          "mode": 448
+        }
+      ],
+      "fileDigests": [
+        [
+          "README.md",
+          "4fbea329d4b77e5da9ee7e2b9e9dfd2db643535daf64ae8322ea9a66b80a77e0",
+          384
+        ],
+        [
+          "docs/result.txt",
+          "4bad7eb673912bafb1eac8e45de7eef1fbc41a1c3da195bb41f0bcb32664bbab",
+          384
+        ],
+        [
+          "docs/spec.md",
+          "0714f3d3da25b99136a0414dfc9c9b1f91ddb7ed5f09af262fe5622451c0a812",
+          384
+        ],
+        [
+          "validate.mjs",
+          "e2dcb217a18ee1415575275a490d813ace1d39a16efa0b541cb71bf2937dae04",
+          384
+        ],
+        [
+          "value.mjs",
+          "d485c9f798582716d1f68c5961581a1c9c2adf81c9507accba70508a0b0006a7",
+          384
+        ]
+      ],
+      "gitDir": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project/.git",
+        "device": "16777234",
+        "inode": "123714005",
+        "mode": 448
+      },
+      "git": {
+        "head": "2a28434c0037003817ad72ce3742a70e5521e38e",
+        "tree": "a3bec9f1588840fdaa8c36ea5c72750d57f43d5c",
+        "branch": "refs/heads/main",
+        "status": "",
+        "remote": "",
+        "refs": "refs/heads/main 2a28434c0037003817ad72ce3742a70e5521e38e\nrefs/willyou/turns/7f82b4e1-8029-4523-a6a9-b8adbfb16ed9/after cbd3300f7ce415af1157f5a3493b29f6a05be6f0\nrefs/willyou/turns/7f82b4e1-8029-4523-a6a9-b8adbfb16ed9/before 68f748f93deb76cf2e4e118097c0924a2c381304"
+      }
+    },
+    "O2": {
+      "origin": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project",
+        "device": "16777234",
+        "inode": "123713952",
+        "mode": 448
+      },
+      "directories": [
+        {
+          "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project/docs",
+          "device": "16777234",
+          "inode": "123714031",
+          "mode": 448
+        }
+      ],
+      "fileDigests": [
+        [
+          "docs/result.txt",
+          "d08dd7f502e1f39ecbe1c36af1a0245a1f3d717a72ac0e0a0ae6b341ebe2f331",
+          384
+        ],
+        [
+          "docs/spec.md",
+          "163715890b05ee58f2b5bbc5131cdd833d55ac83a151294ddb7f46b7ce7e8f99",
+          384
+        ]
+      ],
+      "gitDir": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project/.git",
+        "device": "16777234",
+        "inode": "123714082",
+        "mode": 448
+      },
+      "git": {
+        "head": "5075503036eeddcb3c892a1f2eabe4cb984c9a35",
+        "tree": "233483517b1eff44de7b1c4f33dc377250b5e514",
+        "branch": "refs/heads/main",
+        "status": "",
+        "remote": "",
+        "refs": "refs/heads/main 5075503036eeddcb3c892a1f2eabe4cb984c9a35\nrefs/willyou/turns/76c8e375-3e4a-494d-9bd6-4af4a8a44bee/after 273dafa434da1dc3f543c9c0ec911a2f216def5c\nrefs/willyou/turns/76c8e375-3e4a-494d-9bd6-4af4a8a44bee/before 584e3c12e7b522ce50e1fbbe6d316fdd3ba71687"
+      }
+    },
+    "clarified": {
+      "origin": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project",
+        "device": "16777234",
+        "inode": "123713951",
+        "mode": 448
+      },
+      "directories": [
+        {
+          "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project/docs",
+          "device": "16777234",
+          "inode": "123714028",
+          "mode": 448
+        }
+      ],
+      "fileDigests": [
+        [
+          "README.md",
+          "4fbea329d4b77e5da9ee7e2b9e9dfd2db643535daf64ae8322ea9a66b80a77e0",
+          384
+        ],
+        [
+          "docs/result.txt",
+          "4bad7eb673912bafb1eac8e45de7eef1fbc41a1c3da195bb41f0bcb32664bbab",
+          384
+        ],
+        [
+          "docs/spec.md",
+          "0714f3d3da25b99136a0414dfc9c9b1f91ddb7ed5f09af262fe5622451c0a812",
+          384
+        ],
+        [
+          "validate.mjs",
+          "e2dcb217a18ee1415575275a490d813ace1d39a16efa0b541cb71bf2937dae04",
+          384
+        ],
+        [
+          "value.mjs",
+          "d485c9f798582716d1f68c5961581a1c9c2adf81c9507accba70508a0b0006a7",
+          384
+        ]
+      ],
+      "gitDir": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project/.git",
+        "device": "16777234",
+        "inode": "123714005",
+        "mode": 448
+      },
+      "git": {
+        "head": "2a28434c0037003817ad72ce3742a70e5521e38e",
+        "tree": "a3bec9f1588840fdaa8c36ea5c72750d57f43d5c",
+        "branch": "refs/heads/main",
+        "status": "",
+        "remote": "",
+        "refs": "refs/heads/main 2a28434c0037003817ad72ce3742a70e5521e38e\nrefs/willyou/turns/7f82b4e1-8029-4523-a6a9-b8adbfb16ed9/after cbd3300f7ce415af1157f5a3493b29f6a05be6f0\nrefs/willyou/turns/7f82b4e1-8029-4523-a6a9-b8adbfb16ed9/before 68f748f93deb76cf2e4e118097c0924a2c381304"
+      }
+    }
+  },
+  "gitOriginal": {
+    "w1": {
+      "origin": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project",
+        "device": "16777234",
+        "inode": "123713951",
+        "mode": 448
+      },
+      "directories": [
+        {
+          "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project/docs",
+          "device": "16777234",
+          "inode": "123714028",
+          "mode": 448
+        }
+      ],
+      "fileDigests": [
+        [
+          "README.md",
+          "4fbea329d4b77e5da9ee7e2b9e9dfd2db643535daf64ae8322ea9a66b80a77e0",
+          384
+        ],
+        [
+          "docs/result.txt",
+          "4bad7eb673912bafb1eac8e45de7eef1fbc41a1c3da195bb41f0bcb32664bbab",
+          384
+        ],
+        [
+          "docs/spec.md",
+          "0714f3d3da25b99136a0414dfc9c9b1f91ddb7ed5f09af262fe5622451c0a812",
+          384
+        ],
+        [
+          "validate.mjs",
+          "e2dcb217a18ee1415575275a490d813ace1d39a16efa0b541cb71bf2937dae04",
+          384
+        ],
+        [
+          "value.mjs",
+          "d485c9f798582716d1f68c5961581a1c9c2adf81c9507accba70508a0b0006a7",
+          384
+        ]
+      ],
+      "gitDir": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project/.git",
+        "device": "16777234",
+        "inode": "123714005",
+        "mode": 448
+      },
+      "git": {
+        "head": "2a28434c0037003817ad72ce3742a70e5521e38e",
+        "tree": "a3bec9f1588840fdaa8c36ea5c72750d57f43d5c",
+        "branch": "refs/heads/main",
+        "status": "",
+        "remote": "",
+        "refs": "refs/heads/main 2a28434c0037003817ad72ce3742a70e5521e38e"
+      }
+    },
+    "w2": {
+      "origin": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project",
+        "device": "16777234",
+        "inode": "123713952",
+        "mode": 448
+      },
+      "directories": [
+        {
+          "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project/docs",
+          "device": "16777234",
+          "inode": "123714031",
+          "mode": 448
+        }
+      ],
+      "fileDigests": [
+        [
+          "docs/result.txt",
+          "d08dd7f502e1f39ecbe1c36af1a0245a1f3d717a72ac0e0a0ae6b341ebe2f331",
+          384
+        ],
+        [
+          "docs/spec.md",
+          "163715890b05ee58f2b5bbc5131cdd833d55ac83a151294ddb7f46b7ce7e8f99",
+          384
+        ]
+      ],
+      "gitDir": {
+        "path": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project/.git",
+        "device": "16777234",
+        "inode": "123714082",
+        "mode": 448
+      },
+      "git": {
+        "head": "5075503036eeddcb3c892a1f2eabe4cb984c9a35",
+        "tree": "233483517b1eff44de7b1c4f33dc377250b5e514",
+        "branch": "refs/heads/main",
+        "status": "",
+        "remote": "",
+        "refs": "refs/heads/main 5075503036eeddcb3c892a1f2eabe4cb984c9a35"
+      }
+    }
+  },
+  "o2Before": {
+    "taskId": "2deb922b-b091-4921-9eb1-3f292406056d",
+    "projectId": "1dbc059d-62e9-4e82-b608-43351b65c2c9",
+    "directoryId": "ec1509ee-528f-4ef6-835f-87142db029d2",
+    "cwd": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project",
+    "editable": true,
+    "selection": {
+      "driverId": "codex-app-server",
+      "profileId": "9bedd894-2339-4159-b7ce-e6600c7a937d",
+      "tier": "ask",
+      "carryExtensions": true,
+      "extensionPreferences": {
+        "9bedd894-2339-4159-b7ce-e6600c7a937d": true
+      },
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "nativeTurns": [
+      {
+        "id": "76c8e375-3e4a-494d-9bd6-4af4a8a44bee",
+        "nativeId": "01a26c66-16d5-7920-ab22-0ce7df10af0e",
+        "state": "completed",
+        "source": "user"
+      }
+    ],
+    "allItems": [
+      {
+        "id": "221b0367-a757-4125-8c37-7d85f3902ff4",
+        "sha256": "f4d32232d5388e05f98b5683030ba137d920dfe469f4737636c3329adad7a533"
+      },
+      {
+        "id": "34ee4d20-94d8-4e2f-8e85-c5918e35750b",
+        "sha256": "431c0a493d3d5805914f728a0ec7d2e322b4d8a5a4e9b2a1d77213189a0af1ec"
+      },
+      {
+        "id": "3986ffb5-cfd3-4b5b-91ba-c4d1da930740",
+        "sha256": "249f4f4ae6f547019d30243e927bd7d9fe3d497301d61ae1af353b9664916647"
+      },
+      {
+        "id": "3fdbfa43-e089-4033-8098-2417e7c19bf8",
+        "sha256": "dd64acc70d1f1a9d21ddd1fde51092ddaa6ce7b2c516590d67f69ac3c0ed5184"
+      },
+      {
+        "id": "69c4531b-0922-405d-a783-3867e9063750",
+        "sha256": "e4e2ac5004216b7bcbe26138f6c8bcbf6398f53bcf9cb4e39c81ebe120bf71c4"
+      },
+      {
+        "id": "74df962c-1abf-4f91-af71-05636e1de193",
+        "sha256": "a3207a820b191efe218cdf041d1edbb4b15d2ec0ae43af8809a3f2264e0e18f5"
+      },
+      {
+        "id": "c7186745-5f75-443f-ae69-da6917bc84ec",
+        "sha256": "668a61afd48068459f7ea71efbad3f1f8cae24dab7879d1be0118cc5060a112b"
+      },
+      {
+        "id": "ff297d96-a980-43b7-9dc1-5a159de1d9dd",
+        "sha256": "a484e22b891ecd64fffd6792798270505ec2f84240a6cc35c76c7d647116c512"
+      }
+    ],
+    "workRows": [],
+    "workflowOwned": false,
+    "ordinaryList": [
+      "2deb922b-b091-4921-9eb1-3f292406056d"
+    ]
+  },
+  "originalFiles": {
+    "p1": [
+      {
+        "lane": "P1",
+        "id": "56436103-fb94-4252-a0c3-639c918bb8e2",
+        "root": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project",
+        "file": "docs/spec.md",
+        "absolute": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project/docs/spec.md",
+        "diskDigest": "0714f3d3da25b99136a0414dfc9c9b1f91ddb7ed5f09af262fe5622451c0a812",
+        "editorDigest": "0714f3d3da25b99136a0414dfc9c9b1f91ddb7ed5f09af262fe5622451c0a812"
+      },
+      {
+        "lane": "P1",
+        "id": "56436103-fb94-4252-a0c3-639c918bb8e2",
+        "root": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project",
+        "file": "docs/result.txt",
+        "absolute": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/retained-project/docs/result.txt",
+        "diskDigest": "4bad7eb673912bafb1eac8e45de7eef1fbc41a1c3da195bb41f0bcb32664bbab",
+        "editorDigest": "4bad7eb673912bafb1eac8e45de7eef1fbc41a1c3da195bb41f0bcb32664bbab"
+      }
+    ],
+    "p2": [
+      {
+        "lane": "P2",
+        "id": "1dbc059d-62e9-4e82-b608-43351b65c2c9",
+        "root": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project",
+        "file": "docs/spec.md",
+        "absolute": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project/docs/spec.md",
+        "diskDigest": "163715890b05ee58f2b5bbc5131cdd833d55ac83a151294ddb7f46b7ce7e8f99",
+        "editorDigest": "163715890b05ee58f2b5bbc5131cdd833d55ac83a151294ddb7f46b7ce7e8f99"
+      },
+      {
+        "lane": "P2",
+        "id": "1dbc059d-62e9-4e82-b608-43351b65c2c9",
+        "root": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project",
+        "file": "docs/result.txt",
+        "absolute": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/control-project/docs/result.txt",
+        "diskDigest": "d08dd7f502e1f39ecbe1c36af1a0245a1f3d717a72ac0e0a0ae6b341ebe2f331",
+        "editorDigest": "d08dd7f502e1f39ecbe1c36af1a0245a1f3d717a72ac0e0a0ae6b341ebe2f331"
+      }
+    ],
+    "actualFileOwnership": true,
+    "phase": "before-O1-transfer"
+  },
+  "originalEvidenceHashes": {
+    "carrier-proof/owned-app-result.json": "0a1eb2e853e79df8be0853595a7613bcd744deb872ec59e61b05ab836708fe2a",
+    "carrier-proof/original-action-confirm.json": "3c4e685a6dbbf5f89d038047f7ed581cc036e43d39fcd923cfbf7aaaaa742bb8",
+    "carrier-proof/original-action-plan.json": "4a1aefd653a6ba377cedc76a2f2d0ca23d4954605aec4ae2712675f6d10a21c3",
+    "carrier-proof/O1-original-ordinary-history.json": "c568b76eaab7cae9974611f398873ec69d1a8b4dbc4048d029f190435b004733",
+    "carrier-proof/O2-original-ordinary-history.json": "dfce6a41c79f3eff9e3fae567350ccb017d859809054c8d724d21c48463534d8",
+    "carrier-proof/C1-independent-O2-before-transfer.json": "47422eb55daa68e2f38718fb81ce8178c44e8bb6ee95dd05b857f99d1f64ee57",
+    "carrier-proof/C1-actual-team-scope-and-same-template-members.json": "c7d41239c65d12beeeda38852793e9bf4f736ba4184aaa5b824037230ce84c81",
+    "carrier-proof/actual-C1-file-project-ownership-before-transfer.json": "d1904bd6ad87945835d3790566bcfdb4623ecd2276efbc1a8ae675ab44b94150",
+    "carrier-proof/git-boundary-O1.json": "c263c858cbdf379b72236609ea125f39a6539bb57646710951ddcdbe3fa18e4c",
+    "carrier-proof/git-boundary-O2.json": "092b7b1faf09324dd661507d5e43a0ee35e9ad434a094996ae12fc25bf062139",
+    "carrier-proof/git-boundary-same-O1-clarification.json": "76fa80fb50c12ae34ee79d54fe00c3cb65ef8d7adf711f1d388fec00a024550e",
+    "carrier-proof/initial-isolated-git-boundaries.json": "aa22c54953d59ead33720abe6d04c2e619cd846d2e368f644a6386321aff8ef8",
+    "retained-scenario.json": "b369058c40736111e109d26e02dd4b9248c871b70be85b25d4c567b0629ca267",
+    "verification-recipe.json": "15c4a29033a5b660b15c803d3d79ad9c687370fb80f4121af27bdd1da3c62862",
+    "owner-a76-c1.mjs": "611619c1b6c83eea183e4ba109db73058cf7a8f1042473afd3ae641709a77279"
+  },
+  "databaseSha256": "0cc1efde73fac391e13ed996d0c1ff98d811c01eee4029de47ec850aa6116338",
+  "databaseIdentity": {
+    "device": 16777234,
+    "inode": 123772369
+  },
+  "databasePath": "/private/tmp/willyou-transfer-turn-snapshots.mpkfdj96/runtime.pwLIQu/userData/smartdd.db",
+  "normalExit": true,
+  "formalCounters": {
+    "runs": 0,
+    "attempts": 0,
+    "plans": 0,
+    "preflights": 0
+  },
+  "recipeSha256": "15c4a29033a5b660b15c803d3d79ad9c687370fb80f4121af27bdd1da3c62862"
+}

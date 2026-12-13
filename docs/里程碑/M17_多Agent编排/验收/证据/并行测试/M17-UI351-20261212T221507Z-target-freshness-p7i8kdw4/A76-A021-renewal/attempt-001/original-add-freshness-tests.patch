@@ -1,0 +1,119 @@
+--- a/src/main/core/bots/native-profile-qualification.test.ts
++++ b/src/main/core/bots/native-profile-qualification.test.ts
+@@ -359,3 +359,116 @@
+   expect(()=>f.service.start(request())).toThrow('不能换配置');
+   expect(codex).toHaveBeenCalledTimes(2);
+ });
++
++describe('UI351 Codex subscription qualification live freshness',()=>{
++  const ttl=300_000;
++  const remaining=3_000;
++
++  async function freshnessFixture(){
++    const f=codexFixture(),original=request();
++    codex.mockImplementationOnce(async()=>{f.observe();return f.evidence;});
++    f.service.start(original);
++    await vi.waitFor(()=>expect(f.service.receipt(original)?.state).toBe('verified'));
++    const proof=f.service.profileProof(model);
++    expect(proof).toMatchObject({id:original.requestId,profileDigest:f.evidence.profileDigest});
++    await f.service.close();
++    mkdirSync(f.deps.probeRoot,{mode:0o700});
++
++    let observedAt=1_000_000,now=observedAt;
++    const sameTarget=(target:import('@shared/bot-native-profile').BotNativeProfileTarget)=>
++      target.profileId===model.profileId&&target.model===model.model&&target.effort===model.effort;
++    const subscriptionBinding:NonNullable<ConstructorParameters<typeof NativeProfileQualificationService>[0]['subscriptionBinding']>=
++      target=>sameTarget(target)&&now-observedAt<ttl?f.binding:null;
++    const subscriptionRefreshDue=vi.fn((target:Parameters<typeof subscriptionBinding>[0])=>
++      sameTarget(target)&&now-observedAt>=ttl-remaining&&now-observedAt<ttl);
++    let release!:()=>void;
++    const barrier=new Promise<void>(resolve=>{release=resolve;});
++    const resolve=vi.fn(async()=>{
++      await barrier;
++      observedAt=now;
++      return {driverId:'codex-app-server' as const,executable:f.source.executable,env:f.source.env,stateRoot:f.source.stateRoot,
++        compatibility:f.source.compatibility,extraArgs:[]};
++    });
++    const deps={...f.deps,resolve,subscriptionBinding,subscriptionRefreshDue,now:()=>now,verifyCodexBridge:()=>true};
++    const reopened=new NativeProfileQualificationService(deps);
++    cleaners.unshift(()=>reopened.close());
++    const retained=()=>f.db.prepare(`SELECT request_id,state,evidence_digest,invalidated_at,updated_at
++      FROM bot_native_profile_probes ORDER BY rowid`).all();
++    return {f,original,proof,reopened,resolve,release,retained,advance:(ms:number)=>{now+=ms;}};
++  }
++
++  it('pre-renews an unexpired exact target once and preserves its proof across a four-second read',async()=>{
++    const f=await freshnessFixture();
++    const retained=f.retained();
++    const otherEffort={...model,effort:'low'};
++    f.advance(ttl-remaining);
++    expect(f.reopened.status(model).state).toBe('verified');
++    expect(f.reopened.profileProof(model)).toEqual(f.proof);
++    let renewal:ReturnType<typeof f.reopened.refreshOriginalSubscription>;
++    let otherRead:ReturnType<typeof f.reopened.statusForRenderer>;
++    try{
++      renewal=f.reopened.refreshOriginalSubscription(model);
++      expect(renewal,'pre-renewal is due while the original proof is still valid').toBeDefined();
++      expect(f.reopened.refreshOriginalSubscription({...model})).toBe(renewal);
++      otherRead=f.reopened.statusForRenderer(otherEffort);
++      expect(f.reopened.profileProof(model)).toEqual(f.proof);
++      expect(f.retained()).toEqual(retained);
++      expect(f.resolve).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
++        profileId:model.profileId,model:model.model,effort:model.effort,cwd:f.f.deps.probeRoot,
++        originalQualification:{profileDigest:f.f.evidence.profileDigest,version:f.f.evidence.version,
++          executableDigest:f.f.evidence.executableDigest,profileRuntimeFingerprint:f.f.evidence.profileRuntimeFingerprint},
++      }));
++    }finally{f.release();}
++    await renewal!;
++    expect(await otherRead!).toMatchObject({state:'unverified',proofDigest:null});
++    f.advance(4_000);
++    expect(f.reopened.status(model)).toMatchObject({state:'verified',requestId:f.original.requestId,proofDigest:f.proof?.digest});
++    expect(f.reopened.profileProof(model)).toEqual(f.proof);
++    expect(f.reopened.refreshOriginalSubscription(model)).toBeUndefined();
++    expect(f.retained()).toEqual(retained);
++    expect(f.resolve).toHaveBeenCalledTimes(1);
++    expect(codex).toHaveBeenCalledTimes(1);
++  });
++
++  it('does not renew a fresh qualified target or grant the near-expiry identity to another target',async()=>{
++    const f=await freshnessFixture();
++    const retained=f.retained();
++    try{
++      f.advance(ttl-remaining-1);
++      expect(f.reopened.refreshOriginalSubscription(model)).toBeUndefined();
++      expect(await f.reopened.statusForRenderer(model)).toMatchObject({state:'verified',requestId:f.original.requestId});
++      f.advance(1);
++      const otherEffort={...model,effort:'low'};
++      expect(f.reopened.refreshOriginalSubscription(otherEffort)).toBeUndefined();
++      expect(await f.reopened.statusForRenderer(otherEffort)).toMatchObject({state:'unverified',proofDigest:null});
++      expect(f.reopened.profileProof(otherEffort)).toBeNull();
++      expect(f.retained()).toEqual(retained);
++      expect(f.resolve).not.toHaveBeenCalled();
++    }finally{f.release();}
++  });
++
++  it('cannot renew an original qualification invalidated by the existing runtime identity gate',async()=>{
++    const f=await freshnessFixture();
++    f.advance(ttl-remaining);
++    const physical=f.f.target();
++    const source:ManagedLaunchSource={...f.f.source,driverId:'codex-app-server',
++      executable:{...f.f.source.executable,version:f.f.binding.version},
++      codexSubscriptionBinding:f.f.binding,compatibility:{source:'login',governedWorkIsolation:1,
++        codexSubscriptionBinding:codexSubscriptionContinuationBinding(f.f.binding)}};
++    const changedRuntime={...observeManagedNativeLaunch(source),profileRuntimeFingerprint:sha('changed live runtime')};
++    const launchScope={model,root:physical.root,device:physical.device,inode:physical.inode};
++    try{
++      expect(f.reopened.profileProof(model)?.id).toBe(f.original.requestId);
++      expect(f.reopened.capabilityForHostOnly(launchScope,spec,changedRuntime)).toBeNull();
++      const invalidated=f.retained();
++      expect(invalidated).toEqual([expect.objectContaining({
++        request_id:f.original.requestId,state:'verified',evidence_digest:f.proof?.digest,invalidated_at:1_000_000+ttl-remaining,
++      })]);
++      expect(f.reopened.refreshOriginalSubscription(model)).toBeUndefined();
++      expect(await f.reopened.statusForRenderer(model)).toMatchObject({state:'unverified',proofDigest:null});
++      expect(f.reopened.profileProof(model)).toBeNull();
++      expect(f.retained()).toEqual(invalidated);
++      expect(f.resolve).not.toHaveBeenCalled();
++    }finally{f.release();}
++  });
++});

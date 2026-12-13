@@ -1,0 +1,7 @@
+Read-only fixture reviewer: the A043 verification agent, separate from the historical author
+Scope: Git commit 58e83cd97a4749e844b6fa19fca90a8245943d30 and its exact two changed files
+- Git diff adds repair/storage.py and test_storage.py only; depends on existing frozen domain, never imports planned repair.service.
+- SQLite uses a partial unique index plus BEGIN IMMEDIATE across connections; optimistic check is both read-before-write and guarded in conditional UPDATE.
+- Re-report only changes report_count, version, and updated_at; wrong versions and validation errors roll back.
+- Source tests cover reopen, unchanged other fields, distinct device/category, terminal and stale requests, concurrent same-key create and simultaneous same-version transition.
+- Known scope: direct review of historical fixture code, outside a qualified WillYou Work. Python unit tests execute the cited read-only-source worktree. This record is outside the product role/launch receipt and cannot satisfy the original formal author/reviewer requirements.

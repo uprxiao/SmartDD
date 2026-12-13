@@ -1,0 +1,1038 @@
+{
+  "typecheck": "tsc --noEmit -p tsconfig.node.json passed",
+  "initialPackage": {
+    "status": "blocked by sandbox code-signature verification",
+    "logSha256": "3f8092e8923a1ba7d93c9f8ae8f6a26f76d231923176de9544c8d7da2d01e2ea",
+    "sameCachedResourceVerifiedBySystem": true
+  },
+  "finalPackage": {
+    "before": "4b30229feaec5130a98e46abc8d5e0f4259721fb9c030e6edb5f5c6eb844bae8",
+    "after": "61057bc0539883fde45a0db5103062129fac2703b04687948f09ad45f831d000",
+    "fileCount": 747,
+    "changes": [
+      "out/main/index.js"
+    ],
+    "sourceMatches": true,
+    "native": {
+      "native/willyou-process-identity": {
+        "before": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5",
+        "after": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5"
+      },
+      "capability-bundles/runtimes/adc15d5422904ec27ee9216e702e8a05139f7a49085aca2774b29d6249ad7625/mcp-bridge.cjs": {
+        "before": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9",
+        "after": "0e9755c239679c7065952570e0b2a1e94762adb87c0403f6a657db6a2b79e9f9"
+      }
+    }
+  },
+  "related": {
+    "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/related-final.json",
+    "sha256": "31252284afea65324c6ee5464f5049b3f740f947ca4660e1fb1943cf434f2b7c",
+    "passed": 417,
+    "failed": 0,
+    "skipped": 0,
+    "testFiles": [
+      "agent-run-service.test.ts",
+      "agent-task-service.test.ts",
+      "codex-subscription-binding.test.ts",
+      "managed-context.test.ts",
+      "switching.test.ts",
+      "codex-metering-regression.test.ts",
+      "native-profile-qualification.test.ts",
+      "codex-app-server.test.ts",
+      "codex-subscription-binding.test.ts"
+    ],
+    "failures": []
+  },
+  "oldDriverRed": {
+    "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/contract-red.json",
+    "sha256": "976ca9404c1524f65e50e88e370ab4215b92280e1f6f9883f225821cb064e537",
+    "passed": 0,
+    "failed": 6,
+    "skipped": 96,
+    "testFiles": [
+      "codex-app-server.test.ts"
+    ],
+    "failures": [
+      {
+        "test": "M17 A062 managed Codex resume history requires a readable original native input after the thread acknowledgement (original)",
+        "detail": "AssertionError: expected undefined to match object { threadId: 'original-thread', …(2) }"
+      },
+      {
+        "test": "M17 A062 managed Codex resume history requires a readable original native input after the thread acknowledgement (empty)",
+        "detail": "Error: promise resolved \"{ nativeId: 'original-thread', …(4) }\" instead of rejecting"
+      },
+      {
+        "test": "M17 A062 managed Codex resume history requires a readable original native input after the thread acknowledgement (other-turn)",
+        "detail": "Error: promise resolved \"{ nativeId: 'original-thread', …(4) }\" instead of rejecting"
+      },
+      {
+        "test": "M17 A062 managed Codex resume history requires a readable original native input after the thread acknowledgement (metadata-only)",
+        "detail": "Error: promise resolved \"{ nativeId: 'original-thread', …(4) }\" instead of rejecting"
+      },
+      {
+        "test": "M17 A062 managed Codex resume history requires a readable original native input after the thread acknowledgement (cursor-loop)",
+        "detail": "Error: promise resolved \"{ nativeId: 'original-thread', …(4) }\" instead of rejecting"
+      },
+      {
+        "test": "M17 A062 managed Codex resume history requires a readable original native input after the thread acknowledgement (unavailable)",
+        "detail": "Error: promise resolved \"{ nativeId: 'original-thread', …(4) }\" instead of rejecting"
+      }
+    ]
+  },
+  "oldExitRed": {
+    "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/exit-red.json",
+    "sha256": "2b0a85072e73c1edf4ff1a566de29e8ad7ea932d0128825165790ede93bd3902",
+    "passed": 0,
+    "failed": 1,
+    "skipped": 102,
+    "testFiles": [
+      "codex-app-server.test.ts"
+    ],
+    "failures": [
+      {
+        "test": "M17 A062 managed Codex resume history preserves the result as unknown if a managed Codex process exits before its native terminal reply",
+        "detail": "AssertionError: expected [ { type: 'turn.completed', …(3) } ] to deeply equal [ { type: 'turn.completed', …(3) } ]"
+      }
+    ]
+  },
+  "firstPhysical": {
+    "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/physical-first.json",
+    "sha256": "7c69a667399f48cc0318c753af6474fc7735ddc6c0524eda2cbdcda9c77b7177",
+    "passed": 4,
+    "failed": 1,
+    "skipped": 0,
+    "testFiles": [
+      "history-physical.private.test.ts"
+    ],
+    "failures": [
+      {
+        "test": "M17 A062 physical Codex history after cold reopen (metadata-only)",
+        "detail": "AssertionError: expected true to be false // Object.is equality"
+      }
+    ],
+    "metadataOnlyRawSha": "56d6815b1187d0496dbaa5b83ef50ddbe352cf97070a5f72d0342a1be01a438a",
+    "finding": "Truncating only JSONL still leaves the original native history in the Codex SQLite projection."
+  },
+  "finalPhysical": {
+    "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/physical-final.json",
+    "sha256": "8266d83a35817f5dae9e792d4af04910cd763b1f54422d75c1c37edcf5d3d41e",
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "testFiles": [
+      "history-physical.private.test.ts"
+    ],
+    "failures": []
+  },
+  "observations": [
+    {
+      "case": "intact",
+      "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/intact-physical-NGC4Bh/result.json",
+      "rawSha256": "01417db420933f2affebae3b88f54c56241bad85c013e8dcbf63ecf32fcbe22d",
+      "closedDatabase": {
+        "sha256": "7f474057f9325c182676bd1227acab55a4669c573350dbf7d117c689fc85c48a",
+        "integrity": "ok",
+        "ready": [
+          {
+            "runId": "fbec23a0-689e-40db-8c94-4d0dc4006cb3",
+            "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "resumed": false,
+            "background": false,
+            "codexUsageProtocol": "codex-app-server-0.173.0"
+          },
+          {
+            "runId": "942fa723-00b7-43d3-8165-5d323b98ea5a",
+            "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "resumed": true,
+            "background": false,
+            "verifiedManagedResumeTurnId": "01a25ef1-4ede-7c50-b604-b38abb1ba5ad",
+            "codexUsageProtocol": "codex-app-server-0.173.0"
+          }
+        ],
+        "bindings": [
+          [
+            "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "01a25ef1-4c96-77d0-8dda-b69d1012a58a"
+          ]
+        ],
+        "turns": [
+          [
+            "fddee8ea-ab87-4038-80ae-f114a2749cbc",
+            "completed",
+            "01a25ef1-4ede-7c50-b604-b38abb1ba5ad",
+            "private-seed"
+          ],
+          [
+            "dac25702-b24d-4607-98b1-c293f48f28bf",
+            "completed",
+            "01a25ef1-5484-7a03-b861-12393c3d9db0",
+            "private-resume"
+          ]
+        ],
+        "runs": [
+          [
+            1,
+            "stopped",
+            null,
+            89613
+          ],
+          [
+            2,
+            "stopped",
+            null,
+            89715
+          ]
+        ]
+      },
+      "facts": {
+        "taskId": "a2d5f074-6db2-4e17-90d6-8d0a8a803624",
+        "thread": "01a25ef1-4c96-77d0-8dda-b69d1012a58a",
+        "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+        "runA": "fbec23a0-689e-40db-8c94-4d0dc4006cb3",
+        "runB": "942fa723-00b7-43d3-8165-5d323b98ea5a",
+        "seed": {
+          "turnId": "fddee8ea-ab87-4038-80ae-f114a2749cbc",
+          "nativeTurnId": "01a25ef1-4ede-7c50-b604-b38abb1ba5ad"
+        },
+        "secondTurn": {
+          "turnId": "dac25702-b24d-4607-98b1-c293f48f28bf",
+          "nativeTurnId": "01a25ef1-5484-7a03-b861-12393c3d9db0"
+        },
+        "beforeManual": {
+          "file": "/private/tmp/willyou-a062-native-history.ew4v64fv/intact-physical-NGC4Bh/codex/sessions/2026/12/10/rollout-2026-12-10T15-53-21-01a25ef1-4c96-77d0-8dda-b69d1012a58a.jsonl",
+          "sha256": "95e735e7c3306a445773a51c0e46f50cc5b291a08d043fa215b38c1538c55f89",
+          "hasOldInput": true,
+          "hasManualSummary": false,
+          "hasNewInput": false
+        },
+        "afterManual": {
+          "file": "/private/tmp/willyou-a062-native-history.ew4v64fv/intact-physical-NGC4Bh/codex/sessions/2026/12/10/rollout-2026-12-10T15-53-21-01a25ef1-4c96-77d0-8dda-b69d1012a58a.jsonl",
+          "sha256": "1388c4d84246010fc195098532221486d87c27d6ff85b50a15fd086099af32a9",
+          "hasOldInput": true,
+          "hasManualSummary": true,
+          "hasNewInput": false
+        },
+        "afterResume": {
+          "file": "/private/tmp/willyou-a062-native-history.ew4v64fv/intact-physical-NGC4Bh/codex/sessions/2026/12/10/rollout-2026-12-10T15-53-21-01a25ef1-4c96-77d0-8dda-b69d1012a58a.jsonl",
+          "sha256": "5daee21d5934489f04d80fdab37575c8f4db4e39badc61ebc979c99062ec2024",
+          "hasOldInput": true,
+          "hasManualSummary": true,
+          "hasNewInput": true
+        },
+        "manualComplete": {
+          "type": "native",
+          "name": "host/codex-managed-manual-compaction",
+          "payload": {
+            "schema": 1,
+            "nativeThreadId": "01a25ef1-4c96-77d0-8dda-b69d1012a58a",
+            "nativeTurnId": "01a25ef1-5159-7d92-9a56-05e7593e0478",
+            "nativeCompactionId": "01a25ef1-515c-7260-90b1-36ee0331a922"
+          }
+        },
+        "defaultsAtResume": {
+          "model": "gpt-6.1-sol",
+          "effort": "medium"
+        },
+        "qualifiedAtResume": {
+          "model": "gpt-6.2-sol",
+          "effort": "high"
+        },
+        "receipts": [
+          {
+            "seq": 15,
+            "receiptId": "b83e7362-3b06-492d-a633-04a50a10df8a",
+            "source": "current-read",
+            "taskId": "a2d5f074-6db2-4e17-90d6-8d0a8a803624",
+            "runId": "fbec23a0-689e-40db-8c94-4d0dc4006cb3",
+            "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "generation": 1,
+            "nativeSessionId": "01a25ef1-4c96-77d0-8dda-b69d1012a58a",
+            "turnId": "fddee8ea-ab87-4038-80ae-f114a2749cbc",
+            "nativeTurnId": "01a25ef1-4ede-7c50-b604-b38abb1ba5ad",
+            "roleBundleDigest": "7f46403d81a841f602e6f39dcc9439819a8b3fc9de7760983bb87dc0ad47bcd4",
+            "payloadDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+            "capabilityProofId": "private-test-physical-only",
+            "capabilityProofDigest": "80d21dc709c1fedc44e92a151b8a199b2b6940a667a9ec2731d2b88e6e3d5eef",
+            "channel": "developer-instructions",
+            "continuity": "native-persistent",
+            "contractRef": "inventory-v1",
+            "contractDigest": "08777f4d4c48078c587edc94c00a13cc77637be19aee418e431fb7cbaf47af93",
+            "requiredInputs": [
+              {
+                "ref": "count-v1",
+                "digest": "1d25dd71444c6243736139679c9fe5ddcb42f32b61435570eb760515a3bbdd5b",
+                "mime": "application/octet-stream",
+                "fullReadRequired": true
+              }
+            ]
+          },
+          {
+            "seq": 20,
+            "receiptId": "efa26c9d-8402-4145-bec7-d7542e5c76f0",
+            "source": "input-read",
+            "taskId": "a2d5f074-6db2-4e17-90d6-8d0a8a803624",
+            "runId": "fbec23a0-689e-40db-8c94-4d0dc4006cb3",
+            "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "generation": 1,
+            "nativeSessionId": "01a25ef1-4c96-77d0-8dda-b69d1012a58a",
+            "turnId": "fddee8ea-ab87-4038-80ae-f114a2749cbc",
+            "nativeTurnId": "01a25ef1-4ede-7c50-b604-b38abb1ba5ad",
+            "contextReceiptId": "b83e7362-3b06-492d-a633-04a50a10df8a",
+            "inputRef": "count-v1",
+            "inputDigest": "1d25dd71444c6243736139679c9fe5ddcb42f32b61435570eb760515a3bbdd5b",
+            "mime": "application/octet-stream",
+            "offset": 0,
+            "bytes": 16002,
+            "totalBytes": 16002,
+            "complete": true,
+            "mode": "full-read"
+          },
+          {
+            "seq": 25,
+            "receiptId": "025138e7-eef2-435e-a3b0-0b3d292a779b",
+            "source": "before-effect",
+            "taskId": "a2d5f074-6db2-4e17-90d6-8d0a8a803624",
+            "runId": "fbec23a0-689e-40db-8c94-4d0dc4006cb3",
+            "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "generation": 1,
+            "nativeSessionId": "01a25ef1-4c96-77d0-8dda-b69d1012a58a",
+            "turnId": "fddee8ea-ab87-4038-80ae-f114a2749cbc",
+            "nativeTurnId": "01a25ef1-4ede-7c50-b604-b38abb1ba5ad",
+            "action": "write-private-artifact",
+            "contextReceiptId": "b83e7362-3b06-492d-a633-04a50a10df8a",
+            "contractRef": "inventory-v1",
+            "contractDigest": "08777f4d4c48078c587edc94c00a13cc77637be19aee418e431fb7cbaf47af93",
+            "roleBundleDigest": "7f46403d81a841f602e6f39dcc9439819a8b3fc9de7760983bb87dc0ad47bcd4",
+            "actualCapability": "private-test-physical-only",
+            "inputReceiptDigest": "57e40c18353f74af4c1928d3326ba19fb80dca7b2bc9d824c07beb15f94a8c6e",
+            "fullReadCount": 1,
+            "reusedCount": 0
+          },
+          {
+            "seq": 59,
+            "receiptId": "6cc79045-9bad-40d1-9613-047eba5eb0f2",
+            "source": "current-read",
+            "taskId": "a2d5f074-6db2-4e17-90d6-8d0a8a803624",
+            "runId": "942fa723-00b7-43d3-8165-5d323b98ea5a",
+            "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "generation": 2,
+            "nativeSessionId": "01a25ef1-4c96-77d0-8dda-b69d1012a58a",
+            "turnId": "dac25702-b24d-4607-98b1-c293f48f28bf",
+            "nativeTurnId": "01a25ef1-5484-7a03-b861-12393c3d9db0",
+            "roleBundleDigest": "7f46403d81a841f602e6f39dcc9439819a8b3fc9de7760983bb87dc0ad47bcd4",
+            "payloadDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+            "capabilityProofId": "private-test-physical-only",
+            "capabilityProofDigest": "80d21dc709c1fedc44e92a151b8a199b2b6940a667a9ec2731d2b88e6e3d5eef",
+            "channel": "developer-instructions",
+            "continuity": "native-persistent",
+            "contractRef": "inventory-v2",
+            "contractDigest": "ad71dc66f22bdf50237f03126360b2531bd918b22bc4b58d6a39c2fe34ea54b7",
+            "requiredInputs": [
+              {
+                "ref": "count-v2",
+                "digest": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+                "mime": "application/octet-stream",
+                "fullReadRequired": true
+              }
+            ]
+          },
+          {
+            "seq": 64,
+            "receiptId": "f00c6216-6eb8-46c0-87d3-56394faaa99a",
+            "source": "input-read",
+            "taskId": "a2d5f074-6db2-4e17-90d6-8d0a8a803624",
+            "runId": "942fa723-00b7-43d3-8165-5d323b98ea5a",
+            "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "generation": 2,
+            "nativeSessionId": "01a25ef1-4c96-77d0-8dda-b69d1012a58a",
+            "turnId": "dac25702-b24d-4607-98b1-c293f48f28bf",
+            "nativeTurnId": "01a25ef1-5484-7a03-b861-12393c3d9db0",
+            "contextReceiptId": "6cc79045-9bad-40d1-9613-047eba5eb0f2",
+            "inputRef": "count-v2",
+            "inputDigest": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+            "mime": "application/octet-stream",
+            "offset": 0,
+            "bytes": 2,
+            "totalBytes": 2,
+            "complete": true,
+            "mode": "full-read"
+          },
+          {
+            "seq": 69,
+            "receiptId": "b48da74b-a7e1-4a50-93c7-1fda3e996319",
+            "source": "before-effect",
+            "taskId": "a2d5f074-6db2-4e17-90d6-8d0a8a803624",
+            "runId": "942fa723-00b7-43d3-8165-5d323b98ea5a",
+            "bindingId": "bbf816b3-d8d4-4e80-9b94-550b1e2502f0",
+            "generation": 2,
+            "nativeSessionId": "01a25ef1-4c96-77d0-8dda-b69d1012a58a",
+            "turnId": "dac25702-b24d-4607-98b1-c293f48f28bf",
+            "nativeTurnId": "01a25ef1-5484-7a03-b861-12393c3d9db0",
+            "action": "write-private-artifact",
+            "contextReceiptId": "6cc79045-9bad-40d1-9613-047eba5eb0f2",
+            "contractRef": "inventory-v2",
+            "contractDigest": "ad71dc66f22bdf50237f03126360b2531bd918b22bc4b58d6a39c2fe34ea54b7",
+            "roleBundleDigest": "7f46403d81a841f602e6f39dcc9439819a8b3fc9de7760983bb87dc0ad47bcd4",
+            "actualCapability": "private-test-physical-only",
+            "inputReceiptDigest": "14528e0679f1ab186eb180020899a3dc06366744c093c27a31417c8043d35967",
+            "fullReadCount": 1,
+            "reusedCount": 0
+          }
+        ],
+        "oldArtifact": "24099e02247ca7985f7cbf0364142321e2a5c696aa10c9ca68aab8c078668897"
+      },
+      "processes": [
+        {
+          "phase": "seed",
+          "pid": 89613,
+          "startedAt": "darwin-proc-v1:1796889201:766395"
+        },
+        {
+          "phase": "manual",
+          "pid": 89670,
+          "startedAt": "darwin-proc-v1:1796889202:646965"
+        },
+        {
+          "phase": "resume",
+          "pid": 89715,
+          "startedAt": "darwin-proc-v1:1796889203:467263"
+        }
+      ],
+      "bridgeProcesses": [
+        {
+          "phase": "seed",
+          "id": "d5d902ec-b262-49c6-b7a9-cd093b7121ab",
+          "pid": 89617,
+          "startedAt": "darwin-proc-v1:1796889201:818333"
+        },
+        {
+          "phase": "seed",
+          "id": "44f7a50c-8d51-40b9-b7c3-ecdfa6df903e",
+          "pid": 89624,
+          "startedAt": "darwin-proc-v1:1796889201:934301"
+        },
+        {
+          "phase": "seed",
+          "id": "88d65ccb-99cd-4da0-9416-0e51c051c136",
+          "pid": 89639,
+          "startedAt": "darwin-proc-v1:1796889202:158163"
+        },
+        {
+          "phase": "seed",
+          "id": "8a4eee4d-dfc0-431a-a90a-3275c1fb106e",
+          "pid": 89649,
+          "startedAt": "darwin-proc-v1:1796889202:289617"
+        },
+        {
+          "phase": "manual",
+          "id": "9528b369-a090-4751-ad7a-fe4dd0278315",
+          "pid": 89673,
+          "startedAt": "darwin-proc-v1:1796889202:679217"
+        },
+        {
+          "phase": "manual",
+          "id": "35b85b6c-4483-4e9b-893d-8b30037397bb",
+          "pid": 89687,
+          "startedAt": "darwin-proc-v1:1796889202:813011"
+        },
+        {
+          "phase": "manual",
+          "id": "0a82aae7-f07b-420f-ac20-bfe5b2b01d3d",
+          "pid": 89696,
+          "startedAt": "darwin-proc-v1:1796889202:920584"
+        },
+        {
+          "phase": "resume",
+          "id": "22c03a16-52d5-48a0-98f0-39cfc513fe4c",
+          "pid": 89719,
+          "startedAt": "darwin-proc-v1:1796889203:497429"
+        },
+        {
+          "phase": "resume",
+          "id": "cae57621-81dd-4d7b-a8c2-74e9a6911f0c",
+          "pid": 89726,
+          "startedAt": "darwin-proc-v1:1796889203:618915"
+        },
+        {
+          "phase": "resume",
+          "id": "b08f3f93-30ae-437f-90cb-ea4dcdf90400",
+          "pid": 89735,
+          "startedAt": "darwin-proc-v1:1796889203:733351"
+        }
+      ],
+      "nativeExit": [
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "providerResponses": {
+        "seed": [
+          5,
+          "complete"
+        ],
+        "manual": [
+          1,
+          null
+        ],
+        "resume": [
+          6,
+          "complete"
+        ]
+      },
+      "effects": [
+        {
+          "accepted": true,
+          "contractRef": "inventory-v1",
+          "artifactDigest": "24099e02247ca7985f7cbf0364142321e2a5c696aa10c9ca68aab8c078668897",
+          "receiptId": "34ae2bca-62bc-4b90-9f3b-18774fed8638",
+          "nativeTurnId": "01a25ef1-4ede-7c50-b604-b38abb1ba5ad"
+        },
+        {
+          "accepted": true,
+          "contractRef": "inventory-v2",
+          "artifactDigest": "87ff6a4a443ebceace22d7513162222d88a5142dc86d82b5488a3f27024975de",
+          "receiptId": "88c36b8a-6fa9-47f2-bae2-430795735023",
+          "nativeTurnId": "01a25ef1-5484-7a03-b861-12393c3d9db0"
+        }
+      ],
+      "allOwnedProcessesStopped": true
+    },
+    {
+      "case": "metadata-only",
+      "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/metadata-only-physical-4g3F0w/result.json",
+      "rawSha256": "87e5fca2d2358458490ac9506c2e278c27415c92575c59dc8b2ba81e8f365ab2",
+      "closedDatabase": {
+        "sha256": "9fe288b65dff8badd6a3cebfa5fe1203e28df8a9aa13206cd7910bd2984957dd",
+        "integrity": "ok",
+        "ready": [
+          {
+            "runId": "4db65833-087d-40e2-94dc-ba23a152d2db",
+            "bindingId": "b4cdb785-af81-4538-8213-c590994df029",
+            "resumed": false,
+            "background": false,
+            "codexUsageProtocol": "codex-app-server-0.173.0"
+          }
+        ],
+        "bindings": [
+          [
+            "b4cdb785-af81-4538-8213-c590994df029",
+            "01a25ef1-5846-7291-862a-510e07b3137a"
+          ]
+        ],
+        "turns": [
+          [
+            "fd04a216-caa2-4ee7-9750-37ef69b49ba3",
+            "completed",
+            "01a25ef1-5a8a-7cf1-941c-608ef45d367e",
+            "private-seed"
+          ]
+        ],
+        "runs": [
+          [
+            1,
+            "stopped",
+            null,
+            89758
+          ],
+          [
+            2,
+            "failed",
+            "REJECTED",
+            89852
+          ]
+        ]
+      },
+      "facts": {
+        "taskId": "abe1a640-498a-487c-806c-6f5ba03922ac",
+        "thread": "01a25ef1-5846-7291-862a-510e07b3137a",
+        "bindingId": "b4cdb785-af81-4538-8213-c590994df029",
+        "seed": {
+          "turnId": "fd04a216-caa2-4ee7-9750-37ef69b49ba3",
+          "nativeTurnId": "01a25ef1-5a8a-7cf1-941c-608ef45d367e"
+        },
+        "originalTurn": {
+          "turn_id": "fd04a216-caa2-4ee7-9750-37ef69b49ba3",
+          "task_id": "abe1a640-498a-487c-806c-6f5ba03922ac",
+          "run_id": "4db65833-087d-40e2-94dc-ba23a152d2db",
+          "client_input_id": "private-seed",
+          "input_ref": "{\"text\":\"Private original COLD-SEED: verify current inventory.\"}",
+          "source_kind": "system",
+          "status": "completed",
+          "native_turn_id": "01a25ef1-5a8a-7cf1-941c-608ef45d367e",
+          "accepted_at": "2026-12-10T07:53:25.272Z",
+          "started_at": "2026-12-10T07:53:25.388Z",
+          "ended_at": "2026-12-10T07:53:25.478Z",
+          "error_code": null
+        },
+        "duplicate": true,
+        "duplicateTurnId": "fd04a216-caa2-4ee7-9750-37ef69b49ba3",
+        "readyCount": 1,
+        "originalHistorySha256": "1b3476df60c825b7e767b577b0fb38226726955aa588aabf3f27c8f7a38b8ed6",
+        "metadataOnlySha256": "c1aaca37d3410ba5b6f6cb1a3d8ed23b41528e90707a1e615afa7664c4d38284",
+        "retiredHashes": {
+          "thread_history_1.sqlite": "bac4ecbff8bd700dc9cd215d1e924fc32010c18f5effb8f67ace16eea0fbe540",
+          "thread_history_1.sqlite-shm": "214cef56d1a5b5636a37ff872b7c7cac24d9359774ac4d587154b12c5eb200a8",
+          "thread_history_1.sqlite-wal": "8e6d954a0454bd5761d1579c264877ec26b384019d29dac8722800f0ab39a476"
+        },
+        "nativeId": "01a25ef1-5846-7291-862a-510e07b3137a",
+        "unexpectedOpen": false,
+        "rejection": {
+          "message": "无法核对原受管 Codex 回合的原生历史",
+          "code": "REJECTED"
+        }
+      },
+      "processes": [
+        {
+          "phase": "seed",
+          "pid": 89758,
+          "startedAt": "darwin-proc-v1:1796889204:757930"
+        },
+        {
+          "phase": "manual",
+          "pid": 89814,
+          "startedAt": "darwin-proc-v1:1796889205:628783"
+        },
+        {
+          "phase": "resume",
+          "pid": 89852,
+          "startedAt": "darwin-proc-v1:1796889206:439351"
+        }
+      ],
+      "bridgeProcesses": [
+        {
+          "phase": "seed",
+          "id": "96327b7c-67bd-44ee-8978-c6fc1025720c",
+          "pid": 89762,
+          "startedAt": "darwin-proc-v1:1796889204:810116"
+        },
+        {
+          "phase": "seed",
+          "id": "3daeb406-0aae-4bf6-a187-4e248c706915",
+          "pid": 89769,
+          "startedAt": "darwin-proc-v1:1796889204:932750"
+        },
+        {
+          "phase": "seed",
+          "id": "7ec05616-39c7-46d6-9816-30168ae867a7",
+          "pid": 89783,
+          "startedAt": "darwin-proc-v1:1796889205:145350"
+        },
+        {
+          "phase": "seed",
+          "id": "5b6fa214-d5ed-4b37-86d6-ddce091f1c9c",
+          "pid": 89793,
+          "startedAt": "darwin-proc-v1:1796889205:274696"
+        },
+        {
+          "phase": "manual",
+          "id": "ae3904c2-7059-47f9-bf22-73e8f9adb0fe",
+          "pid": 89817,
+          "startedAt": "darwin-proc-v1:1796889205:660409"
+        },
+        {
+          "phase": "manual",
+          "id": "2d31fe7c-edef-4780-89d4-887e5f301e04",
+          "pid": 89824,
+          "startedAt": "darwin-proc-v1:1796889205:780598"
+        },
+        {
+          "phase": "manual",
+          "id": "c6d54df5-07a8-4c3b-bec1-f8a1b40b1af1",
+          "pid": 89833,
+          "startedAt": "darwin-proc-v1:1796889205:893759"
+        },
+        {
+          "phase": "resume",
+          "id": "83fd8267-b496-4bbc-ad3a-d43df13cd208",
+          "pid": 89856,
+          "startedAt": "darwin-proc-v1:1796889206:470532"
+        }
+      ],
+      "nativeExit": [
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "providerResponses": {
+        "seed": [
+          5,
+          "complete"
+        ],
+        "manual": [
+          1,
+          null
+        ],
+        "resume": [
+          0,
+          "stale-submit"
+        ]
+      },
+      "effects": [
+        {
+          "accepted": true,
+          "contractRef": "inventory-v1",
+          "artifactDigest": "24099e02247ca7985f7cbf0364142321e2a5c696aa10c9ca68aab8c078668897",
+          "receiptId": "2e947232-ac4a-4c8e-b8ed-a0e8e7592e7c",
+          "nativeTurnId": "01a25ef1-5a8a-7cf1-941c-608ef45d367e"
+        }
+      ],
+      "allOwnedProcessesStopped": true
+    },
+    {
+      "case": "idle",
+      "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/idle-physical-1E1WxA/result.json",
+      "rawSha256": "599b6af5f5c531717e8033f44cbc0332cab72597327a65ca56d88d3e557cfcf4",
+      "closedDatabase": {
+        "sha256": "ece5434f4c4489b5416f51c1eaa136943067fad6d35ab2f8067a406fc0b54788",
+        "integrity": "ok",
+        "ready": [
+          {
+            "runId": "3d923bb2-629f-4c71-9f8d-b93d97e175ed",
+            "bindingId": "7443ea73-9137-4e20-8bef-e45d3c8b5c2a",
+            "resumed": false,
+            "background": false,
+            "codexUsageProtocol": "codex-app-server-0.173.0"
+          }
+        ],
+        "bindings": [
+          [
+            "7443ea73-9137-4e20-8bef-e45d3c8b5c2a",
+            "01a25ef1-629d-7dc0-9350-bb78c8834e5f"
+          ]
+        ],
+        "turns": [],
+        "runs": [
+          [
+            1,
+            "stopped",
+            null,
+            89869
+          ]
+        ]
+      },
+      "facts": {
+        "taskId": "b5beda06-48c1-4b51-ac97-d2318f2a3a5b",
+        "bindingId": "7443ea73-9137-4e20-8bef-e45d3c8b5c2a",
+        "nativeId": "01a25ef1-629d-7dc0-9350-bb78c8834e5f",
+        "originalTurn": null,
+        "readyCount": 1,
+        "heldRequests": 0,
+        "noNewNativeProcess": true
+      },
+      "processes": [
+        {
+          "phase": "seed",
+          "pid": 89869,
+          "startedAt": "darwin-proc-v1:1796889207:405586"
+        }
+      ],
+      "bridgeProcesses": [
+        {
+          "phase": "seed",
+          "id": "4f3a9a40-4edb-471f-a193-6fb9ddfaba8e",
+          "pid": 89873,
+          "startedAt": "darwin-proc-v1:1796889207:456965"
+        },
+        {
+          "phase": "seed",
+          "id": "64f05167-8b23-40ae-90be-1c3ac0843dce",
+          "pid": 89880,
+          "startedAt": "darwin-proc-v1:1796889207:568981"
+        },
+        {
+          "phase": "seed",
+          "id": "923335dc-4605-47bb-a1de-12f6748eb5d5",
+          "pid": 89894,
+          "startedAt": "darwin-proc-v1:1796889207:784325"
+        }
+      ],
+      "nativeExit": [
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "providerResponses": {
+        "seed": [
+          0,
+          "context"
+        ],
+        "manual": [
+          0,
+          null
+        ],
+        "resume": [
+          0,
+          "stale-submit"
+        ]
+      },
+      "effects": [],
+      "allOwnedProcessesStopped": true
+    },
+    {
+      "case": "unknown",
+      "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/unknown-physical-Kknynq/result.json",
+      "rawSha256": "aac0134e3b0b92b42c139ad5b3557151b2351275f7156731171d015ea06fb714",
+      "closedDatabase": {
+        "sha256": "b6ff940ae1f1b89c2779465ae634b6f45aba1df3d82a0de69b45f83e0ad216b7",
+        "integrity": "ok",
+        "ready": [
+          {
+            "runId": "b2d6bacf-41a1-415f-af51-ac1a5a0499ba",
+            "bindingId": "fb46beb8-07e7-46ca-b3a1-c8258c2c526c",
+            "resumed": false,
+            "background": false,
+            "codexUsageProtocol": "codex-app-server-0.173.0"
+          }
+        ],
+        "bindings": [
+          [
+            "fb46beb8-07e7-46ca-b3a1-c8258c2c526c",
+            "01a25ef1-68cb-7873-886d-bdeafc71a5d1"
+          ]
+        ],
+        "turns": [
+          [
+            "bc33419c-c78e-4b39-8821-b1839c0b62e2",
+            "unknown",
+            "01a25ef1-6b1d-7c02-96f3-4b8547872255",
+            "private-idempotent-input"
+          ]
+        ],
+        "runs": [
+          [
+            1,
+            "failed",
+            "EXIT_SIGKILL",
+            89924
+          ]
+        ]
+      },
+      "facts": {
+        "taskId": "6ec0b76b-d7f6-4949-989c-6c437d230630",
+        "bindingId": "fb46beb8-07e7-46ca-b3a1-c8258c2c526c",
+        "nativeId": "01a25ef1-68cb-7873-886d-bdeafc71a5d1",
+        "originalTurn": {
+          "turn_id": "bc33419c-c78e-4b39-8821-b1839c0b62e2",
+          "task_id": "6ec0b76b-d7f6-4949-989c-6c437d230630",
+          "run_id": "b2d6bacf-41a1-415f-af51-ac1a5a0499ba",
+          "client_input_id": "private-idempotent-input",
+          "input_ref": "{\"text\":\"Private original operation key\"}",
+          "source_kind": "system",
+          "status": "unknown",
+          "native_turn_id": "01a25ef1-6b1d-7c02-96f3-4b8547872255",
+          "accepted_at": "2026-12-10T07:53:29.511Z",
+          "started_at": "2026-12-10T07:53:29.630Z",
+          "ended_at": "2026-12-10T07:53:29.688Z",
+          "error_code": "app-server 退出"
+        },
+        "readyCount": 1,
+        "heldRequests": 1,
+        "noNewNativeProcess": true
+      },
+      "processes": [
+        {
+          "phase": "seed",
+          "pid": 89924,
+          "startedAt": "darwin-proc-v1:1796889208:986891"
+        }
+      ],
+      "bridgeProcesses": [
+        {
+          "phase": "seed",
+          "id": "17771808-4efd-45b1-ac92-b2975b17d77d",
+          "pid": 89928,
+          "startedAt": "darwin-proc-v1:1796889209:38994"
+        },
+        {
+          "phase": "seed",
+          "id": "d2160988-23f0-4d93-a7f5-c2ea507c2e8e",
+          "pid": 89936,
+          "startedAt": "darwin-proc-v1:1796889209:163300"
+        },
+        {
+          "phase": "seed",
+          "id": "6add95b0-c152-4b33-bfb1-736945e0e01c",
+          "pid": 89950,
+          "startedAt": "darwin-proc-v1:1796889209:381658"
+        },
+        {
+          "phase": "seed",
+          "id": "3dcefe66-867f-4e3b-9acc-af8cce9c4e8f",
+          "pid": 89960,
+          "startedAt": "darwin-proc-v1:1796889209:514334"
+        }
+      ],
+      "nativeExit": [
+        {
+          "type": "exit",
+          "code": null,
+          "signal": "SIGKILL"
+        }
+      ],
+      "providerResponses": {
+        "seed": [
+          0,
+          "context"
+        ],
+        "manual": [
+          0,
+          null
+        ],
+        "resume": [
+          0,
+          "stale-submit"
+        ]
+      },
+      "effects": [],
+      "allOwnedProcessesStopped": true
+    },
+    {
+      "case": "startup-rejected",
+      "raw": "/private/tmp/willyou-a062-native-history.ew4v64fv/startup-rejected-physical-526gSE/result.json",
+      "rawSha256": "bcafbd1896b063debd32b67288a1ae8e36a0438e9a386852031a453a99386f11",
+      "closedDatabase": {
+        "sha256": "306c840bee191d43d39603e75b56403a00c5800238927a91a98d04551ad157ae",
+        "integrity": "ok",
+        "ready": [
+          {
+            "runId": "9ec85aef-29bd-454f-8c70-d8e56ed3f813",
+            "bindingId": "b98aabde-c148-4b2a-b61e-7fbe473e38ae",
+            "resumed": false,
+            "background": false,
+            "codexUsageProtocol": "codex-app-server-0.173.0"
+          }
+        ],
+        "bindings": [
+          [
+            "0f5b9b4e-d66d-45f0-bf98-d5f268b383e3",
+            null
+          ],
+          [
+            "b98aabde-c148-4b2a-b61e-7fbe473e38ae",
+            "01a25ef1-7197-7702-a574-b98c61bb408a"
+          ]
+        ],
+        "turns": [
+          [
+            "301e2991-0d05-4e7b-a0fb-42b5c2ab0d9e",
+            "accepted",
+            null,
+            "private-idempotent-input"
+          ]
+        ],
+        "runs": [
+          [
+            1,
+            "failed",
+            "OPEN_FAILED_UNFORKED",
+            null
+          ],
+          [
+            1,
+            "stopped",
+            null,
+            89994
+          ]
+        ]
+      },
+      "facts": {
+        "taskId": "174b8926-9b2e-4ddd-aea8-ed85f962b65f",
+        "rejected": {
+          "run_id": "bce8d864-d8f6-4c2a-a7d9-e4f6189bc464",
+          "binding_id": "0f5b9b4e-d66d-45f0-bf98-d5f268b383e3",
+          "error_code": "OPEN_FAILED_UNFORKED",
+          "pid": null,
+          "state": "failed"
+        },
+        "originalTurn": "301e2991-0d05-4e7b-a0fb-42b5c2ab0d9e",
+        "newBindingId": "b98aabde-c148-4b2a-b61e-7fbe473e38ae",
+        "newNativeId": "01a25ef1-7197-7702-a574-b98c61bb408a",
+        "generation": 1,
+        "ready": {
+          "runId": "9ec85aef-29bd-454f-8c70-d8e56ed3f813",
+          "bindingId": "b98aabde-c148-4b2a-b61e-7fbe473e38ae",
+          "resumed": false,
+          "background": false,
+          "codexUsageProtocol": "codex-app-server-0.173.0"
+        },
+        "duplicate": true
+      },
+      "processes": [
+        {
+          "phase": "resume",
+          "pid": 89994,
+          "startedAt": "darwin-proc-v1:1796889211:230406"
+        }
+      ],
+      "bridgeProcesses": [
+        {
+          "phase": "resume",
+          "id": "3e6abe89-47c2-422f-b6d6-da80412bae8e",
+          "pid": 89998,
+          "startedAt": "darwin-proc-v1:1796889211:290925"
+        },
+        {
+          "phase": "resume",
+          "id": "0f99448a-0270-4b4f-a1cd-da31f1114b5a",
+          "pid": 90005,
+          "startedAt": "darwin-proc-v1:1796889211:401192"
+        },
+        {
+          "phase": "resume",
+          "id": "a2ddad57-389b-4f04-b5c2-2d3ca5fad379",
+          "pid": 90019,
+          "startedAt": "darwin-proc-v1:1796889211:615178"
+        }
+      ],
+      "nativeExit": [
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "providerResponses": {
+        "seed": [
+          0,
+          "context"
+        ],
+        "manual": [
+          0,
+          null
+        ],
+        "resume": [
+          0,
+          "stale-submit"
+        ]
+      },
+      "effects": [],
+      "allOwnedProcessesStopped": true
+    }
+  ]
+}

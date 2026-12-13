@@ -1,0 +1,56 @@
+[1210/055407.489019:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+2026-12-10 05:54:07.999 xcodebuild[46250:107656181]  DVTFilePathFSEvents: Failed to start fs event stream.
+2026-12-10 05:54:08.190 xcodebuild[46250:107656179] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+node:child_process:995
+    throw err;
+    ^
+
+Error: Command failed: /usr/bin/codesign --verify --deep --strict -R =anchor apple generic and identifier "org.libreoffice.script" and certificate leaf[subject.OU] = "7P5S3ZLCN7" /private/tmp/M17-UI35-20261209T214434Z-4d646b-software-author-admission/package/mac-arm64/WillYou.app/Contents/Resources/native/libreoffice/LibreOffice.app
+/private/tmp/M17-UI35-20261209T214434Z-4d646b-software-author-admission/package/mac-arm64/WillYou.app/Contents/Resources/native/libreoffice/LibreOffice.app: invalid signature (code or signature have been modified)
+In architecture: arm64
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:956:11)
+    at execFileSync (node:child_process:992:15)
+    at func (node:electron/js2c/node_init:2:2625)
+    at Object.<anonymous> (/private/tmp/M17-UI35-20261209T214434Z-4d646b-software-author-admission/build-source/scripts/release/native-smoke.cjs:112:3)
+    at Module._compile (node:internal/modules/cjs/loader:1880:14)
+    at Object..js (node:internal/modules/cjs/loader:2013:10)
+    at Module.load (node:internal/modules/cjs/loader:1601:32)
+    at node:internal/modules/cjs/loader:1403:12 {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(237) [Uint8Array] [
+       47, 112, 114, 105, 118,  97, 116, 101,  47, 116, 109, 112,
+       47,  77,  49,  55,  45,  85,  73,  51,  53,  45,  50,  48,
+       50,  54,  49,  50,  48,  57,  84,  50,  49,  52,  52,  51,
+       52,  90,  45,  52, 100,  54,  52,  54,  98,  45, 115, 111,
+      102, 116, 119,  97, 114, 101,  45,  97, 117, 116, 104, 111,
+      114,  45,  97, 100, 109, 105, 115, 115, 105, 111, 110,  47,
+      112,  97,  99, 107,  97, 103, 101,  47, 109,  97,  99,  45,
+       97, 114, 109,  54,  52,  47,  87, 105, 108, 108,  89, 111,
+      117,  46,  97, 112,
+      ... 137 more items
+    ]
+  ],
+  pid: 46273,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(237) [Uint8Array] [
+     47, 112, 114, 105, 118,  97, 116, 101,  47, 116, 109, 112,
+     47,  77,  49,  55,  45,  85,  73,  51,  53,  45,  50,  48,
+     50,  54,  49,  50,  48,  57,  84,  50,  49,  52,  52,  51,
+     52,  90,  45,  52, 100,  54,  52,  54,  98,  45, 115, 111,
+    102, 116, 119,  97, 114, 101,  45,  97, 117, 116, 104, 111,
+    114,  45,  97, 100, 109, 105, 115, 115, 105, 111, 110,  47,
+    112,  97,  99, 107,  97, 103, 101,  47, 109,  97,  99,  45,
+     97, 114, 109,  54,  52,  47,  87, 105, 108, 108,  89, 111,
+    117,  46,  97, 112,
+    ... 137 more items
+  ]
+}
+
+Node.js v24.19.0

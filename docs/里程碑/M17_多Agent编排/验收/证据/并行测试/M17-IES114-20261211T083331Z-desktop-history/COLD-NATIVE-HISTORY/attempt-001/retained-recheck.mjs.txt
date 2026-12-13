@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync,readdirSync,realpathSync,writeFileSync} from 'node:fs';
+import {dirname,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {continueWake,historyContinuation,proveOriginalParent,roleFacts,terminalRole,workFacts} from './checkpoints.mjs';
+
+const out=dirname(fileURLToPath(import.meta.url));
+const root=dirname(out);
+const data=join(root,'runtime/userData');
+const rawFile=join(root,'evidence/owned-app-result.json');
+const raw=JSON.parse(readFileSync(rawFile));
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const db=join(data,'smartdd.db');
+const dbRead=sql=>JSON.parse(execFileSync('/usr/bin/sqlite3',['-readonly','-json','file:'+db+'?mode=ro&immutable=1',sql],
+  {encoding:'utf8',timeout:4000})||'[]');
+assert.equal(raw.error?.message,'New physical SDK prompt must link to a message in the original native transcript');
+assert(raw.finishedAt);
+const old=raw.steps.find(x=>x.name==='original-author-ready-for-physical-app-exit')?.data;
+assert(old&&raw.steps.some(x=>x.name==='role-resumed-author-notice-ready-to-end'));
+assert.equal(raw.exits.length,2);
+for(const e of raw.exits) assert(e.exit.code===0&&e.exit.signal===null&&e.stopped.state==='stopped'&&e.port==='ECONNREFUSED'&&!e.wal&&!e.shm);
+assert.equal(raw.fixtureListener,'ECONNREFUSED');
+assert(!existsSync(db+'-shm')&&!existsSync(db+'-wal'));
+assert.deepEqual(dbRead('PRAGMA quick_check'),[{quick_check:'ok'}]);
+assert.deepEqual(dbRead('PRAGMA foreign_key_check'),[]);
+const second=raw.launches[1].identity;
+assert(raw.exits[0].exit.pid===old.firstOwner.pid&&raw.exits[1].exit.pid===second.pid);
+assert(old.firstOwner.pid!==second.pid&&old.firstOwner.startedAt!==second.startedAt);
+const id=old.identities;
+const facts=workFacts(dbRead,id.runId);
+assert.deepEqual({workId:facts.work.work_id,runId:facts.work.id,launchReceiptId:facts.work.launch_receipt_id,
+  confirmationId:facts.work.confirmation_id,snapshotId:facts.work.snapshot_id},id);
+assert.equal(facts.attempts.length,3);
+assert.deepEqual(facts.live,[]);
+assert.deepEqual(facts.reviews,[old.original.review]);
+assert.equal(facts.decisions.length,2);
+assert.deepEqual(facts.decisions[0],old.paused);
+const continued=facts.decisions[1];
+assert(continued.action==='continue'&&continued.authority==='local-user'&&continued.seq>old.paused.seq);
+const wake=continueWake(dbRead,id.runId,continued.id);
+assert(wake.status==='completed'&&wake.hostEpoch!==old.original.a.hostEpoch);
+const a1=old.original.a;
+assert.deepEqual(roleFacts(dbRead,facts.attempts.find(a=>a.id===a1.id)),a1);
+const reviewer=old.original.b;
+assert.deepEqual(roleFacts(dbRead,facts.attempts.find(a=>a.id===reviewer.id)),reviewer);
+const follow=facts.attempts.find(a=>a.ordinal===2);
+assert.equal(follow.previous_attempt_id,a1.id);
+assert.equal(follow.reason,'business-rework');
+assert.equal(follow.source_turn_id,wake.turn_id);
+assert.equal(follow.source_run_id,wake.run_id);
+const a2=roleFacts(dbRead,follow);
+assert(terminalRole(a2)&&a2.hostEpoch===wake.hostEpoch&&a2.admissionOwner===wake.hostEpoch&&a2.notificationOwner===wake.hostEpoch);
+const unchanged=['actorId','memberId','memberRevisionId','taskId','bindingId','nativeSession','delegationId','delegationKey','cwdIdentity','stateRoot'];
+const different=['actualAttempt','originalKey','turnId','nativeInputKey','nativePid','nativeBirth','runId','hostEpoch','capabilitySession','notificationTurn'];
+for(const key of unchanged) assert.equal(a1[key],a2[key],key);
+for(const key of different) assert(a2[key]&&a1[key]!==a2[key],key);
+assert.equal(a2.generation,a1.generation+1);
+assert(a2.nativeTurnId.startsWith(a1.nativeSession+':') && Date.parse(a2.runStartedAt)>Date.parse(a1.runEndedAt));
+const roots=[data,join(data,'agents'),a2.stateRoot,join(a2.stateRoot,'projects')];
+for(const p of roots) assert(realpathSync(p)===p);
+const transcriptName=a2.nativeSession+'.jsonl';
+const candidates=readdirSync(roots.at(-1),{withFileTypes:true}).filter(e=>e.isDirectory())
+  .map(e=>join(roots.at(-1),e.name,transcriptName)).filter(existsSync);
+assert.equal(candidates.length,1);
+const path=candidates[0];
+assert.equal(realpathSync(path),path);
+const actual=readFileSync(path);
+const prefix=actual.subarray(0,old.history.length);
+assert.equal(sha(prefix),old.history.sha256);
+const oldRows=prefix.toString('utf8').trimEnd().split('\n').map(JSON.parse);
+const oldMessages=oldRows.filter(row=>['user','assistant'].includes(row.type)&&row.sessionId===a1.nativeSession&&!row.isSidechain);
+assert.equal(oldMessages.length,old.history.users+old.history.assistants);
+const record=historyContinuation(a2,data,{bytes:prefix,rows:oldRows,messages:oldMessages,disk:{path},facts:old.history});
+assert.deepEqual(record.link.map(({type,subtype})=>[type,subtype]),[['system','stop_hook_summary'],['assistant',null]]);
+const marker=oldRows.find(row=>row.uuid===record.link[0].uuid);
+const source=oldRows.find(row=>row.uuid===record.link[1].uuid);
+assert.throws(()=>proveOriginalParent([marker],marker.uuid,a1.nativeSession),/missing or cyclic/);
+assert.throws(()=>proveOriginalParent([marker,{...source,sessionId:'other'}],marker.uuid,a1.nativeSession),/missing or cyclic/);
+assert.throws(()=>proveOriginalParent([{...marker,parentUuid:marker.uuid},source],marker.uuid,a1.nativeSession),/missing or cyclic/);
+assert.equal(proveOriginalParent([source],source.uuid,a1.nativeSession).length,1);
+const pick=(obj,keys)=>Object.fromEntries(keys.map(key=>[key,obj[key]]));
+writeFileSync(join(out,'result.json'),JSON.stringify({
+  checkedAt:new Date().toISOString(),rawSha256:sha(readFileSync(rawFile)),schema:'a062-frozen-physical-continuation',
+  checkedWithoutReplay:true,oldDesktop:old.firstOwner,newDesktop:second,identities:id,paused:old.paused,continued,wake,
+  originalReviewerDistinct:reviewer.actorId!==a1.actorId,originalReview:old.original.review.verdict,
+  author:pick(a1,unchanged.slice(0,8)),before:pick(a1,[...different,'generation','nativeTurnId']),
+  after:pick(a2,[...different,'generation','nativeTurnId']),historyBefore:old.history,historyAfter:record,
+  detectorAssertions:4,closedDatabaseSha256:sha(readFileSync(db))},null,2)+'\n',{flag:'wx'});

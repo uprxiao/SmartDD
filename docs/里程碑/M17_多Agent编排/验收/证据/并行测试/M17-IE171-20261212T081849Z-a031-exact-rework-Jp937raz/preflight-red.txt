@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 /Users/hx/hx/hxWork/SmartDD
+
+ ❯ src/main/core/bots/plan-service.test.ts (158 tests | 1 failed | 157 skipped) 556ms
+     × A031 preflight locates a read-only software review validation that has no executable check 555ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/plan-service.test.ts > DEV-03 dynamic plan and actual M14 actor association > A031 preflight locates a read-only software review validation that has no executable check
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/main/core/bots/plan-service.test.ts:340:33
+    338|       return approvals.preflight(context,plan.document!,proof,grants);
+    339|     };
+    340|     expect(()=>prepare(unsafe)).toThrow('review/boundary-review');
+       |                                 ^
+    341|     expect(probeEnvironment).not.toHaveBeenCalled();
+    342|     expect(f.count('bot_work_runs')).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 157 skipped (158)
+   Start at  16:48:03
+   Duration  1.98s (transform 953ms, setup 0ms, import 1.34s, tests 556ms, environment 0ms)

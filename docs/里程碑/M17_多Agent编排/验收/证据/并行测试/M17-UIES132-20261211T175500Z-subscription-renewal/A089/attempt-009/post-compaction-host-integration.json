@@ -1,0 +1,35 @@
+{
+  "caseId": "M17-A089",
+  "layer": "I",
+  "fixture": "实际生产 HostTools、工作运行、冻结合同和 SQLite；隔离的受控原生回合与通知。无外部模型、无系统层权限结论。",
+  "testSource": "src/main/core/bots/missing-output-supplement-regression.test.ts",
+  "testSourceSha256": "d877f97940d63b548a8795021ebeaeefaecb5bfc1aa237b4ffec67929ed61e4e",
+  "packageAsar": "375a185be547694c5b91ec8c82f327944550b9e5018180d348fd01c977d6ef7b",
+  "productionInputsChanged": false,
+  "initialFixtureFailure": {
+    "reason": "私有副本缺官方冻结角色资料，启动前置失败。补齐原资料后重新运行。",
+    "privateReportSha256": "76998001c8b53cee127ce08559a5b24d363264a0889214d6c8f61e08f13f7995"
+  },
+  "nextFixtureFailure": {
+    "reason": "首次测试错误假设合同外提交被拒后仍能沿用同一读取周期。按实际合同先重读再查原键。",
+    "privateReportSha256": "08df3488b5e835a0c0e344550aaa1fc99605376b44817d538cb71434d23b74b8"
+  },
+  "targeted": {
+    "passed": 2,
+    "failed": 0,
+    "privateReportSha256": "3f0d1233fb1550da86d293d5a99927b89eaa7012949c44e4c9e1713e1079997b"
+  },
+  "observed": [
+    "真实宿主动作入口在压缩期间拒绝提交，压缩后拒绝旧读取周期。",
+    "当前资料重读后，合同外成果被拒。再次按原键读取已完成操作只返回原 V1，未产生第二版或第二条提交回执。",
+    "已登记的原任务终态未知时，压缩后按原键重读当前工作记录仍保持原 Task、Run、Turn 及尝试。一条原派发、一个子任务关联，未重发。"
+  ],
+  "formalCasePassed": false,
+  "relatedRegression": {
+    "passed": 240,
+    "skipped": 11,
+    "failed": 0,
+    "files": 23,
+    "privateReportSha256": "71ea44fd4bd528b451a0d6341e17d9ca622b5c1c36c97a2d9b8f1f3af7278fa0"
+  }
+}

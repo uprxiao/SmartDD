@@ -1,0 +1,635 @@
+{
+  "scope": "Private official Codex binary and host driver, frozen synthetic role and local provider. No subscription credentials or official Work.",
+  "typecheck": {
+    "node": "passed",
+    "web": "passed",
+    "session": 29403
+  },
+  "initialProtocolFailures": {
+    "passed": 0,
+    "failed": 3,
+    "pending": 93,
+    "fileSha256": "ad6c3aab4ff711806b26d64d8e293759f8fe24cf2f5638df76edad813dd7c528",
+    "failures": [
+      {
+        "case": "keeps host-only Codex out of native execution environments (new)",
+        "actual": "AssertionError: expected { cwd: '/w', …(7) } to match object { environments: [] }"
+      },
+      {
+        "case": "keeps host-only Codex out of native execution environments (resume)",
+        "actual": "TypeError: Cannot read properties of undefined (reading 'params')"
+      },
+      {
+        "case": "keeps host-only Codex out of native execution environments (native-retained)",
+        "actual": "Error: promise resolved \"{ nativeId: 'thr-1', …(5) }\" instead of rejecting"
+      }
+    ]
+  },
+  "fullDriverProtocolTests": {
+    "passed": 96,
+    "failed": 0,
+    "pending": 0,
+    "fileSha256": "f6b0055a943c1a0bd795807328f1059a3fa101deca602668ad1da2a780a9fd66",
+    "failures": []
+  },
+  "relatedPackagedRuntimeTests": {
+    "passed": 345,
+    "failed": 0,
+    "pending": 0,
+    "fileSha256": "88f56b4b258742a9334b0a9fd1d83501c46bc814762d589caa48420fa4cb6c66",
+    "failures": []
+  },
+  "directOrdinaryHistoryControl": {
+    "report": {
+      "passed": 0,
+      "failed": 1,
+      "pending": 0,
+      "fileSha256": "9b6e6476bf33045124d9401d19234975301216238bc12a9f41d76fc58684da11",
+      "failures": [
+        {
+          "case": "keeps the real governed Codex native environment empty across new and resumed sessions",
+          "actual": "AssertionError: expected false to be true // Object.is equality"
+        }
+      ]
+    },
+    "resultSha256": "b67c9bb5b45f9a1e734657544152fcb219b003274598c54e1c97b03c3d197785",
+    "result": {
+      "outcome": "incomplete",
+      "calls": [
+        {
+          "phase": "ordinary-seed",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "cad9c8ee2631205bacfad7e20a1e0028b6cf872c10f7670ea3e4488e1e0cbf7f",
+          "rolePresent": false,
+          "toolNames": []
+        },
+        {
+          "phase": "governed-new",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "2e3456bf3638a4155b405c2bc96d03b4776e5a2fbaa32d67e128617a9f19ec9e",
+          "rolePresent": true,
+          "toolNames": []
+        },
+        {
+          "phase": "governed-resume",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "98e9792c61976a75f8293034304afeb20cff73c9b156aadb5dbe49281561d041",
+          "rolePresent": false,
+          "toolNames": []
+        }
+      ],
+      "wire": {
+        "ordinary-seed": [
+          {
+            "id": "2",
+            "threadId": "01a25e97-a5ec-7611-9870-779a6ab70a6a",
+            "selected": [
+              {
+                "environmentId": "local",
+                "cwd": "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-dQ9VKY/wd",
+                "runtimeWorkspaceRoots": [
+                  "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-dQ9VKY/wd"
+                ]
+              }
+            ]
+          }
+        ],
+        "governed-new": [
+          {
+            "id": "3",
+            "threadId": "01a25e97-a642-7ff2-80a1-7a92bc73ae88",
+            "selected": []
+          },
+          {
+            "id": "7",
+            "threadId": "01a25e97-a642-7ff2-80a1-7a92bc73ae88",
+            "selected": []
+          }
+        ],
+        "governed-resume": [
+          {
+            "id": "3",
+            "threadId": "01a25e97-a5ec-7611-9870-779a6ab70a6a",
+            "selected": [
+              {
+                "environmentId": "local",
+                "cwd": "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-dQ9VKY/wd",
+                "runtimeWorkspaceRoots": [
+                  "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-dQ9VKY/wd"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "threadId": "01a25e97-a5ec-7611-9870-779a6ab70a6a",
+            "selected": []
+          },
+          {
+            "id": "8",
+            "threadId": "01a25e97-a5ec-7611-9870-779a6ab70a6a",
+            "selected": []
+          }
+        ]
+      },
+      "events": {
+        "ordinary-seed": [
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e97-a5f2-7da2-b78b-3b10a639ab40",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e97-a5ec-7611-9870-779a6ab70a6a",
+              "clientInputId": "ordinary-seed"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ],
+        "governed-new": [
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e97-a642-7ff2-80a1-7a92bc73ae88",
+              "phase": "open",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 1,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e97-a642-7ff2-80a1-7a92bc73ae88",
+              "phase": "before-turn",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 1,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e97-a744-7dd2-bc74-4f001d16c9e8",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e97-a642-7ff2-80a1-7a92bc73ae88",
+              "clientInputId": "governed-new"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ],
+        "governed-resume": [
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e97-a5ec-7611-9870-779a6ab70a6a",
+              "phase": "open",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 0,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e97-a5ec-7611-9870-779a6ab70a6a",
+              "phase": "before-turn",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 0,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e97-a814-7263-be99-1243d9109b3a",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e97-a5ec-7611-9870-779a6ab70a6a",
+              "clientInputId": "governed-resume"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ]
+      }
+    }
+  },
+  "sameRolePreflight": {
+    "report": {
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "fileSha256": "b0f815f6678b5b008d6561f91ab0ff54fc824b2374deee97e121b3503e24f00d",
+      "failures": []
+    },
+    "resultSha256": "e8e349420a8a5c0fb46d085b4b3fa74e7436e8ff5a25df590f980ff20966b629",
+    "result": {
+      "outcome": "passed",
+      "calls": [
+        {
+          "phase": "same-role-seed",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "c09047ef6a27444320837a403ea2f87f205e30fc3844d48485d367b773c98eb6",
+          "rolePresent": true,
+          "toolNames": []
+        },
+        {
+          "phase": "governed-new",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "45cd355bd3d77822e220eb5d7bbb2aa640d2379e8e02e8149c3ea0c36e1c0fd7",
+          "rolePresent": true,
+          "toolNames": []
+        },
+        {
+          "phase": "governed-resume",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "8519eb00aaef5eab1ec9665287f9733f90b6d97699b74a92556c17dcadc125e7",
+          "rolePresent": true,
+          "toolNames": []
+        }
+      ],
+      "wire": {
+        "same-role-seed": [
+          {
+            "id": "3",
+            "threadId": "01a25e98-82d7-7321-ac2e-0b6837194c54",
+            "selected": [
+              {
+                "environmentId": "local",
+                "cwd": "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-8WenjC/wd",
+                "runtimeWorkspaceRoots": [
+                  "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-8WenjC/wd"
+                ]
+              }
+            ]
+          }
+        ],
+        "governed-new": [
+          {
+            "id": "3",
+            "threadId": "01a25e98-8332-7ac3-b5c9-7d424e02d4e3",
+            "selected": []
+          },
+          {
+            "id": "7",
+            "threadId": "01a25e98-8332-7ac3-b5c9-7d424e02d4e3",
+            "selected": []
+          }
+        ],
+        "governed-resume": [
+          {
+            "id": "3",
+            "threadId": "01a25e98-82d7-7321-ac2e-0b6837194c54",
+            "selected": [
+              {
+                "environmentId": "local",
+                "cwd": "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-8WenjC/wd",
+                "runtimeWorkspaceRoots": [
+                  "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-8WenjC/wd"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "threadId": "01a25e98-82d7-7321-ac2e-0b6837194c54",
+            "selected": []
+          },
+          {
+            "id": "8",
+            "threadId": "01a25e98-82d7-7321-ac2e-0b6837194c54",
+            "selected": []
+          }
+        ]
+      },
+      "events": {
+        "same-role-seed": [
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e98-82e0-7dc0-a594-24d8458ff6cc",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e98-82d7-7321-ac2e-0b6837194c54",
+              "clientInputId": "same-role-seed"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ],
+        "governed-new": [
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e98-8332-7ac3-b5c9-7d424e02d4e3",
+              "phase": "open",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 1,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e98-8332-7ac3-b5c9-7d424e02d4e3",
+              "phase": "before-turn",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 1,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e98-843a-75a2-a7e1-cfcbebc1bf7d",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e98-8332-7ac3-b5c9-7d424e02d4e3",
+              "clientInputId": "governed-new"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ],
+        "governed-resume": [
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e98-82d7-7321-ac2e-0b6837194c54",
+              "phase": "open",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 0,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e98-82d7-7321-ac2e-0b6837194c54",
+              "phase": "before-turn",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 0,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e98-851f-74c3-adb0-df4326d9d211",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e98-82d7-7321-ac2e-0b6837194c54",
+              "clientInputId": "governed-resume"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ]
+      }
+    }
+  },
+  "actualFinalPackage": {
+    "report": {
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "fileSha256": "d7cf9e254f98f9f6754bb57d357f597df9186313a1d2630575f539b21303da80",
+      "failures": []
+    },
+    "resultSha256": "814109cb486936db8b2fb2864078d2988668ff76f65c5a2b3d150023573c648a",
+    "result": {
+      "outcome": "passed",
+      "calls": [
+        {
+          "phase": "same-role-seed",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "525a69cb90f2ea32c8d7e4fc907e4371f7c1161ec62ef4132457b3bc9ffe76f1",
+          "rolePresent": true,
+          "toolNames": []
+        },
+        {
+          "phase": "governed-new",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "6933d5863e4729142c4e3ab0ab66a112c8d23589ed2d1f3b0a7765f12d69e5c1",
+          "rolePresent": true,
+          "toolNames": []
+        },
+        {
+          "phase": "governed-resume",
+          "model": "gpt-6.2-sol",
+          "bodySha256": "974bbf985a4929ec3ac4f8cad315d3b8b5ca42ee11d6af17b89f5da5ccd1e34d",
+          "rolePresent": true,
+          "toolNames": []
+        }
+      ],
+      "wire": {
+        "same-role-seed": [
+          {
+            "id": "3",
+            "threadId": "01a25e9c-b468-77f3-bd91-d5d383b21037",
+            "selected": [
+              {
+                "environmentId": "local",
+                "cwd": "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-OnckoH/wd",
+                "runtimeWorkspaceRoots": [
+                  "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-OnckoH/wd"
+                ]
+              }
+            ]
+          }
+        ],
+        "governed-new": [
+          {
+            "id": "3",
+            "threadId": "01a25e9c-b4ca-7f60-8348-b683c2095f5f",
+            "selected": []
+          },
+          {
+            "id": "7",
+            "threadId": "01a25e9c-b4ca-7f60-8348-b683c2095f5f",
+            "selected": []
+          }
+        ],
+        "governed-resume": [
+          {
+            "id": "3",
+            "threadId": "01a25e9c-b468-77f3-bd91-d5d383b21037",
+            "selected": [
+              {
+                "environmentId": "local",
+                "cwd": "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-OnckoH/wd",
+                "runtimeWorkspaceRoots": [
+                  "/private/tmp/willyou-codex-host-only-environment.sJm6nXrY/physical-OnckoH/wd"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "threadId": "01a25e9c-b468-77f3-bd91-d5d383b21037",
+            "selected": []
+          },
+          {
+            "id": "8",
+            "threadId": "01a25e9c-b468-77f3-bd91-d5d383b21037",
+            "selected": []
+          }
+        ]
+      },
+      "events": {
+        "same-role-seed": [
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e9c-b476-75d2-ac8f-bfc16009c2f3",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e9c-b468-77f3-bd91-d5d383b21037",
+              "clientInputId": "same-role-seed"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ],
+        "governed-new": [
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e9c-b4ca-7f60-8348-b683c2095f5f",
+              "phase": "open",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 1,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e9c-b4ca-7f60-8348-b683c2095f5f",
+              "phase": "before-turn",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 1,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e9c-b61c-7fc3-9aa5-a4da159f9993",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e9c-b4ca-7f60-8348-b683c2095f5f",
+              "clientInputId": "governed-new"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ],
+        "governed-resume": [
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e9c-b468-77f3-bd91-d5d383b21037",
+              "phase": "open",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 0,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "native",
+            "name": "host/managed-codex-mcp-catalog",
+            "payload": {
+              "schema": 1,
+              "threadId": "01a25e9c-b468-77f3-bd91-d5d383b21037",
+              "phase": "before-turn",
+              "state": "ready",
+              "catalogDigest": "6c4d91b07c5834d5821a59ee261715729172459c64feca87e985831f87b9f3f8",
+              "toolCount": 3,
+              "observationRevision": 0,
+              "qualification": "not-established"
+            }
+          },
+          {
+            "type": "turn.completed",
+            "nativeTurnId": "01a25e9c-b6f8-7b71-aef8-80c99b07a0b9",
+            "status": "completed",
+            "codexUsageTerminal": {
+              "nativeThreadId": "01a25e9c-b468-77f3-bd91-d5d383b21037",
+              "clientInputId": "governed-resume"
+            }
+          },
+          {
+            "type": "exit",
+            "code": 0,
+            "signal": null
+          }
+        ]
+      }
+    }
+  }
+}

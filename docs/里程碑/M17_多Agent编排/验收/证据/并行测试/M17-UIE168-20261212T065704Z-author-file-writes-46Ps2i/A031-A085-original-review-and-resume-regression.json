@@ -1,0 +1,52 @@
+{
+  "caseIds": [
+    "M17-A031",
+    "M17-A085",
+    "M18-B034"
+  ],
+  "status": "targeted-regression-passed",
+  "formalPassCounted": false,
+  "sourceCommit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "sourceSha256": {
+    "src/main/core/agent/agent-run-service.ts": "c47a1acf177acfc737de82d27d76f38bc7a9870c8fead42012d09bffccf601f9",
+    "src/main/core/agent/agent-run-service.test.ts": "8db37b7e13ec94b14a851e691c4c3300677ec734eaeac6a0a7b044073de7adbc",
+    "src/main/core/agent/agent-task-service.ts": "67965f6028741a65fffd1c55fbbac8f3e91b4bf4c35da7077ef2f656c9c9aad4",
+    "src/main/core/agent/managed-work-boundary.ts": "952ff7b48964affd0191e8994a2197dfe69dd8e8113b91cca5b5f23571e71fdb",
+    "src/main/core/bots/attempt-service.ts": "f929199ef68fa4f11d58daed6c5d5872a6b599dfc620dcfd0677763d208fc4b8",
+    "src/main/core/bots/quality-service.ts": "865b1c7a17a7d11cdc3085435e865ee114e3781b6615c6adbd53225903e4b69b",
+    "src/main/core/bots/context-runtime.ts": "70c458d562937183783f79a468655da7ccd2a5e4ddbd8b8bff95f87195cbf607",
+    "src/main/core/bots/plan-service.test.ts": "781cf94a61c0851f28acf4e1eebf28e6c44923dcb99931d9a6db75e1dd14ba54",
+    "src/main/core/bots/code-review-evidence.ts": "5e5aa54f49f495039049d6d2ea3a93170a77efd32a3d56f733212f2324c15e55",
+    "src/main/core/bots/native-git-registration.ts": "d7ce5b824433a40d8f129c3540be46c5ef47be277b72080f5f21d4bac7e966fb"
+  },
+  "red": [
+    "既有正式隔离 Work 保留原子任务，实际开启第二个 Codex 原生线程，未获原独审材料。",
+    "原真实 SQLite 直接返工复验复现原产物与审核材料均缺。",
+    "真实 Git 原件回归发现预留新尝试时，历史证据误按最新作者核验。",
+    "受控原生恢复在准确新许可时未得原绑定。"
+  ],
+  "green": [
+    "同一原作者只读取得准确 V1、原独审报告和失败维度，三份必读；原审核证据失效时阻止未发行尝试；V2 后原件仍为历史。",
+    "真实 Git 与 SQLite 的原候选、共用 Git 元数据和工作副本相同，旧作者清场无回执时拒绝，原终态回执齐备后生成新许可并固定原绑定。",
+    "受控原生仅恢复原线程及原已结束回合，角色、订阅账号、旧授权或其回执不符不发行。"
+  ],
+  "tests": {
+    "authorAndTaskProtocolFiles": 3,
+    "authorAndTaskTestsPassed": 243,
+    "planSuiteBeforeNativeContinuityAddition": {
+      "passed": 146,
+      "skipped": 11
+    },
+    "currentExactGitAndReworkFocusedPassed": 5,
+    "typecheck": "passed",
+    "currentAffectedSuite": {
+      "files": 6,
+      "passed": 394,
+      "skipped": 11,
+      "logSha256": "8f3cb4aeaae41d1413385a1fa219d16a70b4639ac3122228273d7d6664e94ced"
+    }
+  },
+  "originalClosedDbReadOnlyComparisonSha256": "4fa470c474da155606c5bf318f244147d70e2502a9b9e295446df8bc825c5055",
+  "pending": "新签名包真实 V1 独审 FAIL → 原作者同原线程 V2 → 同版独立复审和相关后续判据；旧包缺稳定资格锚定，保留原结果。",
+  "nextFrozenProductionManifestSha256": "133d6993e731f03d4965d823b9ed7b5bf415da7fc77ca97fb1c5222964486617"
+}

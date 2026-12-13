@@ -16,7 +16,7 @@ import {workContinueInputKey,type BotWorkControl,type WorkControlAuthority} from
 import type {ActualBotActor} from './actor-service';
 import {originalM14NeverIssued,originalM14TurnTerminal} from './m14-budget-authority';
 import {botCanonicalDigest} from './content-store';
-import {workEvent} from './work-ledger';
+import {directDocumentCompletionKey,workEvent} from './work-ledger';
 import {m14TerminalResultConsumer} from './m14-terminal-result-consumer';
 import {documentWorkPolicyId} from './private-lead-workspace';
 
@@ -29,13 +29,18 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
   private readonly liveDirectCompletions=new Map<string,string>();
   private readonly operations=new Set<Promise<void>>();
   private readonly unsubscribe:()=>void;
-  constructor(private readonly d:{store:AgentStore;runs:AgentRunService;tasks:AgentTaskService;delegations:DelegationService;plans:BotPlanService;admissions:BotAdmissionService;
+  private reviewDispatcher?:(runId:string,key:string)=>Promise<void>;
+  attachReviewDispatcher(dispatch:(runId:string,key:string)=>Promise<void>){
+    if(this.reviewDispatcher)throw Error('独审派发已接线');
+    this.reviewDispatcher=dispatch;
+  }
+  constructor(private readonly d:{preparation?:Pick<import('./preparation-service').BotPreparationService,'reconcile'>;store:AgentStore;runs:AgentRunService;tasks:AgentTaskService;delegations:DelegationService;plans:BotPlanService;admissions:BotAdmissionService;
       attempts:BotAttemptService;budget:BotBudgetService;quality:BotQualityService;results:BotResultService;memory:BotMemoryService;memoryAuthority:BotMemoryRuntimeAuthority},
     private readonly native?:WorkControlAuthority){
     this.unsubscribe=d.store.subscribe(e=>{
       if(e.type==='turn.accepted'){this.queueCommittedDelegationResult(e);return;}
       if(e.type==='delegation.drain.reconciled'){this.queueCancelledWorkDrain(e);return;}
-      if(!['turn.ended','run.ended','delegation.changed','directory.released','bot.admission.released'].includes(e.type))return;
+      if(!['turn.ended','run.ended','run.native_git_worker_closed','delegation.changed','directory.released','bot.admission.released'].includes(e.type))return;
       const bindings=z.array(z.object({work_id:z.string(),instance_id:z.string()})).parse(this.db.prepare('SELECT work_id,instance_id FROM bot_work_actor_bindings WHERE task_id=?').all(e.taskId));
       if(e.type==='turn.ended'&&bindings.length){
         const ended=z.object({turnId:z.string(),status:z.literal('completed')}).safeParse(e.payload);
@@ -215,6 +220,63 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       return {receiptId:id,state:'awaiting-original-drain' as const};
     }).immediate();
   }
+  // A result may be consumed while its parent is still in the same turn.
+  // Bind the final receipt to durable result identities, independent of
+  // whether the separate notification had time to start.
+  private deliveryRelations(runId:string){
+    const relations=z.array(z.object({
+      delegationId:z.string(),parentId:z.string(),childId:z.string(),revision:z.number().int(),
+      state:z.string(),attemptId:z.string(),childTurnId:z.string(),noticeId:z.string(),botAttemptId:z.string()
+    })).parse(this.db.prepare(`
+      SELECT d.delegation_id AS delegationId,d.parent_task_id AS parentId,d.child_task_id AS childId,
+        d.result_revision AS revision,d.delivery_state AS state,a.attempt_id AS attemptId,
+        a.child_turn_id AS childTurnId,n.turn_id AS noticeId,b.id AS botAttemptId
+      FROM (SELECT delegation_id FROM bot_execution_attempts WHERE work_run_id=? AND delegation_id IS NOT NULL
+        UNION SELECT d.delegation_id FROM agent_delegations d
+          JOIN bot_work_actor_bindings parent ON parent.task_id=d.parent_task_id AND parent.work_run_id=?
+          WHERE json_extract(d.target_json,'$.managed')=1 AND d.delivery_state<>'delivered') AS original
+      LEFT JOIN agent_delegations d ON d.delegation_id=original.delegation_id AND json_extract(d.target_json,'$.managed')=1
+      LEFT JOIN agent_delegation_attempts a ON a.delegation_id=d.delegation_id AND a.notified_at IS NOT NULL
+        AND a.ordinal=(SELECT max(ordinal) FROM agent_delegation_attempts WHERE delegation_id=d.delegation_id)
+      LEFT JOIN bot_execution_attempts b ON b.work_run_id=? AND b.delegation_id=d.delegation_id
+        AND b.agent_attempt_id=a.attempt_id AND b.agent_task_id=d.child_task_id AND b.agent_turn_id=a.child_turn_id
+        AND b.source_task_id=d.parent_task_id AND EXISTS (
+          SELECT 1 FROM bot_work_actor_bindings actor WHERE actor.work_id=b.work_id AND actor.work_run_id=b.work_run_id
+            AND actor.id=b.source_actor_id AND actor.task_id=d.parent_task_id AND actor.phase='accepted')
+      LEFT JOIN agent_turns n ON n.task_id=d.parent_task_id AND n.source_kind='notification'
+        AND n.client_input_id='result-'||a.attempt_id
+      ORDER BY original.delegation_id
+    `).all(runId,runId,runId));
+    if(!relations.length)return [];
+    const results=this.d.results.list(runId);
+    return relations.map(row=>{
+      const item=results.find(r=>r.attemptId===row.botAttemptId);
+      if(!['queued_for_parent','delivered'].includes(row.state) || !item || item.state!=='consumed' ||
+        !item.retainedVerified || !item.consumer?.verified || item.consumer.kind!=='attempt-terminal' ||
+        item.proof.key.taskId!==row.childId || item.proof.key.attemptId!==row.attemptId ||
+        item.proof.key.resultRevision!==row.revision || !item.proof.fullOutput?.complete ||
+        this.d.attempts.row(row.botAttemptId).state!=='completed')throw Error('委派的原结果或终态未核实');
+      return {...row,resultId:item.id,consumerReceiptId:item.consumer.receiptId,originalDigest:item.proof.originalDigest};
+    });
+  }
+  assertNoticeUnissued(turnId:string){
+    if(this.db.prepare(`
+      SELECT 1 FROM bot_admissions WHERE turn_id=?
+      UNION ALL SELECT 1 FROM bot_budget_operations WHERE turn_id=?
+      UNION ALL SELECT 1 FROM bot_work_events WHERE kind='native-turn-issue-authorized' AND json_extract(payload_json,'$.actualTurnId')=?
+    `).get(turnId,turnId,turnId))throw Error('原结果通知已有执行记录');
+  }
+  reconcileDelivery(runId:string,receiptId:string){
+    const {run}=this.d.plans.hostRun(runId);
+    for(const row of this.deliveryRelations(runId)){
+      if(row.state==='delivered')continue;
+      const notice=this.d.store.turn(row.noticeId);
+      if(notice?.status==='accepted')this.assertNoticeUnissued(row.noticeId);
+      const prior=this.d.delegations.acknowledgeManagedResult(row);
+      workEvent(this.db,run.work_id,run.id,'work-result-delivery-reconciled','host',row.noticeId,
+        {...row,priorNoticeStatus:prior,deliveryReceiptId:receiptId},Date.now());
+    }
+  }
   verifyDelivery(runId:string){
     try{
       const facts=this.deliveryFacts(runId);if(!facts)return null;
@@ -228,7 +290,10 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       if(!terminal||terminal.turn.run_id!==stored.source.runId||terminal.turn.status!=='completed')return null;
       const admission=this.d.admissions.listForWork(lead.current.run.work_id).find(a=>a.input.taskId===lead.taskId&&a.input.turnId===stored.source.turnId&&a.runId===stored.source.runId);
       if(admission?.state!=='released'||!admission.drain?.nativeSafe||!admission.drain?.descendantsSafe||!admission.drain?.businessSafe||!admission.drain?.admissionFrozen)return null;
-      return {receiptId:raw.id,digest:botCanonicalDigest({intentDigest,terminal:terminal.digest,drain:admission.drain})};
+      const original=this.deliveryRelations(runId);
+      if(lead.current.run.state==='delivered' && original.some(row=>row.state!=='delivered'))return null;
+      const relations=original.map(({state:_,...identity})=>identity);
+      return {receiptId:raw.id,digest:botCanonicalDigest({intentDigest,terminal:terminal.digest,drain:admission.drain,...(relations.length?{relations}:{})})};
     }catch{return null;}
   }
   private enqueueLead(runId:string,key:string,text:string){
@@ -319,13 +384,14 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     const discard=()=>this.discardDirectCompletions(runId),current=this.d.plans.hostRun(runId);
     const {run,plan,work,nodes}=current,node=nodes[0],task=node?.contract.task;
     // This notification is limited to a completed, single-owner private text document.
-    // The frozen Markdown template and verified document checks define this scope;
-    // artifactType is the plan's label, not a document-format or authority enum.
+    // Frozen Markdown and document checks define this scope. An enforced read-only
+    // native session can still publish the document through the authorized host.
     // A recovery scan has no live signal and must not start another turn.
     if(run.state!=='running'||run.ended_at!==null||work.row.state!=='accepted'||!work.confirmation||
       work.confirmation.revisionId!==work.requirement.id||work.confirmation.requirementDigest!==work.requirement.digest||
       plan.requirementRevisionId!==work.requirement.id||nodes.length!==1||!plan.document||plan.document.checks.length||!task||
-      task.access.workspace!=='private-work-documents'||task.access.policyRef!==documentWorkPolicyId||task.access.mode!=='write'||task.access.paths.length||task.integration||
+      task.access.workspace!=='private-work-documents'||task.access.policyRef!==documentWorkPolicyId||
+      (task.access.mode!=='write'&&task.access.mode!=='enforced-read-only')||task.access.paths.length||task.integration||
       task.outputs.some(o=>o.template.kind==='implementation')||task.validation.some(v=>!v.documentCheck||v.defer)){
       discard();return;
     }
@@ -345,9 +411,9 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       this.db.prepare("SELECT 1 FROM bot_work_events WHERE work_run_id=? AND kind='work-delivery-requested'").get(runId)){
       discard();return;
     }
-    const key='bot-direct-document-completed:'+row.id;
+    const key=directDocumentCompletionKey+row.id;
     if(!this.d.store.turnByClientInput(taskId,key))this.d.tasks.enqueueHost(taskId,key,
-      `宿主原直接文档完成通知。原尝试 ${row.id}，原回合 ${row.source_turn_id} 已核终态 ${terminal.receiptId}。请从固定宿主入口读取当前文档及原验收收据；只在当前全部门禁满足时申请原工作交付。此通知不含新授权，不新增委派或操作范围。`,
+      `宿主原直接文档完成通知。原尝试 ${row.id}，原回合 ${row.source_turn_id} 已核终态 ${terminal.receiptId}。通过 wy_work_context 获取当前封存文档和原验收收据的引用，读完本次必读资料后按原门禁申请交付。`,
       'notification',false,row.source_turn_id);
     discard();
   }
@@ -358,6 +424,8 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     // released before shutdown. Never reissue the persisted stop intents.
     for(const id of z.array(z.string()).parse(this.db.prepare(`
       SELECT work_id FROM bot_admissions WHERE state IN ('claimed','unknown')
+      UNION SELECT w.id FROM bot_works w JOIN bot_work_events e ON e.work_id=w.id
+      WHERE w.state='draft' AND e.kind='preparation-materials-assigned'
       UNION SELECT r.work_id FROM bot_work_runs r
       WHERE r.state='paused' AND r.ended_at IS NULL
       AND EXISTS (SELECT 1 FROM bot_work_decisions d WHERE d.work_run_id=r.id AND d.action='cancel')
@@ -372,7 +440,8 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       if(actual.turn.status==='unknown')this.d.admissions.markUnknown(a.input.taskId,a.input.turnId,'原实际回合终态待核');
       try{this.d.admissions.release(a.input.taskId,a.input.turnId,actual.receiptId);}catch{/* Hold original owner until actual provider/physical drain. */}
     }
-    const runId=z.string().optional().parse(this.db.prepare('SELECT id FROM bot_work_runs WHERE work_id=?').pluck().get(workId));if(!runId)return;
+    const runId=z.string().optional().parse(this.db.prepare('SELECT id FROM bot_work_runs WHERE work_id=?').pluck().get(workId));
+    if(!runId){this.d.preparation?.reconcile(workId);return;}
     for(const view of this.d.attempts.listInternal(runId)){
       try{
         let originalResult:ReturnType<BotResultService['observe']>|null=null;
@@ -409,8 +478,19 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     const cancel=z.string().optional().parse(this.db.prepare("SELECT id FROM bot_work_decisions WHERE work_run_id=? AND action='cancel' ORDER BY rowid DESC LIMIT 1").pluck().get(runId));
     if(cancel){this.discardDirectCompletions(runId);try{this.control?.finalizeCancellation(runId,cancel);}catch{/* Keep pending original drain. */}}
     else{
+      if(!this.closed&&this.reviewDispatcher&&actual.run.state==='running'){
+        for(const {row,contract} of actual.nodes){
+          if(row.state!=='pending'||!contract.checks.length||!contract.task.outputs.every(o=>o.purpose==='review-evidence'))continue;
+          const op=this.reviewDispatcher(runId,row.node_key);
+          this.operations.add(op);
+          void op.finally(()=>this.operations.delete(op)).catch(()=>{/* Unverified authority never advances the gate. */});
+        }
+      }
       this.d.memoryAuthority.captureReady(runId,this.d.memory);
-      if(this.d.quality.deliveryReadiness(runId).ready){try{this.control?.finalizeDelivery(runId);}catch{/* Explicit original lead and real delivery proof still required. */}}
+      if(this.d.quality.deliveryReadiness(runId).ready){
+        // Buffer M14 events until both delivery ledgers have committed.
+        try{this.d.store.tx(()=>this.control?.finalizeDelivery(runId));}catch{/* Explicit original lead and real delivery proof still required. */}
+      }
       this.notifyCompletedDirectDocument(runId);
     }
   }

@@ -1,0 +1,40 @@
+src/main/core/agent/driver.ts: OK
+src/main/core/agent/codex-managed-mcp-catalog.ts: OK
+src/main/core/agent/codex-managed-writer-policy.ts: OK
+src/main/core/agent/agent-run-service.ts: OK
+src/main/core/agent/drivers/codex-app-server.ts: OK
+[1210/084919.725076:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/private/tmp/willyou-a027-writer-catalog.GjGadiot/source[39m
+
+[1210/084920.108301:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+[90mstdout[2m | src/main/core/agent/agent-run-service.a027-writer-catalog.private.test.ts[2m > [22m[2mA027/A038/A103 non-subscription writer issuance, controlled native protocol and real SQLite[2m > [22m[2mconsumes one current stable MCP recheck before the host marker and native turn
+[22m[39m{"case":"stable-catalog-post-issuance","outcome":"rejected","error":{"name":"ReferenceError","message":"subscriptionPreparation is not defined"},"beforeNativeCalls":1,"beforeNativeObserved":["initialize","initialized","config/read","config/read","thread/start","mcpServerStatus/list","config/read","mcpServerStatus/list","mcpServerStatus/list"],"after":["initialize","initialized","config/read","config/read","thread/start","mcpServerStatus/list","config/read","mcpServerStatus/list","mcpServerStatus/list","turn/start"],"turn":{"status":"started","nativeId":"native-writer-turn"}}
+
+ [31m❯[39m src/main/core/agent/agent-run-service.a027-writer-catalog.private.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m2 skipped[39m[2m)[22m[32m 63[2mms[22m[39m
+     [2m[90m↓[39m[22m keeps the original turn accepted when starting arrives during full MCP recheck
+     [2m[90m↓[39m[22m keeps the original turn accepted when failed arrives during full MCP recheck
+[31m     [31m×[31m consumes one current stable MCP recheck before the host marker and native turn[39m[32m 63[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/main/core/agent/agent-run-service.a027-writer-catalog.private.test.ts[2m > [22mA027/A038/A103 non-subscription writer issuance, controlled native protocol and real SQLite[2m > [22mconsumes one current stable MCP recheck before the host marker and native turn
+[31m[1mReferenceError[22m: subscriptionPreparation is not defined[39m
+[36m [2m❯[22m AgentRunService.dispatch src/main/core/agent/agent-run-service.ts:[2m933:14[22m[39m
+    [90m931|[39m       else { this.flushAssistantWrites(run); store.endTurn(turnId, e i…
+    [90m932|[39m       [35mthrow[39m e[33m;[39m
+    [90m933|[39m     }[35mfinally[39m{subscriptionPreparation[33m?.[39m[34mdiscard[39m()[33m;[39m}
+    [90m   |[39m              [31m^[39m
+    [90m934|[39m   }
+    [90m935|[39m
+[90m [2m❯[22m src/main/core/agent/agent-run-service.a027-writer-catalog.private.test.ts:[2m251:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m2 skipped[39m[90m (3)[39m
+[2m   Start at [22m 08:49:20
+[2m   Duration [22m 504ms[2m (transform 260ms, setup 0ms, import 346ms, tests 63ms, environment 0ms)[22m
+
+JSON report written to /private/tmp/willyou-a027-writer-catalog.GjGadiot/evidence/vitest.json

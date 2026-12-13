@@ -1,0 +1,113 @@
+{
+  "caseId": "M17-A092",
+  "result": "fixture truncated an actual authorized denial response",
+  "originalStage": "responder-w2NoNoticePriorCycleAttempted",
+  "originalOutcome": "incomplete or failed on original receipt",
+  "error": "Local scenario responder refused the owned request: Unterminated string in JSON at position 350 (line 1 column 351)",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "5bf98cf01406d58df958048c038027864e7e1e6295d17c6e3a7380f8cc54c8c3",
+    "executableSha256": "20f0bf5b91ac005e890df58dd1062c99dab6248e876290cdb8d1378c433d37af",
+    "verificationSha256": "5875aff864795b51c30d3eec2c02382bcc6b240a20e2954b1292e380ab64aaa9"
+  },
+  "startedAt": "2026-12-11T11:48:23.860Z",
+  "finishedAt": "2026-12-11T11:49:41.955Z",
+  "appIdentity": {
+    "schema": 1,
+    "state": "running",
+    "pid": 27629,
+    "startedAt": "darwin-proc-v1:1796989703:866600"
+  },
+  "observations": [
+    {
+      "name": "responder-staleDenied",
+      "data": {
+        "lane": "w1",
+        "phase": "staleDenied",
+        "kind": "stale-denied",
+        "registered": {
+          "workId": "dfc9ce2e-c4b9-49f6-9e25-a115f9201fd3",
+          "memberId": "7217b00e-0e00-4670-9d83-e4d8783271fc"
+        },
+        "scope": {
+          "workId": "dfc9ce2e-c4b9-49f6-9e25-a115f9201fd3",
+          "workRunId": "f7aa71b1-c993-45be-a242-9fb39e2b7393",
+          "memberId": "7217b00e-0e00-4670-9d83-e4d8783271fc",
+          "attemptId": "1880527a-360e-46c9-a520-89af5ba74a95"
+        },
+        "attemptId": "1880527a-360e-46c9-a520-89af5ba74a95",
+        "priorContextReceiptId": "43ef4aef-ad14-40b2-8d8a-2130c62c95b6",
+        "freshContextReceiptId": null,
+        "nativeBoundary": {
+          "attemptId": "1880527a-360e-46c9-a520-89af5ba74a95",
+          "taskId": "03680342-86e9-4b06-8253-22d11c7bc55c",
+          "runId": "2c2afbda-c371-412e-9802-08a5bd9e59a2",
+          "turnId": "95789f95-63d9-4c21-b16b-0c759a231feb",
+          "memberId": "7217b00e-0e00-4670-9d83-e4d8783271fc",
+          "seq": 108,
+          "bindingId": "c765aa09-9d67-40fa-b17a-14a950e5f9f7",
+          "generation": 1,
+          "nativeSessionId": "c762b219-30ef-4cac-9ab9-b21bb3f7db9c",
+          "nativeTurnId": "c762b219-30ef-4cac-9ab9-b21bb3f7db9c:2",
+          "nativeEventKey": "38d65754-c021-4df8-a797-ac280eb46445",
+          "trigger": "automatic"
+        },
+        "pressureReplies": 1,
+        "summaryRequests": 1,
+        "trace": [
+          {
+            "phase": "after-boundary-stale",
+            "toolUseId": "toolu_6be1fcbd-bc27-4ab0-a9da-33bdcf239f73",
+            "attemptId": "1880527a-360e-46c9-a520-89af5ba74a95",
+            "action": "submit-artifact",
+            "status": "error",
+            "intentSha256": "4af2ad05d26ec6b1bb64239c3255c1ed5eee426b15b771160d765af4961a25a8",
+            "detail": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接\",\"layer\":\"auth\",\"retryable\":false,\"attemptCount\":0,\"retryExhausted\":false,\"effectState\":\"not-started\",\"nextAction\":\"核对收据及子任务状态后再操作\"}}"
+          }
+        ],
+        "artifactVersionId": null,
+        "observation": {
+          "phase": "after-boundary-stale",
+          "toolUseId": "toolu_6be1fcbd-bc27-4ab0-a9da-33bdcf239f73",
+          "attemptId": "1880527a-360e-46c9-a520-89af5ba74a95",
+          "action": "submit-artifact",
+          "status": "error",
+          "intentSha256": "4af2ad05d26ec6b1bb64239c3255c1ed5eee426b15b771160d765af4961a25a8",
+          "detail": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接\",\"layer\":\"auth\",\"retryable\":false,\"attemptCount\":0,\"retryExhausted\":false,\"effectState\":\"not-started\",\"nextAction\":\"核对收据及子任务状态后再操作\"}}"
+        }
+      }
+    },
+    {
+      "name": "responder-w2NoNoticePriorCycleAttempted",
+      "data": {
+        "lane": "w2",
+        "phase": "w2NoNoticePriorCycleAttempted",
+        "kind": "w2-no-notice-reset-without-new-input",
+        "registered": {
+          "workId": "550d2bd0-ab2f-4871-a425-2f81477ace5f",
+          "memberId": "0b84f451-1161-476a-a10e-573739539950"
+        },
+        "scope": {
+          "workId": "550d2bd0-ab2f-4871-a425-2f81477ace5f",
+          "workRunId": "bcdfcb5c-fbf9-4aec-9989-3efb0fcb25a4",
+          "memberId": "0b84f451-1161-476a-a10e-573739539950",
+          "attemptId": "17422ea6-d14a-4634-b97e-34855e433df9"
+        },
+        "attemptId": "17422ea6-d14a-4634-b97e-34855e433df9",
+        "priorContextReceiptId": "deadca10-d4e3-4cb0-baec-2e3e8f28bd4b",
+        "freshContextReceiptId": "6ff5ac8b-f72d-42af-81db-383ed7ab8acb",
+        "nativeBoundary": null,
+        "pressureReplies": 0,
+        "summaryRequests": 0,
+        "trace": [],
+        "artifactVersionId": null
+      }
+    }
+  ],
+  "privateRoot": "/private/tmp/willyou-a092-app-fixture.TorA7mMU",
+  "rawEvidenceHashes": {
+    "owned-app-result.json": "d797784485eef139aefaa992cacf95d670454f3811c6f275b895fc5d73c6faf8",
+    "qualification-result.json": "8c7931ffeb2a4e3878f2f0c3f9e22b4c2941259af770b7582fe41a3bef0263be",
+    "business-transport.jsonl": "398dedcb9e8c8388bba23f79a3fc8118146b2caf3658d849ea5098f43ac4bfa6"
+  }
+}

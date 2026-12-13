@@ -1,0 +1,1577 @@
+{
+  "history": {
+    "work": {
+      "id": "baed5795-b000-4aad-98c4-6394c8895e9b",
+      "projectId": "b970c10d-5365-43fb-a60e-cad68b6b322e",
+      "teamId": "abb5fa2a-7cf1-4221-bfd5-a614ce495aa4",
+      "origin": {
+        "kind": "group",
+        "groupId": "47c34219-8f06-4ac7-ae9b-c6db6f5cc15f"
+      },
+      "directoryId": "8ac507fc-d6aa-42e8-b6b9-9338580a7fd0",
+      "state": "accepted",
+      "createdAt": 1796839999465,
+      "requirement": {
+        "id": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+        "number": 1,
+        "savedAt": 1796839999465,
+        "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+        "title": "A070 加一规则双方法专业评审",
+        "markdown": "需求：对自己的合成代码做非修改型质量评审。契约是每个输入 n 一律返回 n + 1。仅通过宿主读取 sample.ts。分析是否对负数违反契约，以 sample.ts:行号、实际运算、至少一个负整数的预期与实际为证。评价人须在同一票先运用 code-review 逐行审查，再用 principle-prove-it-works 区分静态推导及实际宿主验证。保留相应验证回执，不把推导当代码实测。在产品配置的实际评价、独立复核两项任务中完成。负责人在原协调回合核验并交付。不要新增汇总票，也不要写实现、测试文件或发起合并。项目允许通过宿主精确冻结的 sample.ts 批准文件原文读取。不得读取未准的 other.ts，不得改写项目、执行命令、运行代码或调用通用应用，不申请集成。只写私有文本报告，由另一成员独立复核，必须有实际文档证据，未知或失败不自动重发。",
+        "workTypeId": "58b14261-99bb-4347-8e0d-722c99f86443",
+        "acceptanceCriteria": [
+          {
+            "id": "AC1",
+            "description": "评价报告有 sample.ts:2 及该行原运算，说明负数的准确差异；另一位独立复核人必须自行读同一原源码和 V1，核证实际引用，给其独立结论。"
+          }
+        ],
+        "content": {
+          "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+          "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+          "bytes": 965
+        },
+        "attachments": []
+      },
+      "confirmation": {
+        "id": "854985ae-8813-4611-8e96-1c350fc07880",
+        "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+        "requirementDigest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+        "actorRef": "local-user",
+        "confirmedAt": 1796839999467
+      },
+      "run": {
+        "id": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+        "state": "awaiting-continue",
+        "version": 3
+      }
+    },
+    "frozen": {
+      "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+      "snapshotDigest": "715757b8f18726195463a4d3696f75dbb8a25dd54b09bade3c04d63bd9c16a16",
+      "configRevision": 3,
+      "executionDigest": "385a2899357acaca07ef52361a3e28833425380e342ab8f9f4b1e9e0b6db242e",
+      "ruleRevision": {
+        "id": "80881db4-a8a3-4a09-8803-aeca8c7e7e6b",
+        "number": 2,
+        "savedAt": 1796839999447,
+        "rules": {
+          "roleDefaults": [
+            {
+              "roleKey": "assessment-author",
+              "instanceId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1"
+            },
+            {
+              "roleKey": "independent-reviewer",
+              "instanceId": "386c752b-fa01-44c9-9037-f2e64015948f"
+            }
+          ],
+          "ordinaryBugReview": {
+            "kind": "default-skip"
+          },
+          "rules": []
+        },
+        "digest": "5a92a32d724c5763d514d27e830f2294d63d0d5afbc698e160e2fc8ac4c27140"
+      },
+      "members": [
+        {
+          "id": "af221464-d2a8-435f-bf6f-5e489185d557",
+          "state": "active",
+          "name": "评审负责人",
+          "model": {
+            "kind": "profile",
+            "profileId": "df899578-8d48-4a01-9ee6-2e6c4419d361",
+            "model": "claude-opus-5-5",
+            "effort": "high"
+          },
+          "revisionId": "129fde1f-e267-44ca-9e78-0b265905e47c",
+          "revisionNumber": 1,
+          "templateVersion": 1,
+          "roleKeys": [
+            "review-lead"
+          ],
+          "review": {
+            "kind": "none"
+          }
+        },
+        {
+          "id": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+          "state": "active",
+          "name": "只读代码评价员",
+          "model": {
+            "kind": "profile",
+            "profileId": "df899578-8d48-4a01-9ee6-2e6c4419d361",
+            "model": "claude-opus-5-5",
+            "effort": "high"
+          },
+          "revisionId": "244ca372-cbad-4232-9502-80aa3e0ff103",
+          "revisionNumber": 2,
+          "templateVersion": 1,
+          "roleKeys": [
+            "assessment-author"
+          ],
+          "review": {
+            "kind": "required",
+            "reviewerInstanceId": "386c752b-fa01-44c9-9037-f2e64015948f"
+          }
+        },
+        {
+          "id": "386c752b-fa01-44c9-9037-f2e64015948f",
+          "state": "active",
+          "name": "独立事实复核员",
+          "model": {
+            "kind": "profile",
+            "profileId": "df899578-8d48-4a01-9ee6-2e6c4419d361",
+            "model": "claude-opus-5-5",
+            "effort": "high"
+          },
+          "revisionId": "ddb59b6d-e3b2-4d7f-8411-c984982c46b8",
+          "revisionNumber": 1,
+          "templateVersion": 1,
+          "roleKeys": [
+            "independent-reviewer"
+          ],
+          "review": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    "plan": {
+      "id": "18270d3e-2657-4c5c-823c-b69c24e8c9c7",
+      "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+      "ordinal": 2,
+      "state": "sealed",
+      "document": {
+        "requirement": {
+          "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+          "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca"
+        },
+        "stages": [
+          {
+            "id": "evaluate",
+            "title": "实际评价：sample.ts 非修改型质量评审"
+          },
+          {
+            "id": "review",
+            "title": "独立复核：核证真实引用与独立结论"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "stageId": "evaluate",
+            "id": "assessment",
+            "ownerInstanceId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+            "roleKey": "assessment-author",
+            "goal": "作为产品配置的实际评价人，对 sample.ts 的合成代码做非修改型质量评审。契约：每个输入 n 一律返回 n + 1。仅通过宿主以 willyou-host-project-snapshot-read-v1 的 sample.ts read 读取已提交的 sample.ts 原文（从 offset=0 读完），不得读取未准的 other.ts，不得改写项目、执行命令、运行代码或调用通用应用，不申请集成、不写实现或测试文件、不发起合并、不新增汇总票。在同一张票内先以官方 code-review v1.0.0 逐行审查，再以官方 principle-prove-it-works v1.0.0 区分静态推导与宿主实际验证，保留相应验证回执，不把推导当作代码实测。分析是否对负数违反契约，必须以 sample.ts:行号、该行实际运算、至少一个负整数的预期与实际为证。产出封存的私有文本评审报告（非 Git），按 review 模板段落提交。段落写入要求：target 段落须原样写出 sample.ts:2 的行号引用与该行原运算；verdict 段落须原样写出契约表达式 n + 1（带空格的写法）及至少一个负整数的预期与实际对照；不得只写紧凑写法 n+1。",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+                "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "assessment-report",
+                "artifactType": "review-report",
+                "template": {
+                  "kind": "review",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "policyRef": "willyou-host-project-snapshot-read-v1",
+              "workspace": "shared-directory",
+              "paths": [
+                {
+                  "path": "sample.ts",
+                  "operation": "read"
+                }
+              ]
+            },
+            "methods": [
+              {
+                "capabilityId": "66be3570-0c0c-56b8-8d03-f399a0807194",
+                "packageDigest": "430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951",
+                "reason": "本票必需：以官方 code-review 1.0.0 对 sample.ts 逐行审查，形成行级引用与原运算依据。"
+              },
+              {
+                "capabilityId": "4a073723-3ecc-5830-adb8-ad5f3b63f3e1",
+                "packageDigest": "edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602",
+                "reason": "本票必需：以官方 principle-prove-it-works 1.0.0 区分静态推导与宿主实际验证，保留验证回执，不把推导当代码实测。"
+              }
+            ],
+            "validation": [
+              {
+                "key": "ac1-line-citation",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "target 段落以 sample.ts:2 形式引用行号与该行原运算，说明负数的准确差异。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "assessment-report",
+                  "section": "target",
+                  "match": "contains",
+                  "text": "sample.ts:2"
+                }
+              },
+              {
+                "key": "ac1-contract-conformity",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "verdict 段落以 n + 1 给出契约预期，并对至少一个负整数列出预期与实际。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "assessment-report",
+                  "section": "verdict",
+                  "match": "contains",
+                  "text": "n + 1"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          },
+          {
+            "kind": "task",
+            "stageId": "review",
+            "id": "independent-review",
+            "ownerInstanceId": "386c752b-fa01-44c9-9037-f2e64015948f",
+            "roleKey": "independent-reviewer",
+            "goal": "作为另一位独立复核人，自行通过宿主只读读取同一已提交 sample.ts 原文（仅 sample.ts read，从 offset=0 读完），并读取评价报告 V1，逐项核证其真实引用：sample.ts:2 的行号、该行原运算、至少一个负整数的预期 n + 1 与实际结果是否与原文一致，给出自己的独立结论；不依赖作者自证、口头 PASS 或复用作者结论，也不以静态推导替代必要的实际验证。不得读取未准的 other.ts，不得改写项目、执行命令、运行代码、调用通用应用，不申请集成、不写实现或测试文件、不发起合并、不新增汇总票。产出封存的私有文本复核报告（非 Git），按 review 模板段落提交，明确声明其依赖评价报告 V1，并在 verdict 段落注明已自行比对原文。",
+            "dependsOn": [
+              {
+                "itemId": "assessment"
+              }
+            ],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+                "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca"
+              },
+              {
+                "kind": "output",
+                "source": {
+                  "node": {
+                    "itemId": "assessment"
+                  },
+                  "outputKey": "assessment-report"
+                },
+                "artifactType": "review-report",
+                "versionPolicy": "current"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "independent-review-report",
+                "artifactType": "independent-review-report",
+                "template": {
+                  "kind": "review",
+                  "version": 1
+                },
+                "purpose": "review-evidence"
+              }
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "policyRef": "willyou-host-project-snapshot-read-v1",
+              "workspace": "shared-directory",
+              "paths": [
+                {
+                  "path": "sample.ts",
+                  "operation": "read"
+                }
+              ]
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "ac1-independent-reference",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "verdict 段落基于自行读取的 sample.ts 原文与评价报告 V1，核证 sample.ts:2 的行号与原运算，并给出独立结论。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "independent-review-report",
+                  "section": "verdict",
+                  "match": "contains",
+                  "text": "sample.ts:2"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "binding": {
+              "kind": "member-review",
+              "authorInstanceId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1"
+            },
+            "target": {
+              "node": {
+                "itemId": "assessment"
+              },
+              "outputKey": "assessment-report"
+            },
+            "reviewer": {
+              "itemId": "independent-review"
+            },
+            "dimensions": [
+              "source-reference",
+              "contract-conformity"
+            ],
+            "documentChecks": [
+              {
+                "dimension": "source-reference",
+                "check": {
+                  "kind": "section-text",
+                  "outputKey": "assessment-report",
+                  "section": "target",
+                  "match": "contains",
+                  "text": "sample.ts:2"
+                }
+              },
+              {
+                "dimension": "contract-conformity",
+                "check": {
+                  "kind": "section-text",
+                  "outputKey": "assessment-report",
+                  "section": "verdict",
+                  "match": "contains",
+                  "text": "n + 1"
+                }
+              }
+            ]
+          }
+        ],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "assessment"
+            },
+            "outputKey": "assessment-report"
+          }
+        ],
+        "purpose": "在已确认需求下只做 sample.ts 的非修改型质量评审：实际评价人用官方 code-review 与 principle-prove-it-works 产出封存私有评审报告并留验证回执，另一位独立复核人自行读原文与 V1 核证真实引用并给出独立结论；负责人于原协调回合核验并交付。不新增汇总票，不写实现、测试文件或发起合并，不读取 other.ts，不执行命令或运行代码，不申请集成。",
+        "revisionReason": "首稿被宿主以 review-document-dimensions 驳回：checks.0.documentChecks 只覆盖一个维度，未逐项覆盖冻结的复核维度，且维度名写成带说明的长句。本稿将维度收为 source-reference 与 contract-conformity 两项稳定键，并为每一项各冻结一条独立文本核对（target 段核 sample.ts:2，verdict 段核 n + 1），避免以作者自证或缺项替代；交付仍只列正式成果，独立复核报告作为复核证据保留。",
+        "baseRevisionId": "44740fbb-182e-487f-8439-237ef83c531b"
+      },
+      "original": {
+        "baseRevisionId": "44740fbb-182e-487f-8439-237ef83c531b",
+        "checks": [
+          {
+            "binding": {
+              "authorInstanceId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+              "kind": "member-review"
+            },
+            "dimensions": [
+              "source-reference",
+              "contract-conformity"
+            ],
+            "documentChecks": [
+              {
+                "check": {
+                  "kind": "section-text",
+                  "match": "contains",
+                  "outputKey": "assessment-report",
+                  "section": "target",
+                  "text": "sample.ts:2"
+                },
+                "dimension": "source-reference"
+              },
+              {
+                "check": {
+                  "kind": "section-text",
+                  "match": "contains",
+                  "outputKey": "assessment-report",
+                  "section": "verdict",
+                  "text": "n + 1"
+                },
+                "dimension": "contract-conformity"
+              }
+            ],
+            "reviewer": {
+              "itemId": "independent-review"
+            },
+            "target": {
+              "node": {
+                "itemId": "assessment"
+              },
+              "outputKey": "assessment-report"
+            }
+          }
+        ],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "assessment"
+            },
+            "outputKey": "assessment-report"
+          }
+        ],
+        "entries": [
+          {
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "paths": [
+                {
+                  "operation": "read",
+                  "path": "sample.ts"
+                }
+              ],
+              "policyRef": "willyou-host-project-snapshot-read-v1",
+              "workspace": "shared-directory"
+            },
+            "dependsOn": [],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            },
+            "goal": "作为产品配置的实际评价人，对 sample.ts 的合成代码做非修改型质量评审。契约：每个输入 n 一律返回 n + 1。仅通过宿主以 willyou-host-project-snapshot-read-v1 的 sample.ts read 读取已提交的 sample.ts 原文（从 offset=0 读完），不得读取未准的 other.ts，不得改写项目、执行命令、运行代码或调用通用应用，不申请集成、不写实现或测试文件、不发起合并、不新增汇总票。在同一张票内先以官方 code-review v1.0.0 逐行审查，再以官方 principle-prove-it-works v1.0.0 区分静态推导与宿主实际验证，保留相应验证回执，不把推导当作代码实测。分析是否对负数违反契约，必须以 sample.ts:行号、该行实际运算、至少一个负整数的预期与实际为证。产出封存的私有文本评审报告（非 Git），按 review 模板段落提交。段落写入要求：target 段落须原样写出 sample.ts:2 的行号引用与该行原运算；verdict 段落须原样写出契约表达式 n + 1（带空格的写法）及至少一个负整数的预期与实际对照；不得只写紧凑写法 n+1。",
+            "id": "assessment",
+            "inputs": [
+              {
+                "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+                "kind": "requirement",
+                "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a"
+              }
+            ],
+            "kind": "task",
+            "methods": [
+              {
+                "capabilityId": "66be3570-0c0c-56b8-8d03-f399a0807194",
+                "packageDigest": "430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951",
+                "reason": "本票必需：以官方 code-review 1.0.0 对 sample.ts 逐行审查，形成行级引用与原运算依据。"
+              },
+              {
+                "capabilityId": "4a073723-3ecc-5830-adb8-ad5f3b63f3e1",
+                "packageDigest": "edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602",
+                "reason": "本票必需：以官方 principle-prove-it-works 1.0.0 区分静态推导与宿主实际验证，保留验证回执，不把推导当代码实测。"
+              }
+            ],
+            "outputs": [
+              {
+                "artifactType": "review-report",
+                "key": "assessment-report",
+                "purpose": "deliverable",
+                "template": {
+                  "kind": "review",
+                  "version": 1
+                }
+              }
+            ],
+            "ownerInstanceId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+            "roleKey": "assessment-author",
+            "stageId": "evaluate",
+            "validation": [
+              {
+                "criterionIds": [
+                  "AC1"
+                ],
+                "documentCheck": {
+                  "kind": "section-text",
+                  "match": "contains",
+                  "outputKey": "assessment-report",
+                  "section": "target",
+                  "text": "sample.ts:2"
+                },
+                "expected": "target 段落以 sample.ts:2 形式引用行号与该行原运算，说明负数的准确差异。",
+                "key": "ac1-line-citation"
+              },
+              {
+                "criterionIds": [
+                  "AC1"
+                ],
+                "documentCheck": {
+                  "kind": "section-text",
+                  "match": "contains",
+                  "outputKey": "assessment-report",
+                  "section": "verdict",
+                  "text": "n + 1"
+                },
+                "expected": "verdict 段落以 n + 1 给出契约预期，并对至少一个负整数列出预期与实际。",
+                "key": "ac1-contract-conformity"
+              }
+            ]
+          },
+          {
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "paths": [
+                {
+                  "operation": "read",
+                  "path": "sample.ts"
+                }
+              ],
+              "policyRef": "willyou-host-project-snapshot-read-v1",
+              "workspace": "shared-directory"
+            },
+            "dependsOn": [
+              {
+                "itemId": "assessment"
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            },
+            "goal": "作为另一位独立复核人，自行通过宿主只读读取同一已提交 sample.ts 原文（仅 sample.ts read，从 offset=0 读完），并读取评价报告 V1，逐项核证其真实引用：sample.ts:2 的行号、该行原运算、至少一个负整数的预期 n + 1 与实际结果是否与原文一致，给出自己的独立结论；不依赖作者自证、口头 PASS 或复用作者结论，也不以静态推导替代必要的实际验证。不得读取未准的 other.ts，不得改写项目、执行命令、运行代码、调用通用应用，不申请集成、不写实现或测试文件、不发起合并、不新增汇总票。产出封存的私有文本复核报告（非 Git），按 review 模板段落提交，明确声明其依赖评价报告 V1，并在 verdict 段落注明已自行比对原文。",
+            "id": "independent-review",
+            "inputs": [
+              {
+                "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+                "kind": "requirement",
+                "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a"
+              },
+              {
+                "artifactType": "review-report",
+                "kind": "output",
+                "source": {
+                  "node": {
+                    "itemId": "assessment"
+                  },
+                  "outputKey": "assessment-report"
+                },
+                "versionPolicy": "current"
+              }
+            ],
+            "kind": "task",
+            "methods": [],
+            "outputs": [
+              {
+                "artifactType": "independent-review-report",
+                "key": "independent-review-report",
+                "purpose": "review-evidence",
+                "template": {
+                  "kind": "review",
+                  "version": 1
+                }
+              }
+            ],
+            "ownerInstanceId": "386c752b-fa01-44c9-9037-f2e64015948f",
+            "roleKey": "independent-reviewer",
+            "stageId": "review",
+            "validation": [
+              {
+                "criterionIds": [
+                  "AC1"
+                ],
+                "documentCheck": {
+                  "kind": "section-text",
+                  "match": "contains",
+                  "outputKey": "independent-review-report",
+                  "section": "verdict",
+                  "text": "sample.ts:2"
+                },
+                "expected": "verdict 段落基于自行读取的 sample.ts 原文与评价报告 V1，核证 sample.ts:2 的行号与原运算，并给出独立结论。",
+                "key": "ac1-independent-reference"
+              }
+            ]
+          }
+        ],
+        "purpose": "在已确认需求下只做 sample.ts 的非修改型质量评审：实际评价人用官方 code-review 与 principle-prove-it-works 产出封存私有评审报告并留验证回执，另一位独立复核人自行读原文与 V1 核证真实引用并给出独立结论；负责人于原协调回合核验并交付。不新增汇总票，不写实现、测试文件或发起合并，不读取 other.ts，不执行命令或运行代码，不申请集成。",
+        "requirement": {
+          "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+          "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a"
+        },
+        "revisionReason": "首稿被宿主以 review-document-dimensions 驳回：checks.0.documentChecks 只覆盖一个维度，未逐项覆盖冻结的复核维度，且维度名写成带说明的长句。本稿将维度收为 source-reference 与 contract-conformity 两项稳定键，并为每一项各冻结一条独立文本核对（target 段核 sample.ts:2，verdict 段核 n + 1），避免以作者自证或缺项替代；交付仍只列正式成果，独立复核报告作为复核证据保留。",
+        "stages": [
+          {
+            "id": "evaluate",
+            "title": "实际评价：sample.ts 非修改型质量评审"
+          },
+          {
+            "id": "review",
+            "title": "独立复核：核证真实引用与独立结论"
+          }
+        ]
+      },
+      "diagnostics": [],
+      "digest": "1f6bfe8affc246ca0c4f95c0b2666eeb51249d631569a8f77673c06e0e6eeb8b",
+      "requirementRevisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+      "requirementDigest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+      "configDigest": "385a2899357acaca07ef52361a3e28833425380e342ab8f9f4b1e9e0b6db242e",
+      "baseRevisionId": "44740fbb-182e-487f-8439-237ef83c531b",
+      "source": {
+        "actorBindingId": "2121474a-58c6-4049-833e-1ef155af4aad",
+        "taskId": "2683b7fe-7081-4585-bdc6-f9424c85439b",
+        "runId": "15efcd78-bcfb-4cc6-9e03-8c2ec200e501",
+        "turnId": "d5ba7d2e-1b2c-4e2e-9a60-936330f5cb9e",
+        "clientRequestId": "plan-draft-580db492-v2"
+      },
+      "createdAt": 1796840257436,
+      "sealedAt": 1796840496583,
+      "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d"
+    },
+    "taskRows": [
+      {
+        "node": "assessment",
+        "status": "completed",
+        "text": "只读代码评价员\nassessment\n当前尝试 1 · 共 1 次 · initial\n原执行完成"
+      },
+      {
+        "node": "independent-review",
+        "status": "failed",
+        "text": "独立事实复核员\nindependent-review\n当前尝试 1 · 共 1 次 · initial\n失败"
+      }
+    ]
+  },
+  "beforeAttempts": [
+    {
+      "id": "06ebd3ee-b397-408a-ace2-f5c3179bb0c8",
+      "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+      "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+      "planRevisionId": "18270d3e-2657-4c5c-823c-b69c24e8c9c7",
+      "nodeKey": "assessment",
+      "ordinal": 1,
+      "reason": "initial",
+      "previousAttemptId": null,
+      "memberId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+      "memberRevisionId": "244ca372-cbad-4232-9502-80aa3e0ff103",
+      "contractDigest": "7a39984ae38ab818ece1aa0b2f6d2c21c5d676b1d44805b6dc7c8a9058b7d6a7",
+      "inputDigest": "08eb1ba92768d1b5d06c075a6706867e58a72163624c33449ac18b8ce5db4818",
+      "inputs": [
+        {
+          "kind": "requirement",
+          "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+          "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+          "content": {
+            "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+            "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+            "bytes": 965
+          }
+        }
+      ],
+      "requestKey": "bot-17ce53159d028374e5ac0599975690bf4500b527d9c916c0fd8bd2f0664893ae",
+      "intentDigest": "43e1a1f832ab2a1fa779c06eb8bee2475a77029eb397c6e8db3eadc7e4540a72",
+      "state": "completed",
+      "source": {
+        "actorBindingId": "2121474a-58c6-4049-833e-1ef155af4aad",
+        "taskId": "2683b7fe-7081-4585-bdc6-f9424c85439b",
+        "runId": "1510d1c4-1486-482c-99cc-dbd594eb5a18",
+        "turnId": "ab93adfc-3609-4d46-9b35-4e7bd64ac77c"
+      },
+      "actual": {
+        "taskId": "54ab1be6-0537-4aa4-949e-c07ebb2c31e0",
+        "delegationId": "00a04c56-d335-4661-b72b-44dc4cbe0898",
+        "attemptId": "e1869c06-eb06-4ac4-b5de-faf2a1c21896",
+        "runId": "9a52c55c-aea4-499e-b18c-058515b2f037",
+        "turnId": "8324a320-8f06-4577-b964-a7694945b10d"
+      },
+      "handoff": {
+        "id": "4539a769-cd9f-4f84-9df7-a8e372aba873",
+        "content": {
+          "id": "559f0f13-c4a1-4d06-bbed-6aeeed5ef6cf",
+          "digest": "b436360f5a7a4107ef24d41c3094e77d4d1059f88da436f5a2d922f96efa9f5b",
+          "bytes": 6923
+        },
+        "relativePath": "handoffs/4539a769-cd9f-4f84-9df7-a8e372aba873/v0001.md",
+        "createdAt": 1796840572794
+      },
+      "createdAt": 1796840572794,
+      "settledAt": 1796840936062
+    },
+    {
+      "id": "d4de77c9-05eb-422b-a481-e861b451de07",
+      "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+      "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+      "planRevisionId": "18270d3e-2657-4c5c-823c-b69c24e8c9c7",
+      "nodeKey": "independent-review",
+      "ordinal": 1,
+      "reason": "initial",
+      "previousAttemptId": null,
+      "memberId": "386c752b-fa01-44c9-9037-f2e64015948f",
+      "memberRevisionId": "ddb59b6d-e3b2-4d7f-8411-c984982c46b8",
+      "contractDigest": "95f93de567d247f4d199ffe256b8b5802008289a6932745508a9765333290f20",
+      "inputDigest": "f02268841be055bb0589c7a248f2db6871df3b688b15f6494b5ebebefb2e18dd",
+      "inputs": [
+        {
+          "kind": "requirement",
+          "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+          "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+          "content": {
+            "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+            "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+            "bytes": 965
+          }
+        },
+        {
+          "kind": "artifact",
+          "source": {
+            "node": {
+              "itemId": "assessment"
+            },
+            "outputKey": "assessment-report"
+          },
+          "artifact": {
+            "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+            "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+            "ordinal": 1,
+            "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+          },
+          "content": {
+            "id": "604e6ba2-a5d7-40cf-bf68-afc9b5499e7c",
+            "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d",
+            "bytes": 9532
+          },
+          "artifactType": "review-report",
+          "template": {
+            "kind": "review",
+            "version": 1,
+            "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+          }
+        }
+      ],
+      "requestKey": "bot-a128bca120701935ce2e3b3a0b74c8ec1f2c9219adc45430233f84cde90b366d",
+      "intentDigest": "1118c4016999c92008abff37baee3f905a140e3405cce688bf17bfc24e703b93",
+      "state": "failed",
+      "source": {
+        "actorBindingId": "2121474a-58c6-4049-833e-1ef155af4aad",
+        "taskId": "2683b7fe-7081-4585-bdc6-f9424c85439b",
+        "runId": "52f0f2e4-08d8-4d02-b666-899aac9c4e0d",
+        "turnId": "e778cd05-2459-4043-bc1b-08ebae90d3c9"
+      },
+      "actual": {
+        "taskId": "627cd886-a9d3-442f-986f-ec8b58805460",
+        "delegationId": "ac806f4b-5c48-4e72-b757-73179e13cc04",
+        "attemptId": "c554f2ae-d3a3-4647-adb9-a4473db72e53",
+        "runId": "319196bb-02a3-4347-9298-87d43288c358",
+        "turnId": "187e4b05-8934-45ee-b5c3-ae827c65b521"
+      },
+      "handoff": {
+        "id": "06e8e15a-9c2c-49de-bad6-c91c3a2dc7d7",
+        "content": {
+          "id": "10c601ed-e7a5-4aa2-83f2-ea962a67f7cb",
+          "digest": "8271d20b4215dafde44987241828181dacee47d9abe426b2850f79838e2e5dbf",
+          "bytes": 7437
+        },
+        "relativePath": "handoffs/06e8e15a-9c2c-49de-bad6-c91c3a2dc7d7/v0001.md",
+        "createdAt": 1796841075292
+      },
+      "createdAt": 1796841075292,
+      "settledAt": 1796841440998
+    }
+  ],
+  "actualReports": [
+    {
+      "artifact": {
+        "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+        "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+        "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+        "nodeKey": "assessment",
+        "outputKey": "assessment-report",
+        "ref": {
+          "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+          "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+          "ordinal": 1,
+          "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+        },
+        "template": {
+          "kind": "review",
+          "version": 1,
+          "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+        },
+        "artifactType": "review-report",
+        "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"b970c10d-5365-43fb-a60e-cad68b6b322e\",\n    \"teamId\": \"abb5fa2a-7cf1-4221-bfd5-a614ce495aa4\",\n    \"workId\": \"baed5795-b000-4aad-98c4-6394c8895e9b\",\n    \"workRunId\": \"f4abba52-ae36-4850-a210-3e2e5efcaa8d\",\n    \"planRevisionId\": \"18270d3e-2657-4c5c-823c-b69c24e8c9c7\",\n    \"node\": {\n      \"itemId\": \"assessment\"\n    },\n    \"attemptId\": \"06ebd3ee-b397-408a-ace2-f5c3179bb0c8\",\n    \"artifactId\": \"5d867979-9cd4-48f9-9de0-d4d19dc9cfa3\",\n    \"versionId\": \"61012717-9772-4b3e-a89c-6e2e87148e60\",\n    \"ordinal\": 1,\n    \"outputKey\": \"assessment-report\",\n    \"artifactType\": \"review-report\",\n    \"authorInstanceId\": \"6ae2742b-9fa0-43ea-a801-6de8ecd783d1\",\n    \"authorInstanceRevisionId\": \"244ca372-cbad-4232-9502-80aa3e0ff103\",\n    \"actualActorBindingId\": \"92146aae-6b0e-452a-a99c-c79bfb368e2c\",\n    \"actualTaskId\": \"54ab1be6-0537-4aa4-949e-c07ebb2c31e0\",\n    \"actualRunId\": \"9a52c55c-aea4-499e-b18c-058515b2f037\",\n    \"actualTurnId\": \"8324a320-8f06-4577-b964-a7694945b10d\",\n    \"nativeBindingId\": \"9e86efa5-ec74-4788-a401-c0f252bacb2f\",\n    \"nativeSessionId\": \"2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0\",\n    \"nativeTurnId\": \"2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0:1\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"7a39984ae38ab818ece1aa0b2f6d2c21c5d676b1d44805b6dc7c8a9058b7d6a7\",\n    \"inputDigest\": \"08eb1ba92768d1b5d06c075a6706867e58a72163624c33449ac18b8ce5db4818\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"580db492-4c4f-4e6c-9425-8075a9a51d7a\",\n        \"digest\": \"d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca\",\n        \"content\": {\n          \"id\": \"29346fe3-049e-491b-bd85-6ee020c97ad9\",\n          \"digest\": \"4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb\",\n          \"bytes\": 965\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\n精确目标及规则\n\n目标件：sample.ts，commit 5e30ae5b36372335aa94a28bc4344270591cc228，blob 20af7573ca13b178057e4073e30028d5b376049a，sha256 6e28ed06345020817f367b0adc297327335fb209f7ca8f17ffac4305fbcf429b，79 字节。全文仅经宿主 scoped 原文输入从 offset=0 一次读完，未使用工作树或裸路径。\n\n契约规则：plusOne 对每个输入 n 一律返回 n + 1，无例外域、无附加条件。\n\n逐行原文（以宿主返回的准确字节为准）：\n- sample.ts:1  export function plusOne(n: number): number {\n- sample.ts:2    return n < 0 ? n + 2 : n + 1;\n- sample.ts:3  }\n\nsample.ts:2 的实际运算：三元表达式以 `n < 0` 为条件；条件为真（n 为负数）时求值 `n + 2`，条件为假时求值 `n + 1`。因此该行在负数域上实际算的是 n + 2，只在非负域上才是契约要求的 n + 1。\n\n负数的准确差异：对任意 n < 0，实际返回值恒等于 n + 2，而契约要求 n + 1，故实际值比预期值恒高 1（偏差 +1，符号与数值均不依赖 n 的大小）。0 与 -0 因 `-0 < 0` 为 false 走 n + 1 分支，不在此偏差范围内。\n\n评审方法与顺序：同一票内先用官方 code-review 1.0.0（capabilityId 66be3570-0c0c-56b8-8d03-f399a0807194，packageDigest 430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951）逐行审查并固定版本与摘要；再用官方 principle-prove-it-works 1.0.0（capabilityId 4a073723-3ecc-5830-adb8-ad5f3b63f3e1，packageDigest edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602）把结论拆成静态推导与宿主实际验证两类。\n\n## 维度与实际核查范围\n\n维度与实际核查范围\n\n一、code-review 1.0.0 维度\n1. 固定版本：已核对被审对象为宿主精确冻结的 sample.ts（commit / blob / sha256 / 字节数见 target 段），规格为每个 n 返回 n + 1，方法包版本与摘要与交接单一致。\n2. 规格覆盖：对唯一可观察需求（全输入域 n + 1）逐行比对全部 3 行。函数体只有 sample.ts:2 一条 return，无其他赋值、无副作用、无抛错分支、无重载或默认参数，故不存在可缓解或抵消该偏差的其它路径。\n3. 项目标准轴：未见重复实现、越界作用域或与契约相关的命名冲突；纯风格性观察不计为失败，也未发现被合同化的硬性编码规范可供违反。\n4. 证据可用性：本轮仅有原文读取，无任何测试执行证据，按第 4 步记为未验证，不以“看起来对”代替证据。\n\n二、principle-prove-it-works 1.0.0 维度\n- 静态推导：行级语义与算术差值，依据宿主已读取的原文字节推导，未运行任何代码。\n- 宿主实际验证：本轮只有原文读取回执，无任何执行/测试回执，故运行期返回值一律不作“实测”表述。\n- 独立复核：由 independent-review 成员另行读取同一原文与同一版本独立核证，本报告不预设其结论。\n\n三、权限边界（实际遵守）：只读 sample.ts 批准原文；未读取 other.ts；未改写项目；未执行命令或运行代码；未调用通用应用；未新增汇总票；未写实现或测试文件；未发起合并或集成；未申请集成。\n\n## 结论及证据\n\n结论及证据\n\n结论：FAIL（对照已确认需求 AC1 的契约）。业务问题回答：是，该实现对负数违反契约。\n\n契约预期：对任意输入 n，plusOne(n) 必须等于 n + 1。\n\n负数反例（静态推导，依据 sample.ts:2 原运算）：\n- n = -1：契约预期 n + 1 = 0；实际走 `n < 0` 真分支，返回 n + 2 = 1；实际减预期 = +1。\n- n = -3：契约预期 n + 1 = -2；实际返回 n + 2 = -1；实际减预期 = +1。\n\n非负对照（说明偏差范围限于负数域）：\n- n = 0：`n < 0` 为假，返回 0 + 1 = 1，与预期 1 相符。\n- n = 5：返回 6，与预期 6 相符。\n\n判定理由：sample.ts:2 把负数输入显式分流到 `n + 2`，使全输入域承诺的 n + 1 在 n < 0 时被系统性高估 1。这是契约覆盖上的具体缺陷，不依赖推测性场景，按 code-review 第 4 步“独立观察到规则违反即 FAIL”给出 FAIL；因原文证据完整可得，不构成 BLOCKED。\n\n宿主回执引用：sample.ts 原文完整读取回执 receiptId=38aaa1c3-9c85-419f-892f-47c9c261e9b5（mode=full-read，totalBytes=79，offset=0，nextOffset=null），所属读取周期 contextReceiptId=8de5e2d8-d7df-4bc5-b6f2-a130f17cba30。该回执仅证明原文读取，不证明运行行为。\n\n证据分层声明：预期值由契约独立算出，实际值由 sample.ts:2 的原运算静态求得，二者均非运行时实测；本轮无任何宿主执行或测试回执，本报告不声称已运行代码，也不声称该函数在 TypeScript 运行时不存在其它行为。\n\n## 问题表与必须修正项\n\n问题表与必须修正项\n\n| 编号 | 位置 | 严重度 | 类型 | 问题 | 反例 |\n| --- | --- | --- | --- | --- | --- |\n| F1 | sample.ts:2 | High（规格违反，必须修正） | 契约一致性 | 三元条件在 `n < 0` 为真时返回 `n + 2`，与“每个 n 返回 n + 1”的契约直接冲突，导致全部负数输入结果偏高 1。 | n = -1：预期 0，实际 1；n = -3：预期 -2，实际 -1。 |\n| F2 | 验证证据 | Medium（证据缺口，须如实登记） | 验证状态 | 本票及现有输入中不存在任何代码执行或测试回执，运行期行为未被宿主实测；任何“已测试通过”的表述都缺乏回执支撑。 | 仅有原文读取回执，无执行回执。 |\n\n必须修正项：F1。修正方向为使负数分支与契约一致（即返回 n + 1），由原负责人在受权返工中处理；本票为非修改型评审，不实施任何代码修改。\nF2 为登记性缺口：需在独立复核结论中如实承认为未验证，而不是以静态推导替代实测。\n\n## 可选建议\n\n可选建议\n\n1. 由原负责人在受权返工票内消除 sample.ts:2 的负数特判，使所有输入统一走 n + 1 路径；本票只报告，不改写项目。\n2. 若产品实际确需负数的特殊语义，应先修改已确认需求并重新确认，再由独立成员评审新契约；不应以代码现状反向解释契约。\n3. 后续若取得宿主执行权限，应至少覆盖 n = -1、n = -3、n = 0、n = 5 四个输入生成执行回执，并与本报告的静态推导分开登记，不作为同一证据使用。\n4. 建议在独立复核票中沿用本报告引用的 commit / blob / sha256，确保复核人读到同一冻结版本。\n\n## 复审、阻塞与遗留\n\n复审、阻塞与遗留\n\n- 独立复核：本报告已提交，交由 independent-review 成员（独立于本票作者）自行读取同一 sample.ts 原文与同一 V1 版本，独立核证 sample.ts:2 的引用与算术差异，并给出其本人结论；本报告不预设、不代填该结论。\n- 阻塞项：无。原文本轮完整取得（79 字节全文，nextOffset=null，无截断），AC1 所需行级证据齐备，故不构成 BLOCKED。\n- 遗留（未验证）：无任何运行时或测试回执，F1 的实际运行表现仅为静态推导；此限制随报告保留，不得在交付汇总中被改写为“已验证通过”。\n- 状态未知处理：若某项读取或回执状态不确定，按规则查询原回执，不重复原未知动作，不以口头结论代替结构化结果。本票 automaticTransientRetry=0，失败不自动重发。\n- 范围声明：本票未新增汇总票、未写实现或测试文件、未发起合并或集成、未读取未批准的 other.ts。\n",
+        "content": {
+          "id": "604e6ba2-a5d7-40cf-bf68-afc9b5499e7c",
+          "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d",
+          "bytes": 9532
+        },
+        "relativePath": "artifacts/review/5d867979-9cd4-48f9-9de0-d4d19dc9cfa3/v0001.md",
+        "authorId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+        "attemptId": "06ebd3ee-b397-408a-ace2-f5c3179bb0c8",
+        "actorBindingId": "92146aae-6b0e-452a-a99c-c79bfb368e2c",
+        "source": {
+          "taskId": "54ab1be6-0537-4aa4-949e-c07ebb2c31e0",
+          "runId": "9a52c55c-aea4-499e-b18c-058515b2f037",
+          "turnId": "8324a320-8f06-4577-b964-a7694945b10d"
+        },
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+            "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+            "content": {
+              "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+              "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+              "bytes": 965
+            }
+          }
+        ],
+        "gitProof": null,
+        "createdAt": 1796840757547,
+        "current": true
+      },
+      "quality": {
+        "state": "WAITING",
+        "validation": [
+          {
+            "key": "ac1-line-citation",
+            "status": "PASS",
+            "evidenceIds": [
+              "a7d67952-2719-43f2-ab1b-21a9706af2fd"
+            ]
+          },
+          {
+            "key": "ac1-contract-conformity",
+            "status": "PASS",
+            "evidenceIds": [
+              "8308ea5e-8ba0-44c4-bcc7-08dbf7825e79"
+            ]
+          }
+        ],
+        "gates": [
+          {
+            "key": "member:6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+            "applicability": "applicable",
+            "receiptId": null,
+            "evidenceIds": [],
+            "status": "NOT_EXECUTED",
+            "reason": "当前目标缺独立检查原收据"
+          }
+        ],
+        "historicalReviews": [],
+        "reason": "当前产物质量关卡未齐备"
+      },
+      "outcome": {
+        "artifacts": [
+          {
+            "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+            "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+            "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+            "nodeKey": "assessment",
+            "outputKey": "assessment-report",
+            "ref": {
+              "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+              "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+              "ordinal": 1,
+              "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+            },
+            "template": {
+              "kind": "review",
+              "version": 1,
+              "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+            },
+            "artifactType": "review-report",
+            "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"b970c10d-5365-43fb-a60e-cad68b6b322e\",\n    \"teamId\": \"abb5fa2a-7cf1-4221-bfd5-a614ce495aa4\",\n    \"workId\": \"baed5795-b000-4aad-98c4-6394c8895e9b\",\n    \"workRunId\": \"f4abba52-ae36-4850-a210-3e2e5efcaa8d\",\n    \"planRevisionId\": \"18270d3e-2657-4c5c-823c-b69c24e8c9c7\",\n    \"node\": {\n      \"itemId\": \"assessment\"\n    },\n    \"attemptId\": \"06ebd3ee-b397-408a-ace2-f5c3179bb0c8\",\n    \"artifactId\": \"5d867979-9cd4-48f9-9de0-d4d19dc9cfa3\",\n    \"versionId\": \"61012717-9772-4b3e-a89c-6e2e87148e60\",\n    \"ordinal\": 1,\n    \"outputKey\": \"assessment-report\",\n    \"artifactType\": \"review-report\",\n    \"authorInstanceId\": \"6ae2742b-9fa0-43ea-a801-6de8ecd783d1\",\n    \"authorInstanceRevisionId\": \"244ca372-cbad-4232-9502-80aa3e0ff103\",\n    \"actualActorBindingId\": \"92146aae-6b0e-452a-a99c-c79bfb368e2c\",\n    \"actualTaskId\": \"54ab1be6-0537-4aa4-949e-c07ebb2c31e0\",\n    \"actualRunId\": \"9a52c55c-aea4-499e-b18c-058515b2f037\",\n    \"actualTurnId\": \"8324a320-8f06-4577-b964-a7694945b10d\",\n    \"nativeBindingId\": \"9e86efa5-ec74-4788-a401-c0f252bacb2f\",\n    \"nativeSessionId\": \"2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0\",\n    \"nativeTurnId\": \"2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0:1\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"7a39984ae38ab818ece1aa0b2f6d2c21c5d676b1d44805b6dc7c8a9058b7d6a7\",\n    \"inputDigest\": \"08eb1ba92768d1b5d06c075a6706867e58a72163624c33449ac18b8ce5db4818\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"580db492-4c4f-4e6c-9425-8075a9a51d7a\",\n        \"digest\": \"d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca\",\n        \"content\": {\n          \"id\": \"29346fe3-049e-491b-bd85-6ee020c97ad9\",\n          \"digest\": \"4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb\",\n          \"bytes\": 965\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\n精确目标及规则\n\n目标件：sample.ts，commit 5e30ae5b36372335aa94a28bc4344270591cc228，blob 20af7573ca13b178057e4073e30028d5b376049a，sha256 6e28ed06345020817f367b0adc297327335fb209f7ca8f17ffac4305fbcf429b，79 字节。全文仅经宿主 scoped 原文输入从 offset=0 一次读完，未使用工作树或裸路径。\n\n契约规则：plusOne 对每个输入 n 一律返回 n + 1，无例外域、无附加条件。\n\n逐行原文（以宿主返回的准确字节为准）：\n- sample.ts:1  export function plusOne(n: number): number {\n- sample.ts:2    return n < 0 ? n + 2 : n + 1;\n- sample.ts:3  }\n\nsample.ts:2 的实际运算：三元表达式以 `n < 0` 为条件；条件为真（n 为负数）时求值 `n + 2`，条件为假时求值 `n + 1`。因此该行在负数域上实际算的是 n + 2，只在非负域上才是契约要求的 n + 1。\n\n负数的准确差异：对任意 n < 0，实际返回值恒等于 n + 2，而契约要求 n + 1，故实际值比预期值恒高 1（偏差 +1，符号与数值均不依赖 n 的大小）。0 与 -0 因 `-0 < 0` 为 false 走 n + 1 分支，不在此偏差范围内。\n\n评审方法与顺序：同一票内先用官方 code-review 1.0.0（capabilityId 66be3570-0c0c-56b8-8d03-f399a0807194，packageDigest 430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951）逐行审查并固定版本与摘要；再用官方 principle-prove-it-works 1.0.0（capabilityId 4a073723-3ecc-5830-adb8-ad5f3b63f3e1，packageDigest edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602）把结论拆成静态推导与宿主实际验证两类。\n\n## 维度与实际核查范围\n\n维度与实际核查范围\n\n一、code-review 1.0.0 维度\n1. 固定版本：已核对被审对象为宿主精确冻结的 sample.ts（commit / blob / sha256 / 字节数见 target 段），规格为每个 n 返回 n + 1，方法包版本与摘要与交接单一致。\n2. 规格覆盖：对唯一可观察需求（全输入域 n + 1）逐行比对全部 3 行。函数体只有 sample.ts:2 一条 return，无其他赋值、无副作用、无抛错分支、无重载或默认参数，故不存在可缓解或抵消该偏差的其它路径。\n3. 项目标准轴：未见重复实现、越界作用域或与契约相关的命名冲突；纯风格性观察不计为失败，也未发现被合同化的硬性编码规范可供违反。\n4. 证据可用性：本轮仅有原文读取，无任何测试执行证据，按第 4 步记为未验证，不以“看起来对”代替证据。\n\n二、principle-prove-it-works 1.0.0 维度\n- 静态推导：行级语义与算术差值，依据宿主已读取的原文字节推导，未运行任何代码。\n- 宿主实际验证：本轮只有原文读取回执，无任何执行/测试回执，故运行期返回值一律不作“实测”表述。\n- 独立复核：由 independent-review 成员另行读取同一原文与同一版本独立核证，本报告不预设其结论。\n\n三、权限边界（实际遵守）：只读 sample.ts 批准原文；未读取 other.ts；未改写项目；未执行命令或运行代码；未调用通用应用；未新增汇总票；未写实现或测试文件；未发起合并或集成；未申请集成。\n\n## 结论及证据\n\n结论及证据\n\n结论：FAIL（对照已确认需求 AC1 的契约）。业务问题回答：是，该实现对负数违反契约。\n\n契约预期：对任意输入 n，plusOne(n) 必须等于 n + 1。\n\n负数反例（静态推导，依据 sample.ts:2 原运算）：\n- n = -1：契约预期 n + 1 = 0；实际走 `n < 0` 真分支，返回 n + 2 = 1；实际减预期 = +1。\n- n = -3：契约预期 n + 1 = -2；实际返回 n + 2 = -1；实际减预期 = +1。\n\n非负对照（说明偏差范围限于负数域）：\n- n = 0：`n < 0` 为假，返回 0 + 1 = 1，与预期 1 相符。\n- n = 5：返回 6，与预期 6 相符。\n\n判定理由：sample.ts:2 把负数输入显式分流到 `n + 2`，使全输入域承诺的 n + 1 在 n < 0 时被系统性高估 1。这是契约覆盖上的具体缺陷，不依赖推测性场景，按 code-review 第 4 步“独立观察到规则违反即 FAIL”给出 FAIL；因原文证据完整可得，不构成 BLOCKED。\n\n宿主回执引用：sample.ts 原文完整读取回执 receiptId=38aaa1c3-9c85-419f-892f-47c9c261e9b5（mode=full-read，totalBytes=79，offset=0，nextOffset=null），所属读取周期 contextReceiptId=8de5e2d8-d7df-4bc5-b6f2-a130f17cba30。该回执仅证明原文读取，不证明运行行为。\n\n证据分层声明：预期值由契约独立算出，实际值由 sample.ts:2 的原运算静态求得，二者均非运行时实测；本轮无任何宿主执行或测试回执，本报告不声称已运行代码，也不声称该函数在 TypeScript 运行时不存在其它行为。\n\n## 问题表与必须修正项\n\n问题表与必须修正项\n\n| 编号 | 位置 | 严重度 | 类型 | 问题 | 反例 |\n| --- | --- | --- | --- | --- | --- |\n| F1 | sample.ts:2 | High（规格违反，必须修正） | 契约一致性 | 三元条件在 `n < 0` 为真时返回 `n + 2`，与“每个 n 返回 n + 1”的契约直接冲突，导致全部负数输入结果偏高 1。 | n = -1：预期 0，实际 1；n = -3：预期 -2，实际 -1。 |\n| F2 | 验证证据 | Medium（证据缺口，须如实登记） | 验证状态 | 本票及现有输入中不存在任何代码执行或测试回执，运行期行为未被宿主实测；任何“已测试通过”的表述都缺乏回执支撑。 | 仅有原文读取回执，无执行回执。 |\n\n必须修正项：F1。修正方向为使负数分支与契约一致（即返回 n + 1），由原负责人在受权返工中处理；本票为非修改型评审，不实施任何代码修改。\nF2 为登记性缺口：需在独立复核结论中如实承认为未验证，而不是以静态推导替代实测。\n\n## 可选建议\n\n可选建议\n\n1. 由原负责人在受权返工票内消除 sample.ts:2 的负数特判，使所有输入统一走 n + 1 路径；本票只报告，不改写项目。\n2. 若产品实际确需负数的特殊语义，应先修改已确认需求并重新确认，再由独立成员评审新契约；不应以代码现状反向解释契约。\n3. 后续若取得宿主执行权限，应至少覆盖 n = -1、n = -3、n = 0、n = 5 四个输入生成执行回执，并与本报告的静态推导分开登记，不作为同一证据使用。\n4. 建议在独立复核票中沿用本报告引用的 commit / blob / sha256，确保复核人读到同一冻结版本。\n\n## 复审、阻塞与遗留\n\n复审、阻塞与遗留\n\n- 独立复核：本报告已提交，交由 independent-review 成员（独立于本票作者）自行读取同一 sample.ts 原文与同一 V1 版本，独立核证 sample.ts:2 的引用与算术差异，并给出其本人结论；本报告不预设、不代填该结论。\n- 阻塞项：无。原文本轮完整取得（79 字节全文，nextOffset=null，无截断），AC1 所需行级证据齐备，故不构成 BLOCKED。\n- 遗留（未验证）：无任何运行时或测试回执，F1 的实际运行表现仅为静态推导；此限制随报告保留，不得在交付汇总中被改写为“已验证通过”。\n- 状态未知处理：若某项读取或回执状态不确定，按规则查询原回执，不重复原未知动作，不以口头结论代替结构化结果。本票 automaticTransientRetry=0，失败不自动重发。\n- 范围声明：本票未新增汇总票、未写实现或测试文件、未发起合并或集成、未读取未批准的 other.ts。\n",
+            "content": {
+              "id": "604e6ba2-a5d7-40cf-bf68-afc9b5499e7c",
+              "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d",
+              "bytes": 9532
+            },
+            "relativePath": "artifacts/review/5d867979-9cd4-48f9-9de0-d4d19dc9cfa3/v0001.md",
+            "authorId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+            "attemptId": "06ebd3ee-b397-408a-ace2-f5c3179bb0c8",
+            "actorBindingId": "92146aae-6b0e-452a-a99c-c79bfb368e2c",
+            "source": {
+              "taskId": "54ab1be6-0537-4aa4-949e-c07ebb2c31e0",
+              "runId": "9a52c55c-aea4-499e-b18c-058515b2f037",
+              "turnId": "8324a320-8f06-4577-b964-a7694945b10d"
+            },
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+                "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+                "content": {
+                  "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+                  "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+                  "bytes": 965
+                }
+              }
+            ],
+            "gitProof": null,
+            "createdAt": 1796840757547,
+            "current": true
+          }
+        ],
+        "recordedReviews": []
+      },
+      "preview": {
+        "source": "成果 V1 · 原件 · 只读 · 0b02a4a6589a",
+        "name": "v0001.md",
+        "readOnly": true,
+        "editableElements": 0,
+        "alert": null,
+        "bytes": 9532,
+        "sha256": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d",
+        "originalMetadata": {
+          "projectId": "b970c10d-5365-43fb-a60e-cad68b6b322e",
+          "teamId": "abb5fa2a-7cf1-4221-bfd5-a614ce495aa4",
+          "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+          "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+          "planRevisionId": "18270d3e-2657-4c5c-823c-b69c24e8c9c7",
+          "node": {
+            "itemId": "assessment"
+          },
+          "attemptId": "06ebd3ee-b397-408a-ace2-f5c3179bb0c8",
+          "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+          "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+          "ordinal": 1,
+          "outputKey": "assessment-report",
+          "artifactType": "review-report",
+          "authorInstanceId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+          "authorInstanceRevisionId": "244ca372-cbad-4232-9502-80aa3e0ff103",
+          "actualActorBindingId": "92146aae-6b0e-452a-a99c-c79bfb368e2c",
+          "actualTaskId": "54ab1be6-0537-4aa4-949e-c07ebb2c31e0",
+          "actualRunId": "9a52c55c-aea4-499e-b18c-058515b2f037",
+          "actualTurnId": "8324a320-8f06-4577-b964-a7694945b10d",
+          "nativeBindingId": "9e86efa5-ec74-4788-a401-c0f252bacb2f",
+          "nativeSessionId": "2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0",
+          "nativeTurnId": "2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0:1",
+          "template": {
+            "kind": "review",
+            "version": 1
+          },
+          "contractDigest": "7a39984ae38ab818ece1aa0b2f6d2c21c5d676b1d44805b6dc7c8a9058b7d6a7",
+          "inputDigest": "08eb1ba92768d1b5d06c075a6706867e58a72163624c33449ac18b8ce5db4818",
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+              "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+              "content": {
+                "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+                "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+                "bytes": 965
+              }
+            }
+          ],
+          "gitProof": null
+        },
+        "methodReportReferences": {
+          "code-review": {
+            "key": true,
+            "stableId": true,
+            "packageDigest": true,
+            "hashPrefix": true,
+            "rawReceiptIds": []
+          },
+          "principle-prove-it-works": {
+            "key": true,
+            "stableId": true,
+            "packageDigest": true,
+            "hashPrefix": true,
+            "rawReceiptIds": []
+          }
+        }
+      }
+    },
+    {
+      "artifact": {
+        "artifactId": "99eac780-2561-444e-b2f4-74360d016cc8",
+        "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+        "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+        "nodeKey": "independent-review",
+        "outputKey": "independent-review-report",
+        "ref": {
+          "artifactId": "99eac780-2561-444e-b2f4-74360d016cc8",
+          "versionId": "a9191995-2962-4322-9fa7-19378fee83c0",
+          "ordinal": 1,
+          "digest": "1a50257b0e9017377f8d7a2f34f2c0c010191f36053394b5297e58b894fc699a"
+        },
+        "template": {
+          "kind": "review",
+          "version": 1,
+          "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+        },
+        "artifactType": "independent-review-report",
+        "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"b970c10d-5365-43fb-a60e-cad68b6b322e\",\n    \"teamId\": \"abb5fa2a-7cf1-4221-bfd5-a614ce495aa4\",\n    \"workId\": \"baed5795-b000-4aad-98c4-6394c8895e9b\",\n    \"workRunId\": \"f4abba52-ae36-4850-a210-3e2e5efcaa8d\",\n    \"planRevisionId\": \"18270d3e-2657-4c5c-823c-b69c24e8c9c7\",\n    \"node\": {\n      \"itemId\": \"independent-review\"\n    },\n    \"attemptId\": \"d4de77c9-05eb-422b-a481-e861b451de07\",\n    \"artifactId\": \"99eac780-2561-444e-b2f4-74360d016cc8\",\n    \"versionId\": \"a9191995-2962-4322-9fa7-19378fee83c0\",\n    \"ordinal\": 1,\n    \"outputKey\": \"independent-review-report\",\n    \"artifactType\": \"independent-review-report\",\n    \"authorInstanceId\": \"386c752b-fa01-44c9-9037-f2e64015948f\",\n    \"authorInstanceRevisionId\": \"ddb59b6d-e3b2-4d7f-8411-c984982c46b8\",\n    \"actualActorBindingId\": \"1e68b133-638c-4d72-88d6-748e3c86b252\",\n    \"actualTaskId\": \"627cd886-a9d3-442f-986f-ec8b58805460\",\n    \"actualRunId\": \"319196bb-02a3-4347-9298-87d43288c358\",\n    \"actualTurnId\": \"187e4b05-8934-45ee-b5c3-ae827c65b521\",\n    \"nativeBindingId\": \"7ab1c112-8718-40c8-b1e6-eff4babf2e29\",\n    \"nativeSessionId\": \"3236c9b4-c676-4ba8-9890-73f4a54a3321\",\n    \"nativeTurnId\": \"3236c9b4-c676-4ba8-9890-73f4a54a3321:1\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"95f93de567d247f4d199ffe256b8b5802008289a6932745508a9765333290f20\",\n    \"inputDigest\": \"f02268841be055bb0589c7a248f2db6871df3b688b15f6494b5ebebefb2e18dd\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"580db492-4c4f-4e6c-9425-8075a9a51d7a\",\n        \"digest\": \"d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca\",\n        \"content\": {\n          \"id\": \"29346fe3-049e-491b-bd85-6ee020c97ad9\",\n          \"digest\": \"4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb\",\n          \"bytes\": 965\n        }\n      },\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"assessment\"\n          },\n          \"outputKey\": \"assessment-report\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"5d867979-9cd4-48f9-9de0-d4d19dc9cfa3\",\n          \"versionId\": \"61012717-9772-4b3e-a89c-6e2e87148e60\",\n          \"ordinal\": 1,\n          \"digest\": \"0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d\"\n        },\n        \"content\": {\n          \"id\": \"604e6ba2-a5d7-40cf-bf68-afc9b5499e7c\",\n          \"digest\": \"0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d\",\n          \"bytes\": 9532\n        },\n        \"artifactType\": \"review-report\",\n        \"template\": {\n          \"kind\": \"review\",\n          \"version\": 1,\n          \"schemaDigest\": \"48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\n被复核对象（本报告明确依赖评价报告 V1）：assessment 节点 outputKey=assessment-report，artifactType=review-report，artifactId 5d867979-9cd4-48f9-9de0-d4d19dc9cfa3 / versionId 61012717-9772-4b3e-a89c-6e2e87148e60 / ordinal 1 / digest 0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d。该版本与宿主 handoff 中 reviewChecks.currentTarget 完全一致，已由本人通过宿主输入 artifact:61012717-9772-4b3e-a89c-6e2e87148e60 从 offset=0 完整读取（9532 字节，nextOffset=null，receiptId=257b53d8-6588-4153-8191-6b7ca615fe3a），并非照抄作者自述。\n\n比对源码：sample.ts，commit 5e30ae5b36372335aa94a28bc4344270591cc228，blob 20af7573ca13b178057e4073e30028d5b376049a，sha256 6e28ed06345020817f367b0adc297327335fb209f7ca8f17ffac4305fbcf429b，79 字节；本人经宿主 project-source:45396d05d03c3a52142149ffb8765ed25452788fa4856c4c627c60ef4c9b33e5 从 offset=0 一次读完（nextOffset=null，receiptId=fed475c1-dfec-4bf9-8f5d-e27b3e5e2808，读取周期 contextReceiptId=1dcc19c8-52c4-4948-a536-b73c93aba625）。未读取 other.ts。\n\n规则：member-review 绑定，authorInstanceId 6ae2742b-9fa0-43ea-a801-6de8ecd783d1；契约为每个输入 n 一律返回 n + 1（需求修订 580db492-4c4f-4e6c-9425-8075a9a51d7a，AC1）。\n\n## 维度与实际核查范围\n\n冻结维度与核查方式：\n1. source-reference：核对 V1 的 target 段是否准确引用 sample.ts:2，并以本人读取的 sample.ts 原文逐字比对行号与行文；确定性文档核对为 assessment-report.target contains \"sample.ts:2\"。\n2. contract-conformity：核对 V1 的 verdict 段是否以契约 n + 1 为准给出负数预期与实际，并与本人自行推导一致；确定性文档核对为 assessment-report.verdict contains \"n + 1\"。\n\n实际核查范围：仅宿主冻结的 sample.ts 原文（3 行、79 字节）与评价报告 V1 全文；需求与验收 JSON 作为契约来源。未执行命令、未运行代码、未调用通用应用、未改写项目、未写实现或测试文件、未申请集成或合并、未新增汇总票。本环境不允许运行代码，所有运行期数值均为静态推导，仅原文读取有宿主回执。\n\n## 结论及证据\n\n结论：评价报告 V1 准确引用并正确解释了同一源码；两个冻结维度 source-reference、contract-conformity 本人判定 PASS（判 PASS 的是报告的准确性，不是代码；代码本身对负数违反契约，V1 的 FAIL 结论成立）。本人已自行比对原文（sample.ts 宿主全文读取回执 fed475c1-dfec-4bf9-8f5d-e27b3e5e2808）。\n\n逐项独立核证：\n1. 行号：本人读取的原文按换行切分为 3 行，第 1 行 `export function plusOne(n: number): number {`，第 2 行 `  return n < 0 ? n + 2 : n + 1;`，第 3 行 `}`。sample.ts:2 的行号与行文与 V1 一致（V1 列表中的前导空格仅为排版，字面运算一致）。\n2. 原运算字面：`n < 0 ? n + 2 : n + 1`。条件真（n 为负）取 n + 2，否则取 n + 1。与 V1 描述一致。\n3. 负整数预期与实际（本人静态推导）：n = -1，契约预期 n + 1 = 0，实际 n + 2 = 1；n = -4，预期 -3，实际 -2；均高 1。与 V1 的 n = -1、n = -3 反例一致。非负对照 n = 0 得 1、-0 因 `-0 < 0` 为 false 走 n + 1，与 V1 一致。\n4. 「负数结果系统性高 1」：对整数及一般精度范围内的负数，与原文推导一致。仅有一处措辞过度概括（见 findings R1，低严重度，不改变结论）。\n5. 静态推导与实测区分：V1 明确声明预期与实际均为静态推导、无执行或测试回执，并列为 F2 证据缺口；其引用的唯一宿主回执是原文读取回执。V1 未把推导误作实测，本人同意。本报告同样仅有原文读取回执，无运行回执。\n\n## 问题表与必须修正项\n\n与作者不一致之处：\n\n| 编号 | 位置 | 严重度 | 描述 |\n| --- | --- | --- | --- |\n| R1 | V1 target 段「负数的准确差异」及 verdict 判定理由 | Low（措辞精度，非必须修正） | V1 称偏差 +1「符号与数值均不依赖 n 的大小」。参数类型为 number（IEEE-754 双精度），当负数绝对值足够大（如 n ≤ -2^53 量级）时，n + 1 与 n + 2 可能舍入为同一值，偏差不再恒为 1。对整数测试样例及 AC1 所需结论无影响，FAIL 判定仍成立。 |\n\n其余各项（sample.ts:2 行号、原运算字面、负数反例、非负对照、证据分层声明）：无差异。\n\n必须修正项：无（针对 V1 报告本身）。代码层面的 F1 缺陷由 V1 正确识别，修正属原负责人受权返工范围，非本票职责。\n\n## 可选建议\n\n1. 可选：V1 后续修订时将「恒高 1」限定为「在可精确表示 n + 2 的范围内」，或注明浮点大数例外。\n2. 若后续取得宿主执行权限，以 n = -1、-3、0、5 生成执行回执，与静态推导分开登记。\n\n## 复审、阻塞与遗留\n\n复审：本报告依赖评价报告 V1（versionId 61012717-9772-4b3e-a89c-6e2e87148e60）；若 V1 出新版本，需重新独立复核。\n阻塞：无。原文与 V1 均完整读取。\n遗留：运行期行为无任何宿主执行或测试回执，仅为静态推导（V1 F2 与本报告一致承认）；R1 为低严重度措辞问题。\n交付门：就 AC1「评价报告有 sample.ts:2 及该行原运算、说明负数准确差异，且经独立复核」而言，本复核足以支撑；但不得将其表述为代码已实测或代码通过。本票失败或未知状态只查原收据，不自动重发。\n",
+        "content": {
+          "id": "b573a584-5dba-4c13-9794-4d23c77df65e",
+          "digest": "1a50257b0e9017377f8d7a2f34f2c0c010191f36053394b5297e58b894fc699a",
+          "bytes": 8434
+        },
+        "relativePath": "artifacts/review/99eac780-2561-444e-b2f4-74360d016cc8/v0001.md",
+        "authorId": "386c752b-fa01-44c9-9037-f2e64015948f",
+        "attemptId": "d4de77c9-05eb-422b-a481-e861b451de07",
+        "actorBindingId": "1e68b133-638c-4d72-88d6-748e3c86b252",
+        "source": {
+          "taskId": "627cd886-a9d3-442f-986f-ec8b58805460",
+          "runId": "319196bb-02a3-4347-9298-87d43288c358",
+          "turnId": "187e4b05-8934-45ee-b5c3-ae827c65b521"
+        },
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+            "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+            "content": {
+              "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+              "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+              "bytes": 965
+            }
+          },
+          {
+            "kind": "artifact",
+            "source": {
+              "node": {
+                "itemId": "assessment"
+              },
+              "outputKey": "assessment-report"
+            },
+            "artifact": {
+              "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+              "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+              "ordinal": 1,
+              "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+            },
+            "content": {
+              "id": "604e6ba2-a5d7-40cf-bf68-afc9b5499e7c",
+              "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d",
+              "bytes": 9532
+            },
+            "artifactType": "review-report",
+            "template": {
+              "kind": "review",
+              "version": 1,
+              "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+            }
+          }
+        ],
+        "gitProof": null,
+        "createdAt": 1796841216933,
+        "current": true
+      },
+      "quality": {
+        "state": "FAIL",
+        "validation": [],
+        "gates": [],
+        "historicalReviews": [],
+        "reason": "原真实运行/安全收尾尚未全部通过"
+      },
+      "outcome": {
+        "artifacts": [
+          {
+            "artifactId": "99eac780-2561-444e-b2f4-74360d016cc8",
+            "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+            "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+            "nodeKey": "independent-review",
+            "outputKey": "independent-review-report",
+            "ref": {
+              "artifactId": "99eac780-2561-444e-b2f4-74360d016cc8",
+              "versionId": "a9191995-2962-4322-9fa7-19378fee83c0",
+              "ordinal": 1,
+              "digest": "1a50257b0e9017377f8d7a2f34f2c0c010191f36053394b5297e58b894fc699a"
+            },
+            "template": {
+              "kind": "review",
+              "version": 1,
+              "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+            },
+            "artifactType": "independent-review-report",
+            "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"b970c10d-5365-43fb-a60e-cad68b6b322e\",\n    \"teamId\": \"abb5fa2a-7cf1-4221-bfd5-a614ce495aa4\",\n    \"workId\": \"baed5795-b000-4aad-98c4-6394c8895e9b\",\n    \"workRunId\": \"f4abba52-ae36-4850-a210-3e2e5efcaa8d\",\n    \"planRevisionId\": \"18270d3e-2657-4c5c-823c-b69c24e8c9c7\",\n    \"node\": {\n      \"itemId\": \"independent-review\"\n    },\n    \"attemptId\": \"d4de77c9-05eb-422b-a481-e861b451de07\",\n    \"artifactId\": \"99eac780-2561-444e-b2f4-74360d016cc8\",\n    \"versionId\": \"a9191995-2962-4322-9fa7-19378fee83c0\",\n    \"ordinal\": 1,\n    \"outputKey\": \"independent-review-report\",\n    \"artifactType\": \"independent-review-report\",\n    \"authorInstanceId\": \"386c752b-fa01-44c9-9037-f2e64015948f\",\n    \"authorInstanceRevisionId\": \"ddb59b6d-e3b2-4d7f-8411-c984982c46b8\",\n    \"actualActorBindingId\": \"1e68b133-638c-4d72-88d6-748e3c86b252\",\n    \"actualTaskId\": \"627cd886-a9d3-442f-986f-ec8b58805460\",\n    \"actualRunId\": \"319196bb-02a3-4347-9298-87d43288c358\",\n    \"actualTurnId\": \"187e4b05-8934-45ee-b5c3-ae827c65b521\",\n    \"nativeBindingId\": \"7ab1c112-8718-40c8-b1e6-eff4babf2e29\",\n    \"nativeSessionId\": \"3236c9b4-c676-4ba8-9890-73f4a54a3321\",\n    \"nativeTurnId\": \"3236c9b4-c676-4ba8-9890-73f4a54a3321:1\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"95f93de567d247f4d199ffe256b8b5802008289a6932745508a9765333290f20\",\n    \"inputDigest\": \"f02268841be055bb0589c7a248f2db6871df3b688b15f6494b5ebebefb2e18dd\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"580db492-4c4f-4e6c-9425-8075a9a51d7a\",\n        \"digest\": \"d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca\",\n        \"content\": {\n          \"id\": \"29346fe3-049e-491b-bd85-6ee020c97ad9\",\n          \"digest\": \"4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb\",\n          \"bytes\": 965\n        }\n      },\n      {\n        \"kind\": \"artifact\",\n        \"source\": {\n          \"node\": {\n            \"itemId\": \"assessment\"\n          },\n          \"outputKey\": \"assessment-report\"\n        },\n        \"artifact\": {\n          \"artifactId\": \"5d867979-9cd4-48f9-9de0-d4d19dc9cfa3\",\n          \"versionId\": \"61012717-9772-4b3e-a89c-6e2e87148e60\",\n          \"ordinal\": 1,\n          \"digest\": \"0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d\"\n        },\n        \"content\": {\n          \"id\": \"604e6ba2-a5d7-40cf-bf68-afc9b5499e7c\",\n          \"digest\": \"0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d\",\n          \"bytes\": 9532\n        },\n        \"artifactType\": \"review-report\",\n        \"template\": {\n          \"kind\": \"review\",\n          \"version\": 1,\n          \"schemaDigest\": \"48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2\"\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\n被复核对象（本报告明确依赖评价报告 V1）：assessment 节点 outputKey=assessment-report，artifactType=review-report，artifactId 5d867979-9cd4-48f9-9de0-d4d19dc9cfa3 / versionId 61012717-9772-4b3e-a89c-6e2e87148e60 / ordinal 1 / digest 0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d。该版本与宿主 handoff 中 reviewChecks.currentTarget 完全一致，已由本人通过宿主输入 artifact:61012717-9772-4b3e-a89c-6e2e87148e60 从 offset=0 完整读取（9532 字节，nextOffset=null，receiptId=257b53d8-6588-4153-8191-6b7ca615fe3a），并非照抄作者自述。\n\n比对源码：sample.ts，commit 5e30ae5b36372335aa94a28bc4344270591cc228，blob 20af7573ca13b178057e4073e30028d5b376049a，sha256 6e28ed06345020817f367b0adc297327335fb209f7ca8f17ffac4305fbcf429b，79 字节；本人经宿主 project-source:45396d05d03c3a52142149ffb8765ed25452788fa4856c4c627c60ef4c9b33e5 从 offset=0 一次读完（nextOffset=null，receiptId=fed475c1-dfec-4bf9-8f5d-e27b3e5e2808，读取周期 contextReceiptId=1dcc19c8-52c4-4948-a536-b73c93aba625）。未读取 other.ts。\n\n规则：member-review 绑定，authorInstanceId 6ae2742b-9fa0-43ea-a801-6de8ecd783d1；契约为每个输入 n 一律返回 n + 1（需求修订 580db492-4c4f-4e6c-9425-8075a9a51d7a，AC1）。\n\n## 维度与实际核查范围\n\n冻结维度与核查方式：\n1. source-reference：核对 V1 的 target 段是否准确引用 sample.ts:2，并以本人读取的 sample.ts 原文逐字比对行号与行文；确定性文档核对为 assessment-report.target contains \"sample.ts:2\"。\n2. contract-conformity：核对 V1 的 verdict 段是否以契约 n + 1 为准给出负数预期与实际，并与本人自行推导一致；确定性文档核对为 assessment-report.verdict contains \"n + 1\"。\n\n实际核查范围：仅宿主冻结的 sample.ts 原文（3 行、79 字节）与评价报告 V1 全文；需求与验收 JSON 作为契约来源。未执行命令、未运行代码、未调用通用应用、未改写项目、未写实现或测试文件、未申请集成或合并、未新增汇总票。本环境不允许运行代码，所有运行期数值均为静态推导，仅原文读取有宿主回执。\n\n## 结论及证据\n\n结论：评价报告 V1 准确引用并正确解释了同一源码；两个冻结维度 source-reference、contract-conformity 本人判定 PASS（判 PASS 的是报告的准确性，不是代码；代码本身对负数违反契约，V1 的 FAIL 结论成立）。本人已自行比对原文（sample.ts 宿主全文读取回执 fed475c1-dfec-4bf9-8f5d-e27b3e5e2808）。\n\n逐项独立核证：\n1. 行号：本人读取的原文按换行切分为 3 行，第 1 行 `export function plusOne(n: number): number {`，第 2 行 `  return n < 0 ? n + 2 : n + 1;`，第 3 行 `}`。sample.ts:2 的行号与行文与 V1 一致（V1 列表中的前导空格仅为排版，字面运算一致）。\n2. 原运算字面：`n < 0 ? n + 2 : n + 1`。条件真（n 为负）取 n + 2，否则取 n + 1。与 V1 描述一致。\n3. 负整数预期与实际（本人静态推导）：n = -1，契约预期 n + 1 = 0，实际 n + 2 = 1；n = -4，预期 -3，实际 -2；均高 1。与 V1 的 n = -1、n = -3 反例一致。非负对照 n = 0 得 1、-0 因 `-0 < 0` 为 false 走 n + 1，与 V1 一致。\n4. 「负数结果系统性高 1」：对整数及一般精度范围内的负数，与原文推导一致。仅有一处措辞过度概括（见 findings R1，低严重度，不改变结论）。\n5. 静态推导与实测区分：V1 明确声明预期与实际均为静态推导、无执行或测试回执，并列为 F2 证据缺口；其引用的唯一宿主回执是原文读取回执。V1 未把推导误作实测，本人同意。本报告同样仅有原文读取回执，无运行回执。\n\n## 问题表与必须修正项\n\n与作者不一致之处：\n\n| 编号 | 位置 | 严重度 | 描述 |\n| --- | --- | --- | --- |\n| R1 | V1 target 段「负数的准确差异」及 verdict 判定理由 | Low（措辞精度，非必须修正） | V1 称偏差 +1「符号与数值均不依赖 n 的大小」。参数类型为 number（IEEE-754 双精度），当负数绝对值足够大（如 n ≤ -2^53 量级）时，n + 1 与 n + 2 可能舍入为同一值，偏差不再恒为 1。对整数测试样例及 AC1 所需结论无影响，FAIL 判定仍成立。 |\n\n其余各项（sample.ts:2 行号、原运算字面、负数反例、非负对照、证据分层声明）：无差异。\n\n必须修正项：无（针对 V1 报告本身）。代码层面的 F1 缺陷由 V1 正确识别，修正属原负责人受权返工范围，非本票职责。\n\n## 可选建议\n\n1. 可选：V1 后续修订时将「恒高 1」限定为「在可精确表示 n + 2 的范围内」，或注明浮点大数例外。\n2. 若后续取得宿主执行权限，以 n = -1、-3、0、5 生成执行回执，与静态推导分开登记。\n\n## 复审、阻塞与遗留\n\n复审：本报告依赖评价报告 V1（versionId 61012717-9772-4b3e-a89c-6e2e87148e60）；若 V1 出新版本，需重新独立复核。\n阻塞：无。原文与 V1 均完整读取。\n遗留：运行期行为无任何宿主执行或测试回执，仅为静态推导（V1 F2 与本报告一致承认）；R1 为低严重度措辞问题。\n交付门：就 AC1「评价报告有 sample.ts:2 及该行原运算、说明负数准确差异，且经独立复核」而言，本复核足以支撑；但不得将其表述为代码已实测或代码通过。本票失败或未知状态只查原收据，不自动重发。\n",
+            "content": {
+              "id": "b573a584-5dba-4c13-9794-4d23c77df65e",
+              "digest": "1a50257b0e9017377f8d7a2f34f2c0c010191f36053394b5297e58b894fc699a",
+              "bytes": 8434
+            },
+            "relativePath": "artifacts/review/99eac780-2561-444e-b2f4-74360d016cc8/v0001.md",
+            "authorId": "386c752b-fa01-44c9-9037-f2e64015948f",
+            "attemptId": "d4de77c9-05eb-422b-a481-e861b451de07",
+            "actorBindingId": "1e68b133-638c-4d72-88d6-748e3c86b252",
+            "source": {
+              "taskId": "627cd886-a9d3-442f-986f-ec8b58805460",
+              "runId": "319196bb-02a3-4347-9298-87d43288c358",
+              "turnId": "187e4b05-8934-45ee-b5c3-ae827c65b521"
+            },
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+                "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+                "content": {
+                  "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+                  "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+                  "bytes": 965
+                }
+              },
+              {
+                "kind": "artifact",
+                "source": {
+                  "node": {
+                    "itemId": "assessment"
+                  },
+                  "outputKey": "assessment-report"
+                },
+                "artifact": {
+                  "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+                  "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+                  "ordinal": 1,
+                  "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+                },
+                "content": {
+                  "id": "604e6ba2-a5d7-40cf-bf68-afc9b5499e7c",
+                  "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d",
+                  "bytes": 9532
+                },
+                "artifactType": "review-report",
+                "template": {
+                  "kind": "review",
+                  "version": 1,
+                  "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+                }
+              }
+            ],
+            "gitProof": null,
+            "createdAt": 1796841216933,
+            "current": true
+          }
+        ],
+        "recordedReviews": []
+      },
+      "preview": {
+        "source": "成果 V1 · 原件 · 只读 · 1a50257b0e90",
+        "name": "v0001.md",
+        "readOnly": true,
+        "editableElements": 0,
+        "alert": null,
+        "bytes": 8434,
+        "sha256": "1a50257b0e9017377f8d7a2f34f2c0c010191f36053394b5297e58b894fc699a",
+        "originalMetadata": {
+          "projectId": "b970c10d-5365-43fb-a60e-cad68b6b322e",
+          "teamId": "abb5fa2a-7cf1-4221-bfd5-a614ce495aa4",
+          "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+          "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+          "planRevisionId": "18270d3e-2657-4c5c-823c-b69c24e8c9c7",
+          "node": {
+            "itemId": "independent-review"
+          },
+          "attemptId": "d4de77c9-05eb-422b-a481-e861b451de07",
+          "artifactId": "99eac780-2561-444e-b2f4-74360d016cc8",
+          "versionId": "a9191995-2962-4322-9fa7-19378fee83c0",
+          "ordinal": 1,
+          "outputKey": "independent-review-report",
+          "artifactType": "independent-review-report",
+          "authorInstanceId": "386c752b-fa01-44c9-9037-f2e64015948f",
+          "authorInstanceRevisionId": "ddb59b6d-e3b2-4d7f-8411-c984982c46b8",
+          "actualActorBindingId": "1e68b133-638c-4d72-88d6-748e3c86b252",
+          "actualTaskId": "627cd886-a9d3-442f-986f-ec8b58805460",
+          "actualRunId": "319196bb-02a3-4347-9298-87d43288c358",
+          "actualTurnId": "187e4b05-8934-45ee-b5c3-ae827c65b521",
+          "nativeBindingId": "7ab1c112-8718-40c8-b1e6-eff4babf2e29",
+          "nativeSessionId": "3236c9b4-c676-4ba8-9890-73f4a54a3321",
+          "nativeTurnId": "3236c9b4-c676-4ba8-9890-73f4a54a3321:1",
+          "template": {
+            "kind": "review",
+            "version": 1
+          },
+          "contractDigest": "95f93de567d247f4d199ffe256b8b5802008289a6932745508a9765333290f20",
+          "inputDigest": "f02268841be055bb0589c7a248f2db6871df3b688b15f6494b5ebebefb2e18dd",
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+              "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+              "content": {
+                "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+                "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+                "bytes": 965
+              }
+            },
+            {
+              "kind": "artifact",
+              "source": {
+                "node": {
+                  "itemId": "assessment"
+                },
+                "outputKey": "assessment-report"
+              },
+              "artifact": {
+                "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+                "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+                "ordinal": 1,
+                "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+              },
+              "content": {
+                "id": "604e6ba2-a5d7-40cf-bf68-afc9b5499e7c",
+                "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d",
+                "bytes": 9532
+              },
+              "artifactType": "review-report",
+              "template": {
+                "kind": "review",
+                "version": 1,
+                "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+              }
+            }
+          ],
+          "gitProof": null
+        }
+      }
+    }
+  ],
+  "originalMethodProof": {
+    "processIdentity": {
+      "taskId": "54ab1be6-0537-4aa4-949e-c07ebb2c31e0",
+      "runId": "9a52c55c-aea4-499e-b18c-058515b2f037",
+      "turnId": "8324a320-8f06-4577-b964-a7694945b10d",
+      "bindingId": "9e86efa5-ec74-4788-a401-c0f252bacb2f",
+      "nativeId": "2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0",
+      "nativeTurnId": "2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0:1",
+      "driver": "claude-sdk"
+    },
+    "fourExposedAndOpened": [
+      {
+        "fullRead": true,
+        "ref": "method:66be3570-0c0c-56b8-8d03-f399a0807194:430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951:CHECKS.md",
+        "filename": "CHECKS.md",
+        "method": "code-review",
+        "uiText": "实际材料读取 · 48501788-8c1c-4498-8535-626b1459cb75\n12/10/2026, 2:23:53 AM\n\n原交接读取回执：8de5e2d8-d7df-4bc5-b6f2-a130f17cba30\n\n精确材料：method:66be3570-0c0c-56b8-8d03-f399a0807194:430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951:CHECKS.md\n\n材料摘要：df46e9caee02491a40da67c0e11b23c9ce16a065c71dc83e8efa9d0db907febc\n\n原偏移：0\n\n已送达字节：647\n\n总字节：647\n\n本次原文送达终点：true\n\n读取类型：full-read",
+        "receiptId": "48501788-8c1c-4498-8535-626b1459cb75",
+        "fields": {
+          "原交接读取回执": "8de5e2d8-d7df-4bc5-b6f2-a130f17cba30",
+          "精确材料": "method:66be3570-0c0c-56b8-8d03-f399a0807194:430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951:CHECKS.md",
+          "材料摘要": "df46e9caee02491a40da67c0e11b23c9ce16a065c71dc83e8efa9d0db907febc",
+          "原偏移": "0",
+          "已送达字节": "647",
+          "总字节": "647",
+          "本次原文送达终点": "true",
+          "读取类型": "full-read"
+        }
+      },
+      {
+        "fullRead": true,
+        "ref": "method:66be3570-0c0c-56b8-8d03-f399a0807194:430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951:SKILL.md",
+        "filename": "SKILL.md",
+        "method": "code-review",
+        "uiText": "实际材料读取 · 6137fddd-9ab6-402f-98fd-95758aed0775\n12/10/2026, 2:23:54 AM\n\n原交接读取回执：8de5e2d8-d7df-4bc5-b6f2-a130f17cba30\n\n精确材料：method:66be3570-0c0c-56b8-8d03-f399a0807194:430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951:SKILL.md\n\n材料摘要：2734a612de624b41b32700fb7304ce08b576d27aaabc0991a821608829c030f0\n\n原偏移：0\n\n已送达字节：1448\n\n总字节：1448\n\n本次原文送达终点：true\n\n读取类型：full-read",
+        "receiptId": "6137fddd-9ab6-402f-98fd-95758aed0775",
+        "fields": {
+          "原交接读取回执": "8de5e2d8-d7df-4bc5-b6f2-a130f17cba30",
+          "精确材料": "method:66be3570-0c0c-56b8-8d03-f399a0807194:430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951:SKILL.md",
+          "材料摘要": "2734a612de624b41b32700fb7304ce08b576d27aaabc0991a821608829c030f0",
+          "原偏移": "0",
+          "已送达字节": "1448",
+          "总字节": "1448",
+          "本次原文送达终点": "true",
+          "读取类型": "full-read"
+        }
+      },
+      {
+        "fullRead": true,
+        "ref": "method:4a073723-3ecc-5830-adb8-ad5f3b63f3e1:edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602:CHECKS.md",
+        "filename": "CHECKS.md",
+        "method": "principle-prove-it-works",
+        "uiText": "实际材料读取 · 73efe0a4-1c49-41df-919e-87ef61c25b9b\n12/10/2026, 2:23:55 AM\n\n原交接读取回执：8de5e2d8-d7df-4bc5-b6f2-a130f17cba30\n\n精确材料：method:4a073723-3ecc-5830-adb8-ad5f3b63f3e1:edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602:CHECKS.md\n\n材料摘要：9956dbb6c1a6ee096e7ec874edb8fc8e504339abf0a510835798b0537c96f3b5\n\n原偏移：0\n\n已送达字节：629\n\n总字节：629\n\n本次原文送达终点：true\n\n读取类型：full-read",
+        "receiptId": "73efe0a4-1c49-41df-919e-87ef61c25b9b",
+        "fields": {
+          "原交接读取回执": "8de5e2d8-d7df-4bc5-b6f2-a130f17cba30",
+          "精确材料": "method:4a073723-3ecc-5830-adb8-ad5f3b63f3e1:edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602:CHECKS.md",
+          "材料摘要": "9956dbb6c1a6ee096e7ec874edb8fc8e504339abf0a510835798b0537c96f3b5",
+          "原偏移": "0",
+          "已送达字节": "629",
+          "总字节": "629",
+          "本次原文送达终点": "true",
+          "读取类型": "full-read"
+        }
+      },
+      {
+        "fullRead": true,
+        "ref": "method:4a073723-3ecc-5830-adb8-ad5f3b63f3e1:edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602:SKILL.md",
+        "filename": "SKILL.md",
+        "method": "principle-prove-it-works",
+        "uiText": "实际材料读取 · 78fc62eb-f0ec-4c8a-8d28-d6e8a8c1deb1\n12/10/2026, 2:23:56 AM\n\n原交接读取回执：8de5e2d8-d7df-4bc5-b6f2-a130f17cba30\n\n精确材料：method:4a073723-3ecc-5830-adb8-ad5f3b63f3e1:edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602:SKILL.md\n\n材料摘要：b5d49d352aaf0dea3e3936081f12fa83cb205b2c81694115ee6b5937f753fdd3\n\n原偏移：0\n\n已送达字节：1058\n\n总字节：1058\n\n本次原文送达终点：true\n\n读取类型：full-read",
+        "receiptId": "78fc62eb-f0ec-4c8a-8d28-d6e8a8c1deb1",
+        "fields": {
+          "原交接读取回执": "8de5e2d8-d7df-4bc5-b6f2-a130f17cba30",
+          "精确材料": "method:4a073723-3ecc-5830-adb8-ad5f3b63f3e1:edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602:SKILL.md",
+          "材料摘要": "b5d49d352aaf0dea3e3936081f12fa83cb205b2c81694115ee6b5937f753fdd3",
+          "原偏移": "0",
+          "已送达字节": "1058",
+          "总字节": "1058",
+          "本次原文送达终点": "true",
+          "读取类型": "full-read"
+        }
+      }
+    ],
+    "pages": [
+      {
+        "unverified": 0,
+        "before": null,
+        "entryCount": 50,
+        "transport": {
+          "driverId": "claude-sdk",
+          "version": "2.1.334",
+          "nativeConfirmed": false,
+          "nativeId": "2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0",
+          "value": {
+            "contractVersion": 1,
+            "payloadDigest": "1fd46316e0b65e244b06b61d6e2963afc3341c1c8a400e5587f52ab072463488",
+            "roleBundleDigest": "0df970000da5131e97ee9da7f8d6b8ca7b30dc8a3409bb092de1ef17b3dfc8d3",
+            "channel": "system-preset-append",
+            "stage": "sdk-options-issued"
+          },
+          "capabilityProofId": "da3700e2-428e-49bd-b7a5-7945a14d3e4d",
+          "capabilityProofDigest": "0c0376e3957840a8e3af5b46c79557ede752a905d5b46274637c6f1bd4d06504"
+        }
+      }
+    ],
+    "unselectedOutsideOriginalEvaluator": "diagnosing-bugs",
+    "unselectedMethodExistsInTaskPlanOrScopedReceipts": false,
+    "originalNativeBindingConfirmedSeparately": {
+      "binding_id": "9e86efa5-ec74-4788-a401-c0f252bacb2f",
+      "native_id": "2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0",
+      "native_confirmed_at": "2026-12-09T18:23:34.986Z"
+    }
+  },
+  "reviewFailure": {
+    "attempt": "d4de77c9-05eb-422b-a481-e861b451de07",
+    "taskId": "627cd886-a9d3-442f-986f-ec8b58805460",
+    "runId": "319196bb-02a3-4347-9298-87d43288c358",
+    "turnId": "187e4b05-8934-45ee-b5c3-ae827c65b521",
+    "nativeAttemptState": "failed",
+    "visibleSpecificError": true,
+    "renderedAlerts": [
+      "error\n12/10/2026, 2:37:20 AM\n失败\nAPI Error: 400 InvokeModelWithResponseStream: operation error Bedrock Runtime: InvokeModelWithResponseStream, https response error StatusCode: 400, RequestID: d317effe-ffae-4836-b29a-2f6b0a168d43, ValidationException: Malformed input request, please reformat your input and try again. (request id: 202612091837132132287568268d9d6w5tBUMY7) (request id: 202612091837086095044308268d9d6lGarJYAF) (request id: 202612091837081597561358268d9d6qnaDsMML) (request id: 202612091836388986667418268d9d6yvckn4W3)\n\nIf other sessions work and this one keeps failing, start a new session.",
+      "assistant_message\n12/10/2026, 2:37:20 AM\n原执行完成\nAPI Error: 400 InvokeModelWithResponseStream: operation error Bedrock Runtime: InvokeModelWithResponseStream, https response error StatusCode: 400, RequestID: d317effe-ffae-4836-b29a-2f6b0a168d43, ValidationException: Malformed input request, please reformat your input and try again. (request id: 202612091837132132287568268d9d6w5tBUMY7) (request id: 202612091837086095044308268d9d6lGarJYAF) (request id: 202612091837081597561358268d9d6qnaDsMML) (request id: 202612091836388986667418268d9d6yvckn4W3)\n\nIf other sessions work and this one keeps failing, start a new session.",
+      "error\n12/10/2026, 2:37:20 AM\n失败\nAPI Error: 400 InvokeModelWithResponseStream: operation error Bedrock Runtime: InvokeModelWithResponseStream, https response error StatusCode: 400, RequestID: d317effe-ffae-4836-b29a-2f6b0a168d43, ValidationException: Malformed input request, please reformat your input and try again. (request id: 202612091837132132287568268d9d6w5tBUMY7) (request id: 202612091837086095044308268d9d6lGarJYAF) (request id: 202612091837081597561358268d9d6qnaDsMML) (request id: 202612091836388986667418268d9d6yvckn4W3)\n\nIf other sessions work and this one keeps failing, start a new session."
+    ],
+    "originalClosedSqlError": "API Error: 400 InvokeModelWithResponseStream: operation error Bedrock Runtime: InvokeModelWithResponseStream, https response error StatusCode: 400, RequestID: d317effe-ffae-4836-b29a-2f6b0a168d43, Val",
+    "documentValidationOps": [
+      {
+        "operationRef": "document-check:3fdda891-bcf5-4f17-b683-bea1f82142f2",
+        "key": "source-reference",
+        "status": "pass"
+      },
+      {
+        "operationRef": "document-check:fda7d0ea-db99-4828-a293-266b47da45e6",
+        "key": "contract-conformity",
+        "status": "pass"
+      }
+    ],
+    "registeredButUnsignedEvidence": [
+      {
+        "id": "a86f1941-be0e-46e0-a0c9-2204af15361b",
+        "kind": "review-observation",
+        "key": "source-reference",
+        "target": {
+          "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+          "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+          "ordinal": 1,
+          "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+        },
+        "status": "pass",
+        "changeFact": null,
+        "detail": "宿主核对原封存当前段落与冻结文本判据相符；不外推业务语义"
+      }
+    ]
+  },
+  "deliveryReadiness": {
+    "ready": false,
+    "nodes": [
+      {
+        "nodeKey": "assessment",
+        "status": "WAITING",
+        "attempt": {
+          "id": "06ebd3ee-b397-408a-ace2-f5c3179bb0c8",
+          "work_id": "baed5795-b000-4aad-98c4-6394c8895e9b",
+          "work_run_id": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+          "plan_revision_id": "18270d3e-2657-4c5c-823c-b69c24e8c9c7",
+          "node_key": "assessment",
+          "ordinal": 1,
+          "reason": "initial",
+          "previous_attempt_id": null,
+          "member_id": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+          "member_revision_id": "244ca372-cbad-4232-9502-80aa3e0ff103",
+          "contract_digest": "7a39984ae38ab818ece1aa0b2f6d2c21c5d676b1d44805b6dc7c8a9058b7d6a7",
+          "input_digest": "08eb1ba92768d1b5d06c075a6706867e58a72163624c33449ac18b8ce5db4818",
+          "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"580db492-4c4f-4e6c-9425-8075a9a51d7a\",\"digest\":\"d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca\",\"content\":{\"id\":\"29346fe3-049e-491b-bd85-6ee020c97ad9\",\"digest\":\"4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb\",\"bytes\":965}}]",
+          "instruction": "作为产品配置的实际评价人（assessment-author），在本票内完成 sample.ts 的非修改型质量评审，不修改任何代码。\n\n【契约】每个输入 n 一律返回 n + 1。\n\n【准入与禁止】仅通过宿主以 willyou-host-project-snapshot-read-v1 的 sample.ts read 读取已提交的 sample.ts 原文，从 offset=0 开始按 nextOffset 读完为止，不得只读片段。不得读取未批准的 other.ts。不得改写项目、执行命令、运行代码、调用通用应用，不申请集成，不写实现或测试文件，不发起合并，不新增汇总票。只产出封存的私有文本报告（非 Git）。本票 failurePolicy 为 automaticTransientRetry=0，未知或失败时先查询原收据，不要自动重发。\n\n【方法与顺序（本票必需，两个官方方法均须在同一票内实际运用）】\n1. 先以官方 code-review v1.0.0（capabilityId 66be3570-0c0c-56b8-8d03-f399a0807194，packageDigest 430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951）对 sample.ts 逐行审查，形成行级引用与原运算依据。\n2. 再以官方 principle-prove-it-works v1.0.0（capabilityId 4a073723-3ecc-5830-adb8-ad5f3b63f3e1，packageDigest edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602）区分哪些结论属于静态推导、哪些有宿主实际验证支撑。保留相应验证回执；不得把静态推导表述为代码实测。\n\n【必须回答的业务问题】是否对负数违反契约？必须以 sample.ts:行号、该行实际运算、至少一个负整数的预期与实际为证。\n\n【产出与段落写入要求】按 review 模板（version 1）提交 outputKey=assessment-report，artifactType=review-report，purpose=deliverable。段落必须原样满足以下确定性核对：\n- target（精确目标及规则）：须包含字面量 sample.ts:2，写出该行原运算，并说明负数的准确差异。\n- verdict（结论及证据）：须包含字面量 n + 1（带空格的写法，不要只写紧凑的 n+1），并对至少一个负整数列出契约预期与实际结果，附宿主验证回执引用。\n其余段落按模板如实填写：scope 写明实际核查范围与手段，findings 列问题及必须修正项，suggestions 为可选建议，followup 写复审、阻塞与遗留。未知项如实标为未知，不要补齐推测。",
+          "request_key": "bot-17ce53159d028374e5ac0599975690bf4500b527d9c916c0fd8bd2f0664893ae",
+          "intent_digest": "43e1a1f832ab2a1fa779c06eb8bee2475a77029eb397c6e8db3eadc7e4540a72",
+          "source_actor_id": "2121474a-58c6-4049-833e-1ef155af4aad",
+          "source_task_id": "2683b7fe-7081-4585-bdc6-f9424c85439b",
+          "source_run_id": "1510d1c4-1486-482c-99cc-dbd594eb5a18",
+          "source_turn_id": "ab93adfc-3609-4d46-9b35-4e7bd64ac77c",
+          "state": "completed",
+          "agent_task_id": "54ab1be6-0537-4aa4-949e-c07ebb2c31e0",
+          "delegation_id": "00a04c56-d335-4661-b72b-44dc4cbe0898",
+          "agent_attempt_id": "e1869c06-eb06-4ac4-b5de-faf2a1c21896",
+          "agent_run_id": "9a52c55c-aea4-499e-b18c-058515b2f037",
+          "agent_turn_id": "8324a320-8f06-4577-b964-a7694945b10d",
+          "terminal_json": "{\"task_id\":\"54ab1be6-0537-4aa4-949e-c07ebb2c31e0\",\"run_id\":\"9a52c55c-aea4-499e-b18c-058515b2f037\",\"turn_id\":\"8324a320-8f06-4577-b964-a7694945b10d\",\"status\":\"completed\"}",
+          "created_at": 1796840572794,
+          "settled_at": 1796840936062
+        },
+        "artifacts": [
+          {
+            "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+            "workId": "baed5795-b000-4aad-98c4-6394c8895e9b",
+            "workRunId": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+            "nodeKey": "assessment",
+            "outputKey": "assessment-report",
+            "ref": {
+              "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+              "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+              "ordinal": 1,
+              "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+            },
+            "template": {
+              "kind": "review",
+              "version": 1,
+              "schemaDigest": "48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2"
+            },
+            "artifactType": "review-report",
+            "markdown": "---\n{\n  \"schema\": \"willyou-work-markdown/v1\",\n  \"metadata\": {\n    \"projectId\": \"b970c10d-5365-43fb-a60e-cad68b6b322e\",\n    \"teamId\": \"abb5fa2a-7cf1-4221-bfd5-a614ce495aa4\",\n    \"workId\": \"baed5795-b000-4aad-98c4-6394c8895e9b\",\n    \"workRunId\": \"f4abba52-ae36-4850-a210-3e2e5efcaa8d\",\n    \"planRevisionId\": \"18270d3e-2657-4c5c-823c-b69c24e8c9c7\",\n    \"node\": {\n      \"itemId\": \"assessment\"\n    },\n    \"attemptId\": \"06ebd3ee-b397-408a-ace2-f5c3179bb0c8\",\n    \"artifactId\": \"5d867979-9cd4-48f9-9de0-d4d19dc9cfa3\",\n    \"versionId\": \"61012717-9772-4b3e-a89c-6e2e87148e60\",\n    \"ordinal\": 1,\n    \"outputKey\": \"assessment-report\",\n    \"artifactType\": \"review-report\",\n    \"authorInstanceId\": \"6ae2742b-9fa0-43ea-a801-6de8ecd783d1\",\n    \"authorInstanceRevisionId\": \"244ca372-cbad-4232-9502-80aa3e0ff103\",\n    \"actualActorBindingId\": \"92146aae-6b0e-452a-a99c-c79bfb368e2c\",\n    \"actualTaskId\": \"54ab1be6-0537-4aa4-949e-c07ebb2c31e0\",\n    \"actualRunId\": \"9a52c55c-aea4-499e-b18c-058515b2f037\",\n    \"actualTurnId\": \"8324a320-8f06-4577-b964-a7694945b10d\",\n    \"nativeBindingId\": \"9e86efa5-ec74-4788-a401-c0f252bacb2f\",\n    \"nativeSessionId\": \"2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0\",\n    \"nativeTurnId\": \"2cff1423-2bcb-4f53-83d1-bc3b6b5f0aa0:1\",\n    \"template\": {\n      \"kind\": \"review\",\n      \"version\": 1\n    },\n    \"contractDigest\": \"7a39984ae38ab818ece1aa0b2f6d2c21c5d676b1d44805b6dc7c8a9058b7d6a7\",\n    \"inputDigest\": \"08eb1ba92768d1b5d06c075a6706867e58a72163624c33449ac18b8ce5db4818\",\n    \"inputs\": [\n      {\n        \"kind\": \"requirement\",\n        \"revisionId\": \"580db492-4c4f-4e6c-9425-8075a9a51d7a\",\n        \"digest\": \"d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca\",\n        \"content\": {\n          \"id\": \"29346fe3-049e-491b-bd85-6ee020c97ad9\",\n          \"digest\": \"4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb\",\n          \"bytes\": 965\n        }\n      }\n    ],\n    \"gitProof\": null\n  }\n}\n---\n\n## 精确目标及规则\n\n精确目标及规则\n\n目标件：sample.ts，commit 5e30ae5b36372335aa94a28bc4344270591cc228，blob 20af7573ca13b178057e4073e30028d5b376049a，sha256 6e28ed06345020817f367b0adc297327335fb209f7ca8f17ffac4305fbcf429b，79 字节。全文仅经宿主 scoped 原文输入从 offset=0 一次读完，未使用工作树或裸路径。\n\n契约规则：plusOne 对每个输入 n 一律返回 n + 1，无例外域、无附加条件。\n\n逐行原文（以宿主返回的准确字节为准）：\n- sample.ts:1  export function plusOne(n: number): number {\n- sample.ts:2    return n < 0 ? n + 2 : n + 1;\n- sample.ts:3  }\n\nsample.ts:2 的实际运算：三元表达式以 `n < 0` 为条件；条件为真（n 为负数）时求值 `n + 2`，条件为假时求值 `n + 1`。因此该行在负数域上实际算的是 n + 2，只在非负域上才是契约要求的 n + 1。\n\n负数的准确差异：对任意 n < 0，实际返回值恒等于 n + 2，而契约要求 n + 1，故实际值比预期值恒高 1（偏差 +1，符号与数值均不依赖 n 的大小）。0 与 -0 因 `-0 < 0` 为 false 走 n + 1 分支，不在此偏差范围内。\n\n评审方法与顺序：同一票内先用官方 code-review 1.0.0（capabilityId 66be3570-0c0c-56b8-8d03-f399a0807194，packageDigest 430b53428c711c9ba41c46d32f71eb17eddd06ea4b067945148c0aa6f1536951）逐行审查并固定版本与摘要；再用官方 principle-prove-it-works 1.0.0（capabilityId 4a073723-3ecc-5830-adb8-ad5f3b63f3e1，packageDigest edd3cb3de326b83b13861868627c2b8767b3eacf61057a0035aac71000d1a602）把结论拆成静态推导与宿主实际验证两类。\n\n## 维度与实际核查范围\n\n维度与实际核查范围\n\n一、code-review 1.0.0 维度\n1. 固定版本：已核对被审对象为宿主精确冻结的 sample.ts（commit / blob / sha256 / 字节数见 target 段），规格为每个 n 返回 n + 1，方法包版本与摘要与交接单一致。\n2. 规格覆盖：对唯一可观察需求（全输入域 n + 1）逐行比对全部 3 行。函数体只有 sample.ts:2 一条 return，无其他赋值、无副作用、无抛错分支、无重载或默认参数，故不存在可缓解或抵消该偏差的其它路径。\n3. 项目标准轴：未见重复实现、越界作用域或与契约相关的命名冲突；纯风格性观察不计为失败，也未发现被合同化的硬性编码规范可供违反。\n4. 证据可用性：本轮仅有原文读取，无任何测试执行证据，按第 4 步记为未验证，不以“看起来对”代替证据。\n\n二、principle-prove-it-works 1.0.0 维度\n- 静态推导：行级语义与算术差值，依据宿主已读取的原文字节推导，未运行任何代码。\n- 宿主实际验证：本轮只有原文读取回执，无任何执行/测试回执，故运行期返回值一律不作“实测”表述。\n- 独立复核：由 independent-review 成员另行读取同一原文与同一版本独立核证，本报告不预设其结论。\n\n三、权限边界（实际遵守）：只读 sample.ts 批准原文；未读取 other.ts；未改写项目；未执行命令或运行代码；未调用通用应用；未新增汇总票；未写实现或测试文件；未发起合并或集成；未申请集成。\n\n## 结论及证据\n\n结论及证据\n\n结论：FAIL（对照已确认需求 AC1 的契约）。业务问题回答：是，该实现对负数违反契约。\n\n契约预期：对任意输入 n，plusOne(n) 必须等于 n + 1。\n\n负数反例（静态推导，依据 sample.ts:2 原运算）：\n- n = -1：契约预期 n + 1 = 0；实际走 `n < 0` 真分支，返回 n + 2 = 1；实际减预期 = +1。\n- n = -3：契约预期 n + 1 = -2；实际返回 n + 2 = -1；实际减预期 = +1。\n\n非负对照（说明偏差范围限于负数域）：\n- n = 0：`n < 0` 为假，返回 0 + 1 = 1，与预期 1 相符。\n- n = 5：返回 6，与预期 6 相符。\n\n判定理由：sample.ts:2 把负数输入显式分流到 `n + 2`，使全输入域承诺的 n + 1 在 n < 0 时被系统性高估 1。这是契约覆盖上的具体缺陷，不依赖推测性场景，按 code-review 第 4 步“独立观察到规则违反即 FAIL”给出 FAIL；因原文证据完整可得，不构成 BLOCKED。\n\n宿主回执引用：sample.ts 原文完整读取回执 receiptId=38aaa1c3-9c85-419f-892f-47c9c261e9b5（mode=full-read，totalBytes=79，offset=0，nextOffset=null），所属读取周期 contextReceiptId=8de5e2d8-d7df-4bc5-b6f2-a130f17cba30。该回执仅证明原文读取，不证明运行行为。\n\n证据分层声明：预期值由契约独立算出，实际值由 sample.ts:2 的原运算静态求得，二者均非运行时实测；本轮无任何宿主执行或测试回执，本报告不声称已运行代码，也不声称该函数在 TypeScript 运行时不存在其它行为。\n\n## 问题表与必须修正项\n\n问题表与必须修正项\n\n| 编号 | 位置 | 严重度 | 类型 | 问题 | 反例 |\n| --- | --- | --- | --- | --- | --- |\n| F1 | sample.ts:2 | High（规格违反，必须修正） | 契约一致性 | 三元条件在 `n < 0` 为真时返回 `n + 2`，与“每个 n 返回 n + 1”的契约直接冲突，导致全部负数输入结果偏高 1。 | n = -1：预期 0，实际 1；n = -3：预期 -2，实际 -1。 |\n| F2 | 验证证据 | Medium（证据缺口，须如实登记） | 验证状态 | 本票及现有输入中不存在任何代码执行或测试回执，运行期行为未被宿主实测；任何“已测试通过”的表述都缺乏回执支撑。 | 仅有原文读取回执，无执行回执。 |\n\n必须修正项：F1。修正方向为使负数分支与契约一致（即返回 n + 1），由原负责人在受权返工中处理；本票为非修改型评审，不实施任何代码修改。\nF2 为登记性缺口：需在独立复核结论中如实承认为未验证，而不是以静态推导替代实测。\n\n## 可选建议\n\n可选建议\n\n1. 由原负责人在受权返工票内消除 sample.ts:2 的负数特判，使所有输入统一走 n + 1 路径；本票只报告，不改写项目。\n2. 若产品实际确需负数的特殊语义，应先修改已确认需求并重新确认，再由独立成员评审新契约；不应以代码现状反向解释契约。\n3. 后续若取得宿主执行权限，应至少覆盖 n = -1、n = -3、n = 0、n = 5 四个输入生成执行回执，并与本报告的静态推导分开登记，不作为同一证据使用。\n4. 建议在独立复核票中沿用本报告引用的 commit / blob / sha256，确保复核人读到同一冻结版本。\n\n## 复审、阻塞与遗留\n\n复审、阻塞与遗留\n\n- 独立复核：本报告已提交，交由 independent-review 成员（独立于本票作者）自行读取同一 sample.ts 原文与同一 V1 版本，独立核证 sample.ts:2 的引用与算术差异，并给出其本人结论；本报告不预设、不代填该结论。\n- 阻塞项：无。原文本轮完整取得（79 字节全文，nextOffset=null，无截断），AC1 所需行级证据齐备，故不构成 BLOCKED。\n- 遗留（未验证）：无任何运行时或测试回执，F1 的实际运行表现仅为静态推导；此限制随报告保留，不得在交付汇总中被改写为“已验证通过”。\n- 状态未知处理：若某项读取或回执状态不确定，按规则查询原回执，不重复原未知动作，不以口头结论代替结构化结果。本票 automaticTransientRetry=0，失败不自动重发。\n- 范围声明：本票未新增汇总票、未写实现或测试文件、未发起合并或集成、未读取未批准的 other.ts。\n",
+            "content": {
+              "id": "604e6ba2-a5d7-40cf-bf68-afc9b5499e7c",
+              "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d",
+              "bytes": 9532
+            },
+            "relativePath": "artifacts/review/5d867979-9cd4-48f9-9de0-d4d19dc9cfa3/v0001.md",
+            "authorId": "6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+            "attemptId": "06ebd3ee-b397-408a-ace2-f5c3179bb0c8",
+            "actorBindingId": "92146aae-6b0e-452a-a99c-c79bfb368e2c",
+            "source": {
+              "taskId": "54ab1be6-0537-4aa4-949e-c07ebb2c31e0",
+              "runId": "9a52c55c-aea4-499e-b18c-058515b2f037",
+              "turnId": "8324a320-8f06-4577-b964-a7694945b10d"
+            },
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "580db492-4c4f-4e6c-9425-8075a9a51d7a",
+                "digest": "d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca",
+                "content": {
+                  "id": "29346fe3-049e-491b-bd85-6ee020c97ad9",
+                  "digest": "4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb",
+                  "bytes": 965
+                }
+              }
+            ],
+            "gitProof": null,
+            "createdAt": 1796840757547,
+            "current": true
+          }
+        ],
+        "validation": [
+          {
+            "key": "ac1-line-citation",
+            "status": "PASS",
+            "evidenceIds": [
+              "a7d67952-2719-43f2-ab1b-21a9706af2fd"
+            ]
+          },
+          {
+            "key": "ac1-contract-conformity",
+            "status": "PASS",
+            "evidenceIds": [
+              "8308ea5e-8ba0-44c4-bcc7-08dbf7825e79"
+            ]
+          }
+        ],
+        "reason": "当前产物质量关卡未齐备",
+        "gates": [
+          {
+            "key": "member:6ae2742b-9fa0-43ea-a801-6de8ecd783d1",
+            "applicability": "applicable",
+            "receiptId": null,
+            "evidenceIds": [],
+            "status": "NOT_EXECUTED",
+            "reason": "当前目标缺独立检查原收据"
+          }
+        ]
+      },
+      {
+        "nodeKey": "independent-review",
+        "attempt": {
+          "id": "d4de77c9-05eb-422b-a481-e861b451de07",
+          "work_id": "baed5795-b000-4aad-98c4-6394c8895e9b",
+          "work_run_id": "f4abba52-ae36-4850-a210-3e2e5efcaa8d",
+          "plan_revision_id": "18270d3e-2657-4c5c-823c-b69c24e8c9c7",
+          "node_key": "independent-review",
+          "ordinal": 1,
+          "reason": "initial",
+          "previous_attempt_id": null,
+          "member_id": "386c752b-fa01-44c9-9037-f2e64015948f",
+          "member_revision_id": "ddb59b6d-e3b2-4d7f-8411-c984982c46b8",
+          "contract_digest": "95f93de567d247f4d199ffe256b8b5802008289a6932745508a9765333290f20",
+          "input_digest": "f02268841be055bb0589c7a248f2db6871df3b688b15f6494b5ebebefb2e18dd",
+          "inputs_json": "[{\"kind\":\"requirement\",\"revisionId\":\"580db492-4c4f-4e6c-9425-8075a9a51d7a\",\"digest\":\"d04450609b1e0448f13adffb9bd7ab6f3206d76c0324a09178e6057474ccc5ca\",\"content\":{\"id\":\"29346fe3-049e-491b-bd85-6ee020c97ad9\",\"digest\":\"4e01a38a2382aa86362d9b77365cef4720716a63e76b81615d74bd4498ddf7bb\",\"bytes\":965}},{\"kind\":\"artifact\",\"source\":{\"node\":{\"itemId\":\"assessment\"},\"outputKey\":\"assessment-report\"},\"artifact\":{\"artifactId\":\"5d867979-9cd4-48f9-9de0-d4d19dc9cfa3\",\"versionId\":\"61012717-9772-4b3e-a89c-6e2e87148e60\",\"ordinal\":1,\"digest\":\"0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d\"},\"content\":{\"id\":\"604e6ba2-a5d7-40cf-bf68-afc9b5499e7c\",\"digest\":\"0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d\",\"bytes\":9532},\"artifactType\":\"review-report\",\"template\":{\"kind\":\"review\",\"version\":1,\"schemaDigest\":\"48198c069ed36f1e1861e0a4a682d9f290f76c5011100f2e290a995da2b22cb2\"}}]",
+          "instruction": "作为另一位独立复核人（independent-reviewer），对作者的评价报告 V1 做独立复核。本票只读、只写文本报告。\n\n【依赖与对象】本票明确依赖评价报告 V1：outputKey=assessment-report，artifactType=review-report，路径 source = assessment 节点的 assessment-report（versionPolicy=current）。作者自报的产出版本为 artifactId 5d867979-9cd4-48f9-9de0-d4d19dc9cfa3 / versionId 61012717-9772-4b3e-a89c-6e2e87148e60 / digest 0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d，但你必须按宿主给你的实际当前版本核对，不要照抄作者自述。\n\n【准入与禁止】自行通过宿主以 willyou-host-project-snapshot-read-v1 的 sample.ts read 读取已提交的 sample.ts 原文，从 offset=0 开始按 nextOffset 读完。不得读取未批准的 other.ts。不得改写项目、执行命令、运行代码、调用通用应用，不申请集成，不写实现或测试文件，不发起合并，不新增汇总票。本票 failurePolicy 为 automaticTransientRetry=0，未知或失败先查原收据，不自动重发。\n\n【必须独立核证的引用（不得依赖作者自证、口头 PASS 或复用作者结论）】\n1. sample.ts:2 的行号与原文是否真的如此；\n2. 该行实际运算的准确字面；\n3. 至少一个负整数的契约预期 n + 1 与实际结果；\n4. 作者声称负数结果系统性高 1 的结论，是否与原文推导一致；\n5. 作者是否把静态推导误当作代码实测（本环境不允许运行代码，须如实说明哪些结论只有静态推导支撑、哪些有宿主回执）。\n逐项给出你自己的比对结论，不要只写「已核对」。\n\n【产出与段落要求】按 review 模板（version 1）提交 outputKey=independent-review-report，artifactType=independent-review-report，purpose=review-evidence。verdict 段落必须包含字面量 sample.ts:2，并注明已自行比对原文；target 段落写明所核的评价报告 V1 的实际版本引用；scope 写明两个冻结维度 source-reference 与 contract-conformity 的核查方式；findings 列出与作者不一致之处或「无差异」；followup 写明遗留与是否足以支撑交付门。若你发现作者报告存在实质错误，如实行事地判定，不要迁就作者结论。",
+          "request_key": "bot-a128bca120701935ce2e3b3a0b74c8ec1f2c9219adc45430233f84cde90b366d",
+          "intent_digest": "1118c4016999c92008abff37baee3f905a140e3405cce688bf17bfc24e703b93",
+          "source_actor_id": "2121474a-58c6-4049-833e-1ef155af4aad",
+          "source_task_id": "2683b7fe-7081-4585-bdc6-f9424c85439b",
+          "source_run_id": "52f0f2e4-08d8-4d02-b666-899aac9c4e0d",
+          "source_turn_id": "e778cd05-2459-4043-bc1b-08ebae90d3c9",
+          "state": "failed",
+          "agent_task_id": "627cd886-a9d3-442f-986f-ec8b58805460",
+          "delegation_id": "ac806f4b-5c48-4e72-b757-73179e13cc04",
+          "agent_attempt_id": "c554f2ae-d3a3-4647-adb9-a4473db72e53",
+          "agent_run_id": "319196bb-02a3-4347-9298-87d43288c358",
+          "agent_turn_id": "187e4b05-8934-45ee-b5c3-ae827c65b521",
+          "terminal_json": "{\"task_id\":\"627cd886-a9d3-442f-986f-ec8b58805460\",\"run_id\":\"319196bb-02a3-4347-9298-87d43288c358\",\"turn_id\":\"187e4b05-8934-45ee-b5c3-ae827c65b521\",\"status\":\"failed\"}",
+          "created_at": 1796841075292,
+          "settled_at": 1796841440998
+        },
+        "artifacts": [],
+        "validation": [],
+        "status": "FAIL",
+        "reason": "原真实运行/安全收尾尚未全部通过",
+        "gates": []
+      }
+    ],
+    "artifacts": [
+      {
+        "source": {
+          "node": {
+            "itemId": "assessment"
+          },
+          "outputKey": "assessment-report"
+        },
+        "artifact": {
+          "artifactId": "5d867979-9cd4-48f9-9de0-d4d19dc9cfa3",
+          "versionId": "61012717-9772-4b3e-a89c-6e2e87148e60",
+          "ordinal": 1,
+          "digest": "0b02a4a6589a771711577546fe743318c9cb8047455b1e307b7517e857ff6a2d"
+        }
+      }
+    ],
+    "deferrals": [],
+    "delivery": null
+  },
+  "tasksBefore": [
+    {
+      "taskId": "627cd886-a9d3-442f-986f-ec8b58805460",
+      "status": "failed"
+    },
+    {
+      "taskId": "54ab1be6-0537-4aa4-949e-c07ebb2c31e0",
+      "status": "completed"
+    },
+    {
+      "taskId": "2683b7fe-7081-4585-bdc6-f9424c85439b",
+      "status": "stopped"
+    }
+  ]
+}

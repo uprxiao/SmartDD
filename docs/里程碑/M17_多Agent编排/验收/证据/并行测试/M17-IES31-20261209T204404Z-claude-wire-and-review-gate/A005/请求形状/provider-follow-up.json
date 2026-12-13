@@ -1,0 +1,75 @@
+{
+  "case": "M17-A005",
+  "originalFormalStatus": "partial",
+  "authorizedSyntheticOnly": true,
+  "aggregateOriginalAndFollowUp": {
+    "controls": 21,
+    "http400": 9,
+    "http200WithTerminal": 12
+  },
+  "followUp": {
+    "controls": 8,
+    "http400": 3,
+    "http200WithTerminal": 5,
+    "explicitMessageEffortRejections": 3,
+    "exactMatchedBody": {
+      "sha256": "04452591bccfa643038f46efaebc9049e4e686ba14c92c24ffe0a1addeecc8cc",
+      "firstStatus": 400,
+      "secondStatus": 200,
+      "sameNativeBetaMode": true
+    },
+    "controlsFiles": [
+      {
+        "file": "composed-wire-controls.json",
+        "sha256": "b30835355476169daad9859c541fd5e35c87116acbb878223110c1448a5d8c24"
+      },
+      {
+        "file": "message-isolation-wire-controls.json",
+        "sha256": "11730383c45fe5eeb2bb30a9b1a286145b30ba6b82be85c9690e74bd0e160b89"
+      }
+    ]
+  },
+  "privateStartupOption": {
+    "sdkVersion": "0.3.321",
+    "cliVersion": "2.1.334",
+    "exercisedBothToolCatalogs": {
+      "qualification-tools": {
+        "effect": {
+          "file": "startup-qualification-tools/startup-effect.json",
+          "sha256": "c0711d002e79cae7d2c8bceaa0553108c5e51e67a2097624fb5c514181138122"
+        },
+        "cleanup": {
+          "file": "startup-qualification-tools/cleanup.json",
+          "sha256": "d159a789608644ec94a42982305a0bf6fd19f74b3076b34dde8dd9dd5e6a97a8"
+        },
+        "nativeProcessStopped": true,
+        "vitestExit": 0
+      },
+      "preparation-tools": {
+        "effect": {
+          "file": "startup-preparation-tools/startup-effect.json",
+          "sha256": "1add5e46480ec2f0f2bb12c9b8c3f0f2943b60be8c0dc6d88474d2ab17ccf282"
+        },
+        "cleanup": {
+          "file": "startup-preparation-tools/cleanup.json",
+          "sha256": "c99fa383bd989a83a68f6408194cda9c44d0dffe8b7d747d23b4107e29404f59"
+        },
+        "nativeProcessStopped": true,
+        "vitestExit": 0
+      }
+    },
+    "optionAppliedAtStartup": true,
+    "nonemptyMessageRetainedNestedEffort": true,
+    "changedProduction": false,
+    "originalRestoredSha256": "c699283839a6c3340b14be9be05ddbd8e5eddaabe96860d512178ffaa4b8e730",
+    "candidatePatch": {
+      "file": "startup-option-private.patch",
+      "sha256": "76d0cdc0670797933529f8e93684dcd11b77a8d8eeadd5bf25f32854bcdacaa2"
+    },
+    "firstFixtureAttempt": {
+      "failure": "listen EPERM at local sandbox, before launching actual CLI",
+      "status": 1
+    }
+  },
+  "remaining": "Actual provider round and complete Work acceptance/verification/delivery in packaged app. Preserve static/inline role, effort and permissions."
+}

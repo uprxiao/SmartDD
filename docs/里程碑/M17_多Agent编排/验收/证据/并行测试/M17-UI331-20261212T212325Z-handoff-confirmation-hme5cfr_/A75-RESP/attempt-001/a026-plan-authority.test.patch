@@ -1,0 +1,30 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -1131,6 +1131,27 @@
+   return {...f,runId,checked,content,repo,attempts,artifacts,evidence,additional,documentEvidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome,textCandidate};
+ }
+ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority)',()=>{
++  it('A026: active bound author cannot submit or apply a real Work plan revision; dispatcher can apply the same valid proposal',()=>{
++    const f=executionFixture(),assignment=f.reserve('one'),child=f.childFor(assignment.id,f.author);
++    const author=f.source(child),lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
++    expect(f.actors.resolve(author)).toMatchObject({phase:'accepted',nodeKey:'one',memberId:f.author.id,workRunId:f.runId});
++    expect(f.actors.resolve(lead)).toMatchObject({phase:'accepted',nodeKey:null,memberId:f.leader.id,workRunId:f.runId});
++    const document={...f.checked.document!,baseRevisionId:f.checked.id,revisionReason:'Clarify plan summary only',purpose:'Clarified scope summary'};
++    const candidate=f.plans.submitPlan(lead,{workId:f.work.id,clientRequestId:'authorized-summary',document});
++    expect(candidate.state,JSON.stringify(candidate.diagnostics)).toBe('validated');
++    const watched=['bot_plan_revisions','bot_plan_heads','bot_plan_nodes','bot_work_runs','bot_work_events',
++      'bot_execution_attempts','bot_handoffs','agent_delegations','agent_delegation_attempts','agent_tasks','agent_turns','bot_admissions'];
++    const snapshot=()=>watched.map(table=>botCanonicalDigest(f.db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()));
++    const before=snapshot();
++    expect(()=>f.plans.submitPlan(author,{workId:f.work.id,clientRequestId:'unauthorized-summary',document}))
++      .toThrow('只有冻结负责人实际协调会话可以修订正式计划');
++    expect(snapshot()).toEqual(before);
++    const ref={id:candidate.id,digest:candidate.digest!};
++    expect(()=>f.plans.applyRevision(author,ref)).toThrow('只有冻结负责人实际协调会话可以修订正式计划');
++    expect(snapshot()).toEqual(before);
++    expect(f.plans.applyRevision(lead,ref)).toMatchObject({id:candidate.id,state:'sealed',workRunId:f.runId});
++    expect(f.plans.hostRun(f.runId).run.current_plan_revision_id).toBe(candidate.id);
++  });
+   it('A026: direct member data proposals keep origin and current inputs without creating attempts or replacing the real dispatcher',async()=>{
+     const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),art=f.publish(a.id,author),source=f.source(author);
+     const targets=f.attempts.handoffTargets(f.actors.resolve(source));

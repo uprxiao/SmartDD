@@ -1,24 +1,25 @@
-import { assertManagedTransport,managedContextSpecSchema,managedContextCapabilitySchema,type ManagedContextSpec,type ManagedContextCapability,type ManagedContextTransport } from './managed-context';
+import { assertManagedTransport,managedContextSpecSchema,managedContextCapabilitySchema,managedContextTransportSchema,type ManagedContextSpec,type ManagedContextCapability,type ManagedContextTransport } from './managed-context';
 import {assertManagedCapabilityMatches,assertManagedLaunchUnchanged,observeManagedEffectiveLaunch,observeManagedNativeLaunch,type ManagedEffectiveLaunchObservation,type ManagedLaunchObservation,type ManagedRunLaunchContext} from './managed-launch';
-import {isPersistedWorkOwnedTask} from './managed-work-boundary';
+import {assertManagedGitSource,hasUnclosedNativeGitWorker,isPersistedWorkOwnedTask,type ManagedNativeGitResume,type ManagedTaskWorkDirectory} from './managed-work-boundary';
 import type { GoalInput } from '@shared/agent-goal';
 // M14 运行服务（技术方案 T1.5 §3）：打开／恢复绑定、登记真实运行身份、提交输入、转发原生请求与回应。
 // 统一接口验证 task、binding、run、generation；客户端不得自报 PID、nativeId 或真人来源。
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
+import {z} from 'zod';
 import { evaluateCapabilities, type CapabilityName, type CapabilityResult, type DriverId } from './capabilities';
-import type { AgentDriver, DriverEvent, DriverExecutable, DriverInstance, DriverModel, DriverModelCache, DriverOpenOptions } from './driver';
+import type { AgentDriver, DriverEvent, DriverExecutable, DriverInstance, DriverModel, DriverModelCache, DriverOpenOptions, NativeGitAuthorPermit } from './driver';
 import { DriverError } from './driver';
 import { AgentStore, sha256, type AgentSelection } from './agent-store';
 import type { HandoffUsage } from './handoff';
 import { resolveRegisteredTier, type Tier } from './permissions';
-import { TimelineProjector, type ItemUpsert } from './timeline';
+import { codexCommandItemKey, TimelineProjector, type ItemUpsert } from './timeline';
 import type { ProcessIdentityReader } from '../applications/process-identity';
 import { canonicalPath } from './identity';
 import { browserInstructions, type RunIntegration, type RunIntegrationContext } from './run-integration';
 import { assertCodexSkillDiscoveryReceipt,supportsCodexSkillOnlyDiscovery } from './codex-skill-discovery';
 import {codexUsageVersion,codexUsageProtocol} from './codex-thread-usage';
-import {codexSubscriptionBindingSchema,type CodexSubscriptionBinding} from './codex-subscription-binding';
+import {codexSubscriptionBindingSchema,codexSubscriptionContinuationBinding,codexSubscriptionObservationSchema,type CodexSubscriptionBinding} from './codex-subscription-binding';
 import {scheduleQuestionKind,scheduledQuestionDecline,questionSummary,SCHEDULE_QUESTION_CODE,type ScheduleQuestionKind,type ScheduleQuestionState} from '../schedules/unattended';
 
 export interface HostIdentity { instanceId: string; pid: number; startedAt: string | null }
@@ -28,6 +29,8 @@ export interface OpenRunInput {
   codexSubscriptionBinding?:CodexSubscriptionBinding;
   hostBusinessInstructions?: string;
   managedContext?:ManagedRunLaunchContext;
+  authorReworkResume?:ManagedNativeGitResume;
+  workDirectory?:ManagedTaskWorkDirectory;
   /** Exact selected reasoning tier for a managed role (not the driver's
    * default). Native offering/usage must still be verified by the supplier. */
   managedEffort?:string;
@@ -65,7 +68,8 @@ type QueuedTurnInput={historyReceipt?:(state:'accepted'|'unknown'|'unsent')=>voi
 export interface RunHandle {
   hostBusinessInstructions?: string;
   hostBusinessInstructionsInstalled?: boolean;
-  managedContext?:{spec:ManagedContextSpec;capability:ManagedContextCapability;transport?:ManagedContextTransport};
+  managedContext?:{spec:ManagedContextSpec;capability:ManagedContextCapability;readonly managedMcpTools?:readonly string[];
+    readonly nativeGitAuthor?:Readonly<NativeGitAuthorPermit>;transport?:ManagedContextTransport};
   managedLaunch?:ManagedLaunchObservation;
   managedEffectiveLaunch?:ManagedEffectiveLaunchObservation;
   contextWindows?: Readonly<Record<string, number | null>>;
@@ -82,8 +86,11 @@ const LIFECYCLE_NOTICES = new Set([
   'system/hook_started', 'system/hook_progress', 'system/hook_response',
 ]);
 interface ActiveRun {
+  prepareNativeGitExecutor?:import('./managed-launch').ManagedRunLaunchContext['prepareNativeGitExecutor'];
   managedContextCompacting?:boolean;
+  managedManualTurnId?:string;
   managedContextCompactions?:Map<string,{startKey?:string;completionKey?:string}>;
+  stoppedManagedTurnId?:string;
   boundCodexSubscription?:boolean;
   futureModelChoice?: { model: string; effort?: string };
   turnTier?: Tier;
@@ -109,6 +116,15 @@ export class AgentRunService {
   /** 用户已停止：迟到的原生自行开始回合（目标续跑）立即中断（复核 CR03）。 */
   private readonly held = new Set<string>();
   hold(taskId: string, on: boolean) { if (on) this.held.add(taskId); else this.held.delete(taskId); }
+  withdrawManagedTurn(runId:string) {
+    const run=this.runs.get(runId);
+    if(run?.turnId)run.stoppedManagedTurnId=run.turnId;
+  }
+  isCurrentManagedActor(actor:{taskId:string;runId:string;turnId:string;nativeBindingId:string;generation:number}) {
+    const run=this.runs.get(actor.runId);
+    return !!run&&!run.closing&&!run.userStop&&run.stoppedManagedTurnId!==actor.turnId&&
+      run.taskId===actor.taskId&&run.turnId===actor.turnId&&run.bindingId===actor.nativeBindingId&&run.generation===actor.generation;
+  }
   constructor(private readonly deps: { store: AgentStore; drivers: ReadonlyMap<DriverId, AgentDriver>; processes: ProcessIdentityReader; host: HostIdentity }) {}
 
   /** Raw engine events are still available to telemetry and command previews;
@@ -124,12 +140,23 @@ export class AgentRunService {
    * vendor name or a requested permission string. */
   resolveTier(driverId:DriverId,permission:unknown){return resolveRegisteredTier(driverId,permission,this.deps.drivers.get(driverId)?.permissions);}
 
-  private assertManagedSelection(taskId:string,observation:ManagedLaunchObservation){
+  private assertManagedSelection(taskId:string,observation:ManagedLaunchObservation,workDirectory?:ManagedTaskWorkDirectory){
     const task=this.deps.store.task(taskId);
     const selected=task&&!task.archived_at?JSON.parse(task.selection_json) as AgentSelection:null;
-    if(!selected||!task||canonicalPath(task.cwd)!==observation.cwd.path||selected.driverId!==observation.driverId||selected.profileId!==observation.profileId||
+    if(!selected||!task||canonicalPath(task.cwd)!==(workDirectory?.source.path??observation.cwd.path)||selected.driverId!==observation.driverId||selected.profileId!==observation.profileId||
       selected.model!==observation.model||(selected.effort??null)!==observation.effort||selected.tier!==observation.tier||selected.pendingSwitch)
       throw new DriverError('REJECTED','原受管任务实际模型/档位/档案与冻结启动能力凭据已变化');
+    if(workDirectory){
+      const {execution,source}=workDirectory;
+      if(task.parent_task_id||task.dir_id!==source.directoryId||execution.path===source.path||
+        execution.path!==observation.cwd.path||execution.device!==observation.cwd.device||execution.inode!==observation.cwd.inode||
+        !this.deps.store.sqlite.prepare(`SELECT 1 FROM bot_work_actor_bindings a JOIN bot_works w ON w.id=a.work_id
+          WHERE a.id=? AND a.work_id=? AND a.task_id=? AND a.state='active' AND a.node_key IS NULL
+          AND w.source_task_id=a.task_id AND w.entry_kind='task' AND w.directory_id=? AND w.project_id=? AND w.state<>'cancelled'`)
+          .get(workDirectory.bindingId,workDirectory.workId,taskId,source.directoryId,task.project_id))
+        throw new DriverError('REJECTED','原任务和实际私有运行目录无法同时核对');
+      assertManagedGitSource(this.deps.store.sqlite,task.project_id,source);
+    }
   }
   private assertManagedDispatchChoice(run:ActiveRun,input:QueuedTurnInput){
     const target=run.managedLaunch;
@@ -140,13 +167,44 @@ export class AgentRunService {
   }
   private workOwned(run:ActiveRun){return !!run.managedContext||isPersistedWorkOwnedTask(this.deps.store.sqlite,run.taskId);}
 
+  private originalWriterBinding(input:OpenRunInput,anchor:ManagedNativeGitResume,launch:ManagedLaunchObservation|undefined,cwd:string,stateRoot:string){
+    const {store}=this.deps,writer=launch?.codexAuthor,context=input.managedContext;
+    if(!writer||!context?.nativeGitAuthor?.codex||context.nativeGitAuthor.receiptDigest===anchor.preparedDigest)return;
+    const binding=store.binding(anchor.bindingId),run=store.run(anchor.runId),turn=store.inputForTurn(anchor.turnId);
+    if(!binding?.native_id||!binding.native_confirmed_at||binding.task_id!==input.taskId||binding.driver_id!==input.driverId||
+      binding.profile_id!==input.profileId||binding.cwd_identity!==cwd||binding.state_root!==stateRoot||
+      !run?.ended_at||run.state!=='stopped'||run.task_id!==input.taskId||run.binding_id!==binding.binding_id||run.generation!==anchor.generation||
+      !turn?.ended_at||turn.status!=='completed'||turn.run_id!==anchor.runId||turn.task_id!==input.taskId||!turn.native_turn_id)
+      return;
+    const latest=store.latestDispatchedTurnForBinding(input.taskId,binding.binding_id);
+    if(latest?.native_turn_id!==turn.native_turn_id||latest.status!==turn.status)return;
+
+    const records=store.sqlite.prepare(`SELECT event_type,payload FROM agent_events WHERE task_id=?
+      AND event_type IN ('managed_context.launch_observed','managed_context.transport')
+      AND json_extract(payload,'$.runId')=? AND json_extract(payload,'$.bindingId')=? AND json_extract(payload,'$.generation')=?`)
+      .all(input.taskId,anchor.runId,binding.binding_id,anchor.generation) as {event_type:string;payload:string}[];
+    if(records.length!==2)return;
+    const previous=JSON.parse(records.find(record=>record.event_type==='managed_context.launch_observed')?.payload??'null');
+    const transport=JSON.parse(records.find(record=>record.event_type==='managed_context.transport')?.payload??'null');
+    const recordedRole=managedContextTransportSchema.safeParse(transport?.transport);
+    if(previous?.effectiveConfigurationDigest!==anchor.effectiveDigest||previous?.executableDigest!==launch.executableDigest||
+      previous?.writerResume?.schema!==1||previous.writerResume.preparedDigest!==anchor.preparedDigest||
+      previous.writerResume.profileDigest!==writer.profileDigest||previous.writerResume.readerRuntimeFingerprint!==writer.readerRuntimeFingerprint||
+      transport?.nativeConfirmed!==true||transport.nativeId!==binding.native_id||!recordedRole.success||
+      recordedRole.data.channel!==context.capability.channel||recordedRole.data.roleBundleDigest!==context.spec.roleBundleDigest||
+      recordedRole.data.payloadDigest!==context.spec.payloadDigest)
+      return;
+    return binding;
+  }
+
   async open(input: OpenRunInput): Promise<RunHandle>;
-  async open(input: OpenRunInput, mode: 'resume-only'): Promise<RunHandle | undefined>;
-  async open(input: OpenRunInput, mode?: 'resume-only'): Promise<RunHandle | undefined> {
+  async open(input: OpenRunInput, mode: 'resume-only', expectedBindingId?:string): Promise<RunHandle | undefined>;
+  async open(input: OpenRunInput, mode?: 'resume-only', expectedBindingId?:string): Promise<RunHandle | undefined> {
     const { store } = this.deps;
     const task = store.task(input.taskId);
     if (!task) throw new DriverError('REJECTED', '任务不存在或不是新任务');
     if (task.archived_at) throw new DriverError('REJECTED', '任务已归档');
+    if(input.authorReworkResume&&mode!=='resume-only')throw new DriverError('REJECTED','原作者返工只能续接已核原生会话');
     if(!input.managedContext&&isPersistedWorkOwnedTask(store.sqlite,input.taskId))
       throw new DriverError('REJECTED','受管 Work 原任务不能以普通原生配置打开');
     const driver = this.deps.drivers.get(input.driverId);
@@ -158,30 +216,55 @@ export class AgentRunService {
     // 正在关闭但尚未观察到退出的运行仍占用该任务（复核 CR04）。
     for (const r of this.runs.values()) if (r.taskId === input.taskId) throw new DriverError('STATE', r.closing ? '上一运行仍在退出，请稍后' : '该任务已有运行中的执行器');
 
-    const managedContext=input.managedContext&&{spec:managedContextSpecSchema.parse(input.managedContext.spec),capability:managedContextCapabilitySchema.parse(input.managedContext.capability)};
+    const permit=input.managedContext?.nativeGitAuthor;
+    const managedContext=input.managedContext&&{
+      spec:managedContextSpecSchema.parse(input.managedContext.spec),
+      capability:managedContextCapabilitySchema.parse(input.managedContext.capability),
+      managedMcpTools:input.managedContext.managedMcpTools&&Object.freeze([...input.managedContext.managedMcpTools]),
+      nativeGitAuthor:permit&&Object.freeze({...permit,...(permit.codex?{codex:Object.freeze({...permit.codex,filesystem:Object.freeze({...permit.codex.filesystem})})}:{})}),
+    };
+    if(managedContext?.nativeGitAuthor&&(input.readOnly||tier.tier==='full'||permit?.codex&&input.driverId!=='codex-app-server'||
+      !/^[a-f0-9]{64}$/.test(managedContext.nativeGitAuthor.receiptDigest)||!/^[a-f0-9]{64}$/.test(managedContext.nativeGitAuthor.commandDigest)))
+      throw new DriverError('REJECTED','作者执行环境没有准确的 Git 授权或权限档位不符');
     if(managedContext&&(managedContext.capability.driverId!==input.driverId||managedContext.capability.version!==input.executable.version||input.textOnly))
       throw new DriverError('REJECTED','受管上下文原生配置与实际能力凭据不符');
     const subscription=input.codexSubscriptionBinding&&codexSubscriptionBindingSchema.parse(input.codexSubscriptionBinding);
     const boundLogin=!!managedContext&&input.driverId==='codex-app-server'&&input.compatibility.source==='login';
     if(boundLogin!==!!subscription||subscription&&(subscription.profileId!==input.profileId||subscription.version!==input.executable.version||
       subscription.model!==input.model||subscription.requestedEffort!==(input.managedEffort??null)||
-      JSON.stringify(subscription)!==JSON.stringify(codexSubscriptionBindingSchema.parse(input.compatibility.codexSubscriptionBinding))))
+      JSON.stringify(codexSubscriptionContinuationBinding(subscription))!==JSON.stringify(codexSubscriptionBindingSchema.parse(input.compatibility.codexSubscriptionBinding))))
       throw new DriverError('REJECTED','受管原生订阅账号、模型和冻结绑定不可核');
     const managedLaunch=managedContext?observeManagedNativeLaunch(input):undefined;
+    if(input.workDirectory){
+      const qualifiedReader=input.driverId==='claude-sdk'||boundLogin&&!!subscription?.profileScopeDigest;
+      if(!qualifiedReader||!managedContext||!input.assertCurrent||input.readOnly!==true)
+        throw new DriverError('REJECTED','原任务的独立运行目录仅限已核宿主只读会话');
+    }
     if(managedContext&&managedLaunch){
       assertManagedCapabilityMatches(managedContext.capability,managedLaunch);
-      this.assertManagedSelection(input.taskId,managedLaunch);
+      this.assertManagedSelection(input.taskId,managedLaunch,input.workDirectory);
       if(!input.managedContext?.verifyEffectiveLaunch)throw new DriverError('REJECTED','受管原生最终启动参数及真实权限尚未核证');
     }
     const cwdIdentity = canonicalPath(input.cwd), stateIdentity = canonicalPath(input.stateRoot);
-    const continuationHash = sha256(JSON.stringify({ driver: input.driverId, profile: input.profileId, stateRoot: stateIdentity, cwd: cwdIdentity, compatibility: input.compatibility, ...(input.readOnly ? { readOnly: true } : {}), ...(input.textOnly ? { textOnly: true } : {}), ...(managedContext?{managedRole:managedContext.spec.roleBundleDigest,channel:managedContext.capability.channel}: {}) }));
-    let existing = store.findBinding(input.taskId, input.driverId, continuationHash);
+    const continuationHash = sha256(JSON.stringify({ driver: input.driverId, profile: input.profileId, stateRoot: stateIdentity, cwd: cwdIdentity, compatibility: input.compatibility, ...(input.readOnly ? { readOnly: true } : {}), ...(input.textOnly ? { textOnly: true } : {}), ...(managedContext?{managedRole:managedContext.spec.roleBundleDigest,channel:managedContext.capability.channel}: {}),
+      nativeGitAuthor:managedContext?.nativeGitAuthor }));
+    let existing = input.authorReworkResume
+      ? this.originalWriterBinding(input,input.authorReworkResume,managedLaunch,cwdIdentity,stateIdentity)
+      : store.findBinding(input.taskId,input.driverId,continuationHash);
     if (existing && store.sqlite.prepare("SELECT 1 FROM agent_events WHERE task_id=? AND event_type='binding.portable_reset' AND json_extract(payload,'$.bindingId')=? LIMIT 1").get(input.taskId,existing.binding_id)) existing=undefined;
     const capabilities = input.capabilities ?? driver.capabilities?.(input.executable) ?? evaluateCapabilities(input.driverId, input.executable.version).capabilities;
     if(driver.permissions&&capabilities.basic?.state!=='enabled')throw new DriverError('UNSUPPORTED','注册执行器的实际核心协议能力未核证');
     const resumeNativeId = existing?.native_confirmed_at ? existing.native_id ?? undefined : undefined;
-    if (mode === 'resume-only' && (!resumeNativeId || capabilities.resume.state !== 'enabled')) return;
+    if (mode === 'resume-only' && (!resumeNativeId || capabilities.resume.state !== 'enabled' ||
+        expectedBindingId!==undefined&&existing?.binding_id!==expectedBindingId)) return;
     if (resumeNativeId && capabilities.resume.state !== 'enabled') throw new DriverError('UNSUPPORTED', '当前执行器不支持恢复原生会话');
+    let managedResumeTurnId: string | undefined;
+    if (managedContext && input.driverId === 'codex-app-server' && existing && resumeNativeId) {
+      const previous = store.latestDispatchedTurnForBinding(input.taskId, existing.binding_id);
+      if (!previous?.native_turn_id || !['completed', 'failed', 'interrupted'].includes(previous.status))
+        throw new DriverError('REJECTED', '原受管 Codex 回合未核实，不能恢复原生历史');
+      managedResumeTurnId = previous.native_turn_id;
+    }
     const bindingId = existing?.binding_id ?? store.createBinding({ task_id: input.taskId, driver_id: input.driverId, profile_id: input.profileId, continuation_hash: continuationHash, state_root: stateIdentity, cwd_identity: cwdIdentity });
     store.freezeBinding(bindingId, { compatibility: input.compatibility, stateRoot: stateIdentity, cwd: cwdIdentity });
     const generation = store.nextGeneration(bindingId);
@@ -195,13 +278,14 @@ export class AgentRunService {
     // The pure-text schedule optimizer has a separate, ephemeral preview contract.
     const run: ActiveRun = { runId, taskId: input.taskId, bindingId, generation, driverId: input.driverId, tier: tier.tier, version: input.executable.version, capabilities, model: input.model, defaultModel: input.defaultModel, modelsWithoutImageInput: input.modelsWithoutImageInput, contextWindows: input.contextWindows ? {...input.contextWindows} : undefined, appliedTier: tier.tier, sentModel: !!(resumeNativeId && input.model && input.driverId === 'codex-app-server'), resumed: !!resumeNativeId, readOnly: input.readOnly === true, textOnly:input.textOnly===true, ...(tier.downgraded ? { tierNotice: tier.reason } : {}), instance, projector: new TimelineProjector(input.driverId, Date.now, !input.textOnly,!!managedContext), turnId: null, closing: false, ended, markEnded };
     run.managedContext=managedContext;run.managedLaunch=managedLaunch;run.boundCodexSubscription=!!subscription;
+    run.prepareNativeGitExecutor=input.managedContext?.prepareNativeGitExecutor;
     this.runs.set(runId, run);
     run.opening = true;
     if (mode === 'resume-only') run.prewarmNativeId = resumeNativeId;
     run.assertCurrent = managedLaunch?()=>{
       input.assertCurrent?.();run.integration?.assertCurrent?.();
       assertManagedLaunchUnchanged(input,managedLaunch);
-      this.assertManagedSelection(run.taskId,managedLaunch);
+      this.assertManagedSelection(run.taskId,managedLaunch,input.workDirectory);
     }:input.assertCurrent;
     instance.on(e => this.onDriverEvent(run, e));
     const startupCancelled = () => run.opening === true && (run.closing || input.startCancelled?.() === true);
@@ -211,6 +295,11 @@ export class AgentRunService {
     let forkAttempted = false;
     try {
       run.integration = await input.integrate?.({ runId, bindingId, generation, nativeId: resumeNativeId, startupCancelled });
+      const authorPermissions=managedContext?.nativeGitAuthor?.codex?.profile;
+      const integrationPermissions=run.integration?.codexCliPermissions;
+      if(authorPermissions&&integrationPermissions!==undefined&&integrationPermissions!==authorPermissions)
+        throw new DriverError('REJECTED','Codex 作者具名权限与宿主集成配置冲突');
+      const codexCliPermissions=authorPermissions??integrationPermissions;
       const skillDiscovery=run.integration?.nativeSkillDiscovery;
       if(skillDiscovery){
         if(managedContext||input.readOnly||input.textOnly||input.driverId!=='codex-app-server'||capabilities.skills.state!=='enabled'||
@@ -224,7 +313,8 @@ export class AgentRunService {
       assertStarting();
       const extraArgs = [...(input.extraArgs ?? []), ...(run.integration?.extraArgs ?? [])];
       const env = { ...input.env, ...run.integration?.env };
-      const finalLaunchHash = sha256(JSON.stringify({ initial: launchPlanHash, extraArgs, envNames: Object.keys(env).sort(), mcp: run.integration?.mcpServers, projectContextMcp: run.integration?.projectContextMcp, browserMcp: run.integration?.browserMcp, claudeMcp: run.integration?.claudeMcp, skills: run.integration?.skillRoots, nativeSkillDiscovery:skillDiscovery,plugins: run.integration?.plugins,hostBusinessCli:run.integration?.hostBusinessCli,claudeSettings:run.integration?.claudeSettings,codexCliPermissions:run.integration?.codexCliPermissions }));
+      const finalLaunchHash = sha256(JSON.stringify({ initial: launchPlanHash, extraArgs, envNames: Object.keys(env).sort(), mcp: run.integration?.mcpServers, projectContextMcp: run.integration?.projectContextMcp, browserMcp: run.integration?.browserMcp, claudeMcp: run.integration?.claudeMcp, skills: run.integration?.skillRoots, nativeSkillDiscovery:skillDiscovery,plugins: run.integration?.plugins,hostBusinessCli:run.integration?.hostBusinessCli,claudeSettings:run.integration?.claudeSettings,codexCliPermissions,
+        managedMcpTools:managedContext?.managedMcpTools,nativeGitAuthor:managedContext?.nativeGitAuthor }));
       if (store.sqlite.prepare("UPDATE capability_runs SET launch_plan_hash=? WHERE run_id=? AND launch_plan_hash=? AND state IN ('preparing','prepared') AND pid IS NULL").run(finalLaunchHash, runId, launchPlanHash).changes !== 1) throw new DriverError('REJECTED', '启动计划已变化或已经启动');
       if (!run.integration?.attached) store.freezeNativeRun(runId, { version: input.executable.version, capabilities, launchPlanHash: finalLaunchHash });
       await run.integration?.beforeFork?.();
@@ -236,15 +326,16 @@ export class AgentRunService {
         executable: input.executable, modelCache: input.modelCache, hostBusinessInstructions: run.hostBusinessInstructions, managedContext:run.managedContext?.spec,
         managedEffort:managedLaunch?.effort??undefined,
         codexSubscriptionBinding:subscription,
-        cwd: input.cwd, env, model: input.model, tier: tier.tier, resumeNativeId, extraArgs, settingSources: input.settingSources,nativeProjectSkillRoots:input.nativeProjectSkillRoots,
+        cwd: input.cwd, env, model: input.model, tier: tier.tier, resumeNativeId, managedResumeTurnId, extraArgs, settingSources: input.settingSources,nativeProjectSkillRoots:input.nativeProjectSkillRoots,
         mcpServers: run.integration?.mcpServers, projectContextMcp: run.integration?.projectContextMcp,
         browserMcp: run.integration?.browserMcp, claudeMcp: run.integration?.claudeMcp,
         skillRoots: capabilities.skills.state === 'enabled' ? run.integration?.skillRoots : undefined,
         nativeSkillDiscovery:skillDiscovery,
         plugins: run.integration?.plugins, hostBusinessCli: run.integration?.hostBusinessCli,
-        claudeSettings: run.integration?.claudeSettings, codexCliPermissions: run.integration?.codexCliPermissions,
+        claudeSettings: run.integration?.claudeSettings, codexCliPermissions,
         stopWhenWaiting: input.stopWhenWaiting, recoverGoals: !input.textOnly&&!managedContext&&capabilities.goal.state === 'enabled', readOnly: input.readOnly, textOnly:input.textOnly,
-        requiredMcpServers: Object.keys(run.integration?.mcpServers ?? {}), managedMcpTools:input.managedContext?.managedMcpTools, assertStarting, startupSignal: input.startupSignal,
+        requiredMcpServers: Object.keys(run.integration?.mcpServers ?? {}), managedMcpTools:managedContext?.managedMcpTools,nativeGitAuthor:managedContext?.nativeGitAuthor,
+        assertStarting, startupSignal: input.startupSignal,
         beforeThreadOpen: skillDiscovery?async()=>{run.integration?.assertNativeSkillDiscoveryCurrent?.();await run.integration?.beforeThreadOpen?.();run.integration?.assertNativeSkillDiscoveryCurrent?.();assertStarting();}:run.integration?.beforeThreadOpen,
         beforeInitialize: async () => { await run.registration; assertStarting(); },
       };
@@ -259,9 +350,12 @@ export class AgentRunService {
         if(observeManagedEffectiveLaunch(managedLaunch,{runId,bindingId,generation},openOptions).effectiveConfigurationDigest!==observation.effectiveConfigurationDigest)
           throw new DriverError('REJECTED','受管原生最终启动配置在核证期间已变化');
         run.managedEffectiveLaunch=observation;
+        const writer=managedLaunch.codexAuthor;
         store.tx(emit=>emit(run.taskId,'managed_context.launch_observed',{runId,bindingId,generation,driverId:input.driverId,version:input.executable.version,
           executableDigest:managedLaunch.executableDigest,configurationDigest:managedLaunch.configurationDigest,effectiveConfigurationDigest:observation.effectiveConfigurationDigest,
-          profileRuntimeFingerprint:managedLaunch.profileRuntimeFingerprint,capabilityProofId:managedContext.capability.proofId,capabilityProofDigest:managedContext.capability.proofDigest}));
+          profileRuntimeFingerprint:managedLaunch.profileRuntimeFingerprint,capabilityProofId:managedContext.capability.proofId,capabilityProofDigest:managedContext.capability.proofDigest,
+          ...(writer&&managedContext.nativeGitAuthor?.codex?{writerResume:{schema:1,preparedDigest:managedContext.nativeGitAuthor.receiptDigest,
+            profileDigest:writer.profileDigest,readerRuntimeFingerprint:writer.readerRuntimeFingerprint}}:{})}));
       }
       forkAttempted = true;
       const opened = await instance.open(openOptions);
@@ -316,6 +410,7 @@ export class AgentRunService {
       run.nativeSelection = opened.nativeSelection;
       run.hostBusinessInstructionsInstalled = opened.hostBusinessInstructionsInstalled;
       store.tx(emit => emit(run.taskId, 'run.session_ready', { runId, bindingId, resumed: !!resumeNativeId, background: mode === 'resume-only',
+        ...(managedResumeTurnId ? { verifiedManagedResumeTurnId: managedResumeTurnId } : {}),
         ...(run.driverId==='codex-app-server'&&run.version===codexUsageVersion?{codexUsageProtocol}:{}),
         ...(opened.browserMcpReady !== undefined ? { browserMcp: opened.browserMcpReady ? 'ready' : 'unavailable' } : {}),
         ...(input.hostBusinessInstructions ? { businessContext: opened.hostBusinessInstructionsInstalled ? 'developer' : 'history' } : {}) }));
@@ -391,6 +486,23 @@ export class AgentRunService {
   }
 
   private projectItem(run: ActiveRun, event: DriverEvent, item: ItemUpsert) {
+    if (run.driverId === 'codex-app-server' && item.type === 'command_execution') {
+      const started = event.type === 'native' && event.name === 'item/started'
+        ? event.payload as { threadId?: unknown; turnId?: unknown } | null : null;
+      const nativeTurnId = event.type === 'item.completed' ? event.nativeTurnId : started?.turnId;
+      const nativeThreadId = event.type === 'item.completed' ? event.nativeThreadId : started?.threadId;
+      const { store } = this.deps;
+      const binding = store.binding(run.bindingId);
+      if (nativeThreadId && (!binding?.native_confirmed_at || nativeThreadId !== binding.native_id)) return;
+      const owner = typeof nativeTurnId === 'string' && nativeTurnId ? store.turnByNative(run.runId, nativeTurnId) : undefined;
+      if (owner && nativeThreadId) {
+        this.writeProjected(run, { ...item, key: codexCommandItemKey(owner.turn_id, item.key) }, owner.turn_id);
+      } else if (!nativeThreadId && !run.managedContext && (owner || !nativeTurnId)) {
+        // Legacy ordinary events may omit their thread identity. Keep their display rows paired.
+        this.writeProjected(run, item, owner?.turn_id ?? run.turnId);
+      }
+      return;
+    }
     if (item.type !== 'assistant_message') { this.writeProjected(run, item, run.turnId); return; }
     let turnId = run.turnId;
     if (event.type === 'item.completed' && event.nativeTurnId) {
@@ -533,6 +645,14 @@ export class AgentRunService {
   private onDriverEvent(run: ActiveRun, e: DriverEvent) {
     const { store } = this.deps;
     try {
+      if(e.type==='codex-subscription-check'){
+        if(run.driverId!=='codex-app-server'||!run.boundCodexSubscription||run.closing||this.runs.get(run.runId)!==run)return;
+        const observation=codexSubscriptionObservationSchema.safeParse(e.observation);
+        if(observation.success)store.tx(emit=>emit(run.taskId,'run.codex_subscription_checked',{
+          schema:1,runId:run.runId,bindingId:run.bindingId,generation:run.generation,turnId:run.turnId,...observation.data,
+        }));
+        return;
+      }
       if(e.type==='managed-context-discontinuity'){
         if(run.managedContext?.capability.notification.kind!=='verified'||run.closing||this.runs.get(run.runId)!==run)return;
         const turn=run.turnId&&store.turn(run.turnId),binding=store.binding(run.bindingId);
@@ -812,6 +932,9 @@ export class AgentRunService {
     if(run.managedContext&&(!beforeNative||input.context||input.goal))
       throw new DriverError('REJECTED','受管原生派发须原宿主准入并使用固定当前交接入口，不接受历史或原生目标旁路');
     const { store } = this.deps;
+    const original=store.turn(turnId);
+    if(original&&store.isManagedContextCompaction(original))
+      throw new DriverError('REJECTED','手动压缩须走原生控制入口');
     this.assertIdleRunCurrent(run);
     // Check the exact choice BEFORE a durable issuance receipt. A changed
     // choice cannot consume budget or mark the original input terminal.
@@ -828,37 +951,53 @@ export class AgentRunService {
     }
     if (this.runs.get(runId) !== run || run.closing || this.held.has(run.taskId)) throw new DriverError('STATE', '已停止或会话已退出，输入保留在排队');
     if (input.context) this.assertIdleRunCurrent(run);
-    let subscriptionPreparation:import('./driver').ManagedSubscriptionTurnPreparation|undefined;
+    const writer=run.driverId==='codex-app-server'&&!!run.managedContext?.nativeGitAuthor;
+    if(writer&&input.images?.length)throw new DriverError('REJECTED','Codex 作者输入须经过原获准交接入口');
+    let nativePreparation:import('./driver').ManagedSubscriptionTurnPreparation|undefined;
     const assertOriginalCurrent=()=>{
       if(this.runs.get(runId)!==run||run.closing||run.turnId||this.held.has(run.taskId)||store.turn(turnId)?.status!=='accepted')
         throw new DriverError('STATE','接续确认后原运行状态已变化');
       this.assertIdleRunCurrent(run);
       if(run.managedContext)this.assertManagedDispatchChoice(run,input);
-      subscriptionPreparation?.assertCurrent();
+      nativePreparation?.assertCurrent();
     };
     try{
-      if(run.boundCodexSubscription){
-        if(!run.instance.prepareManagedSubscriptionTurn)throw new DriverError('REJECTED','原执行器未提供订阅发行前核验');
-        subscriptionPreparation=await run.instance.prepareManagedSubscriptionTurn({clientInputId:input.clientInputId,model:input.model,effort:input.effort,tier:input.tier??run.tier});
+      const choice={clientInputId:input.clientInputId,model:input.model,effort:input.effort,tier:input.tier??run.tier};
+      if(writer){
+        const managed=run.managedContext;
+        const binding=store.binding(run.bindingId);
+        const prepare=run.prepareNativeGitExecutor,permit=managed?.nativeGitAuthor;
+        const nativeSessionId=binding?.native_confirmed_at?binding.native_id:undefined;
+        if(!prepare||!permit||!nativeSessionId||!run.instance.prepareNativeGitAuthorTurn)
+          throw new DriverError('REJECTED','原作者缺已确认会话或独立执行器授权');
+        nativePreparation=await run.instance.prepareNativeGitAuthorTurn(choice,()=>{
+          assertOriginalCurrent();
+          return prepare({taskId:run.taskId,runId,bindingId:run.bindingId,generation:run.generation,turnId,
+            clientInputId:choice.clientInputId,nativeSessionId,permit});
+        });
+        assertOriginalCurrent();
+      }else if(run.boundCodexSubscription){
+        if(!run.instance.prepareManagedSubscriptionTurn)throw new DriverError('REJECTED','原执行器未提供当前受管发行前核验');
+        nativePreparation=await run.instance.prepareManagedSubscriptionTurn(choice);
         assertOriginalCurrent();
       }
       if(beforeNative){
-        if(!await beforeNative(run.boundCodexSubscription?assertOriginalCurrent:undefined)){subscriptionPreparation?.discard();return null;}
+        if(!await beforeNative(nativePreparation?assertOriginalCurrent:undefined)){nativePreparation?.discard();return null;}
         assertOriginalCurrent();
       }
       if(run.integration?.nativeSkillDiscovery){
         await this.verifyCurrentNativeSkillDiscovery(run,'turn',turnId);
         if(run.turnId||this.held.has(run.taskId)||store.turn(turnId)?.status!=='accepted')throw new DriverError('STATE','原生 Skill 核对期间输入或回合状态变化');
       }
-    }catch(error){subscriptionPreparation?.discard();throw error;}
+    }catch(error){nativePreparation?.discard();throw error;}
     const tier = input.tier ? this.resolveTier(run.driverId, input.tier) : { ok: true as const, tier: run.tier,downgraded:false as const };
-    if (!tier.ok||run.managedContext&&(tier.downgraded||tier.tier!==run.tier)) { subscriptionPreparation?.discard();store.endTurn(turnId, 'canceled', 'TIER'); throw new DriverError('REJECTED', '不支持的权限档位'); }
+    if (!tier.ok||run.managedContext&&(tier.downgraded||tier.tier!==run.tier)) { nativePreparation?.discard();store.endTurn(turnId, 'canceled', 'TIER'); throw new DriverError('REJECTED', '不支持的权限档位'); }
     const nativePromptUuid=run.driverId==='claude-sdk'?randomUUID():undefined;
     try{
-      if(subscriptionPreparation)assertOriginalCurrent();
+      if(nativePreparation)assertOriginalCurrent();
       store.dispatchTurn(turnId, runId,nativePromptUuid,run.driverId==='codex-app-server'&&run.version===codexUsageVersion?
         {clientInputId:input.clientInputId,model:input.model??null,effort:input.effort??null}:undefined);
-    }catch(error){subscriptionPreparation?.discard();throw error;}
+    }catch(error){nativePreparation?.discard();throw error;}
     run.turnId = turnId;
     run.turnTier = tier.tier;
     try {
@@ -882,7 +1021,7 @@ export class AgentRunService {
       if (e instanceof DriverError && e.code === 'STATE') store.requeueTurn(turnId);
       else { this.flushAssistantWrites(run); store.endTurn(turnId, e instanceof DriverError && e.code === 'REJECTED' ? 'failed' : 'unknown', e instanceof DriverError ? e.code : 'START_FAILED'); }
       throw e;
-    }finally{subscriptionPreparation?.discard();}
+    }finally{nativePreparation?.discard();}
   }
 
   /** Serialize native acknowledgements so rapid picks cannot leave the engine on an older choice. */
@@ -915,7 +1054,7 @@ export class AgentRunService {
   }
 
   private assertIdleRunCurrent(run: ActiveRun) {
-    if(run.managedContextCompacting)throw new DriverError('STATE','原受管原生上下文边界尚未确认收口');
+    if(run.managedContextCompacting||run.managedManualTurnId)throw new DriverError('STATE','原受管原生上下文边界尚未确认收口');
     try { run.assertCurrent?.();run.integration?.assertNativeSkillDiscoveryCurrent?.(); }
     catch (error) {
       if (!this.busy(run.runId)) void this.close(run.runId).catch(() => {});
@@ -958,6 +1097,60 @@ export class AgentRunService {
     if(this.workOwned(run))throw new DriverError('REJECTED','受管原生压缩或评审不能由普通宿主命令旁路发起');
     if (!run.instance.command) throw new DriverError('UNSUPPORTED', '该执行器不支持此命令');
     await this.startNativeWork(run, () => run.instance.command!(name));
+  }
+  managedCompactionBinding(runId:string){
+    const run=this.runs.get(runId);
+    if(!run||run.closing||run.opening||run.turnId||!run.managedContext?.capability.manualCompressionProof||
+      !run.instance.compactManagedContext||this.held.has(run.taskId))return null;
+    const binding=this.deps.store.binding(run.bindingId);
+    if(!binding?.native_confirmed_at||!binding.native_id)return null;
+    return {bindingId:run.bindingId,generation:run.generation,nativeSessionId:binding.native_id};
+  }
+  async dispatchManagedCompaction(runId:string,turnId:string,beforeIssue:()=>void){
+    const {store}=this.deps,run=this.runs.get(runId),anchor=this.managedCompactionBinding(runId),turn=store.turn(turnId);
+    if(!run||!anchor||!run.instance.compactManagedContext||!turn||turn.task_id!==run.taskId||turn.status!=='accepted'||
+      !store.isManagedContextCompaction(turn)||this.nativeBusy(runId)||store.pendingRequests(run.taskId).length)
+      throw new DriverError('REJECTED','实际原受管会话或手动压缩请求不可核');
+    this.assertIdleRunCurrent(run);
+    const current=()=>{
+      const now=this.managedCompactionBinding(runId);
+      if(!now||now.bindingId!==anchor.bindingId||now.generation!==anchor.generation||now.nativeSessionId!==anchor.nativeSessionId||
+        run.managedContextCompacting||this.nativeBusy(runId)||store.pendingRequests(run.taskId).length)
+        throw new DriverError('STATE','原手动压缩会话或权限边界已变化');
+      run.assertCurrent?.();
+      run.integration?.assertNativeSkillDiscoveryCurrent?.();
+    };
+    run.managedManualTurnId=turnId;
+    let issued=false;
+    try{
+      const receipt=await run.instance.compactManagedContext(()=>{
+        if(issued)throw new DriverError('STATE','手动压缩原请求已发行');
+        current();
+        store.tx(()=>{
+          beforeIssue();
+          store.dispatchTurn(turnId,runId);
+        });
+        issued=true;
+      });
+      if(!issued||receipt.nativeThreadId!==anchor.nativeSessionId||!receipt.nativeTurnId||
+        store.turnByNative(runId,receipt.nativeTurnId)||(receipt.outcome==='completed'&&!receipt.nativeCompactionId))
+        throw new DriverError('PROTOCOL','原生手动压缩缺同一线程终态');
+      current();
+      store.tx(emit=>{
+        store.startTurn(turnId,receipt.nativeTurnId);
+        emit(run.taskId,'managed_context.manual_compaction',{turnId,runId,...anchor,...receipt});
+        store.endTurn(turnId,receipt.outcome);
+      });
+      return receipt;
+    }catch(error){
+      const refused=error instanceof DriverError&&error.nativeCode!==undefined;
+      const uncertain=issued&&!refused;
+      store.endTurn(turnId,uncertain?'unknown':'failed',uncertain?'MANUAL_COMPACTION_UNKNOWN':'MANUAL_COMPACTION_REJECTED');
+      if(uncertain)void this.close(runId).catch(()=>{});
+      throw error;
+    }finally{
+      run.managedManualTurnId=undefined;
+    }
   }
   async handoffContextUsage(runId:string):Promise<HandoffUsage|undefined> {
     const run=this.runs.get(runId); if(!run||run.closing||run.turnId) return;
@@ -1009,8 +1202,8 @@ export class AgentRunService {
     try { await start(); } finally { run.startingNativeWork--; }
   }
 
-  busy(runId: string) { const r = this.runs.get(runId); return !!r?.turnId; }
-  nativeBusy(runId: string) { return !!this.runs.get(runId)?.nativeNodes?.size; }
+  busy(runId: string) { const r = this.runs.get(runId); return !!(r?.turnId||r?.managedManualTurnId); }
+  nativeBusy(runId: string) { return !!this.runs.get(runId)?.nativeNodes?.size||hasUnclosedNativeGitWorker(this.deps.store.sqlite,{runId}); }
   scheduledNativeBusy(runId:string,occurrenceId?:string){
     const run=this.runs.get(runId);if(!run?.nativeNodes?.size)return false;
     return [...run.nativeNodes].some(id=>{const owner=run.scheduledNodeOwners?.get(id);return !run.nativeCommandNodes?.has(id)&&!!owner&&(!occurrenceId||owner.occurrenceId===occurrenceId);});

@@ -277,7 +277,7 @@ export class TurnDiffs {
  /** Host-derived sealed artifact commits use the same worker, bounds and
   * patch representation as the original turn diff, but never today's HEAD,
   * a new capture, or an invented turn row. */
- private async readHistorical(source:{before:TreeRef;after:TreeRef;versionId:string},action:'changes'|'patch',path?:string){
+ private async readHistorical(source:{before:TreeRef;after:TreeRef;versionId:string},action:'changes'|'patch'|'review',path?:string){
   if(this.closed)throw Error('原差异服务已关闭');
   if(path!==undefined&&(typeof path!=='string'||!path||path.length>16384))throw Error('差异路径无效');
   const read=this.locked(source.before.cwd,'capture',()=>this.job({action,cwd:source.before.cwd,storage:this.d.storage,turnId:source.versionId,
@@ -286,6 +286,7 @@ export class TurnDiffs {
  }
  async historicalChanges(source:{before:TreeRef;after:TreeRef;versionId:string}):Promise<{files:ObservedFile[]}>{return this.readHistorical(source,'changes');}
  async historicalPatch(source:{before:TreeRef;after:TreeRef;versionId:string},path:string):Promise<DiffPatch>{return this.readHistorical(source,'patch',path);}
+ async historicalReview(source:{before:TreeRef;after:TreeRef;versionId:string}):Promise<{files:ObservedFile[];patch:string}>{return this.readHistorical(source,'review');}
  cancel(taskId:string,turnId:string){
   this.task(taskId,true);
   this.row(taskId,turnId);

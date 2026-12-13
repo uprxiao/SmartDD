@@ -11,10 +11,13 @@ import type {NativeResourcePolicy} from './m14-resource-authority';
 import type {WorkControlAuthority} from './work-control';
 import type {EvidenceAuthority} from './evidence-service';
 import type {BotGroupNativeAuthority} from './group-conversation';
+import {softwareVerificationApprovalEvidence,type SoftwareVerificationApproval,type SoftwareVerificationApprovals} from './software-verification-approvals';
+import type {SoftwareVerificationManifest} from './software-verification-manifest';
+import {softwareVerificationRuntimeId} from './software-verification-runtime';
 import type {BotConfigInput} from '@shared/bot-config';
 import {codeAgentKindSchema} from '@shared/ai-agents';
 import {providerModelOptions} from '@shared/agent-model-choice';
-import {botLaunchCheckKeys,botPreflightProofSchema,type BotLaunchCheck} from '@shared/bot-work';
+import {botLaunchCheckKeys,botLaunchCheckSchema,botPreflightProofSchema,type BotLaunchCheck,type BotPreflightProof} from '@shared/bot-work';
 import {botCanonicalDigest} from './content-store';
 import {codexSubscriptionTargetSubject,type CodexSubscriptionBinding} from '../agent/codex-subscription-binding';
 
@@ -25,7 +28,10 @@ import {codexSubscriptionTargetSubject,type CodexSubscriptionBinding} from '../a
  * actual executable, not just report a discovered Skill or system prompt. */
 export interface QualifiedNativeRuntime {
   preparation:BotPreparationAuthority;
-  launch:{inspect:BotPreflightAuthority['inspect'];registerAdmission:BotPreflightAuthority['accept']};
+  launch:{
+    inspect(context:BotPreflightContext,confirmedSoftware?:readonly SoftwareVerificationApproval[]):BotPreflightProof & {softwareVerifications?:readonly unknown[]};
+    registerAdmission(context:BotPreflightContext,runId:string,snapshotId:string):void;
+  };
   context:VerifiedNativeManagedAuthority;
   resources:NativeResourcePolicy;
   control?:WorkControlAuthority;
@@ -85,7 +91,8 @@ export function observeBotProfile(agents:Catalog,model:Model,subscriptionBinding
 /** Shared production preflight; local authoritative facts and native
  * qualification cannot be substituted for each other. */
 export class BotNativeQualification{
-  constructor(private readonly d:{agents:Catalog;registry:Registry;methods:OfficialBotMethods;plans:BotPlanService;budget:BotBudgetService;subscriptionBinding?:CurrentSubscriptionBinding},private readonly qualified?:QualifiedNativeRuntime,private readonly qualifiedGroup?:BotGroupNativeAuthority){}
+  constructor(private readonly d:{agents:Catalog;registry:Registry;methods:OfficialBotMethods;plans:BotPlanService;budget:BotBudgetService;subscriptionBinding?:CurrentSubscriptionBinding;softwareApprovals?:SoftwareVerificationApprovals;
+    softwareManifest?:SoftwareVerificationManifest},private readonly qualified?:QualifiedNativeRuntime,private readonly qualifiedGroup?:BotGroupNativeAuthority){}
   private packageError(id:string,digest?:string){
     try{
       if(this.d.methods.owns(id)){
@@ -101,7 +108,13 @@ export class BotNativeQualification{
       return null;
     }catch(error){return error instanceof Error?error.message:'原必要方法不可核';}
   }
-  readonly preparation:BotPreparationAuthority={inspect:(work,lead,cwd)=>{
+  readonly preparation:BotPreparationAuthority={inspectSpecialist:(work,member,cwd)=>{
+    const status=observeBotProfile(this.d.agents,member.revision.config.model,this.d.subscriptionBinding);
+    if(!status.ready)return {ready:false,reason:status.reason};
+    const proof=this.qualified?.preparation.inspectSpecialist?.(work,member,cwd);
+    if(!proof||proof.ready&&proof.tier!=='ask')return {ready:false,reason:'此成员尚无受控的确认前资料范围'};
+    return proof;
+  },inspect:(work,lead,cwd)=>{
     const p=observeBotProfile(this.d.agents,lead.revision.config.model,this.d.subscriptionBinding);
     if(!p.ready)return {ready:false,reason:p.reason+'；'+nativeMissing};
     if(!this.qualified){
@@ -126,7 +139,16 @@ export class BotNativeQualification{
     const badMethods=selectedMethods.filter(m=>m.reason!==null);
     const budget=this.d.budget.getForUser({projectId:context.input.projectId,teamId:context.input.teamId,workId:context.input.workId,origin:context.input.origin}),limit=budget.policy.policy.maxManagedTurns,overLimit=limit!==null&&budget.usedManagedTurns+budget.reservedManagedTurns>=limit;
     const money=!!budget.policy.policy.estimateLimit||!!budget.policy.policy.hardMoneyLimit;
-    const native=this.qualified?botPreflightProofSchema.parse(this.qualified.launch.inspect(context)):null;
+    let confirmedSoftware:ReturnType<SoftwareVerificationManifest['bind']>|undefined,manifestFailure:string|undefined;
+    if(planCheck.state==='verified'&&plan?.document&&this.d.softwareManifest){
+      try{
+        confirmedSoftware=this.d.softwareManifest.bind(context,plan.document);
+        this.d.softwareApprovals?.checkPlanContract(context,plan.document,confirmedSoftware?.approvals??[]);
+      }
+      catch(error){manifestFailure=error instanceof Error?error.message:'当前确认稿的验证配方不可核';}
+    }
+    const {softwareVerifications,...nativeProof}=this.qualified?.launch.inspect(context,confirmedSoftware?.approvals)??{};
+    const native=this.qualified?botPreflightProofSchema.parse(nativeProof):null;
     if(native)for(const c of native.checks)if(c.key!=='goal-and-plan')set(c);
     if(badProfiles.length||selected.length!==wanted.size)set(blocked('profile-and-model',expected['profile-and-model'],badProfiles.map(m=>m.id+'：'+(m.profile.ready?'原成员不可用':m.profile.reason)).join('；')||'当前计划引用非本团队实际成员'));
     else if(!native)set(blocked('profile-and-model',expected['profile-and-model'],profiles.map(m=>m.profile.ready?m.profile.detail:'').join('；')||nativeMissing));
@@ -140,25 +162,70 @@ export class BotNativeQualification{
     if(overLimit)set(blocked('budget',expected.budget,'原 Work 宿主管理回合预算已到限，不能预留新派发'));
     else if(money&&!native)set(blocked('budget',expected.budget,'实际金额估算/硬限供应商证据不可核，不把估算当扣费保证'));
     else if(!money&&!native)set(verified('budget',expected.budget,'当前实际宿主回合预算未到限；未设置估算/硬金额承诺',budget.policy.id??'default-budget:'+context.input.workId,{policy:budget.policy.digest,used:budget.usedManagedTurns,reserved:budget.reservedManagedTurns}));
+    if(manifestFailure)set(blocked('authorization',expected.authorization,manifestFailure));
+    const recipeEvidence=(recipes:readonly unknown[])=>recipes.map(softwareVerificationApprovalEvidence).sort((a,b)=>a.id.localeCompare(b.id));
+    let software:ReturnType<SoftwareVerificationApprovals['preflight']>={approvals:[],environment:[]};
+    if(!manifestFailure&&native&&planCheck.state==='verified'&&plan?.document&&checks.get('authorization')?.state!=='blocked'&&checks.get('enforced-access')?.state!=='blocked'){
+      try{
+        if(confirmedSoftware&&botCanonicalDigest(recipeEvidence(confirmedSoftware.approvals))!==botCanonicalDigest(recipeEvidence(softwareVerifications??[])))
+          throw Error('本机原生资格尚未批准同一份已确认的软件验证配方');
+        if(this.d.softwareApprovals)software=this.d.softwareApprovals.preflight(context,plan.document,native,softwareVerifications??[]);
+        else if(softwareVerifications?.length||tasks.some(task=>task.outputs.some(output=>output.template.kind==='implementation')))
+          throw Error('宿主没有实际软件验证配方的受理服务');
+        if(software.environment.length){
+          const access=checks.get('enforced-access')!;
+          const annotated=botLaunchCheckSchema.safeParse({...access,evidence:[...access.evidence,...software.environment]});
+          // Keep all native grant references in the visible check. The full
+          // runtime receipts are persisted separately in the launch proof.
+          if(annotated.success)set(annotated.data);
+        }
+      }catch(error){
+        set(blocked('enforced-access',expected['enforced-access'],error instanceof Error?error.message:'当前软件验证配方不可核'));
+      }
+    }
+    if(confirmedSoftware&&!manifestFailure){
+      const authorization=checks.get('authorization')!;
+      const annotated=botLaunchCheckSchema.safeParse({...authorization,
+        actual:authorization.actual.slice(0,3800)+'；当前确认稿已绑定 '+confirmedSoftware.approvals.length+' 项软件验证配方',
+        evidence:[...authorization.evidence,confirmedSoftware.source]});
+      if(annotated.success)set(annotated.data);
+    }
+    const softwareEnvironment=[...software.environment].sort((a,b)=>a.id.localeCompare(b.id));
     const state={plan:context.input.plan,configuration:context.configuration.team.executionDigest,directory:context.directory,rules:context.rules,profiles:profiles.map(p=>({id:p.id,digest:p.profile.digest})),selectedMethods,
-      budget:{digest:budget.policy.digest,used:budget.usedManagedTurns,reserved:budget.reservedManagedTurns,unknown:budget.unknownOperations},native:native?.executionFactsDigest??null};
-    return botPreflightProofSchema.parse({executionFactsDigest:botCanonicalDigest(state),checks:botLaunchCheckKeys.map(k=>checks.get(k))});
+      budget:{digest:budget.policy.digest,used:budget.usedManagedTurns,reserved:budget.reservedManagedTurns,unknown:budget.unknownOperations},native:native?.executionFactsDigest??null,
+      ...(confirmedSoftware?{softwareManifest:confirmedSoftware.source}:{}),
+      ...(software.approvals.length?{
+        softwareApprovals:recipeEvidence(software.approvals),
+        softwareEnvironment,
+      }:{})};
+    return {proof:botPreflightProofSchema.parse({executionFactsDigest:botCanonicalDigest(state),checks:botLaunchCheckKeys.map(k=>checks.get(k)),
+      ...(softwareEnvironment.length?{softwareEnvironment}:{})}),software};
   }
   readonly launch:BotPreflightAuthority={
-    inspect:context=>this.inspect(context),
-    accept:(context,runId,snapshotId)=>{
-      if(!this.qualified||this.inspect(context).checks.some(c=>!['verified','not-required'].includes(c.state)))throw new Error('真实完整宿主准入尚不可核');
+    inspect:context=>this.inspect(context).proof,
+    accept:(context,runId,snapshotId,acceptedProof)=>{
+      const {proof,software}=this.inspect(context);
+      if(!this.qualified||proof.checks.some(c=>!['verified','not-required'].includes(c.state)))throw new Error('真实完整宿主准入尚不可核');
+      if(proof.executionFactsDigest!==acceptedProof.executionFactsDigest)throw new Error('实际原生或软件验证事实在受理期间已变化');
       // Seal the real plan and transfer its original lead; the qualified
       // adapter adds only durable admission intent in the same transaction.
       this.d.plans.sealForRun(context,runId);this.qualified.launch.registerAdmission(context,runId,snapshotId);
+      const authority=this.d.softwareApprovals;
+      if(authority){
+        const environments=new Map(software.environment.map(receipt=>[receipt.id,receipt]));
+        for(const approval of software.approvals)
+          authority.registerAccepted(runId,snapshotId,approval,environments.get(softwareVerificationRuntimeId(approval.recipe)));
+      }
     },
   };
   readonly context:VerifiedNativeManagedAuthority={
     capabilityForLaunch:(...a)=>this.qualified?.context.capabilityForLaunch(...a)??null,
     verifyEffectiveLaunch:(...a)=>this.qualified?.context.verifyEffectiveLaunch?.(...a)===true,
     managedToolsForLaunch:(...a)=>this.qualified?.context.managedToolsForLaunch?.(...a),
+    nativeGitAuthorForLaunch:(...a)=>this.qualified?.context.nativeGitAuthorForLaunch?.(...a),
     verifyIssue:(...a)=>this.qualified?.context.verifyIssue?.(...a)===true,
     planRevisionAllowed:(...a)=>this.qualified?.context.planRevisionAllowed?.(...a)===true,
+    hostReviewAllowed:(...a)=>this.qualified?.context.hostReviewAllowed?.(...a)===true,
     hostOnlyReadTarget:(...a)=>this.qualified?.context.hostOnlyReadTarget?.(...a)===true,
     projectInputs:(...a)=>this.qualified?.context.projectInputs?.(...a)??[],
     currentCapability:(...a)=>this.qualified?.context.currentCapability(...a)??null,

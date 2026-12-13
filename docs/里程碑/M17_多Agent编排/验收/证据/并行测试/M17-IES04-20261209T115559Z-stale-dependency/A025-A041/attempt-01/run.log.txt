@@ -1,0 +1,84 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-a025-a041-host-wq2P8q/source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a025-a041-host-wq2P8q/vitest.json src/main/core/bots/a025-a041-production-boundary.private.test.ts
+
+[1209/195708.671336:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a025-a041-host-wq2P8q/source
+
+[1209/195709.675525:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+stderr | src/main/core/bots/a025-a041-production-boundary.private.test.ts > A025 actual host launch fails closed after original profile revision drift and new qualified proof only accepts a newly linked preparation
+Controlled document regression diagnostics retained: /private/tmp/willyou-a025-a041-host-wq2P8q/scratch/willyou-a025-a041-integration-fixture-bVUwLv
+
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+git: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead
+ ❯ src/main/core/bots/a025-a041-production-boundary.private.test.ts (3 tests | 1 failed) 4198ms
+   × A025 actual host launch fails closed after original profile revision drift and new qualified proof only accepts a newly linked preparation 1735ms
+   ✓ A041 verified document carrier cannot schedule a real software operation in the same exact candidate: software-author-validation  1199ms
+   ✓ A041 verified document carrier cannot schedule a real software operation in the same exact candidate: independent-software-gate  1264ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a025-a041-production-boundary.private.test.ts > A025 actual host launch fails closed after original profile revision drift and new qualified proof only accepts a newly linked preparation
+AssertionError: expected { key: 'profile-and-model', …(4) } to match object { state: 'blocked' }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "state": "blocked",
++   "state": "verified",
+  }
+
+ ❯ src/main/core/bots/a025-a041-production-boundary.private.test.ts:368:63
+    366|  const rejected=f.launches.acceptWork(f.settleInput(prepared,w));
+    367|  expect(rejected).toMatchObject({state:'rejected',run:null,receipt:{st…
+    368|  expect(rejected.checks.find(c=>c.key==='profile-and-model')).toMatchO…
+       |                                                               ^
+    369|  expect(persisted(f)).toEqual(durableBefore);
+    370|  expect(f.works.getWork(f.scope(w)).run).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  19:57:09
+   Duration  5.65s (transform 650ms, setup 0ms, import 1.38s, tests 4.20s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a025-a041-host-wq2P8q/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

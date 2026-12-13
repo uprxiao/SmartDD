@@ -1,0 +1,48 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-a061-i-W8iyny/source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a085-i-clmxJE/vitest.json src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts
+
+[1209/191505.743494:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a061-i-W8iyny/source
+
+[1209/191505.868308:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts (2 tests | 2 failed) 1402ms
+   × A085 all approved v1 template kinds persist with host-owned metadata; wrong template, required sections and actual author fail atomically 446ms
+   × A085 PASS text or raw exits cannot replace original independent evidence, and a retained old input cannot authorize a current review 957ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts > A085 all approved v1 template kinds persist with host-owned metadata; wrong template, required sections and actual author fail atomically
+TypeError: Cannot set properties of undefined (setting 'template')
+ ❯ executionFixture src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts:211:53
+    209|       const d=structuredClone(candidate);
+    210|       const task=d.entries[0] as unknown as {outputs:{key:string;templ…
+    211|       task.outputs.find(o=>o.key==='requirements')!.template=template;
+       |                                                     ^
+    212|       const ret=f.submit(d);
+    213|       expect(ret.state).toBe('rejected');
+ ❯ src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts:352:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts > A085 PASS text or raw exits cannot replace original independent evidence, and a retained old input cannot authorize a current review
+TypeError: quality.reviewHistoryForArtifact is not a function
+ ❯ src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts:521:18
+    519|   expect(repo.exact(f.runId,v1.ref).markdown).toBe(v1.markdown);
+    520|   expect(repo.exact(f.runId,v2.ref,true).markdown).toBe(v2.markdown);
+    521|   expect(quality.reviewHistoryForArtifact(f.runId,v1.ref).map(x=>x.id)…
+       |                  ^
+    522|   const newVerified=f.documentEvidence.verify(source(reviewer2),{...li…
+    523|   expect(newVerified.proof.observations).toMatchObject([{kind:'review-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  19:15:05
+   Duration  1.86s (transform 307ms, setup 0ms, import 391ms, tests 1.40s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a085-i-clmxJE/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

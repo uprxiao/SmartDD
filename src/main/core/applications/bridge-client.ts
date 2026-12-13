@@ -43,7 +43,14 @@ export class ApplicationBridgeClient {
   renew(): Promise<void> {
     if (this.renewing) return this.renewing;
     if (!this.token) return Promise.reject(new ApplicationError('AUTH_REQUIRED','此运行凭证已撤销'));
-    this.renewing = this.raw({ schema: 1,id: randomUUID(),method: 'renew',token: this.token },3000).then(response => this.acceptCredential(response)).finally(() => { this.renewing = undefined; }); return this.renewing;
+    // The host also handles synchronous work validation. Allow one busy I/O turn
+    // for its reply, without extending the current lease or replaying a call.
+    const remaining = this.expiresAt - Date.now();
+    if (remaining <= 0) return Promise.reject(new ApplicationError('AUTH_REQUIRED','此运行凭证已经失效'));
+    this.renewing = this.raw({ schema: 1,id: randomUUID(),method: 'renew',token: this.token }, Math.min(15_000, remaining))
+      .then(response => this.acceptCredential(response))
+      .finally(() => { this.renewing = undefined; });
+    return this.renewing;
   }
   async request(method: 'tools/list' | 'tools/call',call?: Extract<BridgeRequest,{ method: 'tools/call' }>['call'],signal?: AbortSignal): Promise<BridgeResponse> {
     if (this.renewing) await this.renewing;

@@ -1,0 +1,756 @@
+{
+  "pid": 71817,
+  "stage": "original recognized HostTools front door",
+  "scope": "Actual production HostTools and SQLite plus isolated controlled agent events. No provider or App.",
+  "numberOfFormalCasesPassed": 0,
+  "rejected": {
+    "id": "36425e8a-dfa0-453c-87e9-b14d5c875a1c",
+    "workId": "9bcd4d67-bf1e-4d78-bce1-b2cf88dce3f4",
+    "ordinal": 1,
+    "state": "rejected",
+    "document": {
+      "requirement": {
+        "revisionId": "aa67a944-8d7f-431f-ab69-acbbf39dfcba",
+        "digest": "db84a71e68f6fd7bb048820171e418fb9903cd336f4e4789c23ff0fadadbb68f"
+      },
+      "stages": [
+        {
+          "id": "phase",
+          "title": "Document work only"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "stageId": "phantom-stage",
+          "id": "one",
+          "ownerInstanceId": "250c4943-7495-4aba-a588-2234fd9eb6ab",
+          "roleKey": "author",
+          "goal": "Construct the requested private document",
+          "dependsOn": [
+            {
+              "itemId": "review"
+            },
+            {
+              "itemId": "missing"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "aa67a944-8d7f-431f-ab69-acbbf39dfcba",
+              "digest": "db84a71e68f6fd7bb048820171e418fb9903cd336f4e4789c23ff0fadadbb68f"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "Exact count 17",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        },
+        {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "review",
+          "ownerInstanceId": "90f4a7ac-8d47-4d7a-a5d4-3a5acb65e1b9",
+          "roleKey": "reviewer",
+          "goal": "Construct the requested private document",
+          "dependsOn": [
+            {
+              "itemId": "one"
+            }
+          ],
+          "acceptanceCriteriaIds": [],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "one"
+                },
+                "outputKey": "missing-output"
+              },
+              "artifactType": "document",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "report",
+              "artifactType": "review-report",
+              "template": {
+                "kind": "review",
+                "version": 1
+              },
+              "purpose": "review-evidence"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [],
+              "expected": "Report completed",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "report",
+                "section": "verdict",
+                "match": "contains",
+                "text": "PASS"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        },
+        {
+          "kind": "task",
+          "stageId": "phase",
+          "id": "after",
+          "ownerInstanceId": "b51463cf-a3e9-4b73-8c78-4f13e7e631ee",
+          "roleKey": "consumer",
+          "goal": "Construct the requested private document",
+          "dependsOn": [
+            {
+              "itemId": "one"
+            },
+            {
+              "itemId": "review"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "one"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "document",
+              "versionPolicy": "current"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "review"
+                },
+                "outputKey": "report"
+              },
+              "artifactType": "review-report",
+              "versionPolicy": "current"
+            },
+            {
+              "kind": "requirement",
+              "revisionId": "793efd66-0796-4fb3-9b47-7cf31d778a2c",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "Exact count 17",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "42b10ad6-d626-4bca-9d75-30312db3ad3d",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "after"
+          },
+          "dimensions": [
+            "wrong"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "库存事实",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "94b9ab54-84b5-45d4-a637-90bec0b799a2",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "review"
+          },
+          "dimensions": [
+            "库存事实"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "库存事实",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "80b090d0-f03e-4b94-a052-d163ca0c6a82",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "dangling-target"
+          },
+          "reviewer": {
+            "itemId": "review"
+          },
+          "dimensions": [
+            "库存事实"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "库存事实",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ]
+        }
+      ],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "after"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "Fixture governed document",
+      "revisionReason": null,
+      "baseRevisionId": null
+    },
+    "original": {
+      "requirement": {
+        "revisionId": "aa67a944-8d7f-431f-ab69-acbbf39dfcba",
+        "digest": "db84a71e68f6fd7bb048820171e418fb9903cd336f4e4789c23ff0fadadbb68f"
+      },
+      "stages": [
+        {
+          "id": "phase",
+          "title": "Document work only"
+        }
+      ],
+      "entries": [
+        {
+          "kind": "task",
+          "id": "one",
+          "stageId": "phantom-stage",
+          "ownerInstanceId": "250c4943-7495-4aba-a588-2234fd9eb6ab",
+          "roleKey": "author",
+          "goal": "Construct the requested private document",
+          "dependsOn": [
+            {
+              "itemId": "review"
+            },
+            {
+              "itemId": "missing"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "requirement",
+              "revisionId": "aa67a944-8d7f-431f-ab69-acbbf39dfcba",
+              "digest": "db84a71e68f6fd7bb048820171e418fb9903cd336f4e4789c23ff0fadadbb68f"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "Exact count 17",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        },
+        {
+          "kind": "task",
+          "id": "review",
+          "stageId": "phase",
+          "ownerInstanceId": "90f4a7ac-8d47-4d7a-a5d4-3a5acb65e1b9",
+          "roleKey": "reviewer",
+          "goal": "Construct the requested private document",
+          "dependsOn": [
+            {
+              "itemId": "one"
+            }
+          ],
+          "acceptanceCriteriaIds": [],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "one"
+                },
+                "outputKey": "missing-output"
+              },
+              "artifactType": "document",
+              "versionPolicy": "current"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "report",
+              "artifactType": "review-report",
+              "template": {
+                "kind": "review",
+                "version": 1
+              },
+              "purpose": "review-evidence"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [],
+              "expected": "Report completed",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "report",
+                "section": "verdict",
+                "match": "contains",
+                "text": "PASS"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        },
+        {
+          "kind": "task",
+          "id": "after",
+          "stageId": "phase",
+          "ownerInstanceId": "b51463cf-a3e9-4b73-8c78-4f13e7e631ee",
+          "roleKey": "consumer",
+          "goal": "Construct the requested private document",
+          "dependsOn": [
+            {
+              "itemId": "one"
+            },
+            {
+              "itemId": "review"
+            }
+          ],
+          "acceptanceCriteriaIds": [
+            "AC1"
+          ],
+          "inputs": [
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "one"
+                },
+                "outputKey": "out"
+              },
+              "artifactType": "document",
+              "versionPolicy": "current"
+            },
+            {
+              "kind": "output",
+              "source": {
+                "node": {
+                  "itemId": "review"
+                },
+                "outputKey": "report"
+              },
+              "artifactType": "review-report",
+              "versionPolicy": "current"
+            },
+            {
+              "kind": "requirement",
+              "revisionId": "793efd66-0796-4fb3-9b47-7cf31d778a2c",
+              "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ],
+          "outputs": [
+            {
+              "key": "out",
+              "artifactType": "document",
+              "template": {
+                "kind": "generic",
+                "version": 1
+              },
+              "purpose": "deliverable"
+            }
+          ],
+          "access": {
+            "mode": "write",
+            "policyRef": "willyou-host-private-documents-v1",
+            "workspace": "private-work-documents",
+            "paths": []
+          },
+          "methods": [],
+          "validation": [
+            {
+              "key": "check",
+              "criterionIds": [
+                "AC1"
+              ],
+              "expected": "Exact count 17",
+              "documentCheck": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ],
+          "failurePolicy": {
+            "automaticTransientRetry": 0,
+            "onBusinessFailure": "block"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "42b10ad6-d626-4bca-9d75-30312db3ad3d",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "after"
+          },
+          "dimensions": [
+            "wrong"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "库存事实",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "94b9ab54-84b5-45d4-a637-90bec0b799a2",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "review"
+          },
+          "dimensions": [
+            "库存事实"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "库存事实",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "80b090d0-f03e-4b94-a052-d163ca0c6a82",
+            "checkKey": "confirm-facts"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "dangling-target"
+          },
+          "reviewer": {
+            "itemId": "review"
+          },
+          "dimensions": [
+            "库存事实"
+          ],
+          "documentChecks": [
+            {
+              "dimension": "库存事实",
+              "check": {
+                "kind": "section-text",
+                "outputKey": "out",
+                "section": "result",
+                "match": "contains",
+                "text": "Count: 17"
+              }
+            }
+          ]
+        }
+      ],
+      "delivery": [
+        {
+          "node": {
+            "itemId": "after"
+          },
+          "outputKey": "out"
+        }
+      ],
+      "purpose": "Fixture governed document",
+      "baseRevisionId": null,
+      "revisionReason": null
+    },
+    "diagnostics": [
+      {
+        "code": "missing-stage",
+        "path": "entries.0.stageId",
+        "message": "阶段引用不存在"
+      },
+      {
+        "code": "missing-dependency",
+        "path": "entries.0.dependsOn.1",
+        "message": "顶层前置须使用 {itemId: 顶层任务或任务组 ID}。依赖任务组时引用整组，等候其出口票。"
+      },
+      {
+        "code": "dependency-cycle",
+        "path": "entries.0",
+        "message": "依赖存在环：one"
+      },
+      {
+        "code": "input-output",
+        "path": "entries.1.inputs.0",
+        "message": "上游产出引用不存在"
+      },
+      {
+        "code": "input-version",
+        "path": "entries.2.inputs.2",
+        "message": "输入需求版本/摘要不符"
+      },
+      {
+        "code": "review-document-dimensions",
+        "path": "checks.0.documentChecks",
+        "message": "独立文档核对须逐项覆盖当前冻结复核维度，不能以作者自证或缺项替代"
+      },
+      {
+        "code": "rule-reviewer",
+        "path": "checks.0",
+        "message": "实际复核者与规则绑定不符"
+      },
+      {
+        "code": "rule-dimensions",
+        "path": "checks.0.dimensions",
+        "message": "冻结规则要求的判决维度不完整或被更改"
+      },
+      {
+        "code": "check-input",
+        "path": "checks.1.reviewer",
+        "message": "复核合同必须读取指定产物的当前准确版本"
+      },
+      {
+        "code": "rule-reference",
+        "path": "checks.1",
+        "message": "检查不是当前冻结且可能适用的规则"
+      },
+      {
+        "code": "check-target",
+        "path": "checks.2.target",
+        "message": "复核目标产出不存在"
+      },
+      {
+        "code": "rule-check-required",
+        "path": "entries.2.outputs.out",
+        "message": "缺当前可能适用的冻结检查：Reconciled inventory facts / confirm-facts"
+      }
+    ],
+    "digest": "6e442fe574f1e8515bd36b814f67486a73d4ec28307f66a122561664ab746393",
+    "requirementRevisionId": "aa67a944-8d7f-431f-ab69-acbbf39dfcba",
+    "requirementDigest": "db84a71e68f6fd7bb048820171e418fb9903cd336f4e4789c23ff0fadadbb68f",
+    "configDigest": "f94cd7dc83835f196a365f8808ef3b229c1bd1d18f61c287e204bf6d38829902",
+    "baseRevisionId": null,
+    "source": {
+      "actorBindingId": "9e99ec93-9e10-48f1-941f-97c8780619ce",
+      "taskId": "a6d2a8c3-1903-4d78-82e2-163764926dc0",
+      "runId": "91ad2cb9-0866-4195-b568-402744a62806",
+      "turnId": "441ccbcf-3eea-4226-ac95-2f202caa5ec2",
+      "clientRequestId": "frozen-a097-invalid-input"
+    },
+    "createdAt": 1796854868789,
+    "sealedAt": null,
+    "workRunId": null
+  },
+  "error": "[\n  {\n    \"code\": \"unrecognized_keys\",\n    \"keys\": [\n      \"origin\"\n    ],\n    \"path\": [],\n    \"message\": \"Unrecognized key: \\\"origin\\\"\"\n  }\n]"
+}

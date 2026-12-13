@@ -12,6 +12,8 @@ export type ItemType =
   | 'file_search' | 'web_search' | 'tool_call' | 'subagent' | 'compaction' | 'system_notice' | 'error';
 export interface ItemUpsert { key: string; type: ItemType; payload: Record<string, unknown>; terminal?: 'completed' | 'failed' | 'unconfirmed' | null }
 
+export const codexCommandItemKey = (turnId: string, itemId: string) => `command:${turnId}:${itemId}`;
+
 const FILE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 const SEARCH_TOOLS = new Set(['Glob', 'Grep', 'Read', 'LS']);
 const WEB_TOOLS = new Set(['WebSearch', 'WebFetch']);
@@ -534,7 +536,10 @@ export class TimelineProjector {
     }
     if (e.type === 'native' && (e.payload as any)?.type === 'result' && (e.payload as any).is_error && (e.payload as any).subtype !== 'error_during_execution') {
       const p = e.payload as any;
-      const failure = { code: p.subtype, message: text(p.result ?? p.errors ?? p.subtype) };
+      const failure = {
+        code: p.subtype === 'success' ? 'unknown' : p.subtype,
+        message: text(p.result ?? p.errors ?? p.subtype),
+      };
       if (this.retry) return this.projectActivity(this.activityTurnId, { kind: 'retry', status: 'failed', ...failure });
       return [{ key: `error:${p.uuid ?? p.session_id}`, type: 'error', payload: failure, terminal: 'failed' }];
     }

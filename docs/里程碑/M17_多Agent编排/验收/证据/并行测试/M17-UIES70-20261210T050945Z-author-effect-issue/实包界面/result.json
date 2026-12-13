@@ -1,0 +1,503 @@
+{
+  "case": "M17-A103",
+  "round": "M17-UIES70",
+  "related": "M17-A027 retained non-issuance contract",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "fe1eb88f234030da92adcf4c018e21e9397692ccf6f5c51913b326547388d0dd",
+    "executableSha256": "5fee4b08b0a87d5d476d350bd5d8f90d30a7515c909b6b47eadc4708040e34b1",
+    "verificationSha256": "e70778539a476b6086375e21bb674d5bed11c04373682271d76faf8c6b030b5f"
+  },
+  "root": "/private/tmp/willyou-a103-preflight.UUM1wuvg",
+  "mode": "--execute",
+  "startedAt": "2026-12-10T05:22:52.204Z",
+  "input": [
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "x": 105,
+      "y": 21
+    },
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 191.3671875,
+      "y": 241
+    },
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": ".wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A103 conflicting operation work order"
+      },
+      "x": 437.5,
+      "y": 359
+    },
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": "button[role=\"tab\"]",
+        "text": "计划"
+      },
+      "x": 616,
+      "y": 782.171875
+    },
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": ".wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A103 ordinary local document"
+      },
+      "x": 437.5,
+      "y": 294
+    },
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": "button[role=\"tab\"]",
+        "text": "计划"
+      },
+      "x": 616,
+      "y": 782.171875
+    },
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": ".wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A103 exact project writer qualification"
+      },
+      "x": 437.5,
+      "y": 424
+    },
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": "button[role=\"tab\"]",
+        "text": "计划"
+      },
+      "x": 616,
+      "y": 782.171875
+    },
+    {
+      "pid": 91578,
+      "selector": {
+        "selector": ".wy-bot-work-pane button",
+        "text": "运行启动预检"
+      },
+      "x": 963,
+      "y": 829.171875
+    },
+    {
+      "pid": 91777,
+      "selector": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "x": 105,
+      "y": 21
+    },
+    {
+      "pid": 91777,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 191.3671875,
+      "y": 241
+    },
+    {
+      "pid": 91777,
+      "selector": {
+        "selector": ".wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A103 exact project writer qualification"
+      },
+      "x": 437.5,
+      "y": 424
+    },
+    {
+      "pid": 91777,
+      "selector": {
+        "selector": "button[role=\"tab\"]",
+        "text": "计划"
+      },
+      "x": 616,
+      "y": 782.171875
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-conflict-is-unlaunchable",
+      "sha256": "708abf6297d19919230acc986681c1117ee162f436911fc80505ddd8fbbb135e"
+    },
+    {
+      "name": "02-ordinary-work-entry",
+      "sha256": "63f888c5a2735643e6a31378a1a07d444e213ec6dc16801838e7140f7dacd521"
+    },
+    {
+      "name": "03-validated-exact-write-before-preflight",
+      "sha256": "5987a1200ae93730fd21d8851c7b03652292f17280c758d27cb5263c5d5d59cd"
+    },
+    {
+      "name": "04-original-blocked-write-receipt",
+      "sha256": "121a467f03472d525e1f2448fbd1bbdd1006dd65f9f5bd86edadcc62cf65221c"
+    },
+    {
+      "name": "05-cold-reopen-original-receipt",
+      "sha256": "97eeb0b51e1cc5057fed920c026707ef03b3ff400ae0d344eb1df0e5f28f150a"
+    }
+  ],
+  "steps": [
+    {
+      "name": "A103-2 conflict persisted and actually unlaunchable in App",
+      "payload": {
+        "work": "0a98963e-8bb2-4556-9b87-a325493dae92",
+        "plan": "a920ef0e-dbfe-4c52-a17b-de958101fa30",
+        "diagnostic": [
+          {
+            "code": "read-only-write",
+            "path": "entries.0.access",
+            "message": "只读请求包含写操作"
+          }
+        ],
+        "display": {
+          "alerts": [
+            "entries.0.access：只读请求包含写操作"
+          ],
+          "controls": [
+            "计划历史",
+            "查看原准备任务"
+          ],
+          "graph": 0
+        }
+      }
+    },
+    {
+      "name": "Independent ordinary local document Work enters its own valid plan and available preflight control",
+      "payload": {
+        "work": "5e2240a8-f8b6-45cb-ba44-07e6628c72c3",
+        "plan": "db275b61-88ea-4da5-ba8a-7e336efc5444",
+        "regular": {
+          "heading": null,
+          "titles": [],
+          "summary": [],
+          "checks": [],
+          "controls": [
+            {
+              "text": "运行启动预检",
+              "enabled": true
+            }
+          ]
+        },
+        "noModelOrPreflightInvoked": true
+      }
+    },
+    {
+      "name": "A103-5 exact validated write plan, actual host rejects, verifies original key and prevents confirmation",
+      "payload": {
+        "request": "6c4ecba2-c433-4d16-b47b-e24cdb7f1f30",
+        "receipt": "e1f70976-bee2-4f03-a56b-9191f2f23c7d",
+        "plan": {
+          "id": "cf40119f-ef04-4778-8ae0-6c20f8086a3c",
+          "digest": "267ecb18469a39eb9a599f3c814f7fc9d0922d24c7a9612f52fc98a84888b3bd"
+        },
+        "enforcedAccess": {
+          "key": "enforced-access",
+          "state": "blocked",
+          "expected": "当前实际宿主专用文档权限与合同",
+          "actual": "原实际 Profile 不存在或不可用：fixture-qualified",
+          "evidence": []
+        },
+        "profile": {
+          "key": "profile-and-model",
+          "state": "blocked",
+          "expected": "实际本机 Profile、执行器、模型 offering 与推理档位",
+          "actual": "6cd2a2d6-87c1-4cfa-b927-17b08768a918：原实际 Profile 不存在或不可用：fixture-qualified；542d38eb-577b-4bfd-8359-f1f724ded74a：原实际 Profile 不存在或不可用：fixture-qualified",
+          "evidence": []
+        },
+        "view": {
+          "heading": "终结时实际诊断",
+          "titles": [
+            "6c4ecba2-c433-4d16-b47b-e24cdb7f1f30",
+            "e1f70976-bee2-4f03-a56b-9191f2f23c7d"
+          ],
+          "summary": [
+            "当前实际准入存在硬性受阻"
+          ],
+          "checks": [
+            {
+              "key": "goal-and-plan",
+              "expected": "实际负责人当前计划、精确确认稿与实际组/票/约束",
+              "actual": "宿主结构核验已通过，尚非正式派发"
+            },
+            {
+              "key": "profile-and-model",
+              "expected": "实际本机 Profile、执行器、模型 offering 与推理档位",
+              "actual": "6cd2a2d6-87c1-4cfa-b927-17b08768a918：原实际 Profile 不存在或不可用：fixture-qualified；542d38eb-577b-4bfd-8359-f1f724ded74a：原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "required-methods",
+              "expected": "实际必要完整包、冻结字节与原生使用准入",
+              "actual": "已核计划未申请必要方法；不因模板推荐自动注入其他能力"
+            },
+            {
+              "key": "authorization",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "enforced-access",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "resources",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "independent-review",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "handoff",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "role-continuity",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "budget",
+              "expected": "原真实宿主合同与具体权限事实",
+              "actual": "仅可证宿主管理回合预算；未承诺供应商计量/金额硬限"
+            }
+          ],
+          "controls": [
+            {
+              "text": "按原拒绝收据重新预检",
+              "enabled": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Independent App process displays the identical persisted key and terminal reason without new preflight",
+      "payload": {
+        "request": "6c4ecba2-c433-4d16-b47b-e24cdb7f1f30",
+        "receipt": "e1f70976-bee2-4f03-a56b-9191f2f23c7d",
+        "view": {
+          "heading": "终结时实际诊断",
+          "titles": [
+            "6c4ecba2-c433-4d16-b47b-e24cdb7f1f30",
+            "e1f70976-bee2-4f03-a56b-9191f2f23c7d"
+          ],
+          "summary": [
+            "当前实际准入存在硬性受阻"
+          ],
+          "checks": [
+            {
+              "key": "goal-and-plan",
+              "expected": "实际负责人当前计划、精确确认稿与实际组/票/约束",
+              "actual": "宿主结构核验已通过，尚非正式派发"
+            },
+            {
+              "key": "profile-and-model",
+              "expected": "实际本机 Profile、执行器、模型 offering 与推理档位",
+              "actual": "6cd2a2d6-87c1-4cfa-b927-17b08768a918：原实际 Profile 不存在或不可用：fixture-qualified；542d38eb-577b-4bfd-8359-f1f724ded74a：原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "required-methods",
+              "expected": "实际必要完整包、冻结字节与原生使用准入",
+              "actual": "已核计划未申请必要方法；不因模板推荐自动注入其他能力"
+            },
+            {
+              "key": "authorization",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "enforced-access",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "resources",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "independent-review",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "handoff",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "role-continuity",
+              "expected": "当前实际宿主专用文档权限与合同",
+              "actual": "原实际 Profile 不存在或不可用：fixture-qualified"
+            },
+            {
+              "key": "budget",
+              "expected": "原真实宿主合同与具体权限事实",
+              "actual": "仅可证宿主管理回合预算；未承诺供应商计量/金额硬限"
+            }
+          ],
+          "controls": [
+            {
+              "text": "按原拒绝收据重新预检",
+              "enabled": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "name": "make-original",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 91578,
+        "startedAt": "darwin-proc-v1:1796880172:287544"
+      },
+      "port": 64517,
+      "target": "04248A337241FFB469A8EEAA3A7F6667",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 104311156
+      },
+      "launch": {
+        "pid": 91578,
+        "exe": "/private/tmp/willyou-author-effect-ledger.KHgrcLjq/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a103-preflight.UUM1wuvg/home",
+        "cli": "/private/tmp/willyou-a103-preflight.UUM1wuvg/cli",
+        "userData": "/private/tmp/willyou-a103-preflight.UUM1wuvg/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/willyou-author-effect-ledger.KHgrcLjq/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=64517"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 91578,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    },
+    {
+      "name": "cold-read-same-receipt",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 91777,
+        "startedAt": "darwin-proc-v1:1796880180:180385"
+      },
+      "port": 64550,
+      "target": "AD531FB9107D5A021D6794B3EF77A88B",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 104311156
+      },
+      "launch": {
+        "pid": 91777,
+        "exe": "/private/tmp/willyou-author-effect-ledger.KHgrcLjq/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a103-preflight.UUM1wuvg/home",
+        "cli": "/private/tmp/willyou-a103-preflight.UUM1wuvg/cli",
+        "userData": "/private/tmp/willyou-a103-preflight.UUM1wuvg/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/willyou-author-effect-ledger.KHgrcLjq/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=64550"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 91777,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    }
+  ],
+  "status": "passed-observed-e",
+  "finishedAt": "2026-12-10T05:23:04.003Z"
+}

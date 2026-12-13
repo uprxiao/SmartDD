@@ -1,0 +1,85 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -5131,3 +5131,82 @@
+     }finally{await runtime?.close();}
+   });
+ });
++
++it('B047 controlled candidates reject and the same private store retains the original Work after reopen',()=>{
++  const f=executionFixture({withReview:false});
++  const attempt=f.reserve('one');
++  const child=f.childFor(attempt.id,f.author);
++  const artifact=f.publish(attempt.id,child);
++  const authority=new BotMemoryRuntimeAuthority({actors:f.actors,runtime:{authorize:()=>false},plans:f.plans,
++    artifacts:f.repo,attempts:f.attempts,evidence:f.evidence,quality:f.quality});
++  const dbPath=join(f.root,'state.sqlite');
++  const memoryRoot=join(f.root,'b047-private-memory');
++  const scope={projectId:'project',teamId:f.team.id,owner:{kind:'private' as const,instanceId:f.author.id}};
++  const memory=new BotMemoryService(f.db,memoryRoot,authority,()=>timestamp);
++  const businessTables=['bot_works','bot_work_runs','bot_work_events','agent_tasks','agent_turns','agent_items'];
++  const memoryTables=['bot_memories','bot_memory_revisions','bot_content_objects','bot_content_operations'];
++  const snapshot=(db:Database.Database,tables:string[])=>Object.fromEntries(tables.map(table=>{
++    const rows=db.prepare('SELECT * FROM '+table+' ORDER BY rowid').all();
++    return [table,{rows:rows.length,sha256:botCanonicalDigest(rows)}];
++  }));
++  const decisions:{case:string;rejected:boolean;unchanged:boolean}[]=[];
++  const reject=(name:string,draft:unknown,source:unknown)=>{
++    const before=snapshot(f.db,[...businessTables,...memoryTables]);
++    expect(()=>memory.captureVerified(scope,draft,source)).toThrow('没有实际已验证的来源/非敏感私有经验授权');
++    expect(snapshot(f.db,[...businessTables,...memoryTables])).toEqual(before);
++    decisions.push({case:name,rejected:true,unchanged:true});
++  };
++
++  const unverified={kind:'verified-work',workRunId:f.runId,artifact:artifact.ref,sourceMemberId:f.author.id,
++    proofId:randomUUID(),proofDigest:'0'.repeat(64)};
++  expect(authority.captureReady(f.runId,memory)).toEqual([]);
++  reject('real current artifact, no completed verification',{title:'Unverified fixture',category:'experience',markdown:'Synthetic candidate.'},unverified);
++  expect(memory.list(scope)).toEqual([]);
++
++  f.validation(attempt.id,child,artifact.ref);
++  expect(f.finish(attempt.id,child).status).toBe('PASS');
++  const originalBusiness=snapshot(f.db,businessTables);
++  const captured=authority.captureReady(f.runId,memory);
++  expect(captured).toHaveLength(1);
++  const [valid]=captured;
++  expect(valid.state).toBe('active');
++  expect(valid.revision.number).toBe(1);
++  expect(valid.revision.source.kind).toBe('verified-work');
++  if(valid.revision.source.kind!=='verified-work')throw Error('Missing original verified-work provenance');
++  const source=valid.revision.source;
++  const draft=valid.revision.memory;
++  expect(source).toMatchObject({workRunId:f.runId,sourceMemberId:f.author.id,artifact:artifact.ref});
++  expect(authority.captureReady(f.runId,memory)).toEqual(captured);
++  expect(snapshot(f.db,businessTables)).toEqual(originalBusiness);
++
++  reject('wrong proof for current artifact',draft,{...source,proofDigest:source.proofDigest==='1'.repeat(64)?'2'.repeat(64):'1'.repeat(64)});
++  reject('wrong artifact version',draft,{...source,artifact:{...source.artifact,versionId:randomUUID()}});
++  reject('unknown original Work',draft,{...source,workRunId:randomUUID()});
++  reject('one-off supplementary wording', {...draft,markdown:'Fixture only: today use the temporary office printer once.'},source);
++  reject('prohibited policy candidate', {...draft,category:'policy'},source);
++  reject('synthetic credential placeholder', {...draft,markdown:'api_key = NOT_A_REAL_SYNTHETIC_FIXTURE_PLACEHOLDER'},source);
++  expect(memory.list({...scope,includeStopped:true})).toEqual(captured);
++  expect(memory.list({...scope,owner:{kind:'private',instanceId:f.reviewer.id},includeStopped:true})).toEqual([]);
++  const originalHistory=memory.history({...scope,memoryId:valid.id});
++  const afterNegatives=snapshot(f.db,[...businessTables,...memoryTables]);
++  expect(snapshot(f.db,businessTables)).toEqual(originalBusiness);
++
++  const physical={device:lstatSync(dbPath).dev,inode:lstatSync(dbPath).ino};
++  f.db.close();
++  const reopened=new Database(dbPath,{readonly:true,fileMustExist:true});dbs.push(reopened);
++  const restoredMemory=new BotMemoryService(reopened,memoryRoot);
++  expect({device:lstatSync(dbPath).dev,inode:lstatSync(dbPath).ino}).toEqual(physical);
++  expect(reopened.pragma('quick_check',{simple:true})).toBe('ok');
++  expect(snapshot(reopened,[...businessTables,...memoryTables])).toEqual(afterNegatives);
++  expect(restoredMemory.list({...scope,includeStopped:true})).toEqual(captured);
++  expect(restoredMemory.history({...scope,memoryId:valid.id})).toEqual(originalHistory);
++  const resultPath=process.env.WILLYOU_B047_CONTROLLED_RESULT;
++  if(!resultPath)throw Error('Missing private result path');
++  writeFileSync(resultPath,JSON.stringify({caseId:'M18-B047',step:3,layer:'I',driver:'controlled candidate; production authority and persistence',
++    decisions,approved:{state:valid.state,ordinal:valid.revision.number,id:valid.id,revisionId:valid.revision.id,
++      digest:valid.revision.digest,source},originalBusiness,afterNegatives,sameFileReopenedReadonly:true,physical,
++    quickCheck:'ok',authorizedOwnerEntries:1,otherOwnerEntries:0,historyRevisions:originalHistory.length,
++    syntheticNativeProof:true,appOrModelStarted:false,
++    boundary:'The Git/SQLite test fixture supplies controlled proof inputs. The production authority rejects all noncanonical candidates; this does not assert a user or model UI authoring entry.'},null,2)+'\n',{mode:0o600,flag:'wx'});
++  reopened.close();
++});

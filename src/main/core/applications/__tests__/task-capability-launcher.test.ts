@@ -1,4 +1,11 @@
 import { AgentStore } from '../../agent/agent-store';
+import {compileManagedContext} from '../../agent/managed-context';
+import {observeManagedEffectiveLaunch,observeManagedNativeLaunch} from '../../agent/managed-launch';
+import {codexSubscriptionContinuationBinding,codexSubscriptionTargetSubject,type CodexSubscriptionBinding} from '../../agent/codex-subscription-binding';
+import type {DriverOpenOptions} from '../../agent/driver';
+import {NativeProfileQualificationService} from '../../bots/native-profile-qualification';
+import {codexNativeProbeEvidenceSchema} from '../../bots/native-profile-probe';
+import {botCanonicalDigest} from '../../bots/content-store';
 import {inspectCodexCliSandbox} from '../codex-effective-sandbox';
 import {inspectClaudeCliSandbox} from '../claude-effective-sandbox';
 import type {TaskLaunchInput,NativeLaunchContext} from '../native-launch-context';
@@ -15,7 +22,7 @@ import {ApplicationConnectionService} from '../connection-service';
 import type {ApplicationUiSender} from '../execution-context';
 import {EventEmitter} from 'node:events';
 import {randomUUID} from 'node:crypto';
-import {existsSync,lstatSync,readlinkSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {chmodSync,existsSync,lstatSync,readlinkSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,renameSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import Database from 'better-sqlite3';
@@ -38,6 +45,7 @@ import {FixtureProcessReader} from './run-fixture';
 import {encodeClaudeDir} from '../../tasks/native-sessions';
 import {ApplicationToolService} from '../tool-service';
 import {canonicalJson,digest,validatePackageBundle} from '../manifest';
+import {parse as parseToml} from 'smol-toml';
 import {builtinApplicationModules} from '../modules';
 import {ApplicationAdapterRegistry} from '../application-adapter-registry';
 import {BuiltinPackageRegistry} from '../builtin-package-registry';
@@ -412,7 +420,7 @@ describe('M11 S4 data-only Mail v2 through the production task composition',()=>
 
  it('maps all fourteen legacy tools without package executables and preserves the bridge runtime identity',async()=>{
   const old=applications.builtin.packages.get(applications.builtin.packages.active('mail')!.packageHash),v2=await installV2();
-  expect(v2.version).toBe('1.1.0');expect(v2.manifest.schema).toBe('smartdd-app-package-v2');
+  expect(v2.version).toBe('1.1.1');expect(v2.manifest.schema).toBe('smartdd-app-package-v2');
   if(v2.manifest.schema!=='smartdd-app-package-v2')throw Error('v2 required');
   expect(v2.manifest.capabilities).toHaveLength(14);expect(v2.manifest.capabilities.map(c=>c.legacyTool!.name).sort()).toEqual(applicationToolDeclarations(old.manifest).map(t=>t.name).sort());
   expect(v2.manifest.runtime).toEqual(old.manifest.runtime);expect(v2.manifest.files.some(f=>f.executable||/\.(?:c?js|mjs|sh|py)$/.test(f.path))).toBe(false);
@@ -1023,12 +1031,108 @@ it('M14: a new agent run uses its own frozen capability source without requiring
   // A managed role's bridge is host-only, even when the same actual project
   // has an enabled application. Dynamic project authorization must not
   // repopulate ordinary tools or Skills.
-  const hostTask=store.createTask({projectId,dirId:null,cwd,title:'M17 host-only fixture',selection:{driverId:'codex-app-server',profileId:'fixture',tier:'ask'}});
+  const stateRoot=join(home,'.codex');
+  mkdirSync(stateRoot,{recursive:true,mode:0o700});
+  writeFileSync(join(stateRoot,'config.toml'),'[mcp_servers.fixture_read_inventory]\ncommand="/usr/bin/true"\n',{mode:0o600});
+  const hostTask=store.createTask({projectId,dirId:null,cwd,title:'M17 host-only fixture',parentTaskId:taskId,selection:{driverId:'codex-app-server',profileId:'fixture',tier:'ask'}});
+  sqlite.prepare(`INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at)
+    VALUES(?,?,?,?,'{}','read',?,'running',?,?)`).run(randomUUID(),taskId,hostTask,runId,randomUUID(),new Date().toISOString(),new Date().toISOString());
   const hostBinding=store.createBinding({task_id:hostTask,driver_id:'codex-app-server',profile_id:'fixture',continuation_hash:digest('host-only-native'),cwd_identity:cwd,state_root:join(home,'.codex')});
   const hostRun=randomUUID();store.insertRun({runId:hostRun,taskId:hostTask,projectId,bindingId:hostBinding,generation:1,driverId:'codex-app-server',owner:{instanceId:randomUUID(),pid:process.pid,startedAt:reader.read(process.pid)?.startedAt??null},launchPlanHash:digest('M17-host-only-launch')});
-  const hostIntegration=await managed.prepareAgent({runId:hostRun,bindingId:hostBinding,generation:1,version:'0.169.0',applicationScope:'host-only',assertCurrent:()=>{},
+  const hostIntegration=await managed.prepareAgent({runId:hostRun,bindingId:hostBinding,generation:1,version:'0.173.0',applicationScope:'host-only',assertCurrent:()=>{},
     task:{projectId,taskId:hostTask,profile:profiles.resolve(codexId),cwd,home,stateRoot:join(home,'.codex'),claudeConfigExplicit:false,mode:'new',sessionId:null,previous:null,newTask:true,signal:new AbortController().signal,environment:{HOME:home,PATH:process.env.PATH??'/usr/bin:/bin'}}});
-  expect(Object.keys(hostIntegration.mcpServers??{})).toHaveLength(1);await hostIntegration.beforeFork();await hostIntegration.cancelBeforeFork();
+  expect(Object.keys(hostIntegration.mcpServers??{})).toHaveLength(1);
+  const [serverName,bridge]=Object.entries(hostIntegration.mcpServers!)[0];
+  const bridgeArg=hostIntegration.extraArgs?.find(arg=>arg.startsWith('mcp_servers.'+serverName+'='));
+  expect(bridgeArg).toBeDefined();
+  expect(hostIntegration.extraArgs).toEqual(['-c',bridgeArg]);
+  expect(parseToml(bridgeArg!)).toMatchObject({mcp_servers:{[serverName]:{command:bridge.command,args:bridge.args,
+    enabled:true,required:true,env:{ELECTRON_RUN_AS_NODE:'1',ANTHROPIC_API_KEY:'',ANTHROPIC_AUTH_TOKEN:'',OPENAI_API_KEY:'',GEMINI_API_KEY:''}}}});
+  expect(bridge.args).toEqual([expect.stringMatching(/\/codex-bridge\.cjs$/),expect.stringMatching(/\.codex\.json$/)]);
+  expect(existsSync(bridge.args[1])).toBe(false);
+  expect(managed.broker.verifyCodexHostProjection(hostRun,serverName,bridge.args)).toBe(true);
+  expect(managed.broker.verifyCodexHostProjection(runId,serverName,bridge.args)).toBe(false);
+  expect(managed.broker.verifyCodexHostProjection(hostRun,serverName+'-other',bridge.args)).toBe(false);
+  expect(managed.broker.verifyCodexHostProjection(hostRun,serverName,[bridge.args[0],bridge.args[1]+'.other'])).toBe(false);
+
+  // Seed a scoped test qualification, then validate the real SQLite,
+  // immutable runtime and broker projection produced by prepareAgent.
+  chmodSync(cwd,0o700);
+  const model={kind:'profile' as const,profileId:'fixture',model:'fixture-model',effort:'high'};
+  const subscription:CodexSubscriptionBinding={schema:1,version:'0.173.0',profileId:model.profileId,scopeDigest:digest('exact cwd'),
+    profileScopeDigest:digest('exact profile'),accountDigest:digest('controlled test account'),offeringDigest:digest('offering'),
+    requestedEffort:'high',effectiveEffort:'high',model:model.model};
+  const profileDigest=codexSubscriptionTargetSubject(subscription);
+  const executable={path:realpathSync(profiles.resolve(codexId).command),version:subscription.version};
+  const env={HOME:home,CODEX_HOME:stateRoot,PATH:'/usr/bin:/bin'};
+  const baseArgs=['-c','features.apps=false','-c','mcp_servers={"fixture_read_inventory"={enabled=false}}'];
+  const observation=observeManagedNativeLaunch({driverId:'codex-app-server',profileId:model.profileId,cwd,stateRoot,executable,env,
+    extraArgs:baseArgs,model:model.model,tier:'ask',managedEffort:model.effort,readOnly:true,codexSubscriptionBinding:subscription,
+    compatibility:{governedWorkIsolation:1,source:'login',codexSubscriptionBinding:codexSubscriptionContinuationBinding(subscription)}});
+  const spec=compileManagedContext({soul:'fixture',scope:'read current',sop:'test scope',common:'isolated'});
+  const nativeSessionId='original-thread',first='first-turn',last='continued-turn';
+  const turns=[
+    {turnId:'issue-one',nativeTurnId:first,generation:1},{turnId:'issue-two',nativeTurnId:'after-manual',generation:1},
+    {turnId:'issue-three',nativeTurnId:last,generation:2},
+  ].map(t=>({...t,accountVerified:true,nativeTerminal:true,toolCatalog:digest('current tools')}));
+  const evidence=codexNativeProbeEvidenceSchema.parse({schema:1,driverId:'codex-app-server',version:subscription.version,
+    profileId:model.profileId,profileDigest,model:model.model,effort:model.effort,profileRuntimeFingerprint:observation.profileRuntimeFingerprint,
+    sourceConfigurationDigest:observation.configurationDigest,executableDigest:observation.executableDigest,
+    roleBundleDigest:spec.roleBundleDigest,payloadDigest:spec.payloadDigest,nativeSessionId,pageCount:1,
+    automatic:{nativeSessionId,nativeTurnId:first,nativeCompactionId:'auto'},manual:{nativeSessionId,nativeTurnId:'manual',nativeCompactionId:'manual'},
+    postEventReads:true,effectBeforeCurrentDenied:true,invalidatedPriorRead:true,restoredSession:true,turns,
+    submissions:turns.map((t,i)=>({ref:'contract-'+i,roleDigest:spec.roleBundleDigest,delta:i===1?0:1,verdict:i===1?'match':'mismatch',
+      nativeSessionId,nativeTurnId:t.nativeTurnId,generation:t.generation,receiptId:'receipt-'+i})),
+    readReceipts:Array.from({length:9},(_,i)=>digest('tool read '+i)),originalExits:[true,true],createdAt:Date.now()});
+  const agents={
+    configs:()=>[{id:model.profileId,source:'login',kind:'codex',available:true,loggedOut:false,toolId:'fixture-codex'}],
+    tools:()=>[{id:'fixture-codex',kind:'codex',installed:true,version:subscription.version,executable:executable.path,login:'subscription'}],
+    providers:()=>[],
+  } as unknown as Pick<AgentService,'configs'|'providers'|'tools'>;
+  const hostContract=digest('controlled packaged host');
+  const service=new NativeProfileQualificationService({store,runs:{active:()=>undefined,closingForTask:()=>undefined,nativeBusy:()=>false,runForTask:()=>undefined},agents,resources:support.store,
+    hostContract,probeRoot:join(root,'profile-probes'),groupRoot:root,resolve:vi.fn(),subscriptionBinding:()=>subscription,
+    verifyCodexBridge:(...args)=>managed.broker.verifyCodexHostProjection(...args)});
+  const current=Date.now();
+  sqlite.prepare(`INSERT INTO bot_native_profile_probes(request_id,profile_id,model,effort,profile_digest,host_contract,state,stage,evidence_json,evidence_digest,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,'verified','fixture',?,?,?,?)`).run(randomUUID(),model.profileId,model.model,model.effort,profileDigest,hostContract,JSON.stringify(evidence),botCanonicalDigest(evidence),current,current);
+  const target={model,root:cwd,device:observation.cwd.device,inode:observation.cwd.inode},scope={runId:hostRun,bindingId:hostBinding,generation:1};
+  const cap=service.capabilityForHostOnly(target,spec,observation);
+  expect(cap?.channel).toBe('developer-instructions');
+  const tools=['wy_work_context','wy_work_input'];
+  const options:DriverOpenOptions={executable,env,cwd,model:model.model,managedEffort:model.effort,tier:'ask',readOnly:true,managedContext:spec,
+    codexSubscriptionBinding:subscription,mcpServers:hostIntegration.mcpServers,extraArgs:[...baseArgs,...hostIntegration.extraArgs??[]],
+    managedMcpTools:tools,requiredMcpServers:[serverName]};
+  const verify=(actual:DriverOpenOptions,owner=scope)=>service.verifyHostOnlyProjection(target,projectId,id=>id===hostTask,tools,spec,cap!,
+    observeManagedEffectiveLaunch(observation,owner,actual),actual);
+  expect(verify(options)).toBe(true);
+  expect(verify({...options,readOnly:false})).toBe(false);
+  expect(verify({...options,nativeGitAuthor:{receiptDigest:digest('git claim'),commandDigest:digest('git command')}})).toBe(false);
+  expect(verify({...options,extraArgs:['-c','features.apps=true',...hostIntegration.extraArgs??[]]})).toBe(false);
+  expect(verify({...options,nativeProjectSkillRoots:[cwd]})).toBe(false);
+  expect(verify({...options,mcpServers:{[serverName]:{...bridge,env:{...bridge.env,UNRELATED:'value'}}}})).toBe(false);
+  expect(verify({...options,codexSubscriptionBinding:{...subscription,accountDigest:digest('other account')}})).toBe(false);
+  expect(verify({...options,codexSubscriptionBinding:{...subscription,scopeDigest:digest('another working scope')}})).toBe(false);
+  expect(verify(options,{...scope,generation:2})).toBe(false);
+  await hostIntegration.beforeFork();await hostIntegration.beforeThreadOpen!();
+  expect(existsSync(bridge.args[1])).toBe(true);
+  expect(verify(options)).toBe(true);
+  const descriptor=bridge.args[1],savedDescriptor=descriptor+'.original';
+  renameSync(descriptor,savedDescriptor);
+  try{
+    writeFileSync(descriptor,readFileSync(savedDescriptor),{mode:0o600,flag:'wx'});
+    expect(verify(options)).toBe(false);
+  }finally{
+    if(existsSync(descriptor))unlinkSync(descriptor);
+    renameSync(savedDescriptor,descriptor);
+  }
+  expect(verify(options)).toBe(true);
+  expect(sqlite.prepare("SELECT count(*) n FROM capability_run_processes WHERE run_id=? AND kind='bridge'").get(hostRun)).toEqual({n:0});
+  await hostIntegration.cancelBeforeFork();
+  expect(existsSync(bridge.args[1])).toBe(false);
+  expect(verify(options)).toBe(false);
+  expect(managed.broker.verifyCodexHostProjection(hostRun,serverName,bridge.args)).toBe(false);
+  await service.close();
   await managed.runs.withTaskOperation(hostRun,{operationId:randomUUID(),callHash:digest('host-only-call'),signal:new AbortController().signal,assertCurrent:()=>{}},async()=>{
     const context=managed.runs.assertActive(hostRun);
     expect(context.plan).toMatchObject({applicationScope:'host-only',allowed:[],applications:[],skills:[],grades:{mcp:true,cli:false}});

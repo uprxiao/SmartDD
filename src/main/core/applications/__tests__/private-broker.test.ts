@@ -173,6 +173,34 @@ describe.skipIf(process.platform !== 'darwin')('private Unix broker credentials,
       expect(dispatch).toHaveBeenCalledTimes(2);
     } finally { dispatch.mockRestore(); }
   });
+  it('routes the registered software verification operations through the authenticated private broker', async () => {
+    const operations = ['wy_work_verify_software', 'wy_work_software_receipt', 'wy_work_software_report'];
+    const prepared = await ticket();
+    const connection = await peer(broker.endpoint);
+    const { token } = valueToken(await connection.send(exchange(prepared.data)));
+    const dispatch = vi.spyOn(tools, 'call').mockImplementation(
+      async (runId, id, call) => ({ schema: 1, id, status: 'ok', value: { runId, operation: call.operation } }),
+    );
+    const request = (operation: string, credential = token) => connection.send({
+      schema: 1, method: 'tools/call', token: credential,
+      call: { operation, contractMajor: 1, connectionId: null, arguments: {} },
+    });
+    try {
+      const responses = await Promise.all(operations.map(operation => request(operation)));
+      expect(responses).toMatchObject(operations.map(operation => ({
+        status: 'ok', value: { runId: run.runId, operation },
+      })));
+      expect(await request('wy_work_software_unregistered')).toMatchObject({
+        status: 'error', error: { code: 'INVALID_INPUT', layer: 'bridge' },
+      });
+      expect(await request(operations[0], '0'.repeat(64))).toMatchObject({
+        status: 'error', error: { code: 'AUTH_REQUIRED' },
+      });
+      expect(dispatch).toHaveBeenCalledTimes(operations.length);
+    } finally {
+      dispatch.mockRestore();
+    }
+  });
   it('rejects invalid method,missing and mistyped fields without invoking the adapter or revoking a valid socket',async()=>{
     const prepared=await ticket(),connection=await peer(broker.endpoint),token=valueToken(await connection.send(exchange(prepared.data))).token;
     for(const request of [{schema:1,method:'not-declared',token},{schema:1,method:'tools/call',token},{schema:1,method:'tools/list',token:12},{schema:1,method:'tools/list',token,approved:true},{schema:1,method:'tools/list',token,callerKind:'ui'}]){
@@ -324,10 +352,59 @@ describe.skipIf(process.platform !== 'darwin')('private Unix broker credentials,
     const prepared = await ticket(); time += 30001; const a = await peer(broker.endpoint); expect(await a.send(exchange(prepared.data))).toMatchObject({ status: 'error',error: { code: 'AUTH_REQUIRED' } });
     const unarmed = await broker.prepare(run,f.snapshot.mcp[0].serverName), data = JSON.parse(readFileSync(unarmed.bootstrapPath,'utf8')) as BridgeBootstrap, b = await peer(broker.endpoint); expect(await b.send(exchange(data))).toMatchObject({ status: 'error',error: { code: 'SCOPE_DENIED' } }); expect(count).toBe(0);
   });
+  it('keeps a queued tool call alive when a busy host spans the five-minute renewal', async () => {
+    const client = new ApplicationBridgeClient(consumeBridgeBootstrap((await ticket()).bootstrapPath));
+    // Advance timers synchronously, keeping real socket replies queued until the next I/O turn.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    try {
+      await client.start();
+      vi.advanceTimersByTime(300_000);
+      const result = client.request('tools/call', {
+        operation: 'smartdd_zentao_query_v1', contractMajor: 1, connectionId: null, arguments: { value: 'busy-host' },
+      });
+      vi.advanceTimersByTime(6_285);
+      expect(count).toBe(0);
+      await expect(result).resolves.toMatchObject({ status: 'ok', value: { value: 'busy-host' } });
+      expect(count).toBe(1);
+    } finally {
+      client.close();
+      vi.useRealTimers();
+    }
+  });
+  it('closes the bridge on a stalled renewal without dispatching a waiting call', async () => {
+    const client = new ApplicationBridgeClient(consumeBridgeBootstrap((await ticket()).bootstrapPath));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    try {
+      await client.start();
+      vi.advanceTimersByTime(300_000);
+      const result = client.request('tools/list');
+      vi.advanceTimersByTime(15_000);
+      await expect(result).rejects.toMatchObject({ code: 'TIMEOUT' });
+      await expect(client.request('tools/list')).rejects.toMatchObject({ code: 'AUTH_REQUIRED' });
+      expect(count).toBe(0);
+    } finally {
+      client.close();
+      vi.useRealTimers();
+    }
+  });
   it('the actual client consumes its one-use file, renews and returns structured results without storing credentials', async () => {
     const prepared = await ticket(), data = consumeBridgeBootstrap(prepared.bootstrapPath); expect(existsSync(prepared.bootstrapPath)).toBe(false); const client = new ApplicationBridgeClient(data);
     try { await client.start(); await Promise.all([client.renew(),client.renew()]); const response = await client.request('tools/call',{ operation: 'smartdd_zentao_query_v1',contractMajor: 1,connectionId: null,arguments: { value: 'controlled-value' } }); expect(response).toMatchObject({ status: 'ok',value: { value: 'controlled-value',projectId: 'p1',taskId: f.snapshot.taskId,packageHash: f.application!.packageHash } }); expect(count).toBe(1); const ledger = JSON.stringify(f.sqlite.prepare('SELECT * FROM application_invocations').all()); expect(ledger).not.toContain(data.secret); expect(ledger).not.toContain('controlled-value'); }
     finally { client.close(); }
+  });
+  it('A021: forwards the published Git integration request once with its original attempt and key', async () => {
+    const client = new ApplicationBridgeClient(consumeBridgeBootstrap((await ticket()).bootstrapPath));
+    const attemptId = randomUUID();
+    const request = { operation: 'wy_work_integrate_git', contractMajor: 1, connectionId: null,
+      arguments: { attemptId, clientRequestId: `${attemptId}:integrate-git:v1` } };
+    const call = vi.spyOn(tools, 'call').mockImplementation(async (_, id) => ({ schema: 1, id, status: 'ok', value: { received: true } }));
+    try {
+      await client.start();
+      const result = await client.request('tools/call', request);
+      expect(result).toMatchObject({ status: 'ok', value: { received: true } });
+      expect(call).toHaveBeenCalledTimes(1);
+      expect(call.mock.calls[0][2]).toEqual(request);
+    } finally { client.close(); call.mockRestore(); }
   });
   it('returns a large browser catalog over the existing bridge without raising the result budget', async () => {
     const fields = Object.fromEntries(Array.from({ length: 85 }, (_, index) => [

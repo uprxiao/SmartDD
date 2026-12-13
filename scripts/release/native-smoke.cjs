@@ -25,6 +25,16 @@ if (process.platform === 'darwin') {
   const helper = path.join(resources, 'native/smartdd-voice');
   assert(fs.existsSync(helper), 'Packaged voice key bridge');
   const { execFileSync, spawnSync } = require('node:child_process');
+  const nodeRelease = require('../../resources/software-verification/node-release.json');
+  const softwareNodeRoot = path.join(resources, 'native/software-node', expectedArch);
+  const softwareNode = path.join(softwareNodeRoot, 'node');
+  const sha256 = file => require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  assert.equal(sha256(softwareNode), nodeRelease.darwin[expectedArch].executableSha256, 'Packaged software verifier retains its upstream bytes');
+  assert.equal(sha256(path.join(softwareNodeRoot, 'LICENSE')), nodeRelease.licenseSha256, 'Original Node verifier licenses');
+  assert.equal(execFileSync('/usr/bin/lipo', ['-archs', softwareNode], { encoding: 'utf8' }).trim(), expectedArch === 'arm64' ? 'arm64' : 'x86_64');
+  const softwareRuntime = JSON.parse(execFileSync(softwareNode, ['--permission', '-e', 'console.log(JSON.stringify([process.version, !!process.permission]))'],
+    { encoding: 'utf8', timeout: 5000 }));
+  assert.deepEqual(softwareRuntime, [`v${nodeRelease.version}`, true], 'Packaged software verifier fixed Node version and permission support');
   const bundle = path.resolve(resources, '..', '..');
   execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle], { stdio: 'pipe' });
   const identity = spawnSync('/usr/bin/codesign', ['-d', '--verbose=2', bundle], { encoding: 'utf8' });

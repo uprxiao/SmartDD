@@ -1,0 +1,91 @@
+{
+  "processes": [
+    {
+      "label": "author-pass",
+      "exit": 0,
+      "snapshotSha": "f89125a50c3275c640cd0ddf1cf63785a0bed7a6",
+      "manifestDigest": "7c99750ab8a08a277c67e9e055620acbee2f0af4c1ea3b97437da0a2729bf377"
+    },
+    {
+      "label": "qa-blocked",
+      "exit": 73,
+      "snapshotSha": "f89125a50c3275c640cd0ddf1cf63785a0bed7a6",
+      "manifestDigest": "96e05c57d1958b523d3edc1c649ab35c0f210deb5df45646ed103848773c3537"
+    },
+    {
+      "label": "qa-pass",
+      "exit": 0,
+      "snapshotSha": "f89125a50c3275c640cd0ddf1cf63785a0bed7a6",
+      "manifestDigest": "96e05c57d1958b523d3edc1c649ab35c0f210deb5df45646ed103848773c3537"
+    },
+    {
+      "label": "qa-fail",
+      "exit": 1,
+      "snapshotSha": "f89125a50c3275c640cd0ddf1cf63785a0bed7a6",
+      "manifestDigest": "7dfb9f913a0a0716a1e46b68ffc2fae2287f6a13debafc554276f6d27acd12c1"
+    },
+    {
+      "label": "qa-stale-commit",
+      "exit": 0,
+      "snapshotSha": "bfd14ee3934cef39cae46c627f2aa10936250213",
+      "manifestDigest": "478c02cfa88ca9c0b466a11f6507640b951c7452648c04b35c54f78a7d13c250"
+    }
+  ],
+  "assertions": [
+    {
+      "label": "literal author cases on exact candidate",
+      "status": "pass",
+      "reason": "exact-current-cases-passed"
+    },
+    {
+      "label": "unavailable scratch and no report",
+      "status": "blocked",
+      "reason": "trusted-launch-terminal-capture-missing"
+    },
+    {
+      "label": "same manifest and SHA after making private scratch available",
+      "status": "pass",
+      "reason": "exact-current-cases-passed"
+    },
+    {
+      "label": "real frozen business assertion failure",
+      "status": "fail",
+      "reason": "actual-case-failed"
+    },
+    {
+      "label": "reported BLOCKED by editing genuine FAIL bytes",
+      "status": "unknown",
+      "reason": "complete-original-report-unavailable"
+    },
+    {
+      "label": "edited exit without rewriting the actual terminal",
+      "status": "blocked",
+      "reason": "original-command-identity-mismatch"
+    },
+    {
+      "label": "what-if interpreter and terminal both show 0 for preserved failing case",
+      "status": "fail",
+      "reason": "actual-case-failed"
+    },
+    {
+      "label": "report bytes replayed from author same SHA",
+      "status": "unknown",
+      "reason": "complete-original-report-unavailable"
+    },
+    {
+      "label": "relabel reporter even when raw real bytes match",
+      "status": "blocked",
+      "reason": "trusted-reporter-identity-mismatch"
+    },
+    {
+      "label": "reuse different actual command with its own complete receipt",
+      "status": "blocked",
+      "reason": "frozen-runner-or-owner-mismatch"
+    },
+    {
+      "label": "genuine other Git commit even with same tree and PASS",
+      "status": "blocked",
+      "reason": "actual-snapshot-not-frozen-target"
+    }
+  ]
+}

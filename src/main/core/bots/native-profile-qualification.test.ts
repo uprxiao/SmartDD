@@ -1,27 +1,29 @@
 import {randomUUID,createHash} from 'node:crypto';
-import {lstatSync,mkdirSync,mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {chmodSync,lstatSync,mkdirSync,mkdtempSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import Database from 'better-sqlite3';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {runBundledMigrations} from '../../db/migrations';
 import {AgentStore} from '../agent/agent-store';
-import {observeManagedNativeLaunch,type ManagedLaunchSource} from '../agent/managed-launch';
+import {GitWorkspaces,runWorkspaceCommand} from '../agent/git-workspaces';
+import {observeManagedEffectiveLaunch,observeManagedNativeLaunch,type ManagedLaunchSource} from '../agent/managed-launch';
 import {compileManagedContext} from '../agent/managed-context';
 import type {ResourceStore} from '../applications/resource-store';
 import type {AgentRunService} from '../agent/agent-run-service';
 import type {AgentService} from '../ai/agent-service';
 import {NativeProfileQualificationService} from './native-profile-qualification';
-import {nativeProbeEvidenceSchema,NativeProbeUnknownError,NativeProbeKnownFailure,observedNativeProbeFailure,safeNativeProbeFailureDetail} from './native-profile-probe';
+import {nativeProbeEvidenceSchema,codexNativeProbeEvidenceSchema,NativeProbeUnknownError,NativeProbeKnownFailure,observedNativeProbeFailure,safeNativeProbeFailureDetail} from './native-profile-probe';
 import type {GroupTarget} from './group-conversation';
 import {observeBotProfile} from './native-qualification';
-import type {CodexSubscriptionBinding} from '../agent/codex-subscription-binding';
-const native=vi.hoisted(()=>vi.fn());
-vi.mock('./native-profile-probe',async original=>({...await original<typeof import('./native-profile-probe')>(),probeClaudeHostOnly:native}));
+import {codexSubscriptionContinuationBinding,codexSubscriptionTargetSubject,type CodexSubscriptionBinding} from '../agent/codex-subscription-binding';
+const {native,codex,author}=vi.hoisted(()=>({native:vi.fn(),codex:vi.fn(),author:vi.fn()}));
+vi.mock('./native-profile-probe',async original=>({...await original<typeof import('./native-profile-probe')>(),probeClaudeHostOnly:native,probeCodexHostOnly:codex}));
+vi.mock('./native-author-profile-probe',async original=>({...await original<typeof import('./native-author-profile-probe')>(),probeCodexAuthorFiles:author}));
 const sha=(s:string)=>createHash('sha256').update(s).digest('hex');
 const model={kind:'profile' as const,profileId:'p',model:'fixture',effort:'high'};
 const spec=compileManagedContext({soul:'s',scope:'only current question',sop:'read and answer',common:'private'});
 const cleaners:(()=>Promise<void>)[]=[];
-afterEach(async()=>{for(const cleanup of cleaners.splice(0))await cleanup();native.mockReset();});
+afterEach(async()=>{for(const cleanup of cleaners.splice(0))await cleanup();native.mockReset();codex.mockReset();author.mockReset();});
 function fixture(){
   const root=realpathSync(mkdtempSync('/private/tmp/wy-native-profile-test-')),group=join(root,'groups'),cwd=join(group,randomUUID()),other=join(group,randomUUID()),state=join(root,'state'),binary=join(root,'native');
   for(const p of [group,cwd,other,state])mkdirSync(p,{mode:0o700});writeFileSync(binary,'synthetic native identity only',{mode:0o700});const db=new Database(':memory:');runBundledMigrations(db);const store=new AgentStore(db);
@@ -38,11 +40,39 @@ function fixture(){
     automatic:boundary('automatic',4),manual:boundary('manual',5),postEventReads:true,effectBeforeCurrentDenied:true,invalidatedPriorRead:false,restoredSession:true,pageCount:4,
     turns:[1,2,3,4,5,6,7].map(t=>({turnId:'host'+t,nativeTurnId:t===7?'t1':'t'+t,generation:t===7?2:1,guard:guard(t===7?1:t),toolCatalog:sha('tools')})),
     submissions:[3,4,6,7].map(t=>({ref:'ref'+t,roleDigest:sha('role'),delta:t===6?0:t===7?1:-1,verdict:t===6?'match':'mismatch',nativeSessionId:session,nativeTurnId:t===7?'t1':'t'+t,generation:t===7?2:1,receiptId:'receipt'+t})),readReceipts:Array.from({length:12},(_,i)=>sha('read'+i)),originalExits:[true,true],createdAt:123});
-  return {db,store,service,deps,provider,config,source,observation,target,cwd,other,evidence};
+  return {db,store,service,deps,provider,config,tool,source,observation,target,cwd,other,evidence};
 }
 const request=()=>({target:model,requestId:randomUUID()});
 async function wait(f:ReturnType<typeof fixture>,status:string){await vi.waitFor(()=>expect(f.service.status(model).state).toBe(status));}
 describe('actual Profile qualification store and narrow group scope (controlled runner, no real supplier)',()=>{
+  it('A039 creates a private managed Git checkout for the host-only integrator and still rejects a widened directory',async()=>{
+    const f=fixture(),r=request();
+    native.mockResolvedValue(f.evidence);f.service.start(r);await wait(f,'verified');
+    const git=async(...args:string[])=>{
+      const result=await runWorkspaceCommand(f.cwd,'git',args);
+      if(result.code)throw Error(result.stderr);
+      return result.stdout.trim();
+    };
+    await git('init','-q','-b','main');
+    await git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','base','--allow-empty');
+    const baseCommit=await git('rev-parse','HEAD'),projectId='project',directoryId='dir';
+    f.db.prepare('INSERT INTO projects(id,name,created_at,updated_at) VALUES(?,?,1,1)').run(projectId,'Fixture');
+    f.db.prepare('INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES(?,?,?,1,1)').run(directoryId,projectId,f.cwd);
+    const task=(title:string)=>f.store.createTask({projectId,dirId:directoryId,cwd:f.cwd,title,
+      selection:{driverId:'claude-sdk',profileId:model.profileId,tier:'ask'}});
+    const source=f.target(),service=new GitWorkspaces({store:f.store,home:f.other});
+    const created=await service.create({parentTaskId:task('lead'),childTaskId:task('integrator'),cwd:f.cwd,title:'integrate',
+      projectId,projectName:'Fixture',baseCommit,managedSource:{directoryId,path:f.cwd,device:source.device,inode:source.inode}});
+    if(!created)throw Error('missing managed worktree');
+    const target=f.target(created.cwd),observation=observeManagedNativeLaunch({...f.source,cwd:created.cwd});
+    const capability=()=>f.service.capabilityForHostOnly(target,spec,observation);
+    expect(capability()).toMatchObject({proofId:r.requestId});
+    expect(lstatSync(created.cwd).mode&0o777).toBe(0o700);
+    chmodSync(created.cwd,0o755);
+    expect(capability()).toBeNull();
+    expect(await git('rev-parse','HEAD')).toBe(baseCommit);
+    expect(f.target()).toEqual(source);
+  });
   it('does not run on status or allow renderer-supplied native proof; exact request starts once and observes original receipt',async()=>{
     const f=fixture(),r=request();let finish!:(v:unknown)=>void;native.mockImplementation(()=>new Promise(resolve=>{finish=resolve;}));
     expect(f.service.status(model).state).toBe('unverified');expect(native).not.toHaveBeenCalled();expect(f.service.group.inspect(f.target(),spec).ready).toBe(false);
@@ -61,10 +91,57 @@ describe('actual Profile qualification store and narrow group scope (controlled 
     expect(f.db.prepare("SELECT state,evidence_digest,invalidated_at FROM bot_native_profile_probes").get()).toMatchObject({state:'verified',evidence_digest:c?.proofDigest});
     expect(f.service.group.capabilityForLaunch(target,spec,f.source.executable,f.observation)).toBeNull();
   });
-  it('does not treat an offering/profile revision change or altered evidence bytes as a current qualification',async()=>{
+  it('requires an observation of the current private projection after reopening the same binding',async()=>{
     const f=fixture();native.mockResolvedValue(f.evidence);f.service.start(request());await wait(f,'verified');
+    const target=f.target(),capability=f.service.capabilityForHostOnly(target,spec,f.observation);
+    if(!capability)throw Error('missing original Profile qualification');
+    const original={runId:'initial-run',bindingId:'same-binding',generation:1};
+    const reopened={...original,runId:'reopened-run',generation:2};
+    const options={executable:f.source.executable,cwd:f.cwd,env:f.source.env,model:model.model,tier:'ask' as const,readOnly:true,managedEffort:model.effort,managedContext:spec};
+    const initialProjection=observeManagedEffectiveLaunch(f.observation,original,options);
+    const currentProjection=observeManagedEffectiveLaunch(f.observation,reopened,{...options,resumeNativeId:'same-native-session'});
+    const run={...reopened,taskId:'task',closing:false,readOnly:true,managedLaunch:f.observation,managedEffectiveLaunch:initialProjection as typeof initialProjection|undefined,managedContext:{spec,capability}};
+    vi.spyOn(f.deps.runs,'active').mockReturnValue(run as NonNullable<ReturnType<AgentRunService['active']>>);
+    const verifyIssue=f.service.group.verifyIssue;
+    if(!verifyIssue)throw Error('missing ordinary group issuing authority');
+
+    for(const projection of [undefined,initialProjection,{...currentProjection,runId:original.runId},{...currentProjection,generation:original.generation},
+      {...currentProjection,bindingId:'other-binding'},{...currentProjection,environmentUnchanged:false},
+      {...currentProjection,target:{...f.observation,configurationDigest:sha('older launch targets')}}]){
+      run.managedEffectiveLaunch=projection;
+      expect(f.service.currentHostOnlyRun(target,spec,run.taskId,reopened.runId)).toBeNull();
+      expect(verifyIssue(target,spec,reopened.runId)).toBe(false);
+    }
+    run.managedEffectiveLaunch=currentProjection;
+    expect(f.service.currentHostOnlyRun(target,spec,run.taskId,reopened.runId)).toEqual(capability);
+    expect(verifyIssue(target,spec,reopened.runId)).toBe(true);
+  });
+  it('does not treat an offering/profile revision change or altered evidence bytes as a current qualification',async()=>{
+    const f=fixture(),original=request();native.mockResolvedValue(f.evidence);f.service.start(original);await wait(f,'verified');
     f.provider.identityRevision++;expect(f.service.status(model).state).toBe('unverified');expect(f.service.group.inspect(f.target(),spec).ready).toBe(false);
     f.provider.identityRevision--;f.db.prepare("UPDATE bot_native_profile_probes SET evidence_json='{}'").run();expect(f.service.status(model).state).toBe('unknown');expect(f.service.group.capabilityForLaunch(f.target(),spec,f.source.executable,f.observation)).toBeNull();
+    expect(f.service.start(original)).toMatchObject({state:'unknown',requestId:original.requestId});
+    expect(()=>f.service.start(request())).toThrow('原资格验证结果未知');
+    expect(native).toHaveBeenCalledTimes(1);
+    expect(f.db.prepare('SELECT request_id FROM bot_native_profile_probes').all()).toEqual([{request_id:original.requestId}]);
+  });
+  it('reports the shared Profile as busy without attributing the other target’s request or offering old authority',async()=>{
+    const f=fixture(),first=request();native.mockResolvedValueOnce(f.evidence);f.service.start(first);await wait(f,'verified');
+    const alternate={target:{...model,effort:'low'},requestId:randomUUID()};
+    let fail!:(error:Error)=>void;
+    native.mockImplementationOnce(()=>new Promise((_resolve,reject)=>{fail=reject;}));
+    f.service.start(alternate);
+    try{
+      expect(f.service.status(alternate.target)).toMatchObject({state:'running',requestId:alternate.requestId});
+      expect(f.service.status(model)).toMatchObject({state:'running',requestId:null,proofDigest:null});
+      expect(f.service.profileProof(model)).toBeNull();
+      expect(()=>f.service.start(request())).toThrow('同一 Profile 已有原生资格验证');
+      expect(f.service.receipt(first)).toMatchObject({state:'verified',requestId:first.requestId});
+      expect(native).toHaveBeenCalledTimes(2);
+    }finally{fail(Error('known alternate failure'));}
+    await wait(f,'verified');
+    expect(f.service.receipt(alternate)).toMatchObject({state:'failed',requestId:alternate.requestId});
+    expect(f.service.profileProof(model)?.id).toBe(first.requestId);
   });
   it('preserves the unknown original request and refuses a new attempt; known failed run may be explicitly started again',async()=>{
     const f=fixture(),r=request();native.mockRejectedValueOnce(new NativeProbeUnknownError('original unknown'));f.service.start(r);await wait(f,'unknown');expect(f.service.receipt(r)?.state).toBe('unknown');expect(()=>f.service.start(request())).toThrow();expect(native).toHaveBeenCalledTimes(1);
@@ -106,4 +183,292 @@ it('treats login models=[] as a native directory target, never as configured sta
   expect(observeBotProfile(agents,target,()=>b)).toMatchObject({ready:true,detail:expect.stringContaining('尚需真实原生资格')});
   expect(observeBotProfile(agents,target,()=>({...b,scopeDigest:sha('another exact private cwd')})).digest).toBe(observeBotProfile(agents,target,()=>b).digest);
   expect(observeBotProfile(agents,{...target,effort:'low'},()=>b).ready).toBe(false);
+});
+
+function codexFixture(verifyCodexBridge?:()=>boolean){
+  const f=fixture();
+  Object.assign(f.config,{source:'login',kind:'codex',models:[],providerId:null,defaultModel:null});
+  Object.assign(f.tool,{kind:'codex',version:'0.173.0',login:'subscription'});
+  const binding:CodexSubscriptionBinding={schema:1,version:'0.173.0',profileId:model.profileId,scopeDigest:sha('private cwd'),
+    profileScopeDigest:sha('subscription scope'),accountDigest:sha('logged in account'),model:model.model,
+    requestedEffort:'high',effectiveEffort:'high',offeringDigest:sha('exact offering')};
+  let current:CodexSubscriptionBinding|null=null;
+  const service=new NativeProfileQualificationService({...f.deps,subscriptionBinding:()=>current,verifyCodexBridge,authorProcesses:{read:()=>null,state:()=> 'unknown'}});
+  cleaners.unshift(()=>service.close());
+  const {nativeSessionId}=f.evidence;
+  const turns=[
+    {generation:1,nativeTurnId:'inventory',turnId:'first'},
+    {generation:1,nativeTurnId:'new-contract',turnId:'second'},
+    {generation:2,nativeTurnId:'restored',turnId:'third'},
+  ].map(t=>({...t,accountVerified:true,nativeTerminal:true,toolCatalog:sha('one local catalogue')}));
+  const evidence=codexNativeProbeEvidenceSchema.parse({...f.evidence,driverId:'codex-app-server',version:binding.version,pageCount:1,turns,
+    profileDigest:codexSubscriptionTargetSubject(binding),
+    automatic:{nativeSessionId,nativeTurnId:'inventory',nativeCompactionId:'auto-item'},
+    manual:{nativeSessionId,nativeTurnId:'manual',nativeCompactionId:'manual-item'},
+    submissions:turns.map((t,i)=>({...f.evidence.submissions[0],generation:t.generation,nativeTurnId:t.nativeTurnId,ref:'ref'+i,
+      receiptId:'receipt'+i,delta:i===1?0:1,verdict:i===1?'match':'mismatch'}))});
+  return {...f,service,binding,evidence,observe:(v:CodexSubscriptionBinding|null=binding)=>{current=v;}};
+}
+
+it('keeps the explicit writer receipt independent and verifies only its exact live profile',async()=>{
+  const f=codexFixture(()=>true),reader=request(),writer=request();
+  const source:ManagedLaunchSource={...f.source,driverId:'codex-app-server',executable:{...f.source.executable,version:f.binding.version},
+    codexSubscriptionBinding:f.binding,compatibility:{source:'login',governedWorkIsolation:1,codexSubscriptionBinding:codexSubscriptionContinuationBinding(f.binding)}};
+  const observedReader=observeManagedNativeLaunch(source);
+  const permit={receiptDigest:sha('actual Work receipt'),commandDigest:sha('actual Work command'),
+    codex:{profile:'work-author',configSha256:sha('approved named configuration'),filesystem:{}}};
+  const writerSource:ManagedLaunchSource={...source,cwd:f.other,readOnly:false,extraArgs:['-c','default_permissions="work-author"'],
+    compatibility:{...source.compatibility,gitAuthorConfiguration:permit.codex.configSha256}};
+  const observedWriter=observeManagedNativeLaunch(writerSource);
+  expect((await f.service.authorStatus(model)).state).toBe('unavailable');
+  expect(()=>f.service.startAuthor(writer)).toThrow();
+  expect(author).not.toHaveBeenCalled();
+  f.observe();codex.mockResolvedValue({...f.evidence,profileRuntimeFingerprint:observedReader.profileRuntimeFingerprint});f.service.start(reader);
+  await vi.waitFor(()=>expect(f.service.profileProof(model)?.id).toBe(reader.requestId));
+  expect((await f.service.authorStatus(model)).state).toBe('unverified');
+  const before=sha('original qualification fixture\n');
+  const fact={schema:1,driverId:'codex-app-server',version:'0.173.0',profileDigest:f.evidence.profileDigest,executableDigest:f.evidence.executableDigest,
+    profileId:model.profileId,model:model.model,effort:model.effort,
+    allowed:{thread:sha('allowed thread'),turn:sha('allowed turn'),before,after:sha('updated by the native author\n'),workerDrained:true,observation:sha('native response')},
+    refused:{thread:sha('refused thread'),turn:sha('refused turn'),before,after:before,workerDrained:true,denied:true}};
+  let finish!:(value:unknown)=>void;
+  author.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+  try{
+    expect(()=>f.service.startAuthor({...writer,proof:fact})).toThrow();
+    expect(f.service.startAuthor(writer).state).toBe('running');
+    expect(f.service.startAuthor(writer).requestId).toBe(writer.requestId);
+    expect((await f.service.authorStatus(model)).state).toBe('running');
+    expect(f.service.authorFileProof(model)).toBeNull();
+    expect(author).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({model,profileDigest:f.evidence.profileDigest,executableDigest:f.evidence.executableDigest}));
+  }finally{finish?.(fact);}
+  await vi.waitFor(()=>expect(f.service.authorFileProof(model)?.id).toBe(writer.requestId));
+  const writerTarget=f.target(f.other);
+  expect(observedWriter.configurationDigest).not.toBe(observedReader.configurationDigest);
+  expect(observedWriter.codexAuthor?.readerRuntimeFingerprint).toBe(observedReader.profileRuntimeFingerprint);
+  expect(f.service.capabilityForGitAuthor(writerTarget,spec,observedWriter,permit)).toMatchObject({proofId:writer.requestId,configurationDigest:observedWriter.configurationDigest});
+  expect(f.service.capabilityForGitAuthor(f.target(),spec,observedWriter,permit)).toBeNull();
+  expect(f.service.capabilityForGitAuthor(writerTarget,spec,observedWriter,{...permit,codex:{...permit.codex,configSha256:sha('different config')}})).toBeNull();
+  expect(f.service.capabilityForGitAuthor(writerTarget,spec,observeManagedNativeLaunch({...writerSource,env:{...source.env,FIXTURE_DRIFT:'1'}}),permit)).toBeNull();
+  expect(f.service.capabilityForHostOnly(writerTarget,spec,observedWriter)).toBeNull();
+  expect(f.service.capabilityForHostOnly(f.target(),spec,observedReader)).toMatchObject({proofId:reader.requestId});
+  expect(f.service.profileProof(model)?.id).toBe(reader.requestId);
+  expect(f.service.startAuthor(request()).requestId).toBe(writer.requestId);
+  expect(()=>f.service.authorReceipt(reader)).toThrow();
+  f.observe({...f.binding,accountDigest:sha('a distinct account')});
+  expect(f.service.authorFileProof(model)).toBeNull();
+  expect(f.service.authorReceipt(writer)?.state).toBe('verified');
+});
+
+it('bootstraps a Codex probe only on explicit request, then binds the result to the live exact account',async()=>{
+  const f=codexFixture(),r=request();
+  let finish!:(v:unknown)=>void;
+  codex.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+  expect(f.service.status(model).state).toBe('unverified');
+  expect(f.service.profileProof(model)).toBeNull();
+  expect(codex).not.toHaveBeenCalled();
+  expect(f.service.start(r)).toMatchObject({state:'running',requestId:r.requestId});
+  expect(f.service.status(model).state).toBe('running');
+  expect(f.service.start(r).requestId).toBe(r.requestId);
+  expect(()=>f.service.start(request())).toThrow('同一 Profile 已有原生资格验证');
+  expect(codex).toHaveBeenCalledTimes(1);
+  expect(native).not.toHaveBeenCalled();
+  f.observe();
+  finish(f.evidence);
+  await vi.waitFor(()=>expect(f.service.status(model).state).toBe('verified'));
+  expect(f.service.profileProof(model)).toMatchObject({driverId:'codex-app-server',id:r.requestId,profileDigest:f.evidence.profileDigest});
+  expect(f.service.group.inspect(f.target(),spec)).toMatchObject({ready:false});
+  expect(f.service.capabilityForHostOnly(f.target(),spec,f.observation)).toBeNull();
+  f.observe({...f.binding,accountDigest:sha('changed account')});
+  expect(f.service.profileProof(model)).toBeNull();
+  expect(f.service.status(model).state).toBe('unverified');
+  f.observe(null);
+  expect(f.service.profileProof(model)).toBeNull();
+});
+
+it('rechecks a persisted Codex qualification on cold open without creating or rerunning a qualification request',async()=>{
+  const f=codexFixture(),original=request();
+  codex.mockImplementationOnce(async()=>{f.observe();return f.evidence;});
+  f.service.start(original);
+  await vi.waitFor(()=>expect(f.service.receipt(original)?.state).toBe('verified'));
+  const proof=f.service.profileProof(model);
+  await f.service.close();
+  f.observe(null);
+  mkdirSync(f.deps.probeRoot,{mode:0o700});
+  let observedBinding:CodexSubscriptionBinding|null=null;
+  let release!:()=>void;
+  const carrier=new Promise<void>(resolve=>{release=resolve;});
+  const recheckCodexQualification=vi.fn(async()=>{
+    await carrier;
+    observedBinding=f.binding;
+    return {driverId:'codex-app-server' as const,executable:f.source.executable,env:f.source.env,stateRoot:f.source.stateRoot,
+      compatibility:f.source.compatibility,extraArgs:[]};
+  });
+  const reopenedDeps={...f.deps,subscriptionBinding:()=>observedBinding,resolve:recheckCodexQualification};
+  const reopened=new NativeProfileQualificationService(reopenedDeps);
+  cleaners.unshift(()=>reopened.close());
+  expect(reopened.status(model).state).toBe('unverified');
+  expect(reopened.profileProof(model)).toBeNull();
+  const different=await reopened.statusForRenderer({...model,effort:'low'});
+  expect(different.state).toBe('unverified');
+  expect(recheckCodexQualification).not.toHaveBeenCalled();
+  const inFlight=reopened.refreshOriginalSubscription(model);
+  let status:ReturnType<typeof reopened.statusForRenderer>;
+  try{
+    expect(inFlight).toBeDefined();
+    expect(reopened.refreshOriginalSubscription(model)).toBe(inFlight);
+    status=reopened.statusForRenderer(model);
+  }finally{release();}
+  const [,reading]=await Promise.all([inFlight,status!]);
+  expect(reading).toMatchObject({state:'verified',requestId:original.requestId,proofDigest:proof?.digest});
+  expect(reopened.profileProof(model)).toEqual(proof);
+  expect(reopened.refreshOriginalSubscription(model)).toBeUndefined();
+  expect(recheckCodexQualification).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+    profileId:model.profileId,model:model.model,effort:model.effort,cwd:f.deps.probeRoot,
+    originalQualification:{profileDigest:f.evidence.profileDigest,version:f.evidence.version,
+      executableDigest:f.evidence.executableDigest,profileRuntimeFingerprint:f.evidence.profileRuntimeFingerprint},
+  }));
+  expect(codex).toHaveBeenCalledTimes(1);
+  observedBinding=null;
+  recheckCodexQualification.mockRejectedValueOnce(new Error('actual account changed'));
+  expect(await reopened.statusForRenderer(model)).toMatchObject({state:'unverified',proofDigest:null});
+  expect(reopened.profileProof(model)).toBeNull();
+  expect(reopened.receipt(original)).toMatchObject({state:'verified',requestId:original.requestId,proofDigest:proof?.digest});
+  const changedBuild=new NativeProfileQualificationService({...reopenedDeps,hostContract:sha('another immutable host')});
+  cleaners.unshift(()=>changedBuild.close());
+  expect(await changedBuild.statusForRenderer(model)).toMatchObject({state:'unverified',proofDigest:null});
+  expect(recheckCodexQualification).toHaveBeenCalledTimes(2);
+  expect(f.db.prepare('SELECT count(*) FROM bot_native_profile_probes').pluck().get()).toBe(1);
+});
+
+it('rejects changed subscription identity, unpaired proof and reports original unknown without retry',async()=>{
+  const f=codexFixture(),first=request();
+  codex.mockImplementationOnce(async()=>{
+    f.observe({...f.binding,accountDigest:sha('other account')});
+    return f.evidence;
+  });
+  f.service.start(first);
+  await vi.waitFor(()=>expect(f.service.receipt(first)?.state).toBe('failed'));
+  expect(f.service.profileProof(model)).toBeNull();
+  expect(codexNativeProbeEvidenceSchema.safeParse({...f.evidence,automatic:{...f.evidence.automatic,nativeTurnId:'other-turn'}}).success).toBe(false);
+  expect(codexNativeProbeEvidenceSchema.safeParse({...f.evidence,turns:f.evidence.turns.map(t=>({...t,toolCatalog:sha(t.turnId)}))}).success).toBe(false);
+  const unknown=request();
+  codex.mockRejectedValueOnce(new NativeProbeUnknownError('native terminal unknown'));
+  f.service.start(unknown);
+  await vi.waitFor(()=>expect(f.service.receipt(unknown)?.state).toBe('unknown'));
+  f.observe(null);
+  expect(()=>f.service.start(request())).toThrow('不能换配置');
+  expect(codex).toHaveBeenCalledTimes(2);
+});
+
+describe('UI351 Codex subscription qualification live freshness',()=>{
+  const ttl=300_000;
+  const remaining=3_000;
+
+  async function freshnessFixture(){
+    const f=codexFixture(),original=request();
+    codex.mockImplementationOnce(async()=>{f.observe();return f.evidence;});
+    f.service.start(original);
+    await vi.waitFor(()=>expect(f.service.receipt(original)?.state).toBe('verified'));
+    const proof=f.service.profileProof(model);
+    expect(proof).toMatchObject({id:original.requestId,profileDigest:f.evidence.profileDigest});
+    await f.service.close();
+    mkdirSync(f.deps.probeRoot,{mode:0o700});
+
+    let observedAt=1_000_000,now=observedAt;
+    const sameTarget=(target:import('@shared/bot-native-profile').BotNativeProfileTarget)=>
+      target.profileId===model.profileId&&target.model===model.model&&target.effort===model.effort;
+    const subscriptionBinding:NonNullable<ConstructorParameters<typeof NativeProfileQualificationService>[0]['subscriptionBinding']>=
+      target=>sameTarget(target)&&now-observedAt<ttl?f.binding:null;
+    const subscriptionRefreshDue=vi.fn((target:Parameters<typeof subscriptionBinding>[0])=>
+      sameTarget(target)&&now-observedAt>=ttl-remaining&&now-observedAt<ttl);
+    let release!:()=>void;
+    const barrier=new Promise<void>(resolve=>{release=resolve;});
+    const resolve=vi.fn(async()=>{
+      await barrier;
+      observedAt=now;
+      return {driverId:'codex-app-server' as const,executable:f.source.executable,env:f.source.env,stateRoot:f.source.stateRoot,
+        compatibility:f.source.compatibility,extraArgs:[]};
+    });
+    const deps={...f.deps,resolve,subscriptionBinding,subscriptionRefreshDue,now:()=>now,verifyCodexBridge:()=>true};
+    const reopened=new NativeProfileQualificationService(deps);
+    cleaners.unshift(()=>reopened.close());
+    const retained=()=>f.db.prepare(`SELECT request_id,state,evidence_digest,invalidated_at,updated_at
+      FROM bot_native_profile_probes ORDER BY rowid`).all();
+    return {f,original,proof,reopened,resolve,release,retained,advance:(ms:number)=>{now+=ms;}};
+  }
+
+  it('pre-renews an unexpired exact target once and preserves its proof across a four-second read',async()=>{
+    const f=await freshnessFixture();
+    const retained=f.retained();
+    const otherEffort={...model,effort:'low'};
+    f.advance(ttl-remaining);
+    expect(f.reopened.status(model).state).toBe('verified');
+    expect(f.reopened.profileProof(model)).toEqual(f.proof);
+    let renewal:ReturnType<typeof f.reopened.refreshOriginalSubscription>;
+    let otherRead:ReturnType<typeof f.reopened.statusForRenderer>;
+    try{
+      renewal=f.reopened.refreshOriginalSubscription(model);
+      expect(renewal,'pre-renewal is due while the original proof is still valid').toBeDefined();
+      expect(f.reopened.refreshOriginalSubscription({...model})).toBe(renewal);
+      otherRead=f.reopened.statusForRenderer(otherEffort);
+      expect(f.reopened.profileProof(model)).toEqual(f.proof);
+      expect(f.retained()).toEqual(retained);
+      expect(f.resolve).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        profileId:model.profileId,model:model.model,effort:model.effort,cwd:f.f.deps.probeRoot,
+        originalQualification:{profileDigest:f.f.evidence.profileDigest,version:f.f.evidence.version,
+          executableDigest:f.f.evidence.executableDigest,profileRuntimeFingerprint:f.f.evidence.profileRuntimeFingerprint},
+      }));
+    }finally{f.release();}
+    await renewal!;
+    expect(await otherRead!).toMatchObject({state:'unverified',proofDigest:null});
+    f.advance(4_000);
+    expect(f.reopened.status(model)).toMatchObject({state:'verified',requestId:f.original.requestId,proofDigest:f.proof?.digest});
+    expect(f.reopened.profileProof(model)).toEqual(f.proof);
+    expect(f.reopened.refreshOriginalSubscription(model)).toBeUndefined();
+    expect(f.retained()).toEqual(retained);
+    expect(f.resolve).toHaveBeenCalledTimes(1);
+    expect(codex).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not renew a fresh qualified target or grant the near-expiry identity to another target',async()=>{
+    const f=await freshnessFixture();
+    const retained=f.retained();
+    try{
+      f.advance(ttl-remaining-1);
+      expect(f.reopened.refreshOriginalSubscription(model)).toBeUndefined();
+      expect(await f.reopened.statusForRenderer(model)).toMatchObject({state:'verified',requestId:f.original.requestId});
+      f.advance(1);
+      const otherEffort={...model,effort:'low'};
+      expect(f.reopened.refreshOriginalSubscription(otherEffort)).toBeUndefined();
+      expect(await f.reopened.statusForRenderer(otherEffort)).toMatchObject({state:'unverified',proofDigest:null});
+      expect(f.reopened.profileProof(otherEffort)).toBeNull();
+      expect(f.retained()).toEqual(retained);
+      expect(f.resolve).not.toHaveBeenCalled();
+    }finally{f.release();}
+  });
+
+  it('cannot renew an original qualification invalidated by the existing runtime identity gate',async()=>{
+    const f=await freshnessFixture();
+    f.advance(ttl-remaining);
+    const physical=f.f.target();
+    const source:ManagedLaunchSource={...f.f.source,driverId:'codex-app-server',
+      executable:{...f.f.source.executable,version:f.f.binding.version},
+      codexSubscriptionBinding:f.f.binding,compatibility:{source:'login',governedWorkIsolation:1,
+        codexSubscriptionBinding:codexSubscriptionContinuationBinding(f.f.binding)}};
+    const changedRuntime={...observeManagedNativeLaunch(source),profileRuntimeFingerprint:sha('changed live runtime')};
+    const launchScope={model,root:physical.root,device:physical.device,inode:physical.inode};
+    try{
+      expect(f.reopened.profileProof(model)?.id).toBe(f.original.requestId);
+      expect(f.reopened.capabilityForHostOnly(launchScope,spec,changedRuntime)).toBeNull();
+      const invalidated=f.retained();
+      expect(invalidated).toEqual([expect.objectContaining({
+        request_id:f.original.requestId,state:'verified',evidence_digest:f.proof?.digest,invalidated_at:1_000_000+ttl-remaining,
+      })]);
+      expect(f.reopened.refreshOriginalSubscription(model)).toBeUndefined();
+      expect(await f.reopened.statusForRenderer(model)).toMatchObject({state:'unverified',proofDigest:null});
+      expect(f.reopened.profileProof(model)).toBeNull();
+      expect(f.retained()).toEqual(invalidated);
+      expect(f.resolve).not.toHaveBeenCalled();
+    }finally{f.release();}
+  });
 });

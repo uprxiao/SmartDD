@@ -1,0 +1,104 @@
+{
+  "caseIds": [
+    "M17-A041",
+    "M17-A085"
+  ],
+  "workRunId": "ce9ebea3-c7ac-4f36-83b9-aad3d01ce06e",
+  "candidate": "16fce20e26f14c1a9d0988644a9bffb3ac8ebe40",
+  "reviewer": {
+    "id": "e9ce7b4a-9f30-474c-bccf-ebd945fba0f0",
+    "state": "completed",
+    "agent_task_id": "fae3e4e4-6a89-4195-af39-eac329a31ec6",
+    "agent_run_id": "434703e1-114f-43bd-ae45-6bd0c0f3d4ae",
+    "agent_turn_id": "051502ad-1601-4134-9af8-aa0653c5a983"
+  },
+  "readOnlyWorktreeUnchanged": true,
+  "approval": {
+    "id": "d8ed941b-f05a-4cfa-bc40-58a5914db94d",
+    "target_digest": "c063d14b677a2599405cf7869f032ce5ba6b1f47138e725f069d763529681819",
+    "target_version_id": "57880965-a20d-4c44-a182-c42b196ebb4b",
+    "verdict": "FAIL",
+    "dimensions_json": [
+      {
+        "name": "技术",
+        "verdict": "PASS",
+        "evidenceIds": [
+          "09e8d7fe-914e-480a-8aab-3c3a6fe4bb87"
+        ],
+        "findings": []
+      },
+      {
+        "name": "业务",
+        "verdict": "FAIL",
+        "evidenceIds": [
+          "09e8d7fe-914e-480a-8aab-3c3a6fe4bb87"
+        ],
+        "findings": [
+          {
+            "id": "R1",
+            "location": "AC1；impl/selftest；software-check:7a431fdb-bc0b-4e7b-ad58-84499b394f1f 报告目录",
+            "description": "本轮获准目录未返回 authorCommandObservations 与 authorFileWriteObservations。冻结报告确认同 SHA 当前绿测，但不能核实作者原红测/绿测引用的实际退出和写入→红测→源修改→绿测顺序、文件摘要及终态时间。同版历史证据须补核；不是认定功能失败。"
+          }
+        ]
+      }
+    ],
+    "report_version_id": "a35efc6a-ebff-48f1-89b2-4ec1a7aa8689"
+  },
+  "structuredObservationId": "2beed69a-5e57-412f-95cb-184ea42028e7",
+  "runState": "running",
+  "currentAttempts": [
+    {
+      "node_key": "independent",
+      "state": "completed",
+      "reason": "initial"
+    },
+    {
+      "node_key": "implement",
+      "state": "completed",
+      "reason": "initial"
+    },
+    {
+      "node_key": "review",
+      "state": "completed",
+      "reason": "initial"
+    }
+  ],
+  "lastNodeGates": [
+    {
+      "kind": "node-gate-observed",
+      "reason": "当前版本全部适用的必要关卡通过",
+      "status": "PASS"
+    },
+    {
+      "kind": "node-gate-observed",
+      "reason": "当前产物质量关卡未齐备",
+      "status": "FAIL"
+    },
+    {
+      "kind": "node-gate-observed",
+      "reason": "原真实运行/安全收尾尚未全部通过",
+      "status": "WAITING"
+    },
+    {
+      "kind": "handoff-prepared",
+      "reason": "initial",
+      "status": null
+    },
+    {
+      "kind": "node-gate-observed",
+      "reason": "当前产物质量关卡未齐备",
+      "status": "BLOCKED"
+    },
+    {
+      "kind": "node-gate-observed",
+      "reason": "原真实运行/安全收尾尚未全部通过",
+      "status": "WAITING"
+    },
+    {
+      "kind": "handoff-prepared",
+      "reason": "initial",
+      "status": null
+    }
+  ],
+  "formalCasePassed": false
+}

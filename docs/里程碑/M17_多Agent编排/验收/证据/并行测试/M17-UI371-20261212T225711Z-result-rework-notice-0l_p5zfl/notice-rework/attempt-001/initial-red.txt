@@ -1,0 +1,40 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-result-rework-notice.0l_p5zfl/source
+
+---x---------------------------------------------------------------------
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/agent/delegation-service.test.ts > managed rework uses the exact previous M14 child and one new original turn, retaining the native binding (synthetic driver and admission only)
+AssertionError: expected { …(12) } to match object { status: 'canceled', …(3) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error_code": "BOT_RESULT_SUPERSEDED_BY_REWORK",
++   "error_code": null,
+    "native_turn_id": null,
+    "run_id": null,
+-   "status": "canceled",
++   "status": "accepted",
+  }
+
+ ❯ src/main/core/agent/delegation-service.test.ts:179:22
+    177|   expect(f.db.prepare('SELECT count(*) FROM agent_delegation_attempts …
+    178|   const second=f.co.reattemptManaged(parentRun.runId,redo,options);
+    179|   expect(previous()).toMatchObject({status:'canceled',error_code:'BOT_…
+       |                      ^
+    180|   expect(second.childTaskId).toBe(original.childTaskId);expect(second.…
+    181|   expect(f.co.reattemptManaged(parentRun.runId,redo,options)).toMatchO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 72 skipped (73)
+   Start at  06:57:57
+   Duration  507ms (transform 286ms, setup 0ms, import 373ms, tests 87ms, environment 0ms)
+
+JSON report written to /private/tmp/willyou-result-rework-notice.0l_p5zfl/initial-red/vitest.json

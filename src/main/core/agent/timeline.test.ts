@@ -385,6 +385,17 @@ describe('Claude 投影', () => {
     expect(p.project({ type: 'native', name: 'result', payload: { type: 'result', subtype: 'error_during_execution', is_error: true } })).toEqual([]);
   });
 
+  it('Claude 失败回执保留原错误并按失败映射', () => {
+    const p = new TimelineProjector('claude-sdk');
+    const message = 'API Error: 400 ValidationException: Malformed input request';
+    expect(p.project({ type: 'native', name: 'result', payload: {
+      type: 'result', subtype: 'success', is_error: true, uuid: 'r', result: message,
+    } })).toEqual([{ key: 'error:r', type: 'error', payload: { code: 'unknown', message }, terminal: 'failed' }]);
+    expect(p.project({ type: 'native', name: 'result', payload: {
+      type: 'result', subtype: 'success', is_error: false, uuid: 'ok', result: '完成',
+    } })).toEqual([]);
+  });
+
   it('A59: Claude 钩子结果更新同一条提示，不发布原始 stdout 或迟到的进度', () => {
     const p = new TimelineProjector('claude-sdk');
     const hook = { hook_id: 'fixture-hook', hook_name: '用户检查', hook_event: 'PreToolUse' };

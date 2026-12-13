@@ -1,0 +1,184 @@
+diff --git a/src/main/core/bots/group-conversation.ts b/src/main/core/bots/group-conversation.ts
+index c85579e02..09512caa0 100644
+--- a/src/main/core/bots/group-conversation.ts
++++ b/src/main/core/bots/group-conversation.ts
+@@ -1,5 +1,5 @@
+ import {createHash,randomUUID} from 'node:crypto';
+-import {lstatSync,mkdirSync,realpathSync} from 'node:fs';
++import {lstatSync,mkdirSync,realpathSync,rmdirSync} from 'node:fs';
+ import {join} from 'node:path';
+ import {z} from 'zod';
+ import {botDigestSchema,botInstanceIdSchema,botInstanceRevisionIdSchema,botReferenceIdSchema,botTeamIdSchema,botModelBindingSchema} from '@shared/bot-config';
+@@ -28,6 +28,7 @@ export const groupQualificationSchema=z.object({driverId:z.enum(['codex-app-serv
+ const drainSchema=z.object({originalReceiptId:botReferenceIdSchema,digest:botDigestSchema,nativeSafe:z.literal(true),descendantsSafe:z.literal(true),businessSafe:z.literal(true),admissionFrozen:z.literal(true)}).strict();
+ type Message=z.infer<typeof messageSchema>;
+ type Conversation=z.infer<typeof conversationSchema>;
++const unboundRecommendation='原负责人推荐模型未绑定真实本机 Profile';
+ type GroupOwner=z.infer<typeof ownerSchema>;
+ export type GroupTarget={projectId:string;teamId:string;groupId:string;memberId:string;revisionId:string;model:GroupModel;root:string;device:string;inode:string};
+ /** A real native supplier must prove the same role/session/ACL contract as
+@@ -75,14 +76,14 @@ export class BotGroupConversationService implements ManagedContextAuthority{
+     const scope={projectId:m.project_id,teamId:m.team_id,groupId:m.group_id};this.d.works.authorizeGroup(scope,true);
+     const team=this.d.teams.getTeam({projectId:scope.projectId,teamId:scope.teamId}),lead=team.members.find(v=>v.id===m.recipient_instance_id&&v.revision.id===m.recipient_revision_id);
+     if(!lead||team.state!=='active'||team.leadInstanceId!==lead.id||lead.state!=='active')throw Error('原群负责人身份/版本或当前权限已变化');
+-    const model=botModelBindingSchema.parse(lead.revision.config.model);
+-    if(model.kind!=='profile')throw Error('原负责人推荐模型未绑定真实本机 Profile');
+-    const spec=compileManagedContext({soul:lead.revision.config.soul,scope:lead.revision.config.scope,sop:lead.revision.config.sop,
+-      common:'当前是普通群问答（非 Work）。仅处理当前用户提供的问答资料；不执行、委派、写项目、读取项目私有资料、访问外部业务工具或授予工作权限。动态普通问题从宿主当前交接入口读取。不得借普通问答替代明确的新目标/需求确认。'});
+-    return {scope,model,spec};
++    const config=lead.revision.config;
++    return {scope,config,model:botModelBindingSchema.parse(config.model)};
+   }
+-  private target(m:Message,p:ReturnType<typeof physical>){
+-    const {scope,model,spec}=this.member(m);
++  private target(m:Message,p:ReturnType<typeof physical>,member=this.member(m)){
++    const {scope,config,model}=member;
++    if(model.kind!=='profile')throw Error(unboundRecommendation);
++    const spec=compileManagedContext({soul:config.soul,scope:config.scope,sop:config.sop,
++      common:'当前是普通群问答（非 Work）。仅处理当前用户提供的问答资料；不执行、委派、写项目、读取项目私有资料、访问外部业务工具或授予工作权限。动态普通问题从宿主当前交接入口读取。不得借普通问答替代明确的新目标/需求确认。'});
+     return {target:{...scope,...p,memberId:m.recipient_instance_id,revisionId:m.recipient_revision_id,model},spec};
+   }
+   private checked(taskId:string,turnId:string){
+@@ -105,13 +106,18 @@ export class BotGroupConversationService implements ManagedContextAuthority{
+   accept(id:string):{ready:true;taskId:string;turnId:string}|{ready:false;reason:string}{
+     if(this.closed||!this.native?.available())return {ready:false,reason:'普通群问答的真实负责人会话权限尚未核证；未建立正式 Work 或调用模型'};
+     const m=this.message(id);if(m.state!=='recorded')return {ready:false,reason:'原群问答已记录，禁止另发'};
++    const member=this.member(m);
++    if(member.model.kind!=='profile')return {ready:false,reason:unboundRecommendation};
+     let c=conversationSchema.optional().parse(this.db.prepare('SELECT * FROM bot_group_conversations WHERE group_id=? AND member_id=? AND member_revision_id=?').get(m.group_id,m.recipient_instance_id,m.recipient_revision_id));
+     const conversationId=c?.id??randomUUID(),base=this.d.root;mkdirSync(base,{recursive:true,mode:0o700});
+     if(realpathSync(base)!==base)throw Error('原群会话根路径不可核');
+     const root=c?.root_path??join(base,conversationId);
+     if(!c)mkdirSync(root,{mode:0o700});
+-    const p=physical(root),r=this.target(m,p),approved=this.native.inspect(r.target,r.spec);
+-    if(!approved.ready)return {ready:false,reason:approved.reason};
++    const p=physical(root),r=this.target(m,p,member),approved=this.native.inspect(r.target,r.spec);
++    if(!approved.ready){
++      if(!c)rmdirSync(root);
++      return {ready:false,reason:approved.reason};
++    }
+     const q=groupQualificationSchema.parse(approved.qualification);
+     const receipt=this.d.store.tx(emit=>{
+       const current=this.message(id);if(current.state!=='recorded')throw Error('原群输入已记录');
+diff --git a/src/main/core/bots/plan-service.test.ts b/src/main/core/bots/plan-service.test.ts
+index 546470734..4e5b8ce68 100644
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -5,7 +5,7 @@ import { dirname,join } from 'node:path';
+ import { tmpdir } from 'node:os';
+ import Database from 'better-sqlite3';
+ import {drizzle} from 'drizzle-orm/better-sqlite3';
+-import { afterEach,describe,expect,it } from 'vitest';
++import { afterEach,describe,expect,it,vi } from 'vitest';
+ import { runBundledMigrations } from '../../db/migrations';
+ import { AgentStore } from '../agent/agent-store';
+ import { BotConfigurationService } from './configuration-service';
+@@ -1960,6 +1960,41 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
+     rmSync(join(workspace.path,'drafts'),{recursive:true});symlinkSync(f.dir,join(workspace.path,'drafts'),'dir');
+     expect(()=>privateRoot.current(f.attempts.row(a.id))).toThrow('身份变化');
+   });
++  it('A005 preserves a known unavailable group question as blocked without leaving a new carrier',()=>{
++    const f=fixture(),runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture',pid:process.pid,startedAt:null}});
++    const kick=vi.fn();
++    const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No real model in private fixture');}});
++    const inspect=vi.fn(() => ({ready:false as const,reason:'当前 Profile 暂不可用'}));
++    const native:BotGroupNativeAuthority={available:()=>true,inspect,capabilityForLaunch:()=>null,currentCapability:()=>null,authorize:()=>false,drain:()=>null};
++    const root=join(realpathSync(f.root),'group-private');
++    const conversations=new BotGroupConversationService({store:f.store,tasks:{kick},runs,teams:f.teams,works:f.works,root,ownerEpoch:'fixture'},native);
++    const groups=new BotGroupService(f.works,f.teams,f.store,new BotPreparationService({store:f.store,tasks,works:f.works,teams:f.teams,actors:f.actors}),()=>timestamp,conversations);
++    const bots=new BotConfigurationService(f.db,join(f.root,'config-content'),{now:()=>timestamp});
++    const template=bots.ensureOfficialTemplate('unbound-group-lead-fixture',{
++      ...f.leader.revision.config,model:{kind:'recommendation',driver:'codex',model:'sample',effort:'high'},
++    });
++    f.db.prepare("INSERT INTO projects(id,name,created_at,updated_at) VALUES('unbound','Unbound recommendation',1,2)").run();
++    const slotId=randomUUID();
++    const team=f.teams.createTeam({projectId:'unbound',name:'Unbound team',source:{kind:'custom',slots:[{slotId,templateId:template.id,templateRevisionId:template.revision.id}],leadSlotId:slotId}});
++    const baseline=f.count('agent_tasks');
++    const input={projectId:'unbound',teamId:team.id,groupId:team.groupId,kind:'question',requestId:randomUUID(),text:'概述已提供的两行信息',directoryId:null};
++    try{
++      const rejected=groups.send(input);
++      expect(rejected).toMatchObject({state:'blocked',detail:'原负责人推荐模型未绑定真实本机 Profile',workId:null,taskId:null,turnId:null});
++      expect(groups.send(input)).toEqual(rejected);
++      expect(inspect).not.toHaveBeenCalled();
++      expect(existsSync(root)).toBe(false);
++
++      const unqualified=groups.send({...input,projectId:'project',teamId:f.team.id,groupId:f.team.groupId,requestId:randomUUID()});
++      expect(unqualified).toMatchObject({state:'blocked',detail:'当前 Profile 暂不可用',workId:null,taskId:null,turnId:null});
++      expect(inspect).toHaveBeenCalledOnce();
++      expect(readdirSync(root)).toEqual([]);
++      expect(f.count('agent_tasks')).toBe(baseline);
++      expect(f.count('bot_work_runs')).toBe(0);
++      expect(kick).not.toHaveBeenCalled();
++      expect(f.db.prepare('SELECT count(*) FROM bot_group_conversations').pluck().get()).toBe(0);
++    }finally{conversations.close();}
++  });
+   it('BOT-06: ordinary group messages reuse the actual hidden M14 carrier and stable member slot only with a qualified host adapter; never create WorkRun',async()=>{
+     const f=admissionFixture(),runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:f.owner,pid:process.pid,startedAt:null}}),
+       tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No real model in private fixture');}});
+diff --git a/src/renderer/features/bots/bots-workspace.test.tsx b/src/renderer/features/bots/bots-workspace.test.tsx
+index 3cd1d57a8..fb4fc90cb 100644
+--- a/src/renderer/features/bots/bots-workspace.test.tsx
++++ b/src/renderer/features/bots/bots-workspace.test.tsx
+@@ -395,6 +395,30 @@ describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC
+     await waitFor(()=>expect(localStorage.getItem(storage)).toBeNull());expect(await screen.findByTitle(terminal.receipt.id)).toBeTruthy();
+     expect(m.prepare).not.toHaveBeenCalled();expect(m.accept).not.toHaveBeenCalled();
+   });
++  it('A011 shows preflight requirements beside actual diagnostics for the original and terminal checks',async()=>{
++    const user=userEvent.setup();
++    const original={key:'resources',state:'verified',expected:'核对原工作目录身份',actual:'已核对登记目录'};
++    const terminal={key:'resources',state:'blocked',expected:'受理时仍须核对原工作目录身份',actual:'原工作目录已移除'};
++    const prepared={state:'prepared',clientRequestId:'directory-preflight',prepareId:id(983),intentDigest:'c'.repeat(64),preparedAt:when,checks:[original],receipt:null};
++    const rejected={...prepared,state:'rejected',settlementChecks:[terminal],receipt:{id:id(984),state:'rejected',reason:'configuration-unavailable'}};
++    const candidate={id:id(985),ordinal:1,state:'validated',digest:'d'.repeat(64),diagnostics:[],document:null};
++    m.works.mockResolvedValue([confirmed]);
++    m.plan.mockResolvedValue({candidate,sealed:null});
++    m.launches.mockResolvedValue([prepared]);
++    m.accept.mockResolvedValue(rejected);
++    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
++
++    expect(await screen.findByText(original.actual)).toBeTruthy();
++    expect(screen.getByText(original.expected)).toBeTruthy();
++    await user.click(screen.getByRole('button',{name:'确认启动'}));
++    expect(await screen.findByText(terminal.actual)).toBeTruthy();
++    expect(screen.getByText(terminal.expected)).toBeTruthy();
++    const history=screen.getByText('原准备检查（历史，不代表当前已核）');
++    await user.click(history);
++    expect(within(history.closest('details')!).getByText(original.expected)).toBeTruthy();
++    expect(within(history.closest('details')!).getByText(original.actual)).toBeTruthy();
++    expect(m.accept).toHaveBeenCalledExactlyOnceWith({...scope,clientRequestId:prepared.clientRequestId,prepareId:prepared.prepareId,intentDigest:prepared.intentDigest});
++  });
+   it('B023 shows the exact queried older original key without switching to the latest accepted receipt',async()=>{
+     const user=userEvent.setup(),accepted={...confirmed,state:'accepted',run:{id:id(984),version:1,state:'paused'}};
+     const current={state:'accepted',clientRequestId:'latest-accepted-key',prepareId:id(985),intentDigest:'b'.repeat(64),preparedAt:when,checks:[],
+diff --git a/src/renderer/features/bots/work-group.tsx b/src/renderer/features/bots/work-group.tsx
+index ac0acde6f..64172de4b 100644
+--- a/src/renderer/features/bots/work-group.tsx
++++ b/src/renderer/features/bots/work-group.tsx
+@@ -119,6 +119,16 @@ function RequirementCard({work,project,team,readOnly,onUpdate}:{work:BotWork;pro
+   </div>;
+ }
+ type LaunchPlan=NonNullable<Awaited<ReturnType<typeof rpc.botPlans.current>>['candidate']>;
++function LaunchChecks({checks}:{checks:LaunchReceipt['checks']}){
++  return <div className="wy-bot-checklist">{checks.map(check=><div key={check.key}>
++    <Status value={check.state}/>
++    <span>
++      <b>{check.key}</b>
++      <small>期望行为 <span>{check.expected}</span></small>
++      <small>实际结果 <span>{check.actual}</span></small>
++    </span>
++  </div>)}</div>;
++}
+ function LaunchPanel({work,team,plan,readOnly,onUpdate}:{work:BotWork;team:ProjectTeam;plan?:LaunchPlan|null;readOnly:boolean;onUpdate:()=>void}){
+   const scope=workScope(work),action=useBotAction(),history=useQuery({queryKey:['bots','launches',work.id],queryFn:()=>rpc.botWorks.launchHistory(scope),refetchInterval:2000,retry:false}),
+     storageKey='wy-bot-launch-original:'+work.projectId+':'+work.teamId+':'+work.id,
+@@ -168,8 +178,8 @@ function LaunchPanel({work,team,plan,readOnly,onUpdate}:{work:BotWork;team:Proje
+     {receipt&&<div><div className="wy-bot-inline"><Status value={receipt.state}/><small title={receipt.clientRequestId}>原请求 {receipt.clientRequestId.slice(0,10)}</small></div>
+       {receipt.state==='rejected'&&<Notice error>{rejectionLabel[receipt.receipt?.reason??'']??'原预检已终结拒绝；未建立正式 Run'}</Notice>}
+       <h4>{receipt.state==='rejected'?'终结时实际诊断':'原准备检查'}</h4>
+-      <div className="wy-bot-checklist">{(receipt.state==='rejected'?receipt.settlementChecks??[]:receipt.checks).map(c=><div key={c.key}><Status value={c.state}/><span><b>{c.key}</b><small>{c.actual}</small></span></div>)}</div>
+-      {receipt.state==='rejected'&&<details><summary>原准备检查（历史，不代表当前已核）</summary><div className="wy-bot-checklist">{receipt.checks.map(c=><div key={c.key}><Status value={c.state}/><span>{c.key}<small>{c.actual}</small></span></div>)}</div></details>}
++      <LaunchChecks checks={receipt.state==='rejected'?receipt.settlementChecks??[]:receipt.checks}/>
++      {receipt.state==='rejected'&&<details><summary>原准备检查（历史，不代表当前已核）</summary><LaunchChecks checks={receipt.checks}/></details>}
+       {receipt.receipt&&<small title={receipt.receipt.id}>原终结回执 {receipt.receipt.id.slice(0,12)} · {receipt.receipt.reason??receipt.receipt.state}</small>}
+     </div>}
+     {!readOnly&&work.state==='confirmed'&&plan?.state==='validated'&&!historicalKey&&!pendingKey&&receipt?.state!=='prepared'&&receipt?.state!=='accepted'&&<div className="wy-bot-fields">

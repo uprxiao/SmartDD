@@ -28,6 +28,7 @@ import { BotContentStore } from './core/bots/content-store';
 import { BotArtifactRepository } from './core/bots/artifact-repository';
 import { BotAttemptService } from './core/bots/attempt-service';
 import { BotArtifactService } from './core/bots/artifact-service';
+import { BotGitIntegrationService } from './core/bots/git-integration-service';
 import { BotEvidenceService } from './core/bots/evidence-service';
 import { BotQualityService } from './core/bots/quality-service';
 import { BotResultService } from './core/bots/result-service';
@@ -41,7 +42,14 @@ import { M14ManagedTurnBudget } from './core/bots/m14-budget-authority';
 import { M14ResultAuthority } from './core/bots/m14-result-authority';
 import { M14TerminalResultConsumerAuthority } from './core/bots/m14-terminal-result-consumer';
 import { M14EvidenceAuthority,composeM14Evidence } from './core/bots/m14-evidence-authority';
+import {CodeReviewEvidence} from './core/bots/code-review-evidence';
+import { SoftwareEvidenceAuthority } from './core/bots/software-evidence-authority';
+import { SoftwareVerificationApprovals } from './core/bots/software-verification-approvals';
+import { SoftwareVerificationManifest } from './core/bots/software-verification-manifest';
+import { assertBundledSoftwareNode, bundledSoftwareNodeIdentity, probeBundledSoftwareNode } from './core/bots/software-node-runtime';
+import {probePythonContainerEnvironment} from './core/bots/software-python-container';
 import { M14GitArtifactAuthority } from './core/bots/m14-git-artifact-authority';
+import { BotNativeGitRegistration } from './core/bots/native-git-registration';
 import { BotArtifactDiffService } from './core/bots/artifact-diff-service';
 import { M14GitInputAuthority } from './core/bots/m14-git-input-authority';
 import { BotMemoryRuntimeAuthority } from './core/bots/memory-runtime-authority';
@@ -57,7 +65,7 @@ import {browserDigest} from './core/browser/artifacts';
 import {attachBrowserLoginRequests} from './core/agent/business-browser-login';
 import {installBrowserProjectDefaults} from './core/applications/browser-project-defaults';
 import {pluginHostReadOnlyRoots} from './core/applications/plugins/host-paths';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,realpathSync} from 'node:fs';
 import { voiceErrorsZh, voiceErrorsEn } from '@shared/voice-errors';
 import { join } from 'node:path';
 import { app, dialog, ipcMain, globalShortcut, Notification, powerMonitor, shell, nativeImage } from 'electron';
@@ -246,7 +254,8 @@ async function main(): Promise<void> {
   const providers = new ProviderService(client.db, secrets, agents);
   const botDrafts=new BotDraftService(agents,providers,botConfigurations);
   const agentTransfer = new AgentTransferService(client.db,secrets,agents,providers);
-  const agentTools = new AgentToolService(agents, { env: baseEnv, probeLoginStatus:!process.env.SMARTDD_CLI_HOME, onChanged: () => events.emit(agentToolsChangedEvent, undefined) });
+  const scopedCliHome=process.env.SMARTDD_CLI_HOME?scopedHome():undefined;
+  const agentTools = new AgentToolService(agents, { env: baseEnv, scopedCliHome, onChanged: () => events.emit(agentToolsChangedEvent, undefined) });
   void agentTools.refresh().catch(() => console.warn('[agents] Tool detection incomplete; retry from agent settings'));
   const projectTransfer = new ProjectTransferService({ db: client.db, secrets, projects, profiles: aiProfiles, userData: app.getPath('userData'), appVersion: app.getVersion(), env: baseEnv });
   try { projectTransfer.recover(); }
@@ -277,48 +286,96 @@ async function main(): Promise<void> {
   let browserLoginChanged:((taskId:string)=>void)|undefined;
   const browserOrphans=()=>{void browser?.reconcile().catch(()=>console.warn('[browser] orphan-page/profile cleanup pending'));};
   businessHostOwnership.assertHeld();
-  const agentWorkspace=createAgentWorkspace({sqlite:client.sqlite,agents,agentTools,providers,capabilities,userData:app.getPath('userData'),baseEnv,processes:agentProcesses,mcpProjection,skillProjection,capabilityRegistry,
+  const agentWorkspace=createAgentWorkspace({sqlite:client.sqlite,agents,agentTools,providers,capabilities,userData:app.getPath('userData'),baseEnv,scopedCliHome,processes:agentProcesses,mcpProjection,skillProjection,capabilityRegistry,
     host:agentHostIdentity,emitEvent:e=>events.emit(agentTaskEvent,e),emitLive:e=>events.emit(agentTaskLiveEvent,e),onTaskRemoved:browserOrphans,ptys});
   const fileBroker = new NativeFileBroker(app.isPackaged ? join(process.resourcesPath, 'native/willyou-files') : join(app.getAppPath(), 'out/native/willyou-files'));
-  const botActors=new BotActorService(botWorks,botTeams,actor=>{
-    const run=agentWorkspace.runs.active(actor.runId);
-    return !!run&&!run.closing&&!run.userStop&&run.taskId===actor.taskId&&run.turnId===actor.turnId&&run.bindingId===actor.nativeBindingId&&run.generation===actor.generation;
-  });
+  const botActors=new BotActorService(botWorks,botTeams,actor=>agentWorkspace.runs.isCurrentManagedActor(actor));
   const botPlans=new BotPlanService(botWorks,botTeams,botActors,Date.now,botMethods);
   const botWorkContent=new BotContentStore(client.sqlite,join(app.getPath('userData'),'bot-work-content'));
   const botArtifacts=new BotArtifactRepository(client.sqlite,botWorkContent,botPlans);
   const botAttempts=new BotAttemptService(botWorks,botActors,botPlans,botWorkContent,botArtifacts,undefined,Date.now,agentWorkspace.store);
   const botGitInputs=new M14GitInputAuthority({store:agentWorkspace.store,attempts:botAttempts,artifacts:botArtifacts,plans:botPlans});
   botAttempts.attachGitInputs(botGitInputs);
-  const botGitAuthority=new M14GitArtifactAuthority(agentWorkspace.store);
+  const softwareNodeResources=app.isPackaged?join(process.resourcesPath,'native'):join(app.getAppPath(),'out/native');
+  const softwareVerificationRoot=join(realpathSync(app.getPath('userData')),'bot-software-verification');
+  const botSoftwareApprovals:SoftwareVerificationApprovals=new SoftwareVerificationApprovals({db:client.sqlite,actors:botActors,plans:botPlans,
+    retainedAuthor:attempt=>!!botNativeGit.supplementCandidate(attempt),
+    validateRuntime:recipe=>{if(!('runtime' in recipe))assertBundledSoftwareNode(softwareNodeResources,recipe);},
+    probeEnvironment:recipe=>'runtime' in recipe?probePythonContainerEnvironment(softwareVerificationRoot,recipe.runtime==='python-observer'):
+      probeBundledSoftwareNode(softwareNodeResources,softwareVerificationRoot,recipe)});
+  const botNativeGit=new BotNativeGitRegistration(agentWorkspace.store,join(realpathSync(app.getPath('userData')),'bot-native-git'),botAttempts,undefined,attempt=>{
+    for(const {approval,environment} of botSoftwareApprovals.forAttempt(attempt)){
+      const {recipe}=approval;
+      if(!environment||approval.check.kind!=='author-self-test'||'runtime' in recipe)continue;
+      assertBundledSoftwareNode(softwareNodeResources,recipe);
+      return {path:recipe.node,digest:recipe.executableDigest};
+    }
+    return undefined;
+  });
+  botNativeGit.recover();
+  const botNativeEvidence=new M14EvidenceAuthority(agentWorkspace.store);
+  const botGitAuthority=new M14GitArtifactAuthority(agentWorkspace.store,'git',botNativeEvidence,botNativeGit);
   const botArtifactService=new BotArtifactService(botAttempts,botArtifacts,botGitAuthority);
+  const botGitIntegration=new BotGitIntegrationService({store:agentWorkspace.store,attempts:botAttempts,inputs:botGitInputs,git:agentWorkspace.git,artifacts:botGitAuthority});
+  botArtifactService.attachGitIntegration((actor,attempt,candidate,proof)=>botGitIntegration.verifyPublication(actor,attempt,candidate,proof));
   const botArtifactDiff=new BotArtifactDiffService(botPlans,botArtifacts,botGitAuthority,agentWorkspace.diffs);
   botArtifactService.attachGitInputs((row,proof)=>botGitInputs.verifyCandidate(row,proof));
   const botEvidence=new BotEvidenceService(botAttempts,botArtifacts);
   botEvidence.attachDeferredMissing((row,target,paths)=>botGitInputs.verifyMissing(row,target,paths));
   const botQuality=new BotQualityService(botAttempts,botArtifacts,botEvidence,botActors,botPlans);
+  botQuality.attachGitIntegration(target=>botGitIntegration.verifyRetained(target));
   const botBudget=new BotBudgetService(botWorks,new M14ManagedTurnBudget(agentWorkspace.store));
   // An actual qualified native adapter must jointly supply the four
   // boundaries. No currently unverified D42/research evidence is imported.
   // Real host-only qualification is independent of Work ACL/Skill admission.
   // The actual immutable packaged host build is part of the qualification.
   const nativeHostContract=createHash('sha256').update(app.isPackaged?readFileSync(join(app.getAppPath(),'out/main/index.js')):'development-host:'+agentHostIdentity.instanceId).digest('hex');
+  let managedTasks:ManagedTaskCapabilities|undefined;
   const botNativeProfiles=new NativeProfileQualificationService({store:agentWorkspace.store,runs:agentWorkspace.runs,agents,resolve:agentWorkspace.resolveQualificationLaunch,
-    probeRoot:join(app.getPath('userData'),'bot-native-probes'),groupRoot:join(app.getPath('userData'),'bot-group-conversations'),resources:agentSupport?.store,hostContract:nativeHostContract,subscriptionBinding:agentWorkspace.currentSubscriptionBinding});
+    probeRoot:join(app.getPath('userData'),'bot-native-probes'),groupRoot:join(app.getPath('userData'),'bot-group-conversations'),resources:agentSupport?.store,hostContract:nativeHostContract,subscriptionBinding:agentWorkspace.currentSubscriptionBinding,
+    subscriptionRefreshDue:agentWorkspace.subscriptionRefreshDue,
+    authorProcesses:scopedCliHome&&process.platform==='darwin'&&process.arch==='arm64'?agentProcesses:undefined,
+    verifyCodexBridge:(runId,serverName,args)=>managedTasks?.broker.verifyCodexHostProjection(runId,serverName,args)===true});
+  const refreshWorkProfile=(taskId:string)=>{
+    const owner=botActors.hostBindingForTask(taskId);
+    if(owner)return botNativeProfiles.refreshOriginalSubscription(owner.model);
+  };
   const botPrivateLeads=new BotPrivateLeadWorkspace(join(app.getPath('userData'),'bot-private-leads'),agentWorkspace.store);
   const botPrivateWorkspaces=new BotPrivateWorkspaceService(join(app.getPath('userData'),'bot-private-attempts'),client.sqlite,botAttempts,botPlans);
   const botProjectInputs=new BotProjectSnapshotInputs(),botProjectTextApprovals=new BotProjectTextWriteApprovals(agentWorkspace.store,botPlans,botActors,botProjectInputs);
   const botProjectTextCandidates=new BotProjectTextCandidateProofs({store:agentWorkspace.store,plans:botPlans,attempts:botAttempts,approvals:botProjectTextApprovals,
     privateWorkspaces:botPrivateWorkspaces,privateLeads:botPrivateLeads,worktrees:new BotProjectTextWorktree(join(app.getPath('userData'),'bot-project-text-candidates'),botProjectInputs)});
   const botDocumentEvidence=new DocumentEvidenceAuthority({attempts:botAttempts,plans:botPlans,actors:botActors,artifacts:botArtifacts});
+  const botSoftwareEvidence=new SoftwareEvidenceAuthority({attempts:botAttempts,artifacts:botArtifacts,approvals:botSoftwareApprovals,
+    verifyMissing:(row,target,paths)=>botGitInputs.verifyMissing(row,target,paths),
+    quality:botQuality,git:botGitAuthority,root:softwareVerificationRoot,authorCommands:{native:botNativeEvidence,evidence:botEvidence,git:botNativeGit}});
   const botDocumentNative=new NativeDocumentWorkRuntime({store:agentWorkspace.store,runs:agentWorkspace.runs,works:botWorks,teams:botTeams,actors:botActors,
     plans:botPlans,attempts:botAttempts,methods:botMethods,budget:botBudget,profiles:botNativeProfiles,privateLeads:botPrivateLeads,privateWorkspaces:botPrivateWorkspaces,projectInputs:botProjectInputs,
-    businessBusy:id=>agentWorkspace.delegations.businessBusy(id),documentEvidence:botDocumentEvidence});
-  const botNative=new BotNativeQualification({agents,registry:capabilityRegistry,methods:botMethods,plans:botPlans,budget:botBudget,subscriptionBinding:agentWorkspace.currentSubscriptionBinding},botDocumentNative,botNativeProfiles.group);
-  botEvidence.attachAuthority(composeM14Evidence(new M14EvidenceAuthority(agentWorkspace.store),botNative.evidence));
-  const botPreparation=new BotPreparationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,works:botWorks,teams:botTeams,actors:botActors,privateLeads:botPrivateLeads},botNative.preparation);
-  const botResourceAuthority=new M14BotResourceAuthority(agentWorkspace.store,agentWorkspace.delegations.queue,botNative.resources,()=>agentWorkspace.terminals?.activeDirectories()??[],input=>botGitInputs.admission(input),botProjectTextCandidates);
+    businessBusy:id=>agentWorkspace.delegations.businessBusy(id),documentEvidence:botDocumentEvidence,softwareEvidence:botSoftwareEvidence,
+    nativeAuthor:{profiles:botNativeProfiles,git:botNativeGit,inputs:botGitInputs,approvals:botSoftwareApprovals}});
+  const botNative=new BotNativeQualification({agents,registry:capabilityRegistry,methods:botMethods,plans:botPlans,budget:botBudget,
+    subscriptionBinding:agentWorkspace.currentSubscriptionBinding,softwareApprovals:botSoftwareApprovals,
+    softwareManifest:new SoftwareVerificationManifest(botWorks,()=>bundledSoftwareNodeIdentity(softwareNodeResources))},botDocumentNative,botNativeProfiles.group);
+  const botPreparation=new BotPreparationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,works:botWorks,teams:botTeams,actors:botActors,privateLeads:botPrivateLeads,
+    ordinaryTaskBusy:id=>!!agentWorkspace.terminals?.activePty(id)||agentWorkspace.delegations.businessBusy(id)},botNative.preparation);
+  const botResourceAuthority=new M14BotResourceAuthority(agentWorkspace.store,agentWorkspace.delegations.queue,botNative.resources,()=>agentWorkspace.terminals?.activeDirectories()??[],input=>botGitInputs.admission(input),botProjectTextCandidates,
+    attemptId=>botNativeGit.supplementCandidate(botAttempts.row(attemptId)).workspaceId);
   const botAdmissions=new BotAdmissionService(agentWorkspace.store,agentWorkspace.delegations.queue,botActors,botPlans,botAttempts,botQuality,botBudget,agentHostIdentity.instanceId,botResourceAuthority);
+  botAdmissions.attachNativeGit({
+    prepare:input=>botNativeGit.prepare(input),
+    issue:(input,actual)=>{
+      const run=agentWorkspace.runs.active(actual.runId),launch=run?.managedEffectiveLaunch,permit=run?.managedContext?.nativeGitAuthor;
+      if(!run||run.taskId!==input.taskId||run.readOnly||run.closing||!permit||!launch?.environmentUnchanged||
+          launch.runId!==actual.runId||launch.bindingId!==actual.bindingId||launch.generation!==actual.generation)
+        throw Error('实际原生运行缺独立 Git 作用域的最终启动证明');
+      botNativeGit.issue(input,permit,{...actual,turnId:input.turnId,effectiveDigest:launch.effectiveConfigurationDigest},launch.target);
+    },
+  });
+  agentWorkspace.attachNativeGitAuthorLaunch((preparation,executable)=>{
+    const current=botAdmissions.prepareNativeGit(preparation.taskId,preparation.turnId);
+    if(!current||current.receiptDigest!==preparation.receiptDigest)throw Error('原作者启动缺当前未发行的准备收据');
+    return botNativeGit.projectLaunch(current,executable);
+  });
   const botGroupConversations=new BotGroupConversationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,runs:agentWorkspace.runs,teams:botTeams,works:botWorks,
     root:join(app.getPath('userData'),'bot-group-conversations'),ownerEpoch:agentHostIdentity.instanceId,earlierWorkReady:(id,sequence)=>botAdmissions.hasEarlierReady(id,sequence)},botNative.group);
   botAdmissions.attachGroupQueue((id,sequence)=>botGroupConversations.earlierReady(id,sequence));
@@ -326,7 +383,10 @@ async function main(): Promise<void> {
   const botLifecycle=new M14AttemptLifecycleAuthority(agentWorkspace.store,agentWorkspace.delegations.queue,botAdmissions);
   const botResults=new BotResultService(botWorks,botAttempts,new M14ResultAuthority(agentWorkspace.store,new M14TerminalResultConsumerAuthority(agentWorkspace.store,botLifecycle).verify));
   botQuality.attachMissingOutputResults(botResults);
-  const botRuntime=new BotContextRuntime({store:agentWorkspace.store,runs:agentWorkspace.runs,actors:botActors,teams:botTeams,works:botWorks,plans:botPlans,attempts:botAttempts,artifacts:botArtifacts,admissions:botAdmissions,officialMethods:botMethods,quality:botQuality,lifecycle:botLifecycle,privateWorkspaces:botPrivateWorkspaces,privateLeads:botPrivateLeads},botNative.context);
+  const botRuntime=new BotContextRuntime({preparation:botPreparation,store:agentWorkspace.store,runs:agentWorkspace.runs,actors:botActors,teams:botTeams,works:botWorks,plans:botPlans,attempts:botAttempts,artifacts:botArtifacts,admissions:botAdmissions,officialMethods:botMethods,quality:botQuality,lifecycle:botLifecycle,privateWorkspaces:botPrivateWorkspaces,privateLeads:botPrivateLeads,nativeGit:botNativeGit,
+    authorWorker:{root:join(realpathSync(app.getPath('userData')),'bot-native-workers'),processes:agentProcesses},reviewDiffs:botArtifactDiff,refreshWorkProfile},botNative.context);
+  const botCodeReview=new CodeReviewEvidence({attempts:botAttempts,artifacts:botArtifacts,quality:botQuality,context:botRuntime.context});
+  botEvidence.attachAuthority(composeM14Evidence(botNativeEvidence,botNative.evidence,botSoftwareEvidence,botCodeReview));
   const botMemoryAuthority=new BotMemoryRuntimeAuthority({actors:botActors,runtime:botRuntime,plans:botPlans,artifacts:botArtifacts,attempts:botAttempts,evidence:botEvidence,quality:botQuality});
   const botMemory=new BotMemoryService(client.sqlite,join(app.getPath('userData'),'bot-memory-content'),botMemoryAuthority);
   try{
@@ -336,8 +396,8 @@ async function main(): Promise<void> {
     }
   }catch{console.warn('[bots] Aborted content cleanup requires verification; existing bytes retained');}
   botAttempts.attachAuthority(botRuntime);
-  const botHostRuntime=new BotHostWorkRuntime({store:agentWorkspace.store,runs:agentWorkspace.runs,tasks:agentWorkspace.tasks,delegations:agentWorkspace.delegations,plans:botPlans,admissions:botAdmissions,attempts:botAttempts,budget:botBudget,quality:botQuality,results:botResults,memory:botMemory,memoryAuthority:botMemoryAuthority},botNative.control);
-  const botHostTools=new BotHostTools({actors:botActors,runs:agentWorkspace.runs,runtime:botRuntime,plans:botPlans,attempts:botAttempts,artifacts:botArtifactService,evidence:botEvidence,quality:botQuality,results:botResults,delegations:agentWorkspace.delegations,memory:botMemory,workRuntime:botHostRuntime,groups:botGroupConversations,privateWorkspaces:botPrivateWorkspaces,documentEvidence:botDocumentEvidence});
+  const botHostRuntime=new BotHostWorkRuntime({preparation:botPreparation,store:agentWorkspace.store,runs:agentWorkspace.runs,tasks:agentWorkspace.tasks,delegations:agentWorkspace.delegations,plans:botPlans,admissions:botAdmissions,attempts:botAttempts,budget:botBudget,quality:botQuality,results:botResults,memory:botMemory,memoryAuthority:botMemoryAuthority},botNative.control);
+  const botHostTools=new BotHostTools({preparation:botPreparation,actors:botActors,runs:agentWorkspace.runs,runtime:botRuntime,plans:botPlans,attempts:botAttempts,artifacts:botArtifactService,evidence:botEvidence,quality:botQuality,results:botResults,delegations:agentWorkspace.delegations,memory:botMemory,workRuntime:botHostRuntime,groups:botGroupConversations,privateWorkspaces:botPrivateWorkspaces,documentEvidence:botDocumentEvidence,softwareEvidence:botSoftwareEvidence,codeReview:botCodeReview,gitIntegration:botGitIntegration,refreshWorkProfile});
   agentWorkspace.runs.attachManagedContextInvalidation(({taskId,runId,turnId,event})=>{
     const group=botGroupConversations.owns(taskId);
     const gate=group?botGroupConversations.context:botRuntime.context;
@@ -351,7 +411,7 @@ async function main(): Promise<void> {
       throw error;
     }
   });
-  agentWorkspace.store.subscribe(event=>{if(event.type==='run.ended'){const runId=(event.payload as {runId?:string}).runId;if(runId)botRuntime.context.forgetRun(runId);}});
+  agentWorkspace.store.subscribe(event=>{if(event.type==='run.ended'){const runId=(event.payload as {runId?:string}).runId;if(runId)botRuntime.forgetRun(runId);}});
   const botControl=new BotWorkControl(botWorks,botPlans,botAdmissions,botQuality,botHostRuntime);
   botHostRuntime.attachControl(botControl);botControl.attachDecisionListener(receipt=>botHostRuntime.decision(receipt));
   const botWorkspaceCleanup:BotWorkspaceCleanupService=new BotWorkspaceCleanupService({store:agentWorkspace.store,works:botWorks,plans:botPlans,attempts:botAttempts,
@@ -362,16 +422,21 @@ async function main(): Promise<void> {
     manualTerminals:()=>agentWorkspace.terminals?.activeDirectories()??[],
     fileOrDiffBusy:(path):boolean=>files.workspaceBusy(path)||agentWorkspace.diffs.workspaceBusy(path),
     prepareFileObservation:()=>files.recovery.ready()});
-  const botControls={works:botWorks,budget:botBudget,admissions:botAdmissions,control:botControl,workspaceCleanup:botWorkspaceCleanup};
+  const botControls={works:botWorks,budget:botBudget,admissions:botAdmissions,control:botControl,workspaceCleanup:botWorkspaceCleanup,context:botRuntime};
   const managedBoundary:ManagedWorkBoundary={
     isManagedTask:id=>botActors.isManagedTask(id)||botGroupConversations.owns(id),
     isWorkOwnedTask:id=>isPersistedWorkOwnedTask(client.sqlite,id),
+    refreshWorkProfile,
     claim:(id,turn)=>botGroupConversations.owns(id)?botGroupConversations.claim(id,turn):botAdmissions.tryClaim(id,turn).granted,
     hasCurrentClaim:id=>botGroupConversations.owns(id)?botGroupConversations.hasCurrentClaim(id):botAdmissions.hasCurrentClaim(id),
+    canRequestManualCompaction:(id,run)=>botRuntime.canRequestManualCompaction(id,run),
     canWakeRearmedOriginal:(id,turn,decision)=>!botGroupConversations.owns(id)&&botAdmissions.canWakeRearmedOriginal(id,turn,decision),
     readOnlyTask:id=>botGroupConversations.owns(id)||botDocumentNative.isPrivateTask(id),
+    prepareNativeGit:(id,turn)=>botGroupConversations.owns(id)?undefined:botAdmissions.prepareNativeGit(id,turn),
+    privateWorkDirectory:id=>botDocumentNative.privateWorkDirectory(id),
     nativeText:(id,turn)=>botGroupConversations.owns(id)?botGroupConversations.nativeText(id,turn):undefined,
-    contextForLaunch:(id,executable,observation)=>botGroupConversations.owns(id)?botGroupConversations.contextForLaunch(id,executable,observation):botRuntime.contextForLaunch(id,executable,observation),
+    contextForLaunch:(id,executable,observation,nativeGitPreparation)=>botGroupConversations.owns(id)?botGroupConversations.contextForLaunch(id,executable,observation):
+      botRuntime.contextForLaunch(id,executable,observation,nativeGitPreparation),
     conflictsWithIdentity:(id,identity)=>{
       const match=/^(.*):(\d+):(\d+)$/.exec(identity);
       return !match||botWorkspaceCleanup.holdForPath(match[1])||botAdmissions.conflictsWithIdentity(id,identity);
@@ -390,7 +455,12 @@ async function main(): Promise<void> {
   agentWorkspace.terminals?.attachWorkGuard((id,cwd)=>{
     try{return !botWorkspaceCleanup.holdForPath(cwd)&&!botAdmissions.conflictsWithIdentity(id,directoryIdentity(cwd,[cwd]).identity);}catch{return false;}
   });
-  try{botGroupConversations.recover();botControl.recoverAtStartup();botHostRuntime.recover();}catch{console.warn('[bots] Original managed work recovery requires verification; no automatic redispatch');}
+  try{
+    botGroupConversations.recover();
+    botControl.recoverAtStartup();
+    botGitIntegration.recover();
+    botHostRuntime.recover();
+  }catch{console.warn('[bots] Original managed work recovery requires verification; no automatic redispatch');}
   const botExecution={plans:botPlans,attempts:botAttempts,artifacts:botArtifacts,artifactService:botArtifactService,artifactDiff:botArtifactDiff,evidence:botEvidence,quality:botQuality,results:botResults};
   const botLaunches=new BotLaunchService(botWorks,botTeams,botNative.launch);
   botLaunches.attachAcceptedListener(id=>botHostRuntime.accepted(id));
@@ -418,7 +488,6 @@ async function main(): Promise<void> {
   });
   registerPtyInput(ipcMain, ptyAccess);
 
-  let managedTasks:ManagedTaskCapabilities|undefined;
   try {
     if(agentSupport){
       const browserRoot=app.isPackaged?join(process.resourcesPath,'agent-browser'):join(app.getAppPath(),'out/agent-browser');

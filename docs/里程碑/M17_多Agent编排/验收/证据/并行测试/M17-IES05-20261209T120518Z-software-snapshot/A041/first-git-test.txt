@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-a041-run.NuTGnpmv/source
+
+ ✓ src/main/core/bots/software-test-observation.test.ts (8 tests) 12ms
+ ✓ src/main/core/bots/project-text-worktree.test.ts (3 tests | 1 skipped) 1652ms
+     ✓ rejects a read-only grant, unapproved path, changed original digest, duplicate path and cancelled authority before any actual write  806ms
+     ✓ blocks unsupported checkout attributes and nonordinary committed trees before a candidate mutation  845ms
+ ❯ src/main/core/bots/software-test-git-tree.test.ts (2 tests | 1 failed) 401ms
+   × reads the complete exact commit for software verification despite archive substitutions and checkout edits 94ms
+   ✓ blocks a mismatched frozen tree and a mode that cannot be exported as an exact ordinary file  307ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/software-test-git-tree.test.ts > reads the complete exact commit for software verification despite archive substitutions and checkout edits
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/main/core/bots/software-test-git-tree.test.ts:34:42
+     32|   writeFileSync(join(root,'stamp.txt'),'different worktree bytes\n');
+     33|   const archive=git('archive',ref.commit);
+     34|   expect(archive.includes('hidden.dat')).toBe(false);
+       |                                          ^
+     35|   expect(archive.includes('raw '+ref.commit)).toBe(true);
+     36|   const snapshot=await readSoftwareTestGitTree(ref,new AbortController…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 11 passed | 1 skipped (13)
+   Start at  20:10:46
+   Duration  2.41s (transform 65ms, setup 0ms, import 152ms, tests 2.07s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a041-run.NuTGnpmv/evidence/git-test.json

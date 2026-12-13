@@ -1,0 +1,67 @@
+diff --git a/src/renderer/features/bots/bots-workspace.test.tsx b/src/renderer/features/bots/bots-workspace.test.tsx
+index 3cd1d57a8..fb4fc90cb 100644
+--- a/src/renderer/features/bots/bots-workspace.test.tsx
++++ b/src/renderer/features/bots/bots-workspace.test.tsx
+@@ -395,6 +395,30 @@ describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC
+     await waitFor(()=>expect(localStorage.getItem(storage)).toBeNull());expect(await screen.findByTitle(terminal.receipt.id)).toBeTruthy();
+     expect(m.prepare).not.toHaveBeenCalled();expect(m.accept).not.toHaveBeenCalled();
+   });
++  it('A011 shows preflight requirements beside actual diagnostics for the original and terminal checks',async()=>{
++    const user=userEvent.setup();
++    const original={key:'resources',state:'verified',expected:'核对原工作目录身份',actual:'已核对登记目录'};
++    const terminal={key:'resources',state:'blocked',expected:'受理时仍须核对原工作目录身份',actual:'原工作目录已移除'};
++    const prepared={state:'prepared',clientRequestId:'directory-preflight',prepareId:id(983),intentDigest:'c'.repeat(64),preparedAt:when,checks:[original],receipt:null};
++    const rejected={...prepared,state:'rejected',settlementChecks:[terminal],receipt:{id:id(984),state:'rejected',reason:'configuration-unavailable'}};
++    const candidate={id:id(985),ordinal:1,state:'validated',digest:'d'.repeat(64),diagnostics:[],document:null};
++    m.works.mockResolvedValue([confirmed]);
++    m.plan.mockResolvedValue({candidate,sealed:null});
++    m.launches.mockResolvedValue([prepared]);
++    m.accept.mockResolvedValue(rejected);
++    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
++
++    expect(await screen.findByText(original.actual)).toBeTruthy();
++    expect(screen.getByText(original.expected)).toBeTruthy();
++    await user.click(screen.getByRole('button',{name:'确认启动'}));
++    expect(await screen.findByText(terminal.actual)).toBeTruthy();
++    expect(screen.getByText(terminal.expected)).toBeTruthy();
++    const history=screen.getByText('原准备检查（历史，不代表当前已核）');
++    await user.click(history);
++    expect(within(history.closest('details')!).getByText(original.expected)).toBeTruthy();
++    expect(within(history.closest('details')!).getByText(original.actual)).toBeTruthy();
++    expect(m.accept).toHaveBeenCalledExactlyOnceWith({...scope,clientRequestId:prepared.clientRequestId,prepareId:prepared.prepareId,intentDigest:prepared.intentDigest});
++  });
+   it('B023 shows the exact queried older original key without switching to the latest accepted receipt',async()=>{
+     const user=userEvent.setup(),accepted={...confirmed,state:'accepted',run:{id:id(984),version:1,state:'paused'}};
+     const current={state:'accepted',clientRequestId:'latest-accepted-key',prepareId:id(985),intentDigest:'b'.repeat(64),preparedAt:when,checks:[],
+diff --git a/src/renderer/features/bots/work-group.tsx b/src/renderer/features/bots/work-group.tsx
+index ac0acde6f..64172de4b 100644
+--- a/src/renderer/features/bots/work-group.tsx
++++ b/src/renderer/features/bots/work-group.tsx
+@@ -119,6 +119,16 @@ function RequirementCard({work,project,team,readOnly,onUpdate}:{work:BotWork;pro
+   </div>;
+ }
+ type LaunchPlan=NonNullable<Awaited<ReturnType<typeof rpc.botPlans.current>>['candidate']>;
++function LaunchChecks({checks}:{checks:LaunchReceipt['checks']}){
++  return <div className="wy-bot-checklist">{checks.map(check=><div key={check.key}>
++    <Status value={check.state}/>
++    <span>
++      <b>{check.key}</b>
++      <small>期望行为 <span>{check.expected}</span></small>
++      <small>实际结果 <span>{check.actual}</span></small>
++    </span>
++  </div>)}</div>;
++}
+ function LaunchPanel({work,team,plan,readOnly,onUpdate}:{work:BotWork;team:ProjectTeam;plan?:LaunchPlan|null;readOnly:boolean;onUpdate:()=>void}){
+   const scope=workScope(work),action=useBotAction(),history=useQuery({queryKey:['bots','launches',work.id],queryFn:()=>rpc.botWorks.launchHistory(scope),refetchInterval:2000,retry:false}),
+     storageKey='wy-bot-launch-original:'+work.projectId+':'+work.teamId+':'+work.id,
+@@ -168,8 +178,8 @@ function LaunchPanel({work,team,plan,readOnly,onUpdate}:{work:BotWork;team:Proje
+     {receipt&&<div><div className="wy-bot-inline"><Status value={receipt.state}/><small title={receipt.clientRequestId}>原请求 {receipt.clientRequestId.slice(0,10)}</small></div>
+       {receipt.state==='rejected'&&<Notice error>{rejectionLabel[receipt.receipt?.reason??'']??'原预检已终结拒绝；未建立正式 Run'}</Notice>}
+       <h4>{receipt.state==='rejected'?'终结时实际诊断':'原准备检查'}</h4>
+-      <div className="wy-bot-checklist">{(receipt.state==='rejected'?receipt.settlementChecks??[]:receipt.checks).map(c=><div key={c.key}><Status value={c.state}/><span><b>{c.key}</b><small>{c.actual}</small></span></div>)}</div>
+-      {receipt.state==='rejected'&&<details><summary>原准备检查（历史，不代表当前已核）</summary><div className="wy-bot-checklist">{receipt.checks.map(c=><div key={c.key}><Status value={c.state}/><span>{c.key}<small>{c.actual}</small></span></div>)}</div></details>}
++      <LaunchChecks checks={receipt.state==='rejected'?receipt.settlementChecks??[]:receipt.checks}/>
++      {receipt.state==='rejected'&&<details><summary>原准备检查（历史，不代表当前已核）</summary><LaunchChecks checks={receipt.checks}/></details>}
+       {receipt.receipt&&<small title={receipt.receipt.id}>原终结回执 {receipt.receipt.id.slice(0,12)} · {receipt.receipt.reason??receipt.receipt.state}</small>}
+     </div>}
+     {!readOnly&&work.state==='confirmed'&&plan?.state==='validated'&&!historicalKey&&!pendingKey&&receipt?.state!=='prepared'&&receipt?.state!=='accepted'&&<div className="wy-bot-fields">

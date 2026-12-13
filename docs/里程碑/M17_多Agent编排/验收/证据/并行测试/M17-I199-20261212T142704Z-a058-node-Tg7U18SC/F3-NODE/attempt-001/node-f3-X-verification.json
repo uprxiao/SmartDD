@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "recipes": [
+    {
+      "node": {
+        "itemId": "f3-x"
+      },
+      "roleKey": "author",
+      "target": {
+        "node": {
+          "itemId": "f3-x"
+        },
+        "outputKey": "implementation"
+      },
+      "check": {
+        "kind": "author-self-test",
+        "key": "self-test"
+      },
+      "criterionIds": [
+        "AC01",
+        "AC02"
+      ],
+      "recipe": {
+        "runtime": "bundled-node",
+        "entry": "f3-count-label.test.mjs",
+        "requiredFiles": [
+          "f3-count-label.mjs"
+        ],
+        "cases": [
+          {
+            "id": "AC01",
+            "stdin": "",
+            "args": [
+              "AC01"
+            ],
+            "expectedStdout": "AC01 PASS\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          },
+          {
+            "id": "AC02",
+            "stdin": "",
+            "args": [
+              "AC02"
+            ],
+            "expectedStdout": "AC02 PASS\n",
+            "expectedStderr": "",
+            "expectedExitCode": 0
+          }
+        ]
+      }
+    }
+  ]
+}

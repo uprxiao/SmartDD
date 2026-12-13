@@ -1,0 +1,92 @@
+it('A097 submits the full incorrect graph to current production HostTools and preserves the original across exact repair',async()=>{
+ const f=fixture(),out=process.env.WILLYOU_A097_OUT!;
+ const facts:Record<string,unknown>={pid:process.pid,stage:'configure',scope:'Actual production HostTools and SQLite plus isolated controlled agent events. No provider or App.',numberOfFormalCasesPassed:0};
+ const counts=()=>Object.fromEntries(['bot_plan_revisions','bot_work_runs','bot_plan_nodes','bot_execution_attempts','agent_delegations','agent_tasks'].map(name=>[name,f.count(name)]));
+ const save=()=>writeFileSync(out,JSON.stringify(facts,null,2)+'\n',{mode:0o600});
+ try{
+  await f.qualify();
+  const ruleId=randomUUID(),rule={id:ruleId,name:'Reconciled inventory facts',enabled:true,
+   when:[{kind:'artifact-type',value:'document'}],checks:[{key:'confirm-facts',kind:'review',memberId:f.member('reviewer').id,
+   dimensions:['库存事实'],independentOf:['author'],predecessorKeys:[]}]};
+  const rules=f.teams.saveRules({projectId:f.team.projectId,teamId:f.team.id,expectedTeamRevision:f.team.configRevision,
+   expectedRuleRevisionId:f.team.ruleRevision.id,rules:{ordinaryBugReview:{kind:'default-skip'},rules:[rule]}});
+  const draft=f.draft({title:'A097 current released host accepts only a corrected inventory graph'}),lead=await f.start(draft),w=f.confirm(draft);
+  const source=f.source(lead),planScope={projectId:w.projectId,teamId:w.teamId,workId:w.id},scope={...planScope,origin:w.origin};
+  const ref={node:{itemId:'one'},outputKey:'out'},binding={kind:'team-rule',ruleId,checkKey:'confirm-facts'};
+  const outputInput={kind:'output',source:ref,artifactType:'document',versionPolicy:'current'};
+  const first=f.task(w,f.author,{methods:[]});
+  const review=f.task(w,f.member('reviewer'),{id:'review',dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],inputs:[outputInput],
+   outputs:[{key:'report',artifactType:'review-report',template:{kind:'review',version:1},purpose:'review-evidence'}],
+   validation:[{key:'check',criterionIds:[],expected:'Report completed',documentCheck:{kind:'section-text',outputKey:'report',section:'verdict',match:'contains',text:'PASS'}}]});
+  const after=f.task(w,f.member('consumer'),{id:'after',dependsOn:[{itemId:'one'},{itemId:'review'}],inputs:[...first.inputs,outputInput,
+    {kind:'output',source:{node:{itemId:'review'},outputKey:'report'},artifactType:'review-report',versionPolicy:'current'}],
+    outputs:[{key:'out',artifactType:'inventory-summary',template:{kind:'generic',version:1},purpose:'deliverable'}]});
+  const check={binding,target:ref,reviewer:{itemId:'review'},dimensions:['库存事实'],
+   documentChecks:[{dimension:'库存事实',check:{kind:'section-text',outputKey:'out',section:'result',match:'contains',text:'Count: 17'}}]};
+  const corrected=f.doc(w,[first,review,after],{checks:[check],delivery:[{node:{itemId:'after'},outputKey:'out'}]});
+  const invalid=f.doc(w,[{...first,stageId:'phantom-stage',dependsOn:[{itemId:'review'},{itemId:'missing'}]},
+     {...review,inputs:[{...outputInput,source:{...ref,outputKey:'missing-output'}}]},
+     {...after,inputs:[...after.inputs.slice(1),{kind:'requirement',revisionId:randomUUID(),digest:'0'.repeat(64)}]}],{
+     checks:[{...check,reviewer:{itemId:'after'},dimensions:['wrong'],documentChecks:check.documentChecks.map(v=>({...v,dimension:'wrong'}))},{...check,binding:{...binding,ruleId:randomUUID()}},
+       {...check,binding:{...binding,ruleId:randomUUID()},target:{...ref,outputKey:'dangling-target'}}],
+     delivery:corrected.delivery});
+  const request={workId:w.id,clientRequestId:'frozen-a097-invalid-input',document:invalid};
+  const unchanged=counts();
+  const call=()=>f.call(lead,'wy_work_submit_plan',request);
+  facts.stage='original recognized HostTools front door';
+  await expect(call()).rejects.toThrow(/当前|读取/);
+  expect(counts()).toEqual(unchanged);
+  await f.readAll(lead);
+  const rejected=await call();
+  facts.rejected=rejected;
+  expect(rejected.state).toBe('rejected');
+  expect(rejected.original).toEqual(invalid);
+  expect(rejected.source).toMatchObject(source);
+  expect(rejected.diagnostics.map(({code,path}:{code:string;path:string})=>[code,path])).toEqual(expect.arrayContaining([
+    ['missing-stage','entries.0.stageId'],['missing-dependency','entries.0.dependsOn.1'],['dependency-cycle','entries.0'],
+    ['input-output','entries.1.inputs.0'],['input-version','entries.2.inputs.2'],['rule-reviewer','checks.0'],
+    ['rule-dimensions','checks.0.dimensions'],['check-input','checks.1.reviewer'],['rule-reference','checks.1'],['check-target','checks.2.target'],
+  ]));
+  expect(rejected.diagnostics).toHaveLength(10);
+  expect(rejected.diagnostics.find((d:{code:string;path:string})=>d.code==='missing-dependency'&&d.path==='entries.0.dependsOn.1')?.message)
+   .toBe('顶层前置须使用 {itemId: 顶层任务或任务组 ID}。依赖任务组时引用整组，等候其出口票。');
+  const afterFirst=counts();
+  expect(afterFirst).toEqual({...unchanged,bot_plan_revisions:Number(unchanged.bot_plan_revisions)+1});
+  expect(f.plans.getCurrentPlan(planScope)).toMatchObject({candidate:null,sealed:null,latest:{id:rejected.id,state:'rejected'}});
+
+  await f.readAll(lead);
+  const repeated=await call();
+  expect(repeated).toEqual(rejected);expect(counts()).toEqual(afterFirst);
+  await f.readAll(lead);
+  await expect(f.call(lead,'wy_work_submit_plan',{...request,document:{...invalid,purpose:'Different request sharing discarded old key'}})).rejects.toThrow('原计划请求键已用于其他意图');
+  expect(counts()).toEqual(afterFirst);
+  const launchInput=f.launchInput(w,rejected);
+  const bad=f.launches.prepareWork(launchInput);
+  expect(bad).toMatchObject({state:'rejected',run:null,receipt:{reason:'preflight-blocked'}});
+  const attempted=f.launches.acceptWork({...scope,clientRequestId:bad.clientRequestId,intentDigest:bad.intentDigest,prepareId:bad.prepareId});
+  expect(attempted).toEqual(bad);expect(counts()).toEqual(afterFirst);
+  facts.rejection={immutableId:rejected.id,clientRequestId:request.clientRequestId,source,actualGate:bad,
+     zeroBeforeCurrentRead:unchanged,repeatedOriginal:true,changedIntentSameKeyRejected:true,zeroIssuance:afterFirst};
+
+  facts.stage='same active role repairs only exact graph';
+  const repaired={...corrected,baseRevisionId:rejected.id,revisionReason:'Restore stage, exact source, check bindings, and dependencies without changing approved intent.'};
+  await f.readAll(lead);
+  const valid=await f.call(lead,'wy_work_submit_plan',{workId:w.id,clientRequestId:'frozen-a097-repaired-input',document:repaired});
+  facts.valid=valid;
+  expect(valid).toMatchObject({ordinal:2,state:'validated',diagnostics:[],baseRevisionId:rejected.id,source});
+  expect(f.plans.getPlan({...planScope,revisionId:rejected.id})).toEqual(rejected);
+  f.setPreviousRejectedReceipt(bad.receipt?.id);
+  const sealed=await f.accepted(w,lead,valid);
+  expect(f.plans.getCurrentPlan(planScope)).toMatchObject({sealed:{id:valid.id},latest:{id:valid.id}});
+  expect(f.plans.hostNode(sealed.runId,'after').node.contract.dependencies).toEqual(['one','review']);
+  expect(f.actors.snapshot(sealed.runId,w.id).team.ruleRevision.id).toBe(rules.ruleRevision.id);
+  expect(f.plans.getPlan({...planScope,revisionId:rejected.id})).toEqual(rejected);
+  expect(counts()).toMatchObject({bot_work_runs:1,bot_plan_nodes:3,bot_execution_attempts:0,agent_delegations:0});
+  facts.sealed={runId:sealed.runId,receipt:sealed.a,counts:counts(),sideEffects:'No actual provider or delegated worker started in this focused test'};
+  await f.actualStarted(lead);
+  await finishAndClose(f,w,lead,'This controlled lead only verified the exact F12 admission graph.');
+  facts.closed=safeReadAllCounts(f);
+  facts.stage='finished';
+ }catch(error){facts.error=String(error);throw error;}
+ finally{save();}
+},50000);

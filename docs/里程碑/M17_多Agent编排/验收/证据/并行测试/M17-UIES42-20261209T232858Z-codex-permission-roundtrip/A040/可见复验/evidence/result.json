@@ -1,0 +1,3713 @@
+{
+  "case": "M17-A040",
+  "coverage": "keyboard-only selection after exact async task-list readiness, then expansion of original X V1 PASS",
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "326b1bd124e2e696fbe5837e6ad7617d71022ded35537c6c94e21415bbb08db3",
+    "mainSha256": "d4bec567232b77515e0f5f5415f297f8a95997d8b803429f569bebf697897c41",
+    "executableSha256": "1d8cc399f667f06bd50dd9c5c080f6e8cd1becbe509f072fe1ec4af1307e20f6",
+    "verificationSha256": "1a14c71cec896f2980a79239312b3379b01960e6534f054c20f581781c826489"
+  },
+  "root": "/private/tmp/willyou-a040-rows-ready.yMRnRHBs",
+  "mode": "--execute",
+  "startedAt": "2026-12-09T23:27:21.322Z",
+  "input": [
+    {
+      "pid": 64160,
+      "selector": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "x": 105,
+      "y": 21
+    },
+    {
+      "pid": 64160,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 191.3671875,
+      "y": 241
+    },
+    {
+      "pid": 64160,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "Structured acceptance"
+      },
+      "x": 437.5,
+      "y": 294
+    },
+    {
+      "pid": 64160,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button[role=\"tab\"]",
+        "text": "任务"
+      },
+      "x": 673,
+      "y": 844.765625
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-keyboard-expanded-exact-X-V1-old-PASS",
+      "sha256": "8ff731ed3bb3129ae3ad74d2b84892de74bc1cffa4ba1d67eee35e529511638e"
+    },
+    {
+      "name": "02-keyboard-visible-current-delivery-guard",
+      "sha256": "e04afd4968d8dfd66c6f2543d1343fd4eb47e64e67040c78aaebdf5bd7757ae0"
+    }
+  ],
+  "steps": [
+    {
+      "name": "Renderer attempt rows confirmed loaded and keyboard-focusable before any Tab",
+      "payload": {
+        "readiness": {
+          "before": {
+            "exact": true,
+            "selected": "任务",
+            "heading": "实际派发与交接",
+            "waiting": true,
+            "errors": [],
+            "rows": []
+          },
+          "ready": {
+            "exact": true,
+            "selected": "任务",
+            "heading": "实际派发与交接",
+            "waiting": false,
+            "errors": [],
+            "rows": [
+              {
+                "key": "one",
+                "tag": "BUTTON",
+                "type": "button",
+                "disabled": false,
+                "tabIndex": 0,
+                "hidden": false,
+                "inExactHost": true,
+                "height": 59,
+                "top": 921.015625,
+                "bottom": 980.015625
+              },
+              {
+                "key": "review",
+                "tag": "BUTTON",
+                "type": "button",
+                "disabled": false,
+                "tabIndex": 0,
+                "hidden": false,
+                "inExactHost": true,
+                "height": 59,
+                "top": 994.015625,
+                "bottom": 1053.015625
+              },
+              {
+                "key": "after",
+                "tag": "BUTTON",
+                "type": "button",
+                "disabled": false,
+                "tabIndex": 0,
+                "hidden": false,
+                "inExactHost": true,
+                "height": 59,
+                "top": 1067.015625,
+                "bottom": 1126.015625
+              },
+              {
+                "key": "independent",
+                "tag": "BUTTON",
+                "type": "button",
+                "disabled": false,
+                "tabIndex": 0,
+                "hidden": false,
+                "inExactHost": true,
+                "height": 59,
+                "top": 1140.015625,
+                "bottom": 1199.015625
+              },
+              {
+                "key": "audit",
+                "tag": "BUTTON",
+                "type": "button",
+                "disabled": false,
+                "tabIndex": 0,
+                "hidden": false,
+                "inExactHost": true,
+                "height": 59,
+                "top": 1213.015625,
+                "bottom": 1272.015625
+              },
+              {
+                "key": "current-audit",
+                "tag": "BUTTON",
+                "type": "button",
+                "disabled": false,
+                "tabIndex": 0,
+                "hidden": false,
+                "inExactHost": true,
+                "height": 59,
+                "top": 1286.015625,
+                "bottom": 1345.015625
+              },
+              {
+                "key": "late",
+                "tag": "BUTTON",
+                "type": "button",
+                "disabled": false,
+                "tabIndex": 0,
+                "hidden": false,
+                "inExactHost": true,
+                "height": 59,
+                "top": 1359.015625,
+                "bottom": 1418.015625
+              }
+            ]
+          },
+          "observations": 3,
+          "initiallyPending": true
+        }
+      }
+    },
+    {
+      "name": "Representative actual keyboard focus changed from task to member tab",
+      "payload": {
+        "from": {
+          "exact": true,
+          "selected": "任务",
+          "attempt": false,
+          "focus": {
+            "known": "tab:任务",
+            "tag": "BUTTON",
+            "text": "任务",
+            "rect": {
+              "top": 824.515625,
+              "bottom": 865.015625
+            },
+            "clickable": true
+          },
+          "scrollTop": 0,
+          "scrollMax": 559
+        },
+        "to": {
+          "exact": true,
+          "selected": "任务",
+          "attempt": false,
+          "focus": {
+            "known": "tab:成员",
+            "tag": "BUTTON",
+            "text": "成员",
+            "rect": {
+              "top": 824.515625,
+              "bottom": 865.015625
+            },
+            "clickable": true
+          },
+          "scrollTop": 0,
+          "scrollMax": 559
+        }
+      }
+    },
+    {
+      "name": "Exact old PASS features and IDs opened by keyboard and are visible",
+      "payload": {
+        "history": {
+          "open": false,
+          "state": "PASS",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "identityText": null,
+          "visible": false
+        },
+        "seen": {
+          "open": true,
+          "state": "PASS",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过\n原版历史记录，不作为当前目标的放行依据。\n实际成员 d55d8019-0d83-4938-adfd-e7fbcf141399 · 目标 6bee51b3-be45-493c-9371-0c00d1a17662 · 报告 9bf62077-d367-46a7-b800-80d71dca0b8b · 收据 443921d4-f88b-41d9-8677-6135689d060e\n准确事实通过\n原证据：6133db1e-510d-484e-8aaa-716c788dd52c",
+          "identityText": "实际成员 d55d8019-0d83-4938-adfd-e7fbcf141399 · 目标 6bee51b3-be45-493c-9371-0c00d1a17662 · 报告 9bf62077-d367-46a7-b800-80d71dca0b8b · 收据 443921d4-f88b-41d9-8677-6135689d060e",
+          "visible": true
+        },
+        "receipt": {
+          "id": "443921d4-f88b-41d9-8677-6135689d060e",
+          "workRunId": "c82d2f22-09bd-46c6-87aa-f73739a538c5",
+          "attemptId": "d2ff86e1-7369-4af9-b8e0-93578c4d9cd8",
+          "targetArtifactId": "8df749a3-6c76-4b5b-90f6-7edb4a7cef70",
+          "targetVersionId": "6bee51b3-be45-493c-9371-0c00d1a17662",
+          "targetDigest": "b3333a92d70b8ee7eef2bca65e56491e3fbef760ff462a79094a42537018311f",
+          "bindingKey": "member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2",
+          "reviewerId": "d55d8019-0d83-4938-adfd-e7fbcf141399",
+          "reportVersionId": "9bf62077-d367-46a7-b800-80d71dca0b8b",
+          "dimensions": [
+            {
+              "name": "准确事实",
+              "verdict": "PASS",
+              "evidenceIds": [
+                "6133db1e-510d-484e-8aaa-716c788dd52c"
+              ],
+              "findings": []
+            }
+          ],
+          "verdict": "PASS",
+          "createdAt": 1796652000000
+        }
+      }
+    },
+    {
+      "name": "Current delivery guard visible without a delivery receipt",
+      "payload": {
+        "seen": {
+          "text": "当前必要成果或质量门尚未齐备，不得交付。",
+          "visible": true
+        },
+        "actual": [
+          {
+            "key": "after",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          },
+          {
+            "key": "audit",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          },
+          {
+            "key": "current-audit",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          },
+          {
+            "key": "independent",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          },
+          {
+            "key": "late",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          },
+          {
+            "key": "one",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          },
+          {
+            "key": "review",
+            "status": "WAITING",
+            "reason": "原真实运行/安全收尾尚未全部通过"
+          }
+        ]
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "name": "keyboard-original-review-and-delivery-guard",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 64160,
+        "startedAt": "darwin-proc-v1:1796858841:429086"
+      },
+      "port": 62084,
+      "target": "F78126632FA118B3798EF01D04600DA3",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 96326771
+      },
+      "launch": {
+        "pid": 64160,
+        "exe": "/private/tmp/M17-A027-implementation-change.b3sFmfRD/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a040-rows-ready.yMRnRHBs/home",
+        "cli": "/private/tmp/willyou-a040-rows-ready.yMRnRHBs/cli",
+        "userData": "/private/tmp/willyou-a040-rows-ready.yMRnRHBs/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/M17-A027-implementation-change.b3sFmfRD/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--disable-background-networking",
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=62084"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 64160,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    }
+  ],
+  "rowReadiness": {
+    "anchor before first actual Tab": [
+      {
+        "exact": true,
+        "selected": "任务",
+        "heading": "实际派发与交接",
+        "waiting": true,
+        "errors": [],
+        "rows": []
+      },
+      {
+        "exact": true,
+        "selected": "任务",
+        "heading": "实际派发与交接",
+        "waiting": false,
+        "errors": [],
+        "rows": [
+          {
+            "key": "one",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 921.015625,
+            "bottom": 980.015625
+          },
+          {
+            "key": "review",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 994.015625,
+            "bottom": 1053.015625
+          },
+          {
+            "key": "after",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1067.015625,
+            "bottom": 1126.015625
+          },
+          {
+            "key": "independent",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1140.015625,
+            "bottom": 1199.015625
+          },
+          {
+            "key": "audit",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1213.015625,
+            "bottom": 1272.015625
+          },
+          {
+            "key": "current-audit",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1286.015625,
+            "bottom": 1345.015625
+          },
+          {
+            "key": "late",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1359.015625,
+            "bottom": 1418.015625
+          }
+        ]
+      },
+      {
+        "exact": true,
+        "selected": "任务",
+        "heading": "实际派发与交接",
+        "waiting": false,
+        "errors": [],
+        "rows": [
+          {
+            "key": "one",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 921.015625,
+            "bottom": 980.015625
+          },
+          {
+            "key": "review",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 994.015625,
+            "bottom": 1053.015625
+          },
+          {
+            "key": "after",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1067.015625,
+            "bottom": 1126.015625
+          },
+          {
+            "key": "independent",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1140.015625,
+            "bottom": 1199.015625
+          },
+          {
+            "key": "audit",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1213.015625,
+            "bottom": 1272.015625
+          },
+          {
+            "key": "current-audit",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1286.015625,
+            "bottom": 1345.015625
+          },
+          {
+            "key": "late",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1359.015625,
+            "bottom": 1418.015625
+          }
+        ]
+      }
+    ],
+    "artifact tab before leaving tab list": [
+      {
+        "exact": true,
+        "selected": "任务",
+        "heading": "实际派发与交接",
+        "waiting": false,
+        "errors": [],
+        "rows": [
+          {
+            "key": "one",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 921.015625,
+            "bottom": 980.015625
+          },
+          {
+            "key": "review",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 994.015625,
+            "bottom": 1053.015625
+          },
+          {
+            "key": "after",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1067.015625,
+            "bottom": 1126.015625
+          },
+          {
+            "key": "independent",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1140.015625,
+            "bottom": 1199.015625
+          },
+          {
+            "key": "audit",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1213.015625,
+            "bottom": 1272.015625
+          },
+          {
+            "key": "current-audit",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1286.015625,
+            "bottom": 1345.015625
+          },
+          {
+            "key": "late",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1359.015625,
+            "bottom": 1418.015625
+          }
+        ]
+      },
+      {
+        "exact": true,
+        "selected": "任务",
+        "heading": "实际派发与交接",
+        "waiting": false,
+        "errors": [],
+        "rows": [
+          {
+            "key": "one",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 921.015625,
+            "bottom": 980.015625
+          },
+          {
+            "key": "review",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 994.015625,
+            "bottom": 1053.015625
+          },
+          {
+            "key": "after",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1067.015625,
+            "bottom": 1126.015625
+          },
+          {
+            "key": "independent",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1140.015625,
+            "bottom": 1199.015625
+          },
+          {
+            "key": "audit",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1213.015625,
+            "bottom": 1272.015625
+          },
+          {
+            "key": "current-audit",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1286.015625,
+            "bottom": 1345.015625
+          },
+          {
+            "key": "late",
+            "tag": "BUTTON",
+            "type": "button",
+            "disabled": false,
+            "tabIndex": 0,
+            "hidden": false,
+            "inExactHost": true,
+            "height": 59,
+            "top": 1359.015625,
+            "bottom": 1418.015625
+          }
+        ]
+      }
+    ]
+  },
+  "keyboard": [
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:任务",
+          "tag": "BUTTON",
+          "text": "任务",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成员",
+          "tag": "BUTTON",
+          "text": "成员",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成员",
+          "tag": "BUTTON",
+          "text": "成员",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成员",
+          "tag": "BUTTON",
+          "text": "成员",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成员",
+          "tag": "BUTTON",
+          "text": "成员",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 824.515625,
+            "bottom": 865.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 0,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "row:one",
+          "tag": "BUTTON",
+          "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 559
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "row:one",
+          "tag": "BUTTON",
+          "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "row:one",
+          "tag": "BUTTON",
+          "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 559
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "row:one",
+          "tag": "BUTTON",
+          "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 556.015625,
+            "bottom": 615.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 559
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 556.015625,
+            "bottom": 615.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 556.015625,
+            "bottom": 615.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 559
+      }
+    },
+    {
+      "kind": "Enter down review row",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": false,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 556.015625,
+            "bottom": 615.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 559
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 556.015625,
+            "bottom": 615.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1047
+      }
+    },
+    {
+      "kind": "Enter up review row",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 556.015625,
+            "bottom": 615.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1047
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 556.015625,
+            "bottom": 615.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1047
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 556.015625,
+            "bottom": 615.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:after",
+          "tag": "BUTTON",
+          "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 629.015625,
+            "bottom": 688.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:after",
+          "tag": "BUTTON",
+          "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 629.015625,
+            "bottom": 688.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:after",
+          "tag": "BUTTON",
+          "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 629.015625,
+            "bottom": 688.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:after",
+          "tag": "BUTTON",
+          "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 629.015625,
+            "bottom": 688.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:independent",
+          "tag": "BUTTON",
+          "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 702.015625,
+            "bottom": 761.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:independent",
+          "tag": "BUTTON",
+          "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 702.015625,
+            "bottom": 761.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:independent",
+          "tag": "BUTTON",
+          "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 702.015625,
+            "bottom": 761.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:independent",
+          "tag": "BUTTON",
+          "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 702.015625,
+            "bottom": 761.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:audit",
+          "tag": "BUTTON",
+          "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 775.015625,
+            "bottom": 834.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:audit",
+          "tag": "BUTTON",
+          "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 775.015625,
+            "bottom": 834.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:audit",
+          "tag": "BUTTON",
+          "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 775.015625,
+            "bottom": 834.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:audit",
+          "tag": "BUTTON",
+          "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 775.015625,
+            "bottom": 834.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 438,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:current-audit",
+          "tag": "BUTTON",
+          "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 818.015625,
+            "bottom": 877.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 468,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:current-audit",
+          "tag": "BUTTON",
+          "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 818.015625,
+            "bottom": 877.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 468,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:current-audit",
+          "tag": "BUTTON",
+          "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 818.015625,
+            "bottom": 877.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 468,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:current-audit",
+          "tag": "BUTTON",
+          "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 818.015625,
+            "bottom": 877.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 468,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:late",
+          "tag": "BUTTON",
+          "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:late",
+          "tag": "BUTTON",
+          "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:late",
+          "tag": "BUTTON",
+          "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:late",
+          "tag": "BUTTON",
+          "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:本次尝试原用量与计量来源",
+          "tag": "SUMMARY",
+          "text": "本次尝试原用量与计量来源",
+          "rect": {
+            "top": 735.078125,
+            "bottom": 756.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:本次尝试原用量与计量来源",
+          "tag": "SUMMARY",
+          "text": "本次尝试原用量与计量来源",
+          "rect": {
+            "top": 735.078125,
+            "bottom": 756.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:本次尝试原用量与计量来源",
+          "tag": "SUMMARY",
+          "text": "本次尝试原用量与计量来源",
+          "rect": {
+            "top": 735.078125,
+            "bottom": 756.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:本次尝试原用量与计量来源",
+          "tag": "SUMMARY",
+          "text": "本次尝试原用量与计量来源",
+          "rect": {
+            "top": 735.078125,
+            "bottom": 756.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:精确版本交接单",
+          "tag": "SUMMARY",
+          "text": "精确版本交接单",
+          "rect": {
+            "top": 788.078125,
+            "bottom": 809.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:精确版本交接单",
+          "tag": "SUMMARY",
+          "text": "精确版本交接单",
+          "rect": {
+            "top": 788.078125,
+            "bottom": 809.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:精确版本交接单",
+          "tag": "SUMMARY",
+          "text": "精确版本交接单",
+          "rect": {
+            "top": 788.078125,
+            "bottom": 809.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:精确版本交接单",
+          "tag": "SUMMARY",
+          "text": "精确版本交接单",
+          "rect": {
+            "top": 788.078125,
+            "bottom": 809.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 876,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:exact noneditable handoff",
+          "tag": "PRE",
+          "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+          "rect": {
+            "top": 538.078125,
+            "bottom": 878.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1147,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:exact noneditable handoff",
+          "tag": "PRE",
+          "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+          "rect": {
+            "top": 538.078125,
+            "bottom": 878.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1147,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:exact noneditable handoff",
+          "tag": "PRE",
+          "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+          "rect": {
+            "top": 538.078125,
+            "bottom": 878.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1147,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:exact noneditable handoff",
+          "tag": "PRE",
+          "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+          "rect": {
+            "top": 538.078125,
+            "bottom": 878.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1147,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:角色指令与原交接读取回执",
+          "tag": "SUMMARY",
+          "text": "角色指令与原交接读取回执",
+          "rect": {
+            "top": 502.078125,
+            "bottom": 523.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:角色指令与原交接读取回执",
+          "tag": "SUMMARY",
+          "text": "角色指令与原交接读取回执",
+          "rect": {
+            "top": 502.078125,
+            "bottom": 523.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:角色指令与原交接读取回执",
+          "tag": "SUMMARY",
+          "text": "角色指令与原交接读取回执",
+          "rect": {
+            "top": 502.078125,
+            "bottom": 523.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:角色指令与原交接读取回执",
+          "tag": "SUMMARY",
+          "text": "角色指令与原交接读取回执",
+          "rect": {
+            "top": 502.078125,
+            "bottom": 523.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "search:field",
+          "tag": "INPUT",
+          "text": "",
+          "rect": {
+            "top": 631.828125,
+            "bottom": 663.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "search:field",
+          "tag": "INPUT",
+          "text": "",
+          "rect": {
+            "top": 631.828125,
+            "bottom": 663.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "search:field",
+          "tag": "INPUT",
+          "text": "",
+          "rect": {
+            "top": 631.828125,
+            "bottom": 663.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "search:field",
+          "tag": "INPUT",
+          "text": "",
+          "rect": {
+            "top": 631.828125,
+            "bottom": 663.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:搜索",
+          "tag": "BUTTON",
+          "text": "搜索",
+          "rect": {
+            "top": 633.828125,
+            "bottom": 661.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:搜索",
+          "tag": "BUTTON",
+          "text": "搜索",
+          "rect": {
+            "top": 633.828125,
+            "bottom": 661.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:搜索",
+          "tag": "BUTTON",
+          "text": "搜索",
+          "rect": {
+            "top": 633.828125,
+            "bottom": 661.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:搜索",
+          "tag": "BUTTON",
+          "text": "搜索",
+          "rect": {
+            "top": 633.828125,
+            "bottom": 661.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:打开原 M14 会话（只读）",
+          "tag": "BUTTON",
+          "text": "打开原 M14 会话（只读）",
+          "rect": {
+            "top": 764.828125,
+            "bottom": 796.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:打开原 M14 会话（只读）",
+          "tag": "BUTTON",
+          "text": "打开原 M14 会话（只读）",
+          "rect": {
+            "top": 764.828125,
+            "bottom": 796.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:打开原 M14 会话（只读）",
+          "tag": "BUTTON",
+          "text": "打开原 M14 会话（只读）",
+          "rect": {
+            "top": 764.828125,
+            "bottom": 796.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:打开原 M14 会话（只读）",
+          "tag": "BUTTON",
+          "text": "打开原 M14 会话（只读）",
+          "rect": {
+            "top": 764.828125,
+            "bottom": 796.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+          "tag": "SUMMARY",
+          "text": "report · V1 · 当前版本 · 6127b3830340",
+          "rect": {
+            "top": 856.328125,
+            "bottom": 877.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+          "tag": "SUMMARY",
+          "text": "report · V1 · 当前版本 · 6127b3830340",
+          "rect": {
+            "top": 856.328125,
+            "bottom": 877.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+          "tag": "SUMMARY",
+          "text": "report · V1 · 当前版本 · 6127b3830340",
+          "rect": {
+            "top": 856.328125,
+            "bottom": 877.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+          "tag": "SUMMARY",
+          "text": "report · V1 · 当前版本 · 6127b3830340",
+          "rect": {
+            "top": 856.328125,
+            "bottom": 877.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1546,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "history:original-X-V1-PASS",
+          "tag": "SUMMARY",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "rect": {
+            "top": 754.328125,
+            "bottom": 777.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "history:original-X-V1-PASS",
+          "tag": "SUMMARY",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "rect": {
+            "top": 754.328125,
+            "bottom": 777.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "history:original-X-V1-PASS",
+          "tag": "SUMMARY",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "rect": {
+            "top": 754.328125,
+            "bottom": 777.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1694
+      }
+    },
+    {
+      "kind": "Enter down historical PASS browser disclosure",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "history:original-X-V1-PASS",
+          "tag": "SUMMARY",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "rect": {
+            "top": 754.328125,
+            "bottom": 777.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1694
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "history:original-X-V1-PASS",
+          "tag": "SUMMARY",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "rect": {
+            "top": 754.328125,
+            "bottom": 777.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Enter up historical PASS browser disclosure",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "history:original-X-V1-PASS",
+          "tag": "SUMMARY",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "rect": {
+            "top": 754.328125,
+            "bottom": 777.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "history:original-X-V1-PASS",
+          "tag": "SUMMARY",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "rect": {
+            "top": 754.328125,
+            "bottom": 777.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "history:original-X-V1-PASS",
+          "tag": "SUMMARY",
+          "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+          "rect": {
+            "top": 754.328125,
+            "bottom": 777.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+          "tag": "SUMMARY",
+          "text": "report · V1 · 当前版本 · 6127b3830340",
+          "rect": {
+            "top": 708.328125,
+            "bottom": 729.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+          "tag": "SUMMARY",
+          "text": "report · V1 · 当前版本 · 6127b3830340",
+          "rect": {
+            "top": 708.328125,
+            "bottom": 729.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+          "tag": "SUMMARY",
+          "text": "report · V1 · 当前版本 · 6127b3830340",
+          "rect": {
+            "top": 708.328125,
+            "bottom": 729.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+          "tag": "SUMMARY",
+          "text": "report · V1 · 当前版本 · 6127b3830340",
+          "rect": {
+            "top": 708.328125,
+            "bottom": 729.328125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:打开原 M14 会话（只读）",
+          "tag": "BUTTON",
+          "text": "打开原 M14 会话（只读）",
+          "rect": {
+            "top": 616.828125,
+            "bottom": 648.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:打开原 M14 会话（只读）",
+          "tag": "BUTTON",
+          "text": "打开原 M14 会话（只读）",
+          "rect": {
+            "top": 616.828125,
+            "bottom": 648.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:打开原 M14 会话（只读）",
+          "tag": "BUTTON",
+          "text": "打开原 M14 会话（只读）",
+          "rect": {
+            "top": 616.828125,
+            "bottom": 648.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:打开原 M14 会话（只读）",
+          "tag": "BUTTON",
+          "text": "打开原 M14 会话（只读）",
+          "rect": {
+            "top": 616.828125,
+            "bottom": 648.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:搜索",
+          "tag": "BUTTON",
+          "text": "搜索",
+          "rect": {
+            "top": 485.828125,
+            "bottom": 513.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:搜索",
+          "tag": "BUTTON",
+          "text": "搜索",
+          "rect": {
+            "top": 485.828125,
+            "bottom": 513.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:搜索",
+          "tag": "BUTTON",
+          "text": "搜索",
+          "rect": {
+            "top": 485.828125,
+            "bottom": 513.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-button:搜索",
+          "tag": "BUTTON",
+          "text": "搜索",
+          "rect": {
+            "top": 485.828125,
+            "bottom": 513.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "search:field",
+          "tag": "INPUT",
+          "text": "",
+          "rect": {
+            "top": 483.828125,
+            "bottom": 515.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "search:field",
+          "tag": "INPUT",
+          "text": "",
+          "rect": {
+            "top": 483.828125,
+            "bottom": 515.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "search:field",
+          "tag": "INPUT",
+          "text": "",
+          "rect": {
+            "top": 483.828125,
+            "bottom": 515.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "search:field",
+          "tag": "INPUT",
+          "text": "",
+          "rect": {
+            "top": 483.828125,
+            "bottom": 515.828125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:角色指令与原交接读取回执",
+          "tag": "SUMMARY",
+          "text": "角色指令与原交接读取回执",
+          "rect": {
+            "top": 354.078125,
+            "bottom": 375.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:角色指令与原交接读取回执",
+          "tag": "SUMMARY",
+          "text": "角色指令与原交接读取回执",
+          "rect": {
+            "top": 354.078125,
+            "bottom": 375.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:角色指令与原交接读取回执",
+          "tag": "SUMMARY",
+          "text": "角色指令与原交接读取回执",
+          "rect": {
+            "top": 354.078125,
+            "bottom": 375.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:角色指令与原交接读取回执",
+          "tag": "SUMMARY",
+          "text": "角色指令与原交接读取回执",
+          "rect": {
+            "top": 354.078125,
+            "bottom": 375.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1694,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:exact noneditable handoff",
+          "tag": "PRE",
+          "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+          "rect": {
+            "top": 147.078125,
+            "bottom": 487.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1538,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:exact noneditable handoff",
+          "tag": "PRE",
+          "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+          "rect": {
+            "top": 147.078125,
+            "bottom": 487.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1538,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:exact noneditable handoff",
+          "tag": "PRE",
+          "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+          "rect": {
+            "top": 147.078125,
+            "bottom": 487.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1538,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:exact noneditable handoff",
+          "tag": "PRE",
+          "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+          "rect": {
+            "top": 147.078125,
+            "bottom": 487.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1538,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:精确版本交接单",
+          "tag": "SUMMARY",
+          "text": "精确版本交接单",
+          "rect": {
+            "top": 502.078125,
+            "bottom": 523.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:精确版本交接单",
+          "tag": "SUMMARY",
+          "text": "精确版本交接单",
+          "rect": {
+            "top": 502.078125,
+            "bottom": 523.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:精确版本交接单",
+          "tag": "SUMMARY",
+          "text": "精确版本交接单",
+          "rect": {
+            "top": 502.078125,
+            "bottom": 523.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:精确版本交接单",
+          "tag": "SUMMARY",
+          "text": "精确版本交接单",
+          "rect": {
+            "top": 502.078125,
+            "bottom": 523.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:本次尝试原用量与计量来源",
+          "tag": "SUMMARY",
+          "text": "本次尝试原用量与计量来源",
+          "rect": {
+            "top": 449.078125,
+            "bottom": 470.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:本次尝试原用量与计量来源",
+          "tag": "SUMMARY",
+          "text": "本次尝试原用量与计量来源",
+          "rect": {
+            "top": 449.078125,
+            "bottom": 470.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:本次尝试原用量与计量来源",
+          "tag": "SUMMARY",
+          "text": "本次尝试原用量与计量来源",
+          "rect": {
+            "top": 449.078125,
+            "bottom": 470.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "read-section:本次尝试原用量与计量来源",
+          "tag": "SUMMARY",
+          "text": "本次尝试原用量与计量来源",
+          "rect": {
+            "top": 449.078125,
+            "bottom": 470.078125
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:late",
+          "tag": "BUTTON",
+          "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 197.015625,
+            "bottom": 256.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:late",
+          "tag": "BUTTON",
+          "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 197.015625,
+            "bottom": 256.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:late",
+          "tag": "BUTTON",
+          "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 197.015625,
+            "bottom": 256.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:late",
+          "tag": "BUTTON",
+          "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 197.015625,
+            "bottom": 256.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 1162,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:current-audit",
+          "tag": "BUTTON",
+          "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 148.015625,
+            "bottom": 207.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 1138,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:current-audit",
+          "tag": "BUTTON",
+          "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 148.015625,
+            "bottom": 207.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 1138,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:current-audit",
+          "tag": "BUTTON",
+          "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 148.015625,
+            "bottom": 207.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 1138,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:current-audit",
+          "tag": "BUTTON",
+          "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 148.015625,
+            "bottom": 207.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 1138,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:audit",
+          "tag": "BUTTON",
+          "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:audit",
+          "tag": "BUTTON",
+          "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:audit",
+          "tag": "BUTTON",
+          "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:audit",
+          "tag": "BUTTON",
+          "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 483.015625,
+            "bottom": 542.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:independent",
+          "tag": "BUTTON",
+          "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 410.015625,
+            "bottom": 469.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:independent",
+          "tag": "BUTTON",
+          "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 410.015625,
+            "bottom": 469.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:independent",
+          "tag": "BUTTON",
+          "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 410.015625,
+            "bottom": 469.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:independent",
+          "tag": "BUTTON",
+          "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 410.015625,
+            "bottom": 469.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:after",
+          "tag": "BUTTON",
+          "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 337.015625,
+            "bottom": 396.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:after",
+          "tag": "BUTTON",
+          "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 337.015625,
+            "bottom": 396.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:after",
+          "tag": "BUTTON",
+          "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 337.015625,
+            "bottom": 396.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:after",
+          "tag": "BUTTON",
+          "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 337.015625,
+            "bottom": 396.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 264.015625,
+            "bottom": 323.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 264.015625,
+            "bottom": 323.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 264.015625,
+            "bottom": 323.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:review",
+          "tag": "BUTTON",
+          "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+          "rect": {
+            "top": 264.015625,
+            "bottom": 323.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:one",
+          "tag": "BUTTON",
+          "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 191.015625,
+            "bottom": 250.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:one",
+          "tag": "BUTTON",
+          "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 191.015625,
+            "bottom": 250.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:one",
+          "tag": "BUTTON",
+          "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 191.015625,
+            "bottom": 250.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab down",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "row:one",
+          "tag": "BUTTON",
+          "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+          "rect": {
+            "top": 191.015625,
+            "bottom": 250.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 730,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 492.515625,
+            "bottom": 533.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 332,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Shift Tab up",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 492.515625,
+            "bottom": 533.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 332,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 492.515625,
+            "bottom": 533.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 332,
+        "scrollMax": 1823
+      }
+    },
+    {
+      "kind": "Enter down artifacts tab",
+      "before": {
+        "exact": true,
+        "selected": "任务",
+        "attempt": true,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 492.515625,
+            "bottom": 533.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 332,
+        "scrollMax": 1823
+      },
+      "after": {
+        "exact": true,
+        "selected": "成果",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 652.515625,
+            "bottom": 693.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 172,
+        "scrollMax": 172
+      }
+    },
+    {
+      "kind": "Enter up artifacts tab",
+      "before": {
+        "exact": true,
+        "selected": "成果",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 652.515625,
+            "bottom": 693.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 172,
+        "scrollMax": 172
+      },
+      "after": {
+        "exact": true,
+        "selected": "成果",
+        "attempt": false,
+        "focus": {
+          "known": "tab:成果",
+          "tag": "BUTTON",
+          "text": "成果",
+          "rect": {
+            "top": 652.515625,
+            "bottom": 693.015625
+          },
+          "clickable": true
+        },
+        "scrollTop": 172,
+        "scrollMax": 172
+      }
+    }
+  ],
+  "focusInventory": {
+    "exact": true,
+    "selected": "任务",
+    "attempt": true,
+    "candidates": [
+      {
+        "known": "host:read-only-scroll",
+        "tag": "DIV",
+        "text": "当前 Work 消息只显示真实已保存消息和原会话回执先与负责人沟通，明确工作目标后开始一个独立 Work。普通问答不会创建执行 Run。普通问答发起独立工作回复当前工作普通沟通不改变已确认权限或启动新 Work。发送给团队Structured acceptanceWork 23a66aa5-cdf · 原需求 V1等待继续需求确认稿 · V1已受理历史Structured acceptance# Goal A: fixed behavior. Acceptance: clea",
+        "rect": {
+          "top": 147,
+          "bottom": 878
+        },
+        "clickable": true
+      },
+      {
+        "known": "tab:计划",
+        "tag": "BUTTON",
+        "text": "计划",
+        "rect": {
+          "top": 386.515625,
+          "bottom": 427.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "tab:任务",
+        "tag": "BUTTON",
+        "text": "任务",
+        "rect": {
+          "top": 386.515625,
+          "bottom": 427.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "tab:成员",
+        "tag": "BUTTON",
+        "text": "成员",
+        "rect": {
+          "top": 386.515625,
+          "bottom": 427.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "tab:成果",
+        "tag": "BUTTON",
+        "text": "成果",
+        "rect": {
+          "top": 386.515625,
+          "bottom": 427.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "row:one",
+        "tag": "BUTTON",
+        "text": "authorone当前尝试 2 · 共 2 次 · business-rework原执行完成",
+        "rect": {
+          "top": 483.015625,
+          "bottom": 542.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "row:review",
+        "tag": "BUTTON",
+        "text": "reviewerreview当前尝试 1 · 共 1 次 · initial原执行完成",
+        "rect": {
+          "top": 556.015625,
+          "bottom": 615.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "row:after",
+        "tag": "BUTTON",
+        "text": "testerafter当前尝试 1 · 共 1 次 · initial原执行完成",
+        "rect": {
+          "top": 629.015625,
+          "bottom": 688.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "row:independent",
+        "tag": "BUTTON",
+        "text": "testerindependent当前尝试 1 · 共 1 次 · initial原执行完成",
+        "rect": {
+          "top": 702.015625,
+          "bottom": 761.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "row:audit",
+        "tag": "BUTTON",
+        "text": "testeraudit当前尝试 2 · 共 2 次 · business-rework原执行完成",
+        "rect": {
+          "top": 775.015625,
+          "bottom": 834.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "row:current-audit",
+        "tag": "BUTTON",
+        "text": "testercurrent-audit当前尝试 1 · 共 1 次 · initial原执行完成",
+        "rect": {
+          "top": 848.015625,
+          "bottom": 907.015625
+        },
+        "clickable": true
+      },
+      {
+        "known": "row:late",
+        "tag": "BUTTON",
+        "text": "testerlate当前尝试 1 · 共 1 次 · initial原执行完成",
+        "rect": {
+          "top": 921.015625,
+          "bottom": 980.015625
+        },
+        "clickable": false
+      },
+      {
+        "known": "read-section:本次尝试原用量与计量来源",
+        "tag": "SUMMARY",
+        "text": "本次尝试原用量与计量来源",
+        "rect": {
+          "top": 1173.078125,
+          "bottom": 1194.078125
+        },
+        "clickable": false
+      },
+      {
+        "known": "read-section:精确版本交接单",
+        "tag": "SUMMARY",
+        "text": "精确版本交接单",
+        "rect": {
+          "top": 1226.078125,
+          "bottom": 1247.078125
+        },
+        "clickable": false
+      },
+      {
+        "known": "read-section:exact noneditable handoff",
+        "tag": "PRE",
+        "text": "--- { \"schema\": \"willyou-work-markdown/v1\", \"metadata\": { \"projectId\": \"project\", \"teamId\": \"864c98af-b305-4e74-bdec-69241a2b566a\", \"workId\": \"23a66aa5-cdf4-46e7-b799-380ebfd20dda\", \"workRunId\": \"c82d2f22-09bd-46c6-87aa-f73739a538c5\", \"plan",
+        "rect": {
+          "top": 1247.078125,
+          "bottom": 1587.078125
+        },
+        "clickable": false
+      },
+      {
+        "known": "read-section:角色指令与原交接读取回执",
+        "tag": "SUMMARY",
+        "text": "角色指令与原交接读取回执",
+        "rect": {
+          "top": 1610.078125,
+          "bottom": 1631.078125
+        },
+        "clickable": false
+      },
+      {
+        "known": "search:field",
+        "tag": "INPUT",
+        "text": "",
+        "rect": {
+          "top": 1739.828125,
+          "bottom": 1771.828125
+        },
+        "clickable": false
+      },
+      {
+        "known": "read-button:搜索",
+        "tag": "BUTTON",
+        "text": "搜索",
+        "rect": {
+          "top": 1741.828125,
+          "bottom": 1769.828125
+        },
+        "clickable": false
+      },
+      {
+        "known": "read-button:打开原 M14 会话（只读）",
+        "tag": "BUTTON",
+        "text": "打开原 M14 会话（只读）",
+        "rect": {
+          "top": 1872.828125,
+          "bottom": 1904.828125
+        },
+        "clickable": false
+      },
+      {
+        "known": "artifact-section:report · V1 · 当前版本 · 6127b3830340",
+        "tag": "SUMMARY",
+        "text": "report · V1 · 当前版本 · 6127b3830340",
+        "rect": {
+          "top": 1964.328125,
+          "bottom": 1985.328125
+        },
+        "clickable": false
+      },
+      {
+        "known": "history:original-X-V1-PASS",
+        "tag": "SUMMARY",
+        "text": "原独立复核收据 · member:0fc4831e-54a1-4d58-ac07-5027bc9af8a2 · 通过",
+        "rect": {
+          "top": 2010.328125,
+          "bottom": 2033.328125
+        },
+        "clickable": false
+      }
+    ]
+  },
+  "status": "passed-bounded-keyboard-old-pass-and-current-delivery-guard",
+  "finishedAt": "2026-12-09T23:27:47.128Z"
+}

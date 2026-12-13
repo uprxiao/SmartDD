@@ -1,0 +1,35 @@
+{
+  "relatedCases": [
+    "M17-A004",
+    "M18-B025"
+  ],
+  "scope": "U/I，同一个冻结源码环境与匹配 Electron SQLite，未运行新的实包 E",
+  "testOnlyChange": "src/main/core/bots/work-launch.test.ts",
+  "cause": "macOS 临时目录保留 /var 别名，旧夹具直接保存原拼法，正式任务 IPC 先取登记目录真实路径，准备服务据真实路径核对",
+  "rootWorkspacePreflight": "共享 node_modules 的 SQLite ABI 为 147，当前 Electron 测试需要 146，默认沙箱不允许本机监听。转用实包冻结环境与匹配依赖复验",
+  "command": "node scripts/run-tests.mjs src/main/quit-flow.test.ts src/main/core/agent/managed-context.test.ts src/main/core/bots/work-launch.test.ts src/main/core/agent/drivers/claude-managed-relay.test.ts --maxWorkers 2",
+  "before": {
+    "passed": 70,
+    "failed": 1,
+    "testSha256": "5001dd3035a5f02a1996def26068adca79ee2d101851239d55cb3728ead9d9cb",
+    "rawReportSha256": "2ad68b055623a61e9ebb7de327129602150617f973b4fc87341e20a41b19fe72",
+    "failure": "A004/B025: the original read-only task links back to its Work during preparation"
+  },
+  "after": {
+    "passed": 71,
+    "failed": 0,
+    "testFiles": 4,
+    "testSha256": "3b01b9672b8f217dbd4a79f497ef9037552c21146ab6d8c487156c10e59768b9",
+    "rawReportSha256": "a66d8ea6e534861ed9e6aa9d5ff6b90cff19b4e7d81b76e356318f56532127e2",
+    "assertions": [
+      "保留原 Task ID、原输入和历史",
+      "原任务持有准备绑定时只读并链接回同一 Work",
+      "未确认不产生正式 WorkRun",
+      "无新增 Task",
+      "取消后入口按记录解除"
+    ]
+  },
+  "productionFilesChanged": false,
+  "externalProviderRequests": 0,
+  "formalPasses": 0
+}

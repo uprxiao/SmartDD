@@ -1,0 +1,138 @@
+{
+  "frozenOriginalGit": "7073db84448b33b57f1480d7cbf06b65b497e931",
+  "scope": "production validator, offline only",
+  "cases": [
+    {
+      "node": "first",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "cases": [
+        "AC1"
+      ]
+    },
+    {
+      "node": "integrate-first",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "cases": [
+        "AC1"
+      ]
+    },
+    {
+      "node": "second",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "cases": [
+        "AC2"
+      ]
+    },
+    {
+      "node": "integrate-second",
+      "check": {
+        "kind": "author-self-test",
+        "key": "self"
+      },
+      "cases": [
+        "AC2"
+      ]
+    }
+  ],
+  "runtime": {
+    "node": "/private/tmp/willyou-parent-delivery-build.7jq79w9_/package/mac-arm64/WillYou.app/Contents/Resources/native/software-node/arm64/node",
+    "executableDigest": "83f766c7d54f39f0f8f99bf6ae4364c1db505399c2fb270155d3d975d2789c37",
+    "libraries": []
+  },
+  "eightNodes": [
+    "first",
+    "review-first",
+    "integrate-first",
+    "review-integrate-first",
+    "second",
+    "review-second",
+    "integrate-second",
+    "review-integrate-second"
+  ],
+  "fourExactReviewContracts": [
+    [
+      "first-author",
+      "first",
+      "review-first",
+      "implementation"
+    ],
+    [
+      "integrator",
+      "integrate-first",
+      "review-integrate-first",
+      "integrated"
+    ],
+    [
+      "second-author",
+      "second",
+      "review-second",
+      "implementation"
+    ],
+    [
+      "integrator",
+      "integrate-second",
+      "review-integrate-second",
+      "integrated"
+    ]
+  ],
+  "sameIndependentMemberForBothIntegrations": true,
+  "acceptedEquivalentReadRoots": true,
+  "rejectedMissingReviewerDocumentCheck": true,
+  "failures": {
+    "overlap": [
+      {
+        "code": "input-dependency",
+        "path": "entries.4.inputs.1",
+        "message": "引用的上游产出缺真实依赖"
+      },
+      {
+        "code": "input-dependency",
+        "path": "entries.4.inputs.2",
+        "message": "引用的上游产出缺真实依赖"
+      },
+      {
+        "code": "write-overlap",
+        "path": "entries.4.access.paths",
+        "message": "无依赖的写范围与 first 冲突"
+      },
+      {
+        "code": "write-overlap",
+        "path": "entries.6.access.paths",
+        "message": "无依赖的写范围与 first 冲突"
+      },
+      {
+        "code": "write-overlap",
+        "path": "entries.4.access.paths",
+        "message": "无依赖的写范围与 integrate-first 冲突"
+      },
+      {
+        "code": "write-overlap",
+        "path": "entries.6.access.paths",
+        "message": "无依赖的写范围与 integrate-first 冲突"
+      }
+    ],
+    "outside": [
+      {
+        "code": "custom",
+        "path": [
+          "entries",
+          0,
+          "access",
+          "paths",
+          0,
+          "path"
+        ],
+        "message": "路径必须为已登记资源内的规范相对路径"
+      }
+    ]
+  }
+}

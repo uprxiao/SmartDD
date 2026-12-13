@@ -1,0 +1,56 @@
+--- a/src/main/core/bots/missing-output-supplement-regression.test.ts
++++ b/src/main/core/bots/missing-output-supplement-regression.test.ts
+@@ -29,6 +29,7 @@
+ import {ResourceStore} from '../applications/resource-store';
+ import {BotConfigurationService} from './configuration-service';
+ import {BotTeamService} from './team-service';
++import {BotGroupService} from './group-service';
+ import {BotWorkService} from './work-service';
+ import {BotActorService} from './actor-service';
+ import {BotPlanService} from './plan-service';
+@@ -319,7 +320,7 @@
+   expect(prepared.state).toBe('prepared');const a=launches.acceptWork(settleInput(prepared,w));expect(a.state).toBe('accepted');
+   return {input,prepared,a,runId:a.run!.id,original};
+  }
+- return {db,store,works,author,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,scope,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime,instance,privateLeads,preparation,projectDir,root};
++ return {db,store,works,teams,team,author,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,scope,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime,instance,privateLeads,preparation,projectDir,root};
+ }
+ function capabilityMatches(cap:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[5],o:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[6]){
+  return cap.driverId===o.target.driverId&&cap.version===o.target.version&&cap.configurationDigest===o.target.configurationDigest&&cap.executableDigest===o.target.executableDigest;
+@@ -510,6 +511,36 @@
+  sameOriginal(f,o);
+ },45000);
+
++it('A004 delivers a pre-confirmation group reply to the original Task once its ordinary run is idle',async()=>{
++ const f=fixture({allowOrdinary:true});await f.qualify();
++ const groups=new BotGroupService(f.works,f.teams,f.store,f.preparation);
++ const group={projectId:'project',teamId:f.team.id,groupId:f.team.groupId};
++ let work!:ReturnType<F['draft']>;
++ const busyRequestId=randomUUID(),idleRequestId=randomUUID(),text='Clarification for this Work only; still awaiting approval.';
++ const reply=(requestId:string)=>groups.send({...group,requestId,kind:'reply',workId:work.id,text});
++ const original=await ordinary(f,async taskId=>{
++  work=f.draft({ordinaryTaskId:taskId,confirmed:false});
++  const before=counts(f);
++  expect(await reply(busyRequestId)).toMatchObject({workId:work.id,taskId:null,turnId:null,detail:expect.stringContaining('原普通任务不能交由团队')});
++  expect(counts(f)).toEqual(before);
++ },async taskId=>{
++  const receipt=await reply(idleRequestId);
++  expect(receipt).toMatchObject({workId:work.id,state:'queued',taskId,recipient:{id:f.team.leadInstanceId},text});
++  expect(receipt.turnId).toBeTruthy();
++  expect(f.store.turn(receipt.turnId!)).toMatchObject({task_id:taskId,client_input_id:'bot-group-'+receipt.id,source_kind:'user'});
++  expect((await reply(idleRequestId)).turnId).toBe(receipt.turnId);
++  expect(groups.receipt({...group,requestId:busyRequestId})).toMatchObject({taskId:null,turnId:null});
++  expect(f.db.prepare('SELECT count(*) FROM agent_turns WHERE client_input_id=?').pluck().get('bot-group-'+receipt.id)).toBe(1);
++ });
++ sameOriginal(f,original);
++ expect(f.actors.hostBindingForTask(original.taskId)?.binding).toMatchObject({task_id:original.taskId,work_id:work.id,phase:'preparation'});
++ expect(f.works.getWork(f.scope(work))).toMatchObject({id:work.id,state:'draft',run:null});
++ expect(f.count('tasks')).toBe(1);
++ expect(f.count('bot_plan_revisions')).toBe(0);
++ expect(f.count('bot_execution_attempts')).toBe(0);
++ expect(f.count('agent_delegations')).toBe(0);
++},20000);
++
+ it('A005 tells the preparation lead to submit a candidate in the current turn after requirement confirmation',async()=>{
+  const f=fixture();await f.qualify();
+  const draft=f.draft({confirmed:false}),lead=await f.start(draft);

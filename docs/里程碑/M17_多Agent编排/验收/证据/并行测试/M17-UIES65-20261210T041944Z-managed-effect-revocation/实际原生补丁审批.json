@@ -1,0 +1,131 @@
+{
+  "version": "0.173.0",
+  "binarySha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+  "scope": "only generated text; only loopback model peer",
+  "runs": [
+    {
+      "policy": "untrusted",
+      "kind": "patch-shell",
+      "http": [
+        {
+          "count": 1,
+          "matchingTool": [
+            "function",
+            "exec_command",
+            null
+          ],
+          "toolOutput": null
+        },
+        {
+          "count": 2,
+          "matchingTool": [
+            "function",
+            "exec_command",
+            null
+          ],
+          "toolOutput": "patch rejected by user"
+        }
+      ],
+      "approvalEvents": [
+        "item/fileChange/requestApproval"
+      ],
+      "items": [
+        {
+          "event": "item/started",
+          "type": "fileChange",
+          "status": "inProgress",
+          "exitCode": null
+        },
+        {
+          "event": "item/completed",
+          "type": "fileChange",
+          "status": "declined",
+          "exitCode": null
+        }
+      ],
+      "exactConfiguredFile": "observed-untrusted-patch-shell/project/approved.txt",
+      "pid": 37985,
+      "actual": {
+        "approvalPolicy": "untrusted",
+        "activePermissionProfile": {
+          "id": "fixture",
+          "extends": null
+        },
+        "sandbox": {
+          "type": "workspaceWrite",
+          "writableRoots": [
+            "/private/tmp/willyou-native-effect-authority.Kvehqrp7/codex-approval-lab/observed-untrusted-patch-shell/project/approved.txt"
+          ],
+          "networkAccess": false,
+          "excludeTmpdirEnvVar": true,
+          "excludeSlashTmp": true
+        }
+      },
+      "terminal": "completed",
+      "closed": 0,
+      "file": "baseline\n",
+      "listenerClosed": true
+    },
+    {
+      "policy": "never",
+      "kind": "patch-shell",
+      "http": [
+        {
+          "count": 1,
+          "matchingTool": [
+            "function",
+            "exec_command",
+            null
+          ],
+          "toolOutput": null
+        },
+        {
+          "count": 2,
+          "matchingTool": [
+            "function",
+            "exec_command",
+            null
+          ],
+          "toolOutput": "Wall time: 0.0000 seconds\nOutput:\nExit code: 0\nWall time: 0 seconds\nOutput:\nSuccess. Updated the following files:\nM approved.txt\n"
+        }
+      ],
+      "approvalEvents": [],
+      "items": [
+        {
+          "event": "item/started",
+          "type": "fileChange",
+          "status": "inProgress",
+          "exitCode": null
+        },
+        {
+          "event": "item/completed",
+          "type": "fileChange",
+          "status": "completed",
+          "exitCode": null
+        }
+      ],
+      "exactConfiguredFile": "observed-never-patch-shell/project/approved.txt",
+      "pid": 37994,
+      "actual": {
+        "approvalPolicy": "never",
+        "activePermissionProfile": {
+          "id": "fixture",
+          "extends": null
+        },
+        "sandbox": {
+          "type": "workspaceWrite",
+          "writableRoots": [
+            "/private/tmp/willyou-native-effect-authority.Kvehqrp7/codex-approval-lab/observed-never-patch-shell/project/approved.txt"
+          ],
+          "networkAccess": false,
+          "excludeTmpdirEnvVar": true,
+          "excludeSlashTmp": true
+        }
+      },
+      "terminal": "completed",
+      "closed": 0,
+      "file": "written\n",
+      "listenerClosed": true
+    }
+  ]
+}

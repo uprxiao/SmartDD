@@ -1,0 +1,97 @@
+--- a/src/main/core/bots/specialist-preparation.test.ts
++++ b/src/main/core/bots/specialist-preparation.test.ts
+@@ -36,7 +36,7 @@
+   db.prepare('INSERT INTO projects(id,name,created_at,updated_at) VALUES(?,?,?,?)').run(projectId,'Only synthetic project',1,1);
+   db.prepare('INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES(?,?,?,?,?)').run(directoryId,projectId,project,1,1);
+   db.exec("INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES('draft-lead','Synthetic lead','codex',1,1),('draft-pm','Synthetic PM','codex',1,1)");
+-  const store=new AgentStore(db),works=new BotWorkService(db,join(root,'content'),{now:clock});
++  const store=new AgentStore(db),works=new BotWorkService(db,join(root,'content'),{now:clock,monotonic:()=>Math.floor(performance.now())});
+   const config=new BotConfigurationService(db,join(root,'members'),{now:clock}),teams=new BotTeamService(config,clock,undefined,works.clock);
+   const slots=['lead','product'].map((role,i)=>{
+     const template=config.createTemplate({config:{name:role,description:'Synthetic scoped test only',avatar:{kind:'initials',color:'#226677'},
+@@ -196,3 +196,56 @@
+   expect(()=>f.prep.requestMaterials(source,input)).toThrow(/准备成员不可用/);
+   expect(f.audit()).toMatchObject({agent_tasks:1,bot_work_runs:0,agent_workspaces:0});
+ });
++
++const lifecycleSections={goal:'确认原始目标',scenarios:'现有需求沟通',scope:'仅准备建议稿',rules:'原范围',exceptions:'边界尚待确认',acceptance:'复核确认',decisions:'待用户选择',sources:'本版需求原件'};
++
++it('settles old unissued preparation turns on revision without replacing the original manager or losing materials',async()=>{
++  const f=fixture(),{entry,source,input}=await f.open('group');
++  const submitted=f.prep.requestMaterials(source,input);
++  const ready=f.active(submitted.taskId,submitted.turnId,'draft-pm');
++  const material=f.prep.submitMaterials(ready,{requestId:submitted.requestId,sections:lifecycleSections});
++  const pending=f.prep.requestMaterials(source,{...input,requestId:randomUUID(),template:'prototype'});
++  const working=f.actors.hostBindingForTask(entry.taskId)?.binding;
++  const ver1=f.prep.materials(entry.scope).find(job=>job.requestId===submitted.requestId)!;
++  for(const id of [pending.turnId,material.notificationTurnId])expect(f.store.turn(id)).toMatchObject({status:'accepted',run_id:null});
++  const revised=f.works.reviseRequirement({...entry.scope,expectedRevisionId:entry.work.requirement.id,
++    requirement:{title:'范围补充',workTypeId:null,markdown:'明确第二版业务范围',attachments:[],acceptanceCriteria:[]}});
++  expect(revised).toMatchObject({state:'draft',confirmation:null,run:null});
++  expect(revised.requirement.id).not.toBe(ver1.requirementRevisionId);
++  expect(f.actors.hostBindingForTask(entry.taskId)?.binding).toEqual(working);
++  expect(f.prep.materials(entry.scope).find(job=>job.requestId===submitted.requestId)).toEqual({...ver1,current:false});
++  expect(f.context.current(f.context.identity(source)).inputs.some(item=>item.ref==='preparation-result:'+material.versionId)).toBe(false);
++  expect(f.audit()).toMatchObject({bot_work_runs:0,bot_execution_attempts:0});
++  expect([pending.turnId,material.notificationTurnId].map(id=>f.store.turn(id)?.status)).toEqual(['canceled','canceled']);
++});
++
++it('settles specialized unissued turns on cancellation without losing the original handoff',async()=>{
++  const f=fixture(),{entry,source,input}=await f.open('group');
++  const ticket=f.prep.requestMaterials(source,input);
++  const before=f.prep.materialViews(entry.scope)[0];
++  expect(f.store.turn(ticket.turnId)).toMatchObject({status:'accepted',run_id:null});
++  f.works.cancelDraft({...entry.scope,expectedRevisionId:entry.work.requirement.id});
++  expect(f.works.getWork(entry.scope)).toMatchObject({state:'cancelled',confirmation:null,run:null});
++  expect(f.prep.materialViews(entry.scope)).toEqual([before]);
++  expect(f.audit()).toMatchObject({bot_work_runs:0,bot_execution_attempts:0});
++  expect(f.store.turn(ticket.turnId)).toMatchObject({status:'canceled',run_id:null});
++});
++
++it('preserves current materials and the original manager after explicit confirmation and declines new specialist work',async()=>{
++  const f=fixture(),{entry,source,input}=await f.open('group');
++  const revised=f.works.reviseRequirement({...entry.scope,expectedRevisionId:entry.work.requirement.id,
++    requirement:{title:'待用户确认的范围',workTypeId:null,markdown:'明确业务范围',attachments:[],
++      acceptanceCriteria:[{id:'AC01',description:'验证已确认的业务结果'}]}});
++  const ticket=f.prep.requestMaterials(source,{...input,requirementRevisionId:revised.requirement.id});
++  const receipt=f.prep.submitMaterials(f.active(ticket.taskId,ticket.turnId,'draft-pm'),{requestId:ticket.requestId,sections:lifecycleSections});
++  const originalBinding=f.actors.hostBindingForTask(entry.taskId)?.binding;
++  expect(()=>f.works.confirmRequirement({...entry.scope,revisionId:entry.work.requirement.id,contentDigest:entry.work.requirement.digest})).toThrow();
++  const confirmed=f.works.confirmRequirement({...entry.scope,revisionId:revised.requirement.id,contentDigest:revised.requirement.digest});
++  expect(confirmed).toMatchObject({state:'confirmed',run:null,confirmation:{revisionId:revised.requirement.id,requirementDigest:revised.requirement.digest,actorRef:'local-user'}});
++  expect(f.actors.hostBindingForTask(entry.taskId)?.binding).toEqual(originalBinding);
++  expect(f.prep.preparationLeadIdentity(entry.scope)?.memberId).toBe(f.lead.id);
++  expect(f.prep.materialViews(entry.scope)[0]).toMatchObject({requirementRevisionId:revised.requirement.id,result:{digest:receipt.content.digest}});
++  expect(f.context.current(f.context.identity(source)).inputs.some(item=>item.ref==='preparation-result:'+receipt.versionId)).toBe(true);
++  expect(()=>f.prep.requestMaterials(source,{...input,requestId:randomUUID(),requirementRevisionId:revised.requirement.id})).toThrow('准备阶段已结束');
++  expect(f.audit()).toMatchObject({bot_work_runs:0,bot_execution_attempts:0});
++});
+--- a/src/renderer/features/bots/bots-workspace.test.tsx
++++ b/src/renderer/features/bots/bots-workspace.test.tsx
+@@ -87,6 +87,26 @@
+     expect(m.confirm).not.toHaveBeenCalled();
+     expect(m.startPlanning).not.toHaveBeenCalled();
+     expect(m.prepare).not.toHaveBeenCalled();
++  });
++  it('refreshes a just-submitted preparation result when the original draft becomes confirmed',async()=>{
++    const user=userEvent.setup();
++    m.works.mockResolvedValue([draft]);
++    const pending={requestId:id(90),requirementRevisionId:requirement.id,memberName:'产品经理',
++      template:'requirements',taskId:id(96),instruction:'核实提醒范围',result:null};
++    m.preparations.mockResolvedValue([pending]);
++    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
++    await user.click(await screen.findByText('产品经理 · 需求建议稿'));
++    expect(screen.getByText('尚无提交的建议稿')).toBeTruthy();
++    const material={versionId:id(94),digest:'e'.repeat(64),markdown:'确认前已到达的产品经理原稿'};
++    m.preparations.mockResolvedValue([{...pending,result:material}]);
++    m.works.mockResolvedValue([confirmed]);
++    m.confirm.mockResolvedValue(confirmed);
++    await user.click(screen.getByRole('button',{name:'确认此需求版本'}));
++    await waitFor(()=>expect(screen.queryByRole('button',{name:'确认此需求版本'})).toBeNull());
++    expect(m.confirm).toHaveBeenCalledWith({...scope,revisionId:requirement.id,contentDigest:requirement.digest});
++    expect(await screen.findByText(material.markdown)).toBeTruthy();
++    await user.click(screen.getByRole('button',{name:'查看准备会话'}));
++    expect(m.openTask).toHaveBeenCalledWith(pending.taskId,true);
+   });
+   it('B039 shows the scoped fault report and opens its original lead without sending a message',async()=>{
+     const user=userEvent.setup(),accepted={...confirmed,state:'accepted',run:{id:id(850),version:7,state:'needs-user'}};

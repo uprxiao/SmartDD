@@ -1,0 +1,46 @@
+{
+  "pids": [
+    {
+      "exit": 0,
+      "pid": 83415,
+      "stdout": "{\"accepted\": 0, \"pid\": 83415}\n",
+      "stderr": ""
+    },
+    {
+      "exit": 1,
+      "pid": 83416,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/control/control.py\", line 87, in <module>\n    elif mode=='sibling':sentry(True)\n                         ^^^^^^^^^^^^\n  File \"/control/control.py\", line 33, in sentry\n    who=identity() if container else {'pid':os.getpid()}\n        ^^^^^^^^^^\n  File \"/control/control.py\", line 14, in identity\n    assert ifaces==[(1,'lo')] and routes==[]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    }
+  ],
+  "host": {
+    "who": {
+      "pid": 83415
+    },
+    "port": 49606
+  },
+  "sibling": null,
+  "ownContainer": {
+    "ownIdCreated": true,
+    "containerId": "2e3972eae4a9e0950eeb8217141fa2b5e2a5096dbe15b1d1b0ad6af9991df6a8",
+    "emergencyCleanup": null,
+    "confirmedGone": {
+      "command": [
+        "/Applications/Docker.app/Contents/Resources/bin/docker",
+        "--config",
+        "/private/tmp/willyou-a043-a044-docker.Dpa2yeV6/config",
+        "--host",
+        "unix:///Users/hx/.docker/run/docker.sock",
+        "container",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "2e3972eae4a9e0950eeb8217141fa2b5e2a5096dbe15b1d1b0ad6af9991df6a8"
+      ],
+      "pid": 83421,
+      "exit": 1,
+      "stdout": "\n",
+      "stderr": "Error response from daemon: No such container: 2e3972eae4a9e0950eeb8217141fa2b5e2a5096dbe15b1d1b0ad6af9991df6a8\n"
+    }
+  }
+}

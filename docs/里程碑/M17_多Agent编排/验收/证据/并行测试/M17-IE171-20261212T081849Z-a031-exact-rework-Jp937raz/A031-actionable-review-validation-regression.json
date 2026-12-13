@@ -1,0 +1,25 @@
+{
+  "caseId": "M17-A031",
+  "test": "A031 preflight locates a read-only software review validation that has no executable check",
+  "failedOriginal": "原不完整候选通过预检，测试实际未抛出 review/boundary-review 诊断。",
+  "firstFixedVerification": "新增拒绝正确触发，修订对照因直接删掉验证后未覆盖 AC2 而自身被计划结构拒绝，保留第一轮错误。",
+  "fixed": "原不合规候选准确定位 review/boundary-review，零探针和零 WorkRun。修订对照保留同一独审维度、AC2 和实际报告核验，配方通过。",
+  "regression": {
+    "passed": 13,
+    "unselected": 145,
+    "typecheck": "passed"
+  },
+  "originalLogs": {
+    "preflight-red.txt": {
+      "originalSha256": "bd0fdbfb55252228289f271dfa70baf0dc1ac4afb89e9415137736b54fa93872"
+    },
+    "preflight-revision-fixture-first.txt": {
+      "originalSha256": "1c7e29181596f9efbff5cc948530a3e48882813847894c866e84ee27ac7d3fce"
+    },
+    "preflight-fixed.txt": {
+      "originalSha256": "79f6937d2f75d3905e0fdea679badbe446437445c01739f05189278933fe98ca"
+    }
+  },
+  "productionSource": "src/main/core/bots/software-verification-approvals.ts",
+  "testSource": "src/main/core/bots/plan-service.test.ts"
+}

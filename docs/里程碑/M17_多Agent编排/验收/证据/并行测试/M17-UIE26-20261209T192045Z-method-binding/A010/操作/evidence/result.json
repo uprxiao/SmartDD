@@ -1,0 +1,324 @@
+{
+  "case": "M17-A010",
+  "step": 3,
+  "build": {
+    "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+    "asarSha256": "57e8f6fb734a4cd03e28fc6e477df6426600c99d833118d1d42e232ef0578ef1",
+    "executableSha256": "740a03fd8fef0c74cba417b3e5a20fde18d567802dc9e6b5a652850427a8258b",
+    "verificationSha256": "b4585f36c1cf3ed06b4c9e0b2ea2592934efbb4704e5e158ab4b8dce54358887"
+  },
+  "root": "/private/tmp/willyou-a010-actions.BxgoFyzH",
+  "mode": "--execute",
+  "startedAt": "2026-12-09T19:21:47.742Z",
+  "input": [
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"project\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 191.3671875,
+      "y": 241
+    },
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": ".wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A010 W1 accepted original work"
+      },
+      "x": 437.5,
+      "y": 489
+    },
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-detail-head button[aria-label=\"工作信息\"]"
+      },
+      "x": 1320,
+      "y": 507.84375
+    },
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail input",
+        "label": "控制原因（真实宿主决策）"
+      },
+      "x": 963,
+      "y": 874.578125
+    },
+    {
+      "pid": 76917,
+      "method": "insertText",
+      "label": "控制原因（真实宿主决策）",
+      "reason": "A010 仅暂停 W1 的独立宿主决策。"
+    },
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button",
+        "text": "暂停"
+      },
+      "x": 629,
+      "y": 815.578125
+    },
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": ".wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A010 W3 original unconfirmed draft"
+      },
+      "x": 437.5,
+      "y": 294
+    },
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": "[data-testid=\"bot-requirement-card\"] button",
+        "text": "取消工作"
+      },
+      "x": 857,
+      "y": 179.984375
+    },
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"other\"] [data-testid=\"sidebar-project-team\"]"
+      },
+      "x": 191.3671875,
+      "y": 316
+    },
+    {
+      "pid": 76917,
+      "selector": {
+        "selector": ".wy-bot-work-list button",
+        "childSelector": "strong",
+        "childText": "A010 WB independent project work"
+      },
+      "x": 437.5,
+      "y": 294
+    }
+  ],
+  "shots": [
+    {
+      "name": "01-w1-awaiting-before-explicit-pause",
+      "sha256": "25877d9b29574728b79d2e3e75ba6b26971bdf01a0ae5eabb15dacd78bffe4c5"
+    },
+    {
+      "name": "02-w1-explicit-pause",
+      "sha256": "3ca0110e67ad96e0c579d6326e89b24bf427fe21e875276eb88e212055eab0aa"
+    },
+    {
+      "name": "03-w3-before-original-confirm",
+      "sha256": "307fa4dc1f17dc0992cccad533cfe65b45cae061ec2fa857ca0a80c4e8a1cc93"
+    },
+    {
+      "name": "04-w3-cancelled-retains-original-demand-and-message",
+      "sha256": "81c20cf4e55ddba85bfd4aa556a960e30a0faf5f7f2880a0c83cb32a7eb61aff"
+    }
+  ],
+  "steps": [
+    {
+      "name": "A010 step3 real W1 pause while awaiting continue creates distinct updated version and state",
+      "payload": {
+        "original": {
+          "state": "awaiting-continue",
+          "text": "等待继续"
+        },
+        "workId": "8c53df40-415f-42ad-acd7-d62454094b6b",
+        "runId": "beb997e1-ffd4-4a8e-b880-7390c64a3a2b",
+        "before": {
+          "id": "beb997e1-ffd4-4a8e-b880-7390c64a3a2b",
+          "state": "awaiting-continue",
+          "version": 2
+        },
+        "after": {
+          "id": "beb997e1-ffd4-4a8e-b880-7390c64a3a2b",
+          "state": "paused",
+          "version": 3
+        },
+        "msg": {
+          "heading": "当前 Work 消息",
+          "items": [
+            "A010 retained group note in W1 only."
+          ]
+        }
+      }
+    },
+    {
+      "name": "A010 step3 real W3 cancelled on its exact scoped browser dialog and original Work",
+      "payload": {
+        "before": {
+          "id": "7c96917b-0495-4288-a9fa-8824a551a969",
+          "projectId": "project",
+          "teamId": "3d73cdfc-9146-455d-a5f9-b5b32e341070",
+          "origin": {
+            "kind": "group",
+            "groupId": "3c412bd9-ca57-4424-ab55-4a0b8ccbd9ce"
+          },
+          "directoryId": "dir",
+          "state": "draft",
+          "createdAt": 1796652000000,
+          "requirement": {
+            "id": "c37bbf18-3d5b-47d6-9827-63f50cbf8e40",
+            "number": 1,
+            "savedAt": 1796652000000,
+            "digest": "4818948b476174bca0adbf6812997e7b5c4c2db3f2fced16ed6ccb9947cb7722",
+            "title": "A010 W3 original unconfirmed draft",
+            "markdown": "Only A010 W3 original unconfirmed draft. Original private fixture scope.",
+            "workTypeId": null,
+            "acceptanceCriteria": [
+              {
+                "id": "AC1",
+                "description": "Scope is confined to A010 W3 original unconfirmed draft"
+              }
+            ],
+            "content": {
+              "id": "b2aab835-f3a6-48d1-839b-e7bbce8b0aca",
+              "digest": "d82749c296646e875e41feb6c151bcd3d1eab3058d29feb247ed7ed81b984727",
+              "bytes": 72
+            },
+            "attachments": []
+          },
+          "confirmation": null,
+          "run": null
+        },
+        "after": {
+          "id": "7c96917b-0495-4288-a9fa-8824a551a969",
+          "projectId": "project",
+          "teamId": "3d73cdfc-9146-455d-a5f9-b5b32e341070",
+          "origin": {
+            "kind": "group",
+            "groupId": "3c412bd9-ca57-4424-ab55-4a0b8ccbd9ce"
+          },
+          "directoryId": "dir",
+          "state": "cancelled",
+          "createdAt": 1796652000000,
+          "requirement": {
+            "id": "c37bbf18-3d5b-47d6-9827-63f50cbf8e40",
+            "number": 1,
+            "savedAt": 1796652000000,
+            "digest": "4818948b476174bca0adbf6812997e7b5c4c2db3f2fced16ed6ccb9947cb7722",
+            "title": "A010 W3 original unconfirmed draft",
+            "markdown": "Only A010 W3 original unconfirmed draft. Original private fixture scope.",
+            "workTypeId": null,
+            "acceptanceCriteria": [
+              {
+                "id": "AC1",
+                "description": "Scope is confined to A010 W3 original unconfirmed draft"
+              }
+            ],
+            "content": {
+              "id": "b2aab835-f3a6-48d1-839b-e7bbce8b0aca",
+              "digest": "d82749c296646e875e41feb6c151bcd3d1eab3058d29feb247ed7ed81b984727",
+              "bytes": 72
+            },
+            "attachments": []
+          },
+          "confirmation": null,
+          "run": null
+        },
+        "dialog": {
+          "event": {
+            "url": "file:///private/tmp/willyou-a027-git-source.7wgseCP4/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+            "frameId": "DD95933296B1A728F72A02145667B53F",
+            "message": "取消此未受理 Work？原需求和历史会保留。",
+            "type": "confirm",
+            "hasBrowserHandler": true,
+            "defaultPrompt": ""
+          },
+          "target": "DD95933296B1A728F72A02145667B53F",
+          "pid": 76917,
+          "accepted": true
+        },
+        "launch": []
+      }
+    }
+  ],
+  "sessions": [
+    {
+      "name": "original-user-control",
+      "owner": {
+        "schema": 1,
+        "state": "running",
+        "pid": 76917,
+        "startedAt": "darwin-proc-v1:1796844107:837461"
+      },
+      "port": 64496,
+      "target": "DD95933296B1A728F72A02145667B53F",
+      "dbIdentity": {
+        "device": 16777234,
+        "inode": 91230825
+      },
+      "launch": {
+        "pid": 76917,
+        "exe": "/private/tmp/willyou-a027-git-source.7wgseCP4/package/mac-arm64/WillYou.app/Contents/MacOS/WillYou",
+        "home": "/private/tmp/willyou-a010-actions.BxgoFyzH/home",
+        "cli": "/private/tmp/willyou-a010-actions.BxgoFyzH/cli",
+        "userData": "/private/tmp/willyou-a010-actions.BxgoFyzH/userData",
+        "packaged": true,
+        "url": "file:///private/tmp/willyou-a027-git-source.7wgseCP4/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+        "switches": [
+          "--proxy-server=http://127.0.0.1:1",
+          "--proxy-bypass-list=127.0.0.1;localhost",
+          "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+          "--remote-debugging-address=127.0.0.1",
+          "--remote-debugging-port=64496"
+        ],
+        "updateDisabled": "1",
+        "displays": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1920,
+            "height": 1080
+          }
+        ],
+        "windows": [
+          {
+            "visible": true,
+            "bounds": {
+              "x": 260,
+              "y": 30,
+              "width": 1400,
+              "height": 900
+            }
+          }
+        ]
+      },
+      "http": [],
+      "quit": true,
+      "exit": {
+        "pid": 76917,
+        "code": 0,
+        "signal": null
+      },
+      "rendererErrors": [],
+      "processAfter": {
+        "schema": 1,
+        "state": "stopped"
+      },
+      "portAfter": "ECONNREFUSED",
+      "noWal": true
+    }
+  ],
+  "dialog": {
+    "event": {
+      "url": "file:///private/tmp/willyou-a027-git-source.7wgseCP4/package/mac-arm64/WillYou.app/Contents/Resources/app.asar/out/renderer/index.html",
+      "frameId": "DD95933296B1A728F72A02145667B53F",
+      "message": "取消此未受理 Work？原需求和历史会保留。",
+      "type": "confirm",
+      "hasBrowserHandler": true,
+      "defaultPrompt": ""
+    },
+    "target": "DD95933296B1A728F72A02145667B53F",
+    "pid": 76917,
+    "accepted": true
+  },
+  "status": "failed-observed-e",
+  "failure": {
+    "message": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n7 !== 5\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n7 !== 5\n\n    at checkClosed (file:///private/tmp/willyou-a010-actions.BxgoFyzH/driver.mjs:340:9)\n    at file:///private/tmp/willyou-a010-actions.BxgoFyzH/driver.mjs:356:34\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+  },
+  "finishedAt": "2026-12-09T19:21:58.513Z"
+}

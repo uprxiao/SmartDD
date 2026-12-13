@@ -39,19 +39,35 @@ export function inspectManagedClaudeRequest(bytes:Buffer,guard:ManagedClaudeProv
   return {ready,model,effort,modelMatches,effortMatches,roleExact,hostToolsOnly,currentEntryPresent};
 }
 
-/** Some Anthropic-compatible transports reject the zero-content system
- * message the native CLI emits after its own compaction. It contains no
- * instructions, tool result or other content. The actual CLI can attach a
- * redundant output_config; it may only be elided if the identical value is
- * already present at the request level. Unknown or differing metadata,
- * nonempty system messages, the top-level
- * frozen role, all user/assistant/tool/think blocks and the requested model
- * and effort are left unchanged. We do not manipulate native history. */
-export function normalizeManagedClaudeRequest(bytes:Buffer):{bytes:Buffer;removed:number}{
+function withoutRedundantInitialEffort(messages: unknown[], outputConfig: unknown, effort: string) {
+  if (messages.length !== 2 || !record(outputConfig) ||
+    Object.keys(outputConfig).length !== 1 || outputConfig.effort !== effort) return null;
+  const [user, note] = messages;
+  if (!record(user) || user.role !== 'user' || typeof user.content !== 'string' || !user.content.trim() ||
+    !record(note) || note.role !== 'system' || !Array.isArray(note.content) || note.content.length !== 1 ||
+    Object.keys(note).length !== 3 || !record(note.output_config) ||
+    canonical(note.output_config) !== canonical(outputConfig)) return null;
+  const [content] = note.content;
+  if (!record(content) || content.type !== 'text' || typeof content.text !== 'string' || !content.text.trim()) return null;
+
+  const { output_config: _, ...noteWithoutEffort } = note;
+  return [user, noteWithoutEffort];
+}
+
+/** Some compatible transports reject native system markers. An empty marker
+ * can be omitted only if it carries no additional settings. On a guarded
+ * initial generation, an identical effort field can be omitted from the
+ * trailing system note while keeping the note and its cache metadata in place.
+ * Historical nonempty messages and differing settings preserve their bytes. */
+export function normalizeManagedClaudeRequest(bytes:Buffer,initialEffort?:string):{bytes:Buffer;removed:number}{
   let raw:unknown;
   try{raw=JSON.parse(bytes.toString('utf8'));}catch{return {bytes,removed:0};}
   if(!record(raw)||!Array.isArray(raw.messages)||
     !(typeof raw.system==='string'&&raw.system.trim()||Array.isArray(raw.system)&&raw.system.length))return {bytes,removed:0};
+  if (initialEffort) {
+    const initialMessages = withoutRedundantInitialEffort(raw.messages, raw.output_config, initialEffort);
+    if (initialMessages) return { bytes: Buffer.from(JSON.stringify({ ...raw, messages: initialMessages }), 'utf8'), removed: 0 };
+  }
   const messages=raw.messages.filter(message=>{
     if(!record(message)||message.role!=='system'||!Array.isArray(message.content)||message.content.length!==0||
       !Object.hasOwn(message,'role')||!Object.hasOwn(message,'content'))return true;
@@ -123,7 +139,7 @@ export async function startManagedClaudeRelay(endpoint:string,env:NodeJS.Process
         return;
       }
     }
-    const normalized=normalizeManagedClaudeRequest(original);
+    const normalized=normalizeManagedClaudeRequest(original,generation?guard?.effort??undefined:undefined);
     const target=new URL(base);target.pathname=prefix+path;
     for(const name of incoming.searchParams.keys())target.searchParams.delete(name);
     for(const [name,value] of incoming.searchParams)target.searchParams.append(name,value);

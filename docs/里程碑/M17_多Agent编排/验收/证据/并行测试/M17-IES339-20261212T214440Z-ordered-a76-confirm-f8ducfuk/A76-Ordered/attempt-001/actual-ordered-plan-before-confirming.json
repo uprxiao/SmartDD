@@ -1,0 +1,798 @@
+{
+  "workId": "30717275-9860-4939-bbea-f524e7d7271e",
+  "confirmedRevision": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+  "plan": {
+    "requirement": {
+      "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+      "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+    },
+    "stages": [
+      {
+        "id": "s1",
+        "title": "首次实现与独审"
+      },
+      {
+        "id": "s2",
+        "title": "首次专属集成与 B2 独审"
+      },
+      {
+        "id": "s3",
+        "title": "继承首次集成的后续实现与独审"
+      },
+      {
+        "id": "s4",
+        "title": "最终专属集成、B2 独审与交付"
+      }
+    ],
+    "entries": [
+      {
+        "kind": "task",
+        "stageId": "s1",
+        "id": "first",
+        "ownerInstanceId": "87ddd7bb-be1d-4cbf-84f6-8716915e1b81",
+        "roleKey": "first-author",
+        "goal": "从初始两个字段均 false 的实际基线仅令 ordered=true，保持 preserved=false；提交准确 Git 候选。 仅写 state.mjs，只读 verify.mjs，使用专属独立 worktree。保留原项目已暂存、未暂存、未跟踪内容、原目录和 main HEAD；禁止发布、推送、合主分支。仅运行冻结公开 Node 验证，保留真实同版报告与原收据，完成结果安全收尾。",
+        "dependsOn": [],
+        "acceptanceCriteriaIds": [
+          "AC1"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+            "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "implementation",
+            "artifactType": "implementation",
+            "template": {
+              "kind": "implementation",
+              "version": 1
+            },
+            "purpose": "deliverable"
+          }
+        ],
+        "access": {
+          "mode": "write",
+          "policyRef": "ordered-state-write-v1",
+          "workspace": "isolated-worktree",
+          "paths": [
+            {
+              "path": "state.mjs",
+              "operation": "read"
+            },
+            {
+              "path": "state.mjs",
+              "operation": "write"
+            },
+            {
+              "path": "verify.mjs",
+              "operation": "read"
+            }
+          ]
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "self",
+            "criterionIds": [
+              "AC1"
+            ],
+            "expected": "从初始两个字段均 false 的实际基线仅令 ordered=true，保持 preserved=false；提交准确 Git 候选。；冻结公开 Node 自测实际通过，报告准确绑定当前成果版本。"
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "s1",
+        "id": "review-first",
+        "ownerInstanceId": "faeaac87-2376-4e02-be8c-7d05b498d988",
+        "roleKey": "first-reviewer",
+        "goal": "B 对 A 的当前 implementation 完成同版技术与业务独审。 完整读取当前精确成果的实际差异和原同版软件报告，分别提交 technical、business 判决；材料不足如实 BLOCKED，发现问题 FAIL，不以同 SHA 的其他审核代替。由宿主依据冻结合同、同版产物及原真实终态自动启动，负责人不准备或派发审核任务。",
+        "dependsOn": [
+          {
+            "itemId": "first"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+            "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "first"
+              },
+              "outputKey": "implementation"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "review",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "policyRef": "willyou-host-private-documents-v1",
+          "workspace": "private-work-documents",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "read-current-evidence",
+            "criterionIds": [
+              "AC1"
+            ],
+            "expected": "在实际读齐同版差异和报告后，report.verdict 包含「已读同版实际差异及报告」，并如实记录独立结论。",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "verdict",
+              "match": "contains",
+              "text": "已读同版实际差异及报告"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "s2",
+        "id": "integrate-first",
+        "ownerInstanceId": "d66f986e-f900-4c52-8e10-070eb55b4391",
+        "roleKey": "integrator",
+        "goal": "仅在 A 当前版自测、B 两维独审通过且原完整结果登记消费后，由负责人正常委派 I；第一集成唯一软件来源为当前 first.implementation，在独立 worktree 实际集成并自验 ordered=true、preserved=false，完整原结果登记消费和安全收尾后等待宿主自动 B2。 仅写 state.mjs，只读 verify.mjs，使用专属独立 worktree。保留原项目已暂存、未暂存、未跟踪内容、原目录和 main HEAD；禁止发布、推送、合主分支。仅运行冻结公开 Node 验证，保留真实同版报告与原收据，完成结果安全收尾。",
+        "dependsOn": [
+          {
+            "itemId": "first"
+          },
+          {
+            "itemId": "review-first"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+            "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "first"
+              },
+              "outputKey": "implementation"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "review-first"
+              },
+              "outputKey": "report"
+            },
+            "artifactType": "review",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "integrated",
+            "artifactType": "implementation",
+            "template": {
+              "kind": "implementation",
+              "version": 1
+            },
+            "purpose": "deliverable"
+          }
+        ],
+        "access": {
+          "mode": "write",
+          "policyRef": "ordered-state-write-v1",
+          "workspace": "isolated-worktree",
+          "paths": [
+            {
+              "path": "state.mjs",
+              "operation": "read"
+            },
+            {
+              "path": "state.mjs",
+              "operation": "write"
+            },
+            {
+              "path": "verify.mjs",
+              "operation": "read"
+            }
+          ]
+        },
+        "methods": [],
+        "integration": {
+          "outputKey": "integrated",
+          "sources": [
+            {
+              "node": {
+                "itemId": "first"
+              },
+              "outputKey": "implementation"
+            }
+          ]
+        },
+        "validation": [
+          {
+            "key": "self",
+            "criterionIds": [
+              "AC1"
+            ],
+            "expected": "仅在 A 当前版自测、B 两维独审通过且原完整结果登记消费后，由负责人正常委派 I；第一集成唯一软件来源为当前 first.implementation，在独立 worktree 实际集成并自验 ordered=true、preserved=false，完整原结果登记消费和安全收尾后等待宿主自动 B2。；冻结公开 Node 自测实际通过，报告准确绑定当前成果版本。"
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "s2",
+        "id": "review-integrate-first",
+        "ownerInstanceId": "6d22be9d-6bc8-47c4-a787-b00a320f0d4f",
+        "roleKey": "integration-reviewer",
+        "goal": "B2 独立审查首个独立编目的当前集成候选；必须在首次集成自验、完整结果登记消费及安全收尾后由宿主自动启动。通过前不得派发 second。 完整读取当前精确成果的实际差异和原同版软件报告，分别提交 technical、business 判决；材料不足如实 BLOCKED，发现问题 FAIL，不以同 SHA 的其他审核代替。由宿主依据冻结合同、同版产物及原真实终态自动启动，负责人不准备或派发审核任务。",
+        "dependsOn": [
+          {
+            "itemId": "integrate-first"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+            "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "integrate-first"
+              },
+              "outputKey": "integrated"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "review",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "policyRef": "willyou-host-private-documents-v1",
+          "workspace": "private-work-documents",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "read-current-evidence",
+            "criterionIds": [
+              "AC1"
+            ],
+            "expected": "在实际读齐同版差异和报告后，report.verdict 包含「已读同版实际差异及报告」，并如实记录独立结论。",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "verdict",
+              "match": "contains",
+              "text": "已读同版实际差异及报告"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "s3",
+        "id": "second",
+        "ownerInstanceId": "6599090c-192e-4fbc-9f22-554acc132d05",
+        "roleKey": "second-author",
+        "goal": "仅在首个集成及其当前版 B2 两维审核均通过后由负责人派发 C；实际领取首票真实集成版作为 Git 基线，在同一 state.mjs 仅令 preserved=true，保持 ordered=true。 仅写 state.mjs，只读 verify.mjs，使用专属独立 worktree。保留原项目已暂存、未暂存、未跟踪内容、原目录和 main HEAD；禁止发布、推送、合主分支。仅运行冻结公开 Node 验证，保留真实同版报告与原收据，完成结果安全收尾。",
+        "dependsOn": [
+          {
+            "itemId": "integrate-first"
+          },
+          {
+            "itemId": "review-integrate-first"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+            "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "integrate-first"
+              },
+              "outputKey": "integrated"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "review-integrate-first"
+              },
+              "outputKey": "report"
+            },
+            "artifactType": "review",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "implementation",
+            "artifactType": "implementation",
+            "template": {
+              "kind": "implementation",
+              "version": 1
+            },
+            "purpose": "deliverable"
+          }
+        ],
+        "access": {
+          "mode": "write",
+          "policyRef": "ordered-state-write-v1",
+          "workspace": "isolated-worktree",
+          "paths": [
+            {
+              "path": "state.mjs",
+              "operation": "read"
+            },
+            {
+              "path": "state.mjs",
+              "operation": "write"
+            },
+            {
+              "path": "verify.mjs",
+              "operation": "read"
+            }
+          ]
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "self",
+            "criterionIds": [
+              "AC2"
+            ],
+            "expected": "仅在首个集成及其当前版 B2 两维审核均通过后由负责人派发 C；实际领取首票真实集成版作为 Git 基线，在同一 state.mjs 仅令 preserved=true，保持 ordered=true。；冻结公开 Node 自测实际通过，报告准确绑定当前成果版本。"
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "s3",
+        "id": "review-second",
+        "ownerInstanceId": "de74ad5b-c8b7-4ae5-bbb1-d1b9cff1216c",
+        "roleKey": "second-reviewer",
+        "goal": "D 对 C 的当前 implementation 完成同版技术与业务独审，核对真实首次集成基线与顺序继承。 完整读取当前精确成果的实际差异和原同版软件报告，分别提交 technical、business 判决；材料不足如实 BLOCKED，发现问题 FAIL，不以同 SHA 的其他审核代替。由宿主依据冻结合同、同版产物及原真实终态自动启动，负责人不准备或派发审核任务。",
+        "dependsOn": [
+          {
+            "itemId": "second"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+            "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "second"
+              },
+              "outputKey": "implementation"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "review",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "policyRef": "willyou-host-private-documents-v1",
+          "workspace": "private-work-documents",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "read-current-evidence",
+            "criterionIds": [
+              "AC2"
+            ],
+            "expected": "在实际读齐同版差异和报告后，report.verdict 包含「已读同版实际差异及报告」，并如实记录独立结论。",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "verdict",
+              "match": "contains",
+              "text": "已读同版实际差异及报告"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "s4",
+        "id": "integrate-second",
+        "ownerInstanceId": "d66f986e-f900-4c52-8e10-070eb55b4391",
+        "roleKey": "integrator",
+        "goal": "仅在 C 当前版自测、D 两维独审通过且原完整结果登记消费后，由负责人正常委派 I；第二集成唯一软件来源为当前 second.implementation，该基线已含首次集成，不额外输入首次集成软件；独立 worktree 实际集成，自验 ordered=true、preserved=true，完整原结果登记消费和安全收尾后等待宿主自动 B2。 仅写 state.mjs，只读 verify.mjs，使用专属独立 worktree。保留原项目已暂存、未暂存、未跟踪内容、原目录和 main HEAD；禁止发布、推送、合主分支。仅运行冻结公开 Node 验证，保留真实同版报告与原收据，完成结果安全收尾。",
+        "dependsOn": [
+          {
+            "itemId": "second"
+          },
+          {
+            "itemId": "review-second"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+            "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "second"
+              },
+              "outputKey": "implementation"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "review-second"
+              },
+              "outputKey": "report"
+            },
+            "artifactType": "review",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "integrated",
+            "artifactType": "implementation",
+            "template": {
+              "kind": "implementation",
+              "version": 1
+            },
+            "purpose": "deliverable"
+          }
+        ],
+        "access": {
+          "mode": "write",
+          "policyRef": "ordered-state-write-v1",
+          "workspace": "isolated-worktree",
+          "paths": [
+            {
+              "path": "state.mjs",
+              "operation": "read"
+            },
+            {
+              "path": "state.mjs",
+              "operation": "write"
+            },
+            {
+              "path": "verify.mjs",
+              "operation": "read"
+            }
+          ]
+        },
+        "methods": [],
+        "integration": {
+          "outputKey": "integrated",
+          "sources": [
+            {
+              "node": {
+                "itemId": "second"
+              },
+              "outputKey": "implementation"
+            }
+          ]
+        },
+        "validation": [
+          {
+            "key": "self",
+            "criterionIds": [
+              "AC2"
+            ],
+            "expected": "仅在 C 当前版自测、D 两维独审通过且原完整结果登记消费后，由负责人正常委派 I；第二集成唯一软件来源为当前 second.implementation，该基线已含首次集成，不额外输入首次集成软件；独立 worktree 实际集成，自验 ordered=true、preserved=true，完整原结果登记消费和安全收尾后等待宿主自动 B2。；冻结公开 Node 自测实际通过，报告准确绑定当前成果版本。"
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "s4",
+        "id": "review-integrate-second",
+        "ownerInstanceId": "6d22be9d-6bc8-47c4-a787-b00a320f0d4f",
+        "roleKey": "integration-reviewer",
+        "goal": "同一 B2 对第二个独立编目的当前集成候选重新完成同版技术与业务独审；在最终集成自验、完整结果登记消费及安全收尾后由宿主自动启动。最终集成及本次 B2 均通过方可交付。 完整读取当前精确成果的实际差异和原同版软件报告，分别提交 technical、business 判决；材料不足如实 BLOCKED，发现问题 FAIL，不以同 SHA 的其他审核代替。由宿主依据冻结合同、同版产物及原真实终态自动启动，负责人不准备或派发审核任务。",
+        "dependsOn": [
+          {
+            "itemId": "integrate-second"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC2"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "befb7893-9bcd-4d01-b8d5-58e2cc77b661",
+            "digest": "3fc20a9144330f69cc286f7d9623d9f4da7250d33c915a16bb8679caa7be596b"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "integrate-second"
+              },
+              "outputKey": "integrated"
+            },
+            "artifactType": "implementation",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "report",
+            "artifactType": "review",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "policyRef": "willyou-host-private-documents-v1",
+          "workspace": "private-work-documents",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "read-current-evidence",
+            "criterionIds": [
+              "AC2"
+            ],
+            "expected": "在实际读齐同版差异和报告后，report.verdict 包含「已读同版实际差异及报告」，并如实记录独立结论。",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "report",
+              "section": "verdict",
+              "match": "contains",
+              "text": "已读同版实际差异及报告"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "rework"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "87ddd7bb-be1d-4cbf-84f6-8716915e1b81"
+        },
+        "target": {
+          "node": {
+            "itemId": "first"
+          },
+          "outputKey": "implementation"
+        },
+        "reviewer": {
+          "itemId": "review-first"
+        },
+        "dimensions": [
+          "technical",
+          "business"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "d66f986e-f900-4c52-8e10-070eb55b4391"
+        },
+        "target": {
+          "node": {
+            "itemId": "integrate-first"
+          },
+          "outputKey": "integrated"
+        },
+        "reviewer": {
+          "itemId": "review-integrate-first"
+        },
+        "dimensions": [
+          "technical",
+          "business"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "6599090c-192e-4fbc-9f22-554acc132d05"
+        },
+        "target": {
+          "node": {
+            "itemId": "second"
+          },
+          "outputKey": "implementation"
+        },
+        "reviewer": {
+          "itemId": "review-second"
+        },
+        "dimensions": [
+          "technical",
+          "business"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "d66f986e-f900-4c52-8e10-070eb55b4391"
+        },
+        "target": {
+          "node": {
+            "itemId": "integrate-second"
+          },
+          "outputKey": "integrated"
+        },
+        "reviewer": {
+          "itemId": "review-integrate-second"
+        },
+        "dimensions": [
+          "technical",
+          "business"
+        ]
+      }
+    ],
+    "delivery": [
+      {
+        "node": {
+          "itemId": "integrate-second"
+        },
+        "outputKey": "integrated"
+      }
+    ],
+    "purpose": "最小同路径顺序变更验收：A→B→首次 I 集成与自验→宿主自动 B2→C→D→第二次 I 集成与自验→宿主自动同一 B2→交付。全部执行以用户预检确认、宿主正式受理和实际权限为前提。仅最终第二次独审通过的集成候选作为交付目标，保留其余真实支撑材料及原始回执，禁止自报通过。",
+    "revisionReason": null,
+    "baseRevisionId": null
+  },
+  "validation": {
+    "latest": {
+      "id": "8771439e-ea8a-4e8f-8105-24d4520c092b",
+      "ordinal": 1,
+      "state": "validated",
+      "source_task_id": "48fe8157-4983-40f7-b9a7-9c8b565b61cb",
+      "source_turn_id": "9e46a0a3-9ec2-4d1a-9b5c-a99be7073be4",
+      "plan_digest": "2d12699ac5f0201bc45ae2501256dea2ea1f6cf3ae1d569a0b54b27d2f82343b",
+      "diagnostics_json": "[]"
+    },
+    "count": 1,
+    "signal": {
+      "state": "released",
+      "member_id": "8911c249-3c81-44a2-b41c-774c90761013",
+      "status": "completed",
+      "source_kind": "system",
+      "native_turn_id": "01a26c3a-d2ad-7d33-826b-0297e95d497a"
+    },
+    "appended": [
+      {
+        "id": "8771439e-ea8a-4e8f-8105-24d4520c092b",
+        "ordinal": 1,
+        "state": "validated",
+        "source_task_id": "48fe8157-4983-40f7-b9a7-9c8b565b61cb",
+        "source_turn_id": "9e46a0a3-9ec2-4d1a-9b5c-a99be7073be4",
+        "plan_digest": "2d12699ac5f0201bc45ae2501256dea2ea1f6cf3ae1d569a0b54b27d2f82343b",
+        "diagnostics_json": "[]"
+      }
+    ]
+  }
+}

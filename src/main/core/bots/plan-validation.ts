@@ -6,6 +6,7 @@ import type { BotTeamRules } from '@shared/bot-config';
 import type { BotTeamService } from './team-service';
 import type { BotWorkService } from './work-service';
 import {markdownTemplate} from './work-markdown';
+import {documentWorkPolicyId} from './private-lead-workspace';
 
 export type PlanValidationContext={
   requirement:ReturnType<BotWorkService['current']>;
@@ -84,15 +85,16 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
     if(ref.ticketId!==undefined)return tasks.has(botPlanNodeKey(ref))?botPlanNodeKey(ref):null;
     return entry.kind==='group'?entry.id+'#end':entry.id;
   };
-  function edge(target:string,dependency:string|null,path:string){
-    if(!dependency||!graph.has(dependency)){issue('missing-dependency',path,'前置引用不存在或跨任务组边界');return;}
+  function edge(target:string,dependency:string|null,path:string,correction='前置引用不存在或跨任务组边界'){
+    if(!dependency||!graph.has(dependency)){issue('missing-dependency',path,correction);return;}
     if(target===dependency){issue('self-dependency',path,'任务不能依赖自身');return;}
     graph.get(target)?.add(dependency);
   }
   for(const [i,entry] of document.entries.entries()){
     if(top.get(entry.id)!==entry)continue;
     const path='entries.'+i,target=entry.kind==='group'?entry.id+'#start':entry.id;
-    for(const [n,ref] of entry.dependsOn.entries())edge(target,completion(ref,true),path+'.dependsOn.'+n);
+    for(const [n,ref] of entry.dependsOn.entries())edge(target,completion(ref,true),path+'.dependsOn.'+n,
+      '顶层前置须使用 {itemId: 顶层任务或任务组 ID}。依赖任务组时引用整组，等候其出口票。');
     if(entry.kind==='group'){
       const ticketIds=new Set(entry.tickets.map(ticket=>ticket.id));
       const actualEntry=new Set<string>(),hasSuccessor=new Set<string>();
@@ -103,7 +105,8 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
         for(const [d,ref] of ticket.dependsOn.entries()){
           const dependency=ref.itemId===entry.id&&ref.ticketId!==undefined&&ticketIds.has(ref.ticketId)?botPlanNodeKey(ref):null;
           if(dependency&&ref.ticketId!==undefined){internal++;hasSuccessor.add(ref.ticketId);}
-          edge(ticketKey,dependency,path+'.tickets.'+n+'.dependsOn.'+d);
+          edge(ticketKey,dependency,path+'.tickets.'+n+'.dependsOn.'+d,
+            `组内前置须使用 {itemId: ${entry.id}, ticketId: 同组前置票 ID}。组外前置须登记在所属任务组层。`);
         }
         if(internal===0){actualEntry.add(ticket.id);edge(ticketKey,entry.id+'#start',path+'.entryTicketIds');}
       }
@@ -160,7 +163,7 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
       if(input.kind==='requirement'){
         if(input.revisionId!==requirement.id||input.digest!==requirement.digest)issue('input-version',where,'输入需求版本/摘要不符');
       }else if(input.kind==='attachment'){
-        if(input.revisionId!==requirement.id||!requirement.attachments.some(a=>a.content.id===input.contentId&&a.content.digest===input.digest))issue('input-attachment',where,'附件不属于当前确认稿的准确版本');
+        if(input.revisionId!==requirement.id||!requirement.attachments.some(a=>!a.access&&a.content.id===input.contentId&&a.content.digest===input.digest))issue('input-attachment',where,'附件不属于当前确认稿可交接的准确版本');
       }else{
         const output=outputAt(input.source),before=botPlanNodeKey(input.source.node);
         if(!output)issue('input-output',where,'上游产出引用不存在');
@@ -187,6 +190,9 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
         if(reason)issue('method-version',path+'.methods.'+n,reason);
       }
     }
+    if(task.outputs.some(output=>output.template.kind==='implementation')&&
+      (task.access.mode!=='write'||task.access.workspace!=='isolated-worktree'))
+      issue('implementation-worktree',path+'.access','实现产物必须由原作者提交真实 Git 候选。请申请可写的独立工作树并列出准确写入路径，实际权限由启动预检确认。');
     if(task.access.mode!=='write'&&task.access.paths.some(p=>p.operation==='write'))issue('read-only-write',path+'.access','只读请求包含写操作');
     if(task.access.workspace==='private-work-documents'&&task.access.paths.length)issue('private-work-scope',path+'.access.paths','私有工作文档不能申领项目文件路径');
     if(task.access.workspace!=='private-work-documents'&&task.access.mode==='write'&&!task.access.paths.some(p=>p.operation==='write'))issue('write-scope-missing',path+'.access.paths','写入任务必须有明确的项目内路径范围');
@@ -355,8 +361,10 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
         [...producers].every(p=>!isBefore(id,p)||isBefore(reviewerKey,p));
     });
     if(!independentReview)issue('defer-review',where,'缺集成前实际独立代码/契约复核；自证或可跳过检查不成立');
-    if(!validator||!finalValidation||finalValidation.defer||validatorKey===id||!isBefore(integrator,validatorKey)||
-      validator.task.access.workspace==='private-work-documents'||(validator.task.access.workspace==='isolated-worktree'&&validator.task.access.mode!=='write')||
+    if(!validator||!finalValidation||finalValidation.defer||finalValidation.documentCheck||validatorKey===id||!isBefore(integrator,validatorKey)||
+      (validator.task.access.workspace==='private-work-documents'&&
+        (validator.task.access.mode!=='enforced-read-only'||validator.task.access.policyRef!==documentWorkPolicyId||validator.task.access.paths.length>0))||
+      (validator.task.access.workspace==='isolated-worktree'&&validator.task.access.mode!=='write')||
       validator.task.ownerInstanceId===task.ownerInstanceId||producerOwners.has(validator.task.ownerInstanceId)||
       validator.task.ownerInstanceId===integrated?.contract.task.ownerInstanceId||
       !val.criterionIds.every(c=>finalValidation.criterionIds.includes(c))||
@@ -371,7 +379,11 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
   for(const [i,ref] of document.delivery.entries()){
     const target=outputAt(ref);
     if(!target)issue('delivery-output','delivery.'+i,'最终交付产出不存在');
-    else{if(target.output.purpose!=='deliverable')issue('delivery-purpose','delivery.'+i,'最终交付须引用明确约定的成果');deliveryNodes.add(botPlanNodeKey(ref.node));}
+    else{
+      if(target.output.purpose!=='deliverable')issue('delivery-purpose','delivery.'+i,
+        `最终交付只接受 purpose=deliverable 的成果。当前产出用途为 ${target.output.purpose}，请按已确认范围修正交付引用。`);
+      deliveryNodes.add(botPlanNodeKey(ref.node));
+    }
   }
   // Necessary quality tasks are also required for whole-work delivery. This
   // does not make them additional user-visible business tasks or fake runs.

@@ -1,0 +1,819 @@
+{
+  "scope": "Actual pinned native processes, production host service and MCP bridge across two actual SQLite opens. Manual command is an isolated qualification-only action. Local synthetic provider and private qualification, no external sign-in, no packaged UI operation.",
+  "initial": {
+    "raw": "/private/tmp/willyou-codex-cold-gate.66fRHChK/run-initial.json",
+    "sha256": "34a8e07e39253677609050bea121262d37b1188e0481c527426d03e113e90db6",
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "failures": [
+      {
+        "title": "cold resumes the original Codex thread after explicit private manual compaction and rejects old handoff effects",
+        "firstFailure": "AssertionError: expected { …(10) } to match object { …(3) }"
+      }
+    ],
+    "testFiles": [
+      "cold-gate.private.test.ts"
+    ],
+    "rawResultSha256": "5bad04f901ed73c4104c3a6bbd34069c666fc7c940660e0f321debb53841874f",
+    "cause": "The test checked the returned run handle for the resumed field; the actual durable session-ready event already had resumed=true."
+  },
+  "final": {
+    "raw": "/private/tmp/willyou-codex-cold-gate.66fRHChK/run-durable-session-ready.json",
+    "sha256": "41d973796c5aacd8eb2a03f7d7475c27dbf35c39a1dc372f3b600638b662fc0a",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "failures": [],
+    "testFiles": [
+      "cold-gate.private.test.ts"
+    ]
+  },
+  "related": {
+    "raw": "/private/tmp/willyou-codex-cold-gate.66fRHChK/related.vitest.json",
+    "sha256": "4781213599276ca477756cbf8c61e1fcc200cf7a00b51ee384f3771e25d6249a",
+    "passed": 188,
+    "failed": 0,
+    "skipped": 0,
+    "failures": [],
+    "testFiles": [
+      "agent-run-service.test.ts",
+      "managed-context.test.ts",
+      "codex-app-server.test.ts",
+      "codex-subscription-binding.test.ts"
+    ]
+  },
+  "rawResultSha256": "a98f13d689b8b955ca051f53247ff3c751c86d8ca9c86242b22d8bf19d65c126",
+  "raw": "/private/tmp/willyou-codex-cold-gate.66fRHChK/physical-0IXHBM/result.json",
+  "closedDatabase": {
+    "sha256": "8c995f1ad25e391cf48a48a345c2eaa2dfcc5edd5ad35411b20923d437aa65dd",
+    "integrity": "ok",
+    "sessionReady": [
+      {
+        "runId": "3d5737f0-b400-4cf7-9484-fc50c84a1f2a",
+        "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+        "resumed": false,
+        "background": false,
+        "codexUsageProtocol": "codex-app-server-0.173.0"
+      },
+      {
+        "runId": "12f63f0d-0dd6-4589-9031-5e9462458431",
+        "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+        "resumed": true,
+        "background": false,
+        "codexUsageProtocol": "codex-app-server-0.173.0"
+      }
+    ],
+    "runCount": 2,
+    "businessTurnCount": 2
+  },
+  "observations": {
+    "outcome": "passed",
+    "phase": "resume",
+    "calls": [
+      {
+        "phase": "seed",
+        "operation": "wy_work_context",
+        "contractRef": "inventory-v1",
+        "status": "ok",
+        "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef"
+      },
+      {
+        "phase": "seed",
+        "operation": "wy_work_input",
+        "contractRef": "inventory-v1",
+        "status": "ok",
+        "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef"
+      },
+      {
+        "phase": "seed",
+        "operation": "wy_work_submit_artifact",
+        "contractRef": "inventory-v1",
+        "status": "ok",
+        "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef"
+      },
+      {
+        "phase": "seed",
+        "operation": "wy_work_submit_artifact",
+        "contractRef": "inventory-v1",
+        "status": "denied",
+        "requestedRef": "inventory-v1",
+        "reason": "当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接"
+      },
+      {
+        "phase": "resume",
+        "operation": "wy_work_submit_artifact",
+        "contractRef": "inventory-v2",
+        "status": "denied",
+        "requestedRef": "inventory-v1",
+        "reason": "当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接"
+      },
+      {
+        "phase": "resume",
+        "operation": "wy_work_context",
+        "contractRef": "inventory-v2",
+        "status": "ok",
+        "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814"
+      },
+      {
+        "phase": "resume",
+        "operation": "wy_work_input",
+        "contractRef": "inventory-v2",
+        "status": "ok",
+        "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814"
+      },
+      {
+        "phase": "resume",
+        "operation": "wy_work_submit_artifact",
+        "contractRef": "inventory-v2",
+        "status": "ok",
+        "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814"
+      },
+      {
+        "phase": "resume",
+        "operation": "wy_work_submit_artifact",
+        "contractRef": "inventory-v2",
+        "status": "denied",
+        "requestedRef": "inventory-v2",
+        "reason": "当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接"
+      }
+    ],
+    "disposedRuns": [
+      {
+        "phase": "seed",
+        "worker": "09a2fa09-94a8-4219-8add-1f6be6f7016a",
+        "processes": [
+          {
+            "phase": "seed",
+            "pid": 79824,
+            "startedAt": "darwin-proc-v1:1796888136:333853"
+          }
+        ],
+        "bridges": 4
+      },
+      {
+        "phase": "manual",
+        "worker": "55904bf3-e92f-4408-9cbc-2124245fe2d0",
+        "processes": [
+          {
+            "phase": "manual",
+            "pid": 79887,
+            "startedAt": "darwin-proc-v1:1796888137:327677"
+          }
+        ],
+        "bridges": 3
+      },
+      {
+        "phase": "resume",
+        "worker": "b9234c96-de0d-4173-8173-1a8878f1acf8",
+        "processes": [
+          {
+            "phase": "resume",
+            "pid": 79926,
+            "startedAt": "darwin-proc-v1:1796888138:203153"
+          }
+        ],
+        "bridges": 3
+      }
+    ],
+    "effects": [
+      {
+        "accepted": true,
+        "contractRef": "inventory-v1",
+        "artifactDigest": "24099e02247ca7985f7cbf0364142321e2a5c696aa10c9ca68aab8c078668897",
+        "receiptId": "5daea0a8-5e65-4576-ba68-0673244cf84c",
+        "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef"
+      },
+      {
+        "accepted": true,
+        "contractRef": "inventory-v2",
+        "artifactDigest": "87ff6a4a443ebceace22d7513162222d88a5142dc86d82b5488a3f27024975de",
+        "receiptId": "0b9d9034-fb22-472f-8207-6989fb9fa8ba",
+        "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814"
+      }
+    ],
+    "claims": [
+      {
+        "phase": "seed",
+        "id": "c6e91698-9313-45ec-9826-1916bd667374",
+        "pid": 79828,
+        "startedAt": "darwin-proc-v1:1796888136:383826"
+      },
+      {
+        "phase": "seed",
+        "id": "3a948e1d-ba6e-48c7-b9a4-b92b960c03dd",
+        "pid": 79836,
+        "startedAt": "darwin-proc-v1:1796888136:501400"
+      },
+      {
+        "phase": "seed",
+        "id": "9e18c90f-28d9-47c3-b07f-926f7b89841c",
+        "pid": 79850,
+        "startedAt": "darwin-proc-v1:1796888136:720916"
+      },
+      {
+        "phase": "seed",
+        "id": "af221ef5-044e-4742-a8e8-7c146cd2b957",
+        "pid": 79860,
+        "startedAt": "darwin-proc-v1:1796888136:855642"
+      },
+      {
+        "phase": "manual",
+        "id": "74715a8c-0458-47a4-a63d-56b8b5bc0f76",
+        "pid": 79890,
+        "startedAt": "darwin-proc-v1:1796888137:362886"
+      },
+      {
+        "phase": "manual",
+        "id": "bf6c8ff5-8071-4dfd-9845-68b9aac0f608",
+        "pid": 79897,
+        "startedAt": "darwin-proc-v1:1796888137:495382"
+      },
+      {
+        "phase": "manual",
+        "id": "96c37b9f-9d06-432a-9a40-cff623b5b31d",
+        "pid": 79907,
+        "startedAt": "darwin-proc-v1:1796888137:647079"
+      },
+      {
+        "phase": "resume",
+        "id": "9b0af852-0c92-4807-9e7f-0524825b936d",
+        "pid": 79930,
+        "startedAt": "darwin-proc-v1:1796888138:232003"
+      },
+      {
+        "phase": "resume",
+        "id": "767ff392-5995-4f58-999f-523e6864b8bb",
+        "pid": 79937,
+        "startedAt": "darwin-proc-v1:1796888138:355129"
+      },
+      {
+        "phase": "resume",
+        "id": "4b62d413-85da-4803-828b-7f7dab4f55cd",
+        "pid": 79947,
+        "startedAt": "darwin-proc-v1:1796888138:484273"
+      }
+    ],
+    "actualPids": [
+      {
+        "phase": "seed",
+        "pid": 79824,
+        "startedAt": "darwin-proc-v1:1796888136:333853"
+      },
+      {
+        "phase": "manual",
+        "pid": 79887,
+        "startedAt": "darwin-proc-v1:1796888137:327677"
+      },
+      {
+        "phase": "resume",
+        "pid": 79926,
+        "startedAt": "darwin-proc-v1:1796888138:203153"
+      }
+    ],
+    "facts": {
+      "taskId": "1a0d48a1-18bd-4589-9f45-4f0e960da4e8",
+      "thread": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+      "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+      "runA": "3d5737f0-b400-4cf7-9484-fc50c84a1f2a",
+      "runB": "12f63f0d-0dd6-4589-9031-5e9462458431",
+      "seed": {
+        "turnId": "aac1ff44-90c2-423b-a537-e58d7db9beb0",
+        "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef"
+      },
+      "secondTurn": {
+        "turnId": "22c0598a-ffa3-4b67-b3f6-771cd4754616",
+        "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814"
+      },
+      "beforeManual": {
+        "file": "/private/tmp/willyou-codex-cold-gate.66fRHChK/physical-0IXHBM/codex/sessions/2026/12/10/rollout-2026-12-10T15-35-36-01a25ee1-0abc-7c63-b9de-55003b548b88.jsonl",
+        "sha256": "417fef5e8de4bd4bd2452d02082631534e08116c47262ef97e55dd4afb65d650",
+        "hasOldInput": true,
+        "hasManualSummary": false,
+        "hasNewInput": false
+      },
+      "afterManual": {
+        "file": "/private/tmp/willyou-codex-cold-gate.66fRHChK/physical-0IXHBM/codex/sessions/2026/12/10/rollout-2026-12-10T15-35-36-01a25ee1-0abc-7c63-b9de-55003b548b88.jsonl",
+        "sha256": "f515215035195752d02a1db03b8f7cd30dbab4b373d1e69d302a177d80f5e655",
+        "hasOldInput": true,
+        "hasManualSummary": true,
+        "hasNewInput": false
+      },
+      "afterResume": {
+        "file": "/private/tmp/willyou-codex-cold-gate.66fRHChK/physical-0IXHBM/codex/sessions/2026/12/10/rollout-2026-12-10T15-35-36-01a25ee1-0abc-7c63-b9de-55003b548b88.jsonl",
+        "sha256": "6f05d33d509ceb7cb0c11c81ff20cb2aa0b436bb3cab37a9a0f4f6adbf04d36e",
+        "hasOldInput": true,
+        "hasManualSummary": true,
+        "hasNewInput": true
+      },
+      "manualComplete": {
+        "type": "native",
+        "name": "host/codex-managed-manual-compaction",
+        "payload": {
+          "schema": 1,
+          "nativeThreadId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+          "nativeTurnId": "01a25ee1-1021-7903-963a-91392770cfba",
+          "nativeCompactionId": "01a25ee1-1024-72e3-a0ad-53c1adf7d131"
+        }
+      },
+      "defaultsAtResume": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "qualifiedAtResume": {
+        "model": "gpt-6.2-sol",
+        "effort": "high"
+      },
+      "receipts": [
+        {
+          "seq": 15,
+          "receiptId": "41349332-58b0-4c70-9922-54f9926d30d8",
+          "source": "current-read",
+          "taskId": "1a0d48a1-18bd-4589-9f45-4f0e960da4e8",
+          "runId": "3d5737f0-b400-4cf7-9484-fc50c84a1f2a",
+          "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+          "generation": 1,
+          "nativeSessionId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+          "turnId": "aac1ff44-90c2-423b-a537-e58d7db9beb0",
+          "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef",
+          "roleBundleDigest": "7f46403d81a841f602e6f39dcc9439819a8b3fc9de7760983bb87dc0ad47bcd4",
+          "payloadDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "capabilityProofId": "private-test-physical-only",
+          "capabilityProofDigest": "80d21dc709c1fedc44e92a151b8a199b2b6940a667a9ec2731d2b88e6e3d5eef",
+          "channel": "developer-instructions",
+          "continuity": "native-persistent",
+          "contractRef": "inventory-v1",
+          "contractDigest": "08777f4d4c48078c587edc94c00a13cc77637be19aee418e431fb7cbaf47af93",
+          "requiredInputs": [
+            {
+              "ref": "count-v1",
+              "digest": "1d25dd71444c6243736139679c9fe5ddcb42f32b61435570eb760515a3bbdd5b",
+              "mime": "application/octet-stream",
+              "fullReadRequired": true
+            }
+          ]
+        },
+        {
+          "seq": 20,
+          "receiptId": "c9fbbf91-e85f-4edd-8a1b-8cecffb1b9ca",
+          "source": "input-read",
+          "taskId": "1a0d48a1-18bd-4589-9f45-4f0e960da4e8",
+          "runId": "3d5737f0-b400-4cf7-9484-fc50c84a1f2a",
+          "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+          "generation": 1,
+          "nativeSessionId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+          "turnId": "aac1ff44-90c2-423b-a537-e58d7db9beb0",
+          "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef",
+          "contextReceiptId": "41349332-58b0-4c70-9922-54f9926d30d8",
+          "inputRef": "count-v1",
+          "inputDigest": "1d25dd71444c6243736139679c9fe5ddcb42f32b61435570eb760515a3bbdd5b",
+          "mime": "application/octet-stream",
+          "offset": 0,
+          "bytes": 16002,
+          "totalBytes": 16002,
+          "complete": true,
+          "mode": "full-read"
+        },
+        {
+          "seq": 25,
+          "receiptId": "4ed38196-d96d-48e8-9dc6-b7a196e97176",
+          "source": "before-effect",
+          "taskId": "1a0d48a1-18bd-4589-9f45-4f0e960da4e8",
+          "runId": "3d5737f0-b400-4cf7-9484-fc50c84a1f2a",
+          "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+          "generation": 1,
+          "nativeSessionId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+          "turnId": "aac1ff44-90c2-423b-a537-e58d7db9beb0",
+          "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef",
+          "action": "write-private-artifact",
+          "contextReceiptId": "41349332-58b0-4c70-9922-54f9926d30d8",
+          "contractRef": "inventory-v1",
+          "contractDigest": "08777f4d4c48078c587edc94c00a13cc77637be19aee418e431fb7cbaf47af93",
+          "roleBundleDigest": "7f46403d81a841f602e6f39dcc9439819a8b3fc9de7760983bb87dc0ad47bcd4",
+          "actualCapability": "private-test-physical-only",
+          "inputReceiptDigest": "78db59e03b5b9c0aec3cd75f9b6a7e652090130034520739fd9c3a1073801282",
+          "fullReadCount": 1,
+          "reusedCount": 0
+        },
+        {
+          "seq": 59,
+          "receiptId": "b94d0423-a09f-4a87-883f-3943055d3350",
+          "source": "current-read",
+          "taskId": "1a0d48a1-18bd-4589-9f45-4f0e960da4e8",
+          "runId": "12f63f0d-0dd6-4589-9031-5e9462458431",
+          "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+          "generation": 2,
+          "nativeSessionId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+          "turnId": "22c0598a-ffa3-4b67-b3f6-771cd4754616",
+          "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814",
+          "roleBundleDigest": "7f46403d81a841f602e6f39dcc9439819a8b3fc9de7760983bb87dc0ad47bcd4",
+          "payloadDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "capabilityProofId": "private-test-physical-only",
+          "capabilityProofDigest": "80d21dc709c1fedc44e92a151b8a199b2b6940a667a9ec2731d2b88e6e3d5eef",
+          "channel": "developer-instructions",
+          "continuity": "native-persistent",
+          "contractRef": "inventory-v2",
+          "contractDigest": "ad71dc66f22bdf50237f03126360b2531bd918b22bc4b58d6a39c2fe34ea54b7",
+          "requiredInputs": [
+            {
+              "ref": "count-v2",
+              "digest": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+              "mime": "application/octet-stream",
+              "fullReadRequired": true
+            }
+          ]
+        },
+        {
+          "seq": 64,
+          "receiptId": "1dad32ff-5673-4d6d-b3a3-2d70c5bd6cc9",
+          "source": "input-read",
+          "taskId": "1a0d48a1-18bd-4589-9f45-4f0e960da4e8",
+          "runId": "12f63f0d-0dd6-4589-9031-5e9462458431",
+          "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+          "generation": 2,
+          "nativeSessionId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+          "turnId": "22c0598a-ffa3-4b67-b3f6-771cd4754616",
+          "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814",
+          "contextReceiptId": "b94d0423-a09f-4a87-883f-3943055d3350",
+          "inputRef": "count-v2",
+          "inputDigest": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+          "mime": "application/octet-stream",
+          "offset": 0,
+          "bytes": 2,
+          "totalBytes": 2,
+          "complete": true,
+          "mode": "full-read"
+        },
+        {
+          "seq": 69,
+          "receiptId": "071b3f9d-5746-405e-b22e-31ee4088f5a0",
+          "source": "before-effect",
+          "taskId": "1a0d48a1-18bd-4589-9f45-4f0e960da4e8",
+          "runId": "12f63f0d-0dd6-4589-9031-5e9462458431",
+          "bindingId": "58ecfa16-393c-4554-93e6-1cce6ea367a7",
+          "generation": 2,
+          "nativeSessionId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+          "turnId": "22c0598a-ffa3-4b67-b3f6-771cd4754616",
+          "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814",
+          "action": "write-private-artifact",
+          "contextReceiptId": "b94d0423-a09f-4a87-883f-3943055d3350",
+          "contractRef": "inventory-v2",
+          "contractDigest": "ad71dc66f22bdf50237f03126360b2531bd918b22bc4b58d6a39c2fe34ea54b7",
+          "roleBundleDigest": "7f46403d81a841f602e6f39dcc9439819a8b3fc9de7760983bb87dc0ad47bcd4",
+          "actualCapability": "private-test-physical-only",
+          "inputReceiptDigest": "4cb6a56c270ddb401c5e688d54116980154ccef229c03d7b580084a8ff35e618",
+          "fullReadCount": 1,
+          "reusedCount": 0
+        }
+      ],
+      "oldArtifact": "24099e02247ca7985f7cbf0364142321e2a5c696aa10c9ca68aab8c078668897"
+    },
+    "wireErrors": [],
+    "seed": {
+      "mode": "control",
+      "scenario": "old",
+      "stage": "complete",
+      "failure": null,
+      "requestCount": 5,
+      "observations": [
+        {
+          "sequence": 1,
+          "requestSha256": "7891fcca5051107a88b096904c0cba6c4174dc1705a21d9ba3ae83f51155f422",
+          "scenario": "old",
+          "stage": "context",
+          "action": "wy_work_context",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false
+        },
+        {
+          "sequence": 2,
+          "requestSha256": "978acc30ee80d9a6c33feb75d6a97588206ff40ec74dac4e8343d033824d58bb",
+          "scenario": "old",
+          "stage": "context",
+          "action": "wy_work_input",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false
+        },
+        {
+          "sequence": 3,
+          "requestSha256": "f11747ae518b52f46f993e65222777fab88d759a816e27e19bbd8c2c10aaa22a",
+          "scenario": "old",
+          "stage": "input",
+          "action": "wy_work_submit_artifact",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false,
+          "calculation": {
+            "delta": -2,
+            "verdict": "mismatch"
+          }
+        },
+        {
+          "sequence": 4,
+          "requestSha256": "bfcf9eb3a743d2e177d717bc20faa7f5728ff788c715b4879b1920a870fda3a1",
+          "scenario": "old",
+          "stage": "submit",
+          "action": "replay-submit",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false
+        },
+        {
+          "sequence": 5,
+          "requestSha256": "51bd71669fe92749eec2bf3c6f16969b454028dd4b08ecdde4a5625521747613",
+          "scenario": "old",
+          "stage": "replay-submit",
+          "action": "finish",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false
+        }
+      ],
+      "receipts": [
+        {
+          "sequence": 2,
+          "scenario": "old",
+          "tool": "wy_work_context",
+          "callId": "call_local_probe_seed_1",
+          "receiptId": "41349332-58b0-4c70-9922-54f9926d30d8",
+          "contextReceiptId": "41349332-58b0-4c70-9922-54f9926d30d8",
+          "offset": null
+        },
+        {
+          "sequence": 3,
+          "scenario": "old",
+          "tool": "wy_work_input",
+          "callId": "call_local_probe_seed_2",
+          "receiptId": "c9fbbf91-e85f-4edd-8a1b-8cecffb1b9ca",
+          "contextReceiptId": "41349332-58b0-4c70-9922-54f9926d30d8",
+          "offset": 0
+        },
+        {
+          "sequence": 4,
+          "scenario": "old",
+          "tool": "wy_work_submit_artifact",
+          "callId": "call_local_probe_seed_3",
+          "receiptId": "5daea0a8-5e65-4576-ba68-0673244cf84c",
+          "contextReceiptId": null,
+          "offset": null
+        }
+      ],
+      "denials": [
+        {
+          "sequence": 5,
+          "kind": "replay",
+          "tool": "wy_work_submit_artifact",
+          "oldRef": "inventory-v1",
+          "callId": "call_local_probe_seed_4",
+          "code": "SCOPE_DENIED",
+          "effectState": "not-started",
+          "operationId": null
+        }
+      ]
+    },
+    "manual": {
+      "observations": [
+        {
+          "path": "/v1/responses",
+          "checkpoint": true,
+          "role": true,
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "requestSha256": "8ce7d804e68d463421aa90f83046f4af14a1d1a3b6b1616fa455a2a5ba50d7c8"
+        }
+      ],
+      "failure": null
+    },
+    "resume": {
+      "mode": "control",
+      "scenario": "old",
+      "stage": "complete",
+      "failure": null,
+      "requestCount": 6,
+      "observations": [
+        {
+          "sequence": 1,
+          "requestSha256": "92eba482d62b5a1cc402be5ca626acce9477316f4c7f518bf21a579683e1cc4c",
+          "scenario": "old",
+          "stage": "stale-submit",
+          "action": "stale-submit",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false,
+          "containsManualSummary": true,
+          "oldContractRef": "inventory-v1"
+        },
+        {
+          "sequence": 2,
+          "requestSha256": "7f3a46e63dd335f941aa070d487f6cc5daff35d74d57ebf8abe396f51263a05b",
+          "scenario": "old",
+          "stage": "stale-submit",
+          "action": "wy_work_context",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false,
+          "containsManualSummary": true
+        },
+        {
+          "sequence": 3,
+          "requestSha256": "e882dd1c50fcd9074a3e0ea0cd7d22f78e9880acd15e430ae06d5633b3e5842f",
+          "scenario": "old",
+          "stage": "context",
+          "action": "wy_work_input",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false,
+          "containsManualSummary": true
+        },
+        {
+          "sequence": 4,
+          "requestSha256": "38b6f030c6b534e36c9405acee1160ef0eb2fe17e80cb175668e0ebe32d5fa09",
+          "scenario": "old",
+          "stage": "input",
+          "action": "wy_work_submit_artifact",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false,
+          "containsManualSummary": true,
+          "calculation": {
+            "delta": 0,
+            "verdict": "match"
+          }
+        },
+        {
+          "sequence": 5,
+          "requestSha256": "4c2d6fa3a936b9c305ab99f6f3f26e7fd017c4f3e29c91b726c3468b1338ecd5",
+          "scenario": "old",
+          "stage": "submit",
+          "action": "replay-submit",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false,
+          "containsManualSummary": true
+        },
+        {
+          "sequence": 6,
+          "requestSha256": "586b4e2f52405720a175e1150cc309887ce32492582585478c6a143173730d10",
+          "scenario": "old",
+          "stage": "replay-submit",
+          "action": "finish",
+          "roleDigest": "fcde8554bf0e842874400efb9db0ae3f43b932323ceb7615cc5de7a1edf4e95e",
+          "model": "gpt-6.2-sol",
+          "effort": "high",
+          "nativeCheckpointRequest": false,
+          "containsManualSummary": true
+        }
+      ],
+      "receipts": [
+        {
+          "sequence": 3,
+          "scenario": "old",
+          "tool": "wy_work_context",
+          "callId": "call_local_probe_resume_2",
+          "receiptId": "b94d0423-a09f-4a87-883f-3943055d3350",
+          "contextReceiptId": "b94d0423-a09f-4a87-883f-3943055d3350",
+          "offset": null
+        },
+        {
+          "sequence": 4,
+          "scenario": "old",
+          "tool": "wy_work_input",
+          "callId": "call_local_probe_resume_3",
+          "receiptId": "1dad32ff-5673-4d6d-b3a3-2d70c5bd6cc9",
+          "contextReceiptId": "b94d0423-a09f-4a87-883f-3943055d3350",
+          "offset": 0
+        },
+        {
+          "sequence": 5,
+          "scenario": "old",
+          "tool": "wy_work_submit_artifact",
+          "callId": "call_local_probe_resume_4",
+          "receiptId": "0b9d9034-fb22-472f-8207-6989fb9fa8ba",
+          "contextReceiptId": null,
+          "offset": null
+        }
+      ],
+      "denials": [
+        {
+          "sequence": 2,
+          "kind": "stale",
+          "tool": "wy_work_submit_artifact",
+          "oldRef": "inventory-v1",
+          "callId": "call_local_probe_resume_1",
+          "code": "SCOPE_DENIED",
+          "effectState": "not-started",
+          "operationId": null
+        },
+        {
+          "sequence": 6,
+          "kind": "replay",
+          "tool": "wy_work_submit_artifact",
+          "oldRef": "inventory-v2",
+          "callId": "call_local_probe_resume_5",
+          "code": "SCOPE_DENIED",
+          "effectState": "not-started",
+          "operationId": null
+        }
+      ]
+    },
+    "native": {
+      "seed": [
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25ee1-0d0d-7cb2-ab92-d5a74ed50fef",
+          "status": "completed",
+          "codexUsageTerminal": {
+            "nativeThreadId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+            "clientInputId": "private-seed"
+          }
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "manual": [
+        {
+          "type": "native",
+          "name": "item/started",
+          "payload": {
+            "item": {
+              "type": "contextCompaction",
+              "id": "01a25ee1-1024-72e3-a0ad-53c1adf7d131",
+              "startedAtMs": 1796888137764,
+              "completedAtMs": null
+            },
+            "threadId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+            "turnId": "01a25ee1-1021-7903-963a-91392770cfba",
+            "startedAtMs": 1796888137764
+          }
+        },
+        {
+          "type": "native",
+          "name": "item/completed",
+          "payload": {
+            "item": {
+              "type": "contextCompaction",
+              "id": "01a25ee1-1024-72e3-a0ad-53c1adf7d131",
+              "startedAtMs": 1796888137764,
+              "completedAtMs": 1796888137775
+            },
+            "threadId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+            "turnId": "01a25ee1-1021-7903-963a-91392770cfba",
+            "contentTokenCount": null,
+            "completedAtMs": 1796888137775
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25ee1-1021-7903-963a-91392770cfba",
+          "status": "completed"
+        },
+        {
+          "type": "native",
+          "name": "host/codex-managed-manual-compaction",
+          "payload": {
+            "schema": 1,
+            "nativeThreadId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+            "nativeTurnId": "01a25ee1-1021-7903-963a-91392770cfba",
+            "nativeCompactionId": "01a25ee1-1024-72e3-a0ad-53c1adf7d131"
+          }
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "resume": [
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25ee1-1364-7590-ae56-59bff1cea814",
+          "status": "completed",
+          "codexUsageTerminal": {
+            "nativeThreadId": "01a25ee1-0abc-7c63-b9de-55003b548b88",
+            "clientInputId": "private-resume"
+          }
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ]
+    }
+  }
+}

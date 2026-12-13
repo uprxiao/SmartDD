@@ -1,0 +1,123 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-m17-full-regression.RCq2gu3r/source
+
+ ✓ src/renderer/features/files/office/preview.test.tsx (49 tests) 5987ms
+     ✓ inserts actual controls for the selected cells through the inspector and removes the whole closure on undo  339ms
+     ✓ applies a dynamic threshold through the inspector, retains base fill and restores the condition through undo  313ms
+ ✓ src/main/core/files/office/pptx-service.test.ts (28 tests) 2668ms
+ ❯ src/main/core/capabilities/resource-execution.test.ts (25 tests | 2 failed) 2563ms
+     ✓ resolves ["--target","测试库"] to test-orders 142ms
+     ✓ resolves ["--env","开发","--target","订单库"] to dev-orders 42ms
+     ✓ resolves ["--env","测试","--db","订单库"] to test-orders 36ms
+     ✓ resolves ["--target","生产库"] to prod-orders 40ms
+     ✓ resolves ["--target","174"] to prod-orders 42ms
+     ✓ resolves ["--target","192.0.2.174:3306"] to test-orders 34ms
+     ✓ resolves ["--target","orders_prod"] to prod-orders 34ms
+     ✓ resolves ["--env","uat","--target","归档"] to uat-archive 38ms
+     ✓ stops before connecting for ["--target","订单库"] 40ms
+     ✓ stops before connecting for ["--target","173"] 37ms
+     ✓ stops before connecting for ["--db","prod-orders","--target","开发库"] 37ms
+     ✓ stops before connecting for ["--env","prod","--target","归档"] 34ms
+     ✓ stops before connecting for ["--env","prod","--db","dev-orders"] 35ms
+     ✓ stops before connecting for ["--env","staging","--target","订单库"] 41ms
+     ✓ stops before connecting for ["--target","外部库"] 40ms
+     ✓ uses only an explicitly configured non-production default 127ms
+     ✓ lists database labels, aliases and environments for clarification 40ms
+     ✓ requires an explicit project config outside Desktop instead of looking up global credentials 80ms
+     × connects to the selected MySQL target with the injected password and uses a read-only transaction 46ms
+     × connects to the selected PostgreSQL target, applies the schema and sets a read-only transaction 40ms
+     ✓ retains SQL guards and does not allow --allow-write on a readonly resource 61ms
+     ✓ uses password authentication against the selected loopback server  552ms
+     ✓ uses key authentication against the selected loopback server 293ms
+     ✓ uses passphrase authentication against the selected loopback server  592ms
+     ✓ blocks ambiguous targets and dangerous commands without starting SSH 59ms
+ ✓ src/main/core/files/office/pptx-chart.test.ts (15 tests) 797ms
+ ✓ src/main/core/applications/__tests__/private-broker.test.ts (34 tests) 15376ms
+     ✓ persists redacted broker denials with only server-owned scope and a response audit reference  631ms
+     ✓ keeps refusing unauthenticated requests when denial storage fails and reports the missing audit  316ms
+     ✓ waits for the exact replacement instance and ends its waiter on cancellation  402ms
+     ✓ resolves only a newly authenticated replacement and releases waiters on host close  392ms
+     ✓ expires an unconsumed ticket without a client request and releases only its reserved window  433ms
+     ✓ starts the one-use ticket lifetime when the bridge is ready to launch  351ms
+     ✓ cannot issue the reserved startup ticket after cancellation  344ms
+     ✓ expires an armed ticket without fabricating a native child exit  417ms
+     ✓ cancels only its owned unconsumed ticket and leaves a later instance usable  386ms
+     ✓ coordinates a controlled replacement through a fresh broker ticket without replaying business  366ms
+     ✓ reports only authenticated bridge loss with the host-bound run and instance  409ms
+     ✓ classifies malformed JSON as an input failure without leaking it or losing the next authorized request  425ms
+     ✓ B07 admits the advertised task history and optional merge verification tools through the authenticated host-only broker without opening arbitrary wy_ operations  348ms
+     ✓ rejects invalid method,missing and mistyped fields without invoking the adapter or revoking a valid socket  354ms
+     ✓ audits an in-flight input flood and preserves a separate authenticated peer  1237ms
+     ✓ bounds an oversized request with newline=false and keeps another authenticated socket usable  530ms
+     ✓ bounds an oversized request with newline=true and keeps another authenticated socket usable  473ms
+     ✓ allows one asynchronous peer claim and rejects concurrent use of its same ticket  361ms
+     ✓ rejects a canceled replacement after late peer attachment without revoking a sibling ticket  398ms
+     ✓ denies a recovery token when application authorization is revoked during peer validation  359ms
+     ✓ rechecks recovery policy after asynchronous authentication diagnostics before returning a token  470ms
+     ✓ does not revive a recovery credential after policy revocation and later reenablement  397ms
+     ✓ does not issue credentials when the run is revoked while a peer identity probe is awaiting completion  493ms
+     ✓ creates a short 0700 endpoint root and 0600 socket/bootstrap, consuming a ticket exactly once  479ms
+     ✓ keeps tokens bound to their authenticated socket and rejects scope fields or forged run IDs  541ms
+     ✓ F35 A15: a second task cannot exchange its ticket or use its token for the first task  612ms
+     ✓ rotates credentials without accepting the old token and expires unrenewed credentials  425ms
+     ✓ withholds expired delivery without misreporting a completed write as never started  555ms
+     ✓ rejects an expired ticket and a ticket for a bridge that was never armed  370ms
+     ✓ the actual client consumes its one-use file, renews and returns structured results without storing credentials  529ms
+     ✓ returns a large browser catalog over the existing bridge without raising the result budget  505ms
+     ✓ rejects linked or over-permissioned bootstrap files without deleting other content  348ms
+     ✓ invalidates old credentials immediately on host stop and on a different broker generation  369ms
+     ✓ cancels only a request on the authenticated connection and does not equate request with external rollback  353ms
+ ✓ src/main/core/files/office/pages.test.ts (15 tests) 623ms
+ ✓ src/main/core/files/office/pptx-table.test.ts (10 tests) 229ms
+ ✓ src/main/core/files/office/pptx-slides.test.ts (9 tests) 198ms
+ ✓ src/main/core/files/office/pptx-elements.test.ts (9 tests) 278ms
+ ✓ src/main/core/files/office/pptx-edit.test.ts (10 tests) 189ms
+ ✓ src/renderer/features/files/office/pptx-table-object.test.tsx (6 tests) 415ms
+ ✓ src/renderer/features/files/classification-registry-acceptance.test.ts (6 tests | 3 skipped) 4669ms
+     ✓ F05 records every one of the 345 baseline entries, literal names, compound suffixes and both case forms  4666ms
+ ✓ src/main/core/files/office/checkbox.test.ts (10 tests) 652ms
+     ✓ indexes a 1024-control worksheet once and retrieves a bounded distant viewport  502ms
+ ✓ src/main/core/files/office/targeted-patch-acceptance.test.ts (3 tests | 2 skipped) 41ms
+ ✓ src/main/core/files/office/pptx-chart-roundtrip.test.ts (17 tests) 1627ms
+ ✓ src/main/core/files/office/pptx-chart-resize.test.ts (17 tests) 2538ms
+ ✓ src/main/core/applications/plugins/__tests__/package.test.ts (22 tests) 73ms
+ ✓ src/main/core/files/office/pptx-chartex-preview.test.ts (13 tests) 743ms
+ ✓ src/main/core/files/office/pptx-delete-element.test.ts (7 tests) 142ms
+ ✓ src/main/core/files/office/pptx-chartex-data.test.ts (14 tests) 508ms
+ ✓ src/main/core/files/office/package.test.ts (11 tests) 55ms
+ ✓ src/main/core/files/office/pptx-format.test.ts (6 tests) 159ms
+ ✓ src/main/core/files/office/pptx-appearance.test.ts (6 tests) 174ms
+ ✓ src/main/core/files/office/pptx-image.test.ts (5 tests) 128ms
+ ✓ src/main/core/files/office/pptx-placeholder.test.ts (5 tests) 133ms
+ ✓ src/main/core/files/office/pptx-chart-area.test.ts (9 tests) 509ms
+ ✓ src/main/core/files/office/workbook.test.ts (6 tests) 35ms
+ ✓ src/main/core/files/office/calculation.test.ts (5 tests) 58ms
+ ✓ src/main/core/files/office/pptx-table-layout.test.ts (5 tests) 51ms
+ ✓ src/main/core/files/office/pptx-table-measurement.test.ts (4 tests) 100ms
+ ✓ src/main/core/files/office/pptx-geometry.test.ts (4 tests) 93ms
+ ✓ src/main/core/files/office/drawing-preview-warning.test.ts (5 tests) 56ms
+ ✓ src/renderer/features/files/pdf/wheel-prototype.test.tsx (1 test) 27ms
+ ✓ src/renderer/features/files/code/grammar-coverage.test.ts (1 test) 4451ms
+   ✓ loads all 228 baseline language IDs and produces actual dual-theme lexical tokens with exact source recovery  4451ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/capabilities/resource-execution.test.ts > reused DB script over native protocols > connects to the selected MySQL target with the injected password and uses a read-only transaction
+Error: Command failed: python3 /private/tmp/wy-reg.cZHm0zYb/smartdd-resource-probe-Pnm8d9/project-db-diagnostics/scripts/db_query.py --db selected-db --sql SELECT marker FROM probe --format json
+db_query failed: Missing dependency: pymysql
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/main/core/capabilities/resource-execution.test.ts > reused DB script over native protocols > connects to the selected PostgreSQL target, applies the schema and sets a read-only transaction
+Error: Command failed: python3 /private/tmp/wy-reg.cZHm0zYb/smartdd-resource-probe-QsMncb/project-db-diagnostics/scripts/db_query.py --db selected-db --sql SELECT marker FROM probe --format json
+db_query failed: Missing dependency: psycopg2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 33 passed (34)
+      Tests  2 failed | 385 passed | 5 skipped (392)
+   Start at  19:50:57
+   Duration  29.03s (transform 1.62s, setup 0ms, import 4.57s, tests 46.35s, environment 666ms)
+
+JSON report written to /private/tmp/willyou-m17-full-regression.RCq2gu3r/rerun.json

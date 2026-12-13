@@ -42,6 +42,37 @@ describe('exact approved local Git source input policy (real isolated repository
     expect(readFileSync(join(f.root,f.path),'utf8')).toBe('dirty working tree bytes');
     expect(f.inputs.capture(f.root,req).commit).not.toBe(frozen.commit);
   });
+  it('reads a multi-file approved snapshot in place and validates reused blob bytes per path',()=>{
+    const f=fixture();
+    const paths=Array.from({length:26},(_,i)=>'src/procedure-'+i+'.txt');
+    for(const path of paths)writeFileSync(join(f.root,path),'file #'+path+'\r\n下一行\n');
+    const duplicate='src/same bytes.txt';
+    writeFileSync(join(f.root,duplicate),readFileSync(join(f.root,paths[0])));
+    f.git('add','--','src');f.git('commit','-m','freeze many independent inputs');
+    const requested=[...paths,duplicate,'empty.ts'];
+    const git=join(f.base,'instrumented-git');
+    writeFileSync(git,`#!/bin/sh
+printf '%s\\n' "$*" >> "$(dirname "$0")/git-calls"
+exec /usr/bin/git "$@"
+`,{mode:0o700});
+    const inputs=new BotProjectSnapshotInputs(git);
+    const frozen=inputs.capture(f.root,[{nodeKey:'one',paths:requested}]);
+    const current=inputs.inputs(frozen,'one',requested);
+    const commands=readFileSync(join(f.base,'git-calls'),'utf8').split('\n');
+    expect(commands.filter(command=>command.includes(' ls-tree '))).toHaveLength(2);
+    expect(commands.filter(command=>command.includes(' cat-file '))).toHaveLength(2);
+    expect(current).toHaveLength(requested.length);
+    for(const item of current){
+      expect(item.bytes).toEqual(readFileSync(join(f.root,item.path)));
+      expect(item.digest).toBe(createHash('sha256').update(item.bytes).digest('hex'));
+    }
+    const first=current.find(item=>item.path===paths[0])!,alias=current.find(item=>item.path===duplicate)!;
+    expect(alias.blob).toBe(first.blob);
+    first.bytes.fill(0);expect(alias.bytes).toEqual(readFileSync(join(f.root,duplicate)));
+    const other=current.find(item=>item.path===paths[1])!;
+    const altered={...frozen,files:frozen.files.map(a=>a.path===duplicate?{...a,blob:other.blob,digest:other.digest,bytes:other.bytes.length}:a)};
+    expect(()=>f.inputs.inputs(altered,'one',requested)).toThrow('文件身份或完整字节不符');
+  });
   it('fails closed for untracked/secret/traversal/root/directory/symlink/binary and replaced physical root, without adding permissions',()=>{
     const f=fixture(),r=(path:string)=>[{nodeKey:'one',paths:[path]}];
     const valid=f.inputs.capture(f.root,r(f.path));

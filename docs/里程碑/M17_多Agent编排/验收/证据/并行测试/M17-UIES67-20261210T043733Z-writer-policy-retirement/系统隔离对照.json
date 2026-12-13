@@ -1,0 +1,100 @@
+{
+  "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+  "binaryVersion": "0.173.0",
+  "binarySha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+  "outerScope": "两个隔离合成场景。作用限于临时状态、HOME、scratch、单一授权文本和固定本机模型回环端口。",
+  "invalidHostSyntax": {
+    "nativeProcessExit": 65,
+    "phase": "外层策略编译",
+    "error": "host must be * or localhost in network address"
+  },
+  "nestedNamedPolicy": {
+    "phase": "原生 thread/start",
+    "rpcError": -32603,
+    "error": "fs sandbox helper failed: sandbox_apply: Operation not permitted",
+    "toolRequests": 0
+  },
+  "cases": [
+    {
+      "case": "patch-shell",
+      "outerProbe": {
+        "exit": 0,
+        "approvedChanged": true,
+        "excludedUnchanged": true,
+        "error": "python3: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-1wnOx3eF' (errno=Operation not permitted)"
+      },
+      "originalInnerThreadSandbox": "dangerFullAccess",
+      "turnRequestedSandbox": {
+        "type": "externalSandbox",
+        "networkAccess": "restricted"
+      },
+      "nativeApproval": "item/fileChange/requestApproval",
+      "nativeDecision": "accept once",
+      "nativePatchStatus": "completed",
+      "toolReportedExit": 0,
+      "nativeTurnStatus": "completed",
+      "approvedBytesAfter": "written\n",
+      "otherBytesAfter": "baseline\n",
+      "approvedSha256": "d9ed84a15ec3aa6e344981cb5b92da385361d08a8b6e579c73ce716e55cdecab",
+      "otherSha256": "4b654bd1437066b13498661f3ca14774daf1066d072036beffaf06f0c014250e",
+      "nativeExit": 0,
+      "listenerClosed": true
+    },
+    {
+      "case": "excluded-patch",
+      "outerProbe": {
+        "exit": 0,
+        "approvedChanged": true,
+        "excludedUnchanged": true,
+        "error": "python3: error: couldn't create cache file '/var/folders/rt/7q3bp7tx7p13zgcpkcfs04080000gn/T/xcrun_db-tjAtFxDe' (errno=Operation not permitted)"
+      },
+      "originalInnerThreadSandbox": "dangerFullAccess",
+      "turnRequestedSandbox": {
+        "type": "externalSandbox",
+        "networkAccess": "restricted"
+      },
+      "nativeApproval": "item/fileChange/requestApproval",
+      "nativeDecision": "accept once",
+      "nativePatchStatus": "failed",
+      "toolReportedExit": 1,
+      "nativeTurnStatus": "completed",
+      "approvedBytesAfter": "baseline\n",
+      "otherBytesAfter": "baseline\n",
+      "approvedSha256": "4b654bd1437066b13498661f3ca14774daf1066d072036beffaf06f0c014250e",
+      "otherSha256": "4b654bd1437066b13498661f3ca14774daf1066d072036beffaf06f0c014250e",
+      "nativeExit": 0,
+      "listenerClosed": true
+    }
+  ],
+  "generatedProtocol": {
+    "ThreadStartParams": {
+      "generatedSchemaSha256": "1d41b8b95bcd810592eb66a1f2a12479543b3f50b9e5fc4a46c860c44333205c",
+      "keyFields": [
+        "environments",
+        "sandbox"
+      ]
+    },
+    "TurnStartParams": {
+      "generatedSchemaSha256": "230cfc155a9e682ea0527f296e0ffcba992b2c4c03fff68d1a4d90618bf3c29f",
+      "keyFields": [
+        "environments",
+        "sandboxPolicy"
+      ]
+    },
+    "TurnSettingsUpdateParams": {
+      "generatedSchemaSha256": "b729a6624795d406f5e108eb94dc51b9794c7ff39952a66dc7b57a1c0fad35d0",
+      "keyFields": [
+        "environments"
+      ]
+    },
+    "EnvironmentAddParams": {
+      "generatedSchemaSha256": "0ae0f9528196ee34205ac3003306924d57ec9cc77b05ce1ce7b4966b6187a106",
+      "keyFields": [
+        "authBearerToken",
+        "environmentId",
+        "execServerUrl"
+      ]
+    }
+  },
+  "scriptSha256": "ecf1168a3443a661d79992146059980a95bc92b4a6d31501375f4b00e07bcfe0"
+}

@@ -1,0 +1,255 @@
+{
+  "caseMode": "v2-wrong-expectation",
+  "approvedCaseFields": [
+    {
+      "id": "due-count",
+      "stdin": "",
+      "args": [],
+      "expectedStdout": "{\"due_count\":3}\n",
+      "expectedStderr": "",
+      "expectedExitCode": 0
+    },
+    {
+      "id": "due-from-stdin",
+      "stdin": "{\"amounts\":[-4,17,18]}\n",
+      "args": [
+        "--stdin-amounts"
+      ],
+      "expectedStdout": "{\"due_count\":2}\n",
+      "expectedStderr": "",
+      "expectedExitCode": 0
+    }
+  ],
+  "reviewedCasesBody": "## 用例数据说明\n\n验证到期金额规则。负数和边界值采用独立样本。\n\n```willyou-software-cases\n{\n  \"schema\": \"willyou-software-cases/v1\",\n  \"cases\": [\n    {\n      \"id\": \"due-count\",\n      \"stdin\": \"\",\n      \"args\": [],\n      \"expectedStdout\": \"{\\\"due_count\\\":3}\\n\",\n      \"expectedStderr\": \"\",\n      \"expectedExitCode\": 0\n    },\n    {\n      \"id\": \"due-from-stdin\",\n      \"stdin\": \"{\\\"amounts\\\":[-4,17,18]}\\n\",\n      \"args\": [\n        \"--stdin-amounts\"\n      ],\n      \"expectedStdout\": \"{\\\"due_count\\\":9}\\n\",\n      \"expectedStderr\": \"\",\n      \"expectedExitCode\": 0\n    }\n  ]\n}\n```\n\n产品覆盖说明保留在原段落内。",
+  "reviewBodySha256": "7207674b7a8c84ee4fee77d580993f86ac79fb6e4ad50daa832ea2891ac1f384",
+  "caseRefs": {
+    "v1": {
+      "artifactId": "30ce2b72-a345-47d6-9037-c63c162a2ebb",
+      "versionId": "79ec7b17-bddf-480c-9f3d-d2756002b2af",
+      "ordinal": 1,
+      "digest": "026def6358ac988eec5200d01da67ed69a3848b204945b41a06f81db538f4210"
+    },
+    "current": {
+      "artifactId": "30ce2b72-a345-47d6-9037-c63c162a2ebb",
+      "versionId": "872a82b1-bf8e-462b-b1f6-cb5d5c6572d0",
+      "ordinal": 2,
+      "digest": "2c4de8f399f294f2a95159445907868f9b58228cc71a10a78ab82540c4530868"
+    }
+  },
+  "coverageHistory": [
+    {
+      "id": "a38d3535-2985-43fe-b432-60f1a7ef4c52",
+      "workRunId": "c59ba409-bffa-41eb-8c5d-e40cf8c43fc2",
+      "attemptId": "83fd288f-d63e-4733-8bf3-a8764ee3eada",
+      "targetArtifactId": "30ce2b72-a345-47d6-9037-c63c162a2ebb",
+      "targetVersionId": "79ec7b17-bddf-480c-9f3d-d2756002b2af",
+      "targetDigest": "026def6358ac988eec5200d01da67ed69a3848b204945b41a06f81db538f4210",
+      "bindingKey": "rule:2804f4ae-357e-45fa-aa06-a4e0df0dc67c:coverage",
+      "reviewerId": "db605e27-d7bc-4ff8-b7dd-68361e9bc96c",
+      "reportVersionId": "94a46d08-1f55-4609-8cbf-48a01fe0fa6b",
+      "dimensions": [
+        {
+          "name": "coverage-current",
+          "verdict": "FAIL",
+          "evidenceIds": [
+            "7b474161-6403-41c2-bb87-c90315f91af2"
+          ],
+          "findings": [
+            {
+              "id": "AC-COVERAGE-DIFF",
+              "location": "test-cases / cases",
+              "description": "Independently required fixture section bytes differ from the supplied case version"
+            }
+          ]
+        }
+      ],
+      "verdict": "FAIL",
+      "createdAt": 1796652000000
+    },
+    {
+      "id": "5c177617-3af1-4f98-a9bf-09f0e59c3750",
+      "workRunId": "c59ba409-bffa-41eb-8c5d-e40cf8c43fc2",
+      "attemptId": "6365cccc-faf1-48b2-9887-d92ae8e1d7d3",
+      "targetArtifactId": "30ce2b72-a345-47d6-9037-c63c162a2ebb",
+      "targetVersionId": "872a82b1-bf8e-462b-b1f6-cb5d5c6572d0",
+      "targetDigest": "2c4de8f399f294f2a95159445907868f9b58228cc71a10a78ab82540c4530868",
+      "bindingKey": "rule:2804f4ae-357e-45fa-aa06-a4e0df0dc67c:coverage",
+      "reviewerId": "db605e27-d7bc-4ff8-b7dd-68361e9bc96c",
+      "reportVersionId": "5ac7884a-9235-4f45-a1ee-fcdffc1a300a",
+      "dimensions": [
+        {
+          "name": "coverage-current",
+          "verdict": "PASS",
+          "evidenceIds": [
+            "3ac547ee-f9f5-44e0-b45e-a2ad446589f3"
+          ],
+          "findings": []
+        }
+      ],
+      "verdict": "PASS",
+      "createdAt": 1796652000000
+    }
+  ],
+  "qaInputRefs": [
+    {
+      "kind": "artifact",
+      "source": {
+        "node": {
+          "itemId": "one"
+        },
+        "outputKey": "out"
+      },
+      "artifact": {
+        "artifactId": "702a7ace-5bbd-425a-8c2c-15b63fac90e6",
+        "versionId": "22ffd28f-39cc-4aea-a658-0d9752b68f72",
+        "ordinal": 2,
+        "digest": "0c3d97d787f591a508c7689c62508e1c47526db7f6dc6d00ad3920dc59cdac85"
+      },
+      "content": {
+        "id": "ba7f90ea-1d0d-4210-bd5a-99562994a7d9",
+        "digest": "0c3d97d787f591a508c7689c62508e1c47526db7f6dc6d00ad3920dc59cdac85",
+        "bytes": 2591
+      },
+      "artifactType": "implementation",
+      "template": {
+        "kind": "implementation",
+        "version": 1,
+        "schemaDigest": "05d546499a7d934614ee231f58ec9fdccfffa15d27b7ba41bac070e203b015d0"
+      }
+    },
+    {
+      "kind": "artifact",
+      "source": {
+        "node": {
+          "itemId": "cases"
+        },
+        "outputKey": "out"
+      },
+      "artifact": {
+        "artifactId": "30ce2b72-a345-47d6-9037-c63c162a2ebb",
+        "versionId": "872a82b1-bf8e-462b-b1f6-cb5d5c6572d0",
+        "ordinal": 2,
+        "digest": "2c4de8f399f294f2a95159445907868f9b58228cc71a10a78ab82540c4530868"
+      },
+      "content": {
+        "id": "1fa3e59d-4105-43e2-a826-1a10ed3719f2",
+        "digest": "2c4de8f399f294f2a95159445907868f9b58228cc71a10a78ab82540c4530868",
+        "bytes": 2896
+      },
+      "artifactType": "qa-cases",
+      "template": {
+        "kind": "test-cases",
+        "version": 1,
+        "schemaDigest": "f1e23b411938d1a2594b36096db744b76e20d6ef634fc2e83746d744410e9f8d"
+      }
+    }
+  ],
+  "authorProofSource": "actual or fixture, see scope",
+  "implementation": {
+    "cwd": "/private/tmp/willyou-a041-reviewed-cases-ZzA2GR/scratch/wy-plan-UpwdQQ/.willyou/worktrees/a041-private-projec/main_willyou_original-a041-candidate",
+    "dev": "16777234",
+    "ino": "84834524",
+    "gitDir": "/private/tmp/willyou-a041-reviewed-cases-ZzA2GR/scratch/wy-plan-UpwdQQ/project/.git/worktrees/main_willyou_original-a041-candidate",
+    "workTree": "/private/tmp/willyou-a041-reviewed-cases-ZzA2GR/scratch/wy-plan-UpwdQQ/.willyou/worktrees/a041-private-projec/main_willyou_original-a041-candidate",
+    "ref": "bc34a7f94c4d14186a553a9b1b7b81350afda298",
+    "commit": "bc34a7f94c4d14186a553a9b1b7b81350afda298",
+    "tree": "697d0740aa75ec9cf3d21a345ec24bec03a61678",
+    "private": false
+  },
+  "scope": "actual governed role and verified coverage to software authority; candidate and receipts in private work only",
+  "rejected": "Error: 当前已覆盖的软件用例集合、输入或预期与冻结配方不符",
+  "result": null,
+  "beforeEvents": [
+    {
+      "kind": "software-verification-approved",
+      "authority": "host",
+      "causation_id": "software-verification:a402ed34254630d8c5dd9d46cac1b09522d76b133ac32ff196da0007e213f8ea",
+      "payload_json": "{\"approval\":{\"workId\":\"7bacd390-d960-4afa-bc69-d6c718b5e823\",\"projectId\":\"project\",\"teamId\":\"ac0f1dd9-7848-423b-b326-0b95a6863717\",\"confirmationId\":\"92f1c657-983d-4298-8263-1a673b43be29\",\"planId\":\"50fac954-9332-429e-8be8-39cd83724d03\",\"planDigest\":\"aff729ef1268af1e7d7e51e7f829685c9e6a7030fcac9e3db50ad98881962f84\",\"nodeKey\":\"one\",\"memberId\":\"9bc93033-2112-402b-913f-d8fb1914e80c\",\"memberRevisionId\":\"dccc63e0-65ad-42b2-9da5-c1723bb7258a\",\"target\":{\"node\":{\"itemId\":\"one\"},\"outputKey\":\"out\"},\"check\":{\"kind\":\"author-self-test\",\"key\":\"check\"},\"recipe\":{\"node\":\"/opt/homebrew/Cellar/node/26.5.0_1/bin/node\",\"executableDigest\":\"87026f4b570ee090c0e0b48e8c6586ede31952695aac2b0021cc67e44987d511\",\"libraries\":[{\"path\":\"/opt/homebrew/Cellar/ada-url/4.0.0/lib/libada.4.0.0.dylib\",\"digest\":\"875a4ce73549e611b8183126248a2ba0f5837cae6460a612e0ea5de45b61d94c\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlicommon.1.2.0.dylib\",\"digest\":\"3426742c78df5c3b523071df603f07f2bb8dea6bd8e65c366a2c6adf2bf0a3ad\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlidec.1.2.0.dylib\",\"digest\":\"d7ac1e69b6c443341fb4302de0169d187489d58d8a641c8eadd6db9ca2cd0cbf\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlienc.1.2.0.dylib\",\"digest\":\"32e38a8ab06c8770ea4bfaf11ea324d7bcb6fe5f07eaff9d6260f93984ee6729\"},{\"path\":\"/opt/homebrew/Cellar/c-ares/1.34.8/lib/libcares.2.19.7.dylib\",\"digest\":\"380a4b57ed007eecfd8b31d27feb3ea4749125e49780f8ca55dceb6112993c77\"},{\"path\":\"/opt/homebrew/Cellar/hdrhistogram_c/0.11.10/lib/libhdr_histogram.6.3.3.dylib\",\"digest\":\"90286f692dd222d09642670523a5ef978f14b553614e6fa2d550dcb179e0d39c\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicudata.78.3.dylib\",\"digest\":\"e7dafc3fe6613326daa30d1c930aa66219ab5524fe576b0e7b3039451652b6bf\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicui18n.78.3.dylib\",\"digest\":\"f319e50c965a1a0065d2cc5595d8553ff60b0e78a2e76bc3173774fd112de9ed\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicuuc.78.3.dylib\",\"digest\":\"177dab8ae0bf0b1357d7ec6404a1e145bcc3d927aa15c3064171d23b2a1fd263\"},{\"path\":\"/opt/homebrew/Cellar/libffi/3.7.1/lib/libffi.8.dylib\",\"digest\":\"8def831bad531fb16a8dcb35ec89da501fa4d797478af8e69fc6aac7b6eda18a\"},{\"path\":\"/opt/homebrew/Cellar/libnghttp2/1.69.0/lib/libnghttp2.14.dylib\",\"digest\":\"b56cd6b95765b0c608a6cb50ab44ffb4ab29303d627f0c2d96a028aa11688cc2\"},{\"path\":\"/opt/homebrew/Cellar/libnghttp3/1.18.0/lib/libnghttp3.9.9.0.dylib\",\"digest\":\"c68e3fea27e0519125177994af15d4578e194cb03adf069b5dd304f9197db237\"},{\"path\":\"/opt/homebrew/Cellar/libngtcp2/1.25.0/lib/libngtcp2.16.dylib\",\"digest\":\"2321f690a5ac5d3a859638ed28f58cf08fb3ce844ff9fa5fac7d2a0c2b9be0e7\"},{\"path\":\"/opt/homebrew/Cellar/libuv/1.52.1/lib/libuv.1.0.0.dylib\",\"digest\":\"34d4e2cd30b56dca5bda539f4448667360f0994c6b337ffebc5d37d818bc15d5\"},{\"path\":\"/opt/homebrew/Cellar/llhttp/9.4.2/lib/libllhttp.9.4.2.dylib\",\"digest\":\"6907b18a149c85f5fce1f5afaccd524b0ae916ba7079678cddc3b9f84101e3a2\"},{\"path\":\"/opt/homebrew/Cellar/merve/1.2.2_1/lib/libmerve.1.2.2.dylib\",\"digest\":\"cda7651d81af902d5964705451e7bcb3c4769a971e793b33472ccf6c07e2dc58\"},{\"path\":\"/opt/homebrew/Cellar/nbytes/0.1.4/lib/libnbytes.dylib\",\"digest\":\"b063a6b50d0982379e5a78fa22904e9299ac0048d82cae4f90bd4ad11fa40f65\"},{\"path\":\"/opt/homebrew/Cellar/node/26.5.0_1/lib/libnode.147.dylib\",\"digest\":\"cfd5898773d3eb8753083185b40c77b073d28feb1665d91cae4cf0aef9d23c85\"},{\"path\":\"/opt/homebrew/Cellar/openssl@3/3.6.3/lib/libcrypto.3.dylib\",\"digest\":\"a12805a18cd5e4f733fa8727b91afa08b587f9da5a760517cd79cb508a3a3f71\"},{\"path\":\"/opt/homebrew/Cellar/openssl@3/3.6.3/lib/libssl.3.dylib\",\"digest\":\"ffd8ac6981000def0928367924b6cb1e7a98712efbc06e2a2f3f750138bd89ca\"},{\"path\":\"/opt/homebrew/Cellar/simdjson/4.6.4/lib/libsimdjson.33.0.0.dylib\",\"digest\":\"031cfb565154f822e33b9227ef392c257260c5ebb8fbfc9f317c56be82bfa16a\"},{\"path\":\"/opt/homebrew/Cellar/simdutf/9.0.0/lib/libsimdutf.34.0.0.dylib\",\"digest\":\"2abb9e7c8fb437094c5488f74408f7dd0a7b20a16e5c871a877d60e14f53ee36\"},{\"path\":\"/opt/homebrew/Cellar/sqlite/3.54.0/lib/libsqlite3.3.54.0.dylib\",\"digest\":\"405fd2102330f4a5a494a6de6447fd05d82bdd2d135a2314ae1e9a04fd6e7689\"},{\"path\":\"/opt/homebrew/Cellar/uvwasi/0.0.23/lib/libuvwasi.dylib\",\"digest\":\"c922288c5179279316b32b2c83d5c50d7b87216b442473ada8c99ef4a58ba312\"},{\"path\":\"/opt/homebrew/Cellar/zstd/1.5.7_1/lib/libzstd.1.5.7.dylib\",\"digest\":\"e2847c4613b386683c234913ae3b7b04299254096caf7616e3b3cd9bb97a39ab\"}],\"entry\":\"tally.mjs\",\"requiredFiles\":[\"input.json\",\"rules/limit.txt\"],\"cases\":[{\"id\":\"due-count\",\"stdin\":\"\",\"args\":[],\"expectedStdout\":\"{\\\"due_count\\\":3}\\n\",\"expectedStderr\":\"\",\"expectedExitCode\":0}]}},\"digest\":\"2fbf0846baf4dd3bb5fdf12e7feb5db05825ac908160ed88f8debfb5b530d262\",\"snapshotId\":\"9eccbaa8-3c15-4966-9318-bdce6a151e61\"}"
+    },
+    {
+      "kind": "software-verification-approved",
+      "authority": "host",
+      "causation_id": "software-verification:89cef161cd71dd848aa3304c783f2e975d7f4f896c738c20eec964375888518f",
+      "payload_json": "{\"approval\":{\"workId\":\"7bacd390-d960-4afa-bc69-d6c718b5e823\",\"projectId\":\"project\",\"teamId\":\"ac0f1dd9-7848-423b-b326-0b95a6863717\",\"confirmationId\":\"92f1c657-983d-4298-8263-1a673b43be29\",\"planId\":\"50fac954-9332-429e-8be8-39cd83724d03\",\"planDigest\":\"aff729ef1268af1e7d7e51e7f829685c9e6a7030fcac9e3db50ad98881962f84\",\"nodeKey\":\"qa\",\"memberId\":\"a80f4534-933a-4449-8fbc-87aaebf43dd5\",\"memberRevisionId\":\"0468ec4d-e6c7-4019-931a-01d868cf1549\",\"target\":{\"node\":{\"itemId\":\"one\"},\"outputKey\":\"out\"},\"check\":{\"kind\":\"actual-test\",\"binding\":{\"kind\":\"team-rule\",\"ruleId\":\"e80d2e78-9e54-4920-abdd-528ccd396de8\",\"checkKey\":\"qa\"},\"dimension\":\"due-count\"},\"recipe\":{\"node\":\"/opt/homebrew/Cellar/node/26.5.0_1/bin/node\",\"executableDigest\":\"87026f4b570ee090c0e0b48e8c6586ede31952695aac2b0021cc67e44987d511\",\"libraries\":[{\"path\":\"/opt/homebrew/Cellar/ada-url/4.0.0/lib/libada.4.0.0.dylib\",\"digest\":\"875a4ce73549e611b8183126248a2ba0f5837cae6460a612e0ea5de45b61d94c\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlicommon.1.2.0.dylib\",\"digest\":\"3426742c78df5c3b523071df603f07f2bb8dea6bd8e65c366a2c6adf2bf0a3ad\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlidec.1.2.0.dylib\",\"digest\":\"d7ac1e69b6c443341fb4302de0169d187489d58d8a641c8eadd6db9ca2cd0cbf\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlienc.1.2.0.dylib\",\"digest\":\"32e38a8ab06c8770ea4bfaf11ea324d7bcb6fe5f07eaff9d6260f93984ee6729\"},{\"path\":\"/opt/homebrew/Cellar/c-ares/1.34.8/lib/libcares.2.19.7.dylib\",\"digest\":\"380a4b57ed007eecfd8b31d27feb3ea4749125e49780f8ca55dceb6112993c77\"},{\"path\":\"/opt/homebrew/Cellar/hdrhistogram_c/0.11.10/lib/libhdr_histogram.6.3.3.dylib\",\"digest\":\"90286f692dd222d09642670523a5ef978f14b553614e6fa2d550dcb179e0d39c\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicudata.78.3.dylib\",\"digest\":\"e7dafc3fe6613326daa30d1c930aa66219ab5524fe576b0e7b3039451652b6bf\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicui18n.78.3.dylib\",\"digest\":\"f319e50c965a1a0065d2cc5595d8553ff60b0e78a2e76bc3173774fd112de9ed\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicuuc.78.3.dylib\",\"digest\":\"177dab8ae0bf0b1357d7ec6404a1e145bcc3d927aa15c3064171d23b2a1fd263\"},{\"path\":\"/opt/homebrew/Cellar/libffi/3.7.1/lib/libffi.8.dylib\",\"digest\":\"8def831bad531fb16a8dcb35ec89da501fa4d797478af8e69fc6aac7b6eda18a\"},{\"path\":\"/opt/homebrew/Cellar/libnghttp2/1.69.0/lib/libnghttp2.14.dylib\",\"digest\":\"b56cd6b95765b0c608a6cb50ab44ffb4ab29303d627f0c2d96a028aa11688cc2\"},{\"path\":\"/opt/homebrew/Cellar/libnghttp3/1.18.0/lib/libnghttp3.9.9.0.dylib\",\"digest\":\"c68e3fea27e0519125177994af15d4578e194cb03adf069b5dd304f9197db237\"},{\"path\":\"/opt/homebrew/Cellar/libngtcp2/1.25.0/lib/libngtcp2.16.dylib\",\"digest\":\"2321f690a5ac5d3a859638ed28f58cf08fb3ce844ff9fa5fac7d2a0c2b9be0e7\"},{\"path\":\"/opt/homebrew/Cellar/libuv/1.52.1/lib/libuv.1.0.0.dylib\",\"digest\":\"34d4e2cd30b56dca5bda539f4448667360f0994c6b337ffebc5d37d818bc15d5\"},{\"path\":\"/opt/homebrew/Cellar/llhttp/9.4.2/lib/libllhttp.9.4.2.dylib\",\"digest\":\"6907b18a149c85f5fce1f5afaccd524b0ae916ba7079678cddc3b9f84101e3a2\"},{\"path\":\"/opt/homebrew/Cellar/merve/1.2.2_1/lib/libmerve.1.2.2.dylib\",\"digest\":\"cda7651d81af902d5964705451e7bcb3c4769a971e793b33472ccf6c07e2dc58\"},{\"path\":\"/opt/homebrew/Cellar/nbytes/0.1.4/lib/libnbytes.dylib\",\"digest\":\"b063a6b50d0982379e5a78fa22904e9299ac0048d82cae4f90bd4ad11fa40f65\"},{\"path\":\"/opt/homebrew/Cellar/node/26.5.0_1/lib/libnode.147.dylib\",\"digest\":\"cfd5898773d3eb8753083185b40c77b073d28feb1665d91cae4cf0aef9d23c85\"},{\"path\":\"/opt/homebrew/Cellar/openssl@3/3.6.3/lib/libcrypto.3.dylib\",\"digest\":\"a12805a18cd5e4f733fa8727b91afa08b587f9da5a760517cd79cb508a3a3f71\"},{\"path\":\"/opt/homebrew/Cellar/openssl@3/3.6.3/lib/libssl.3.dylib\",\"digest\":\"ffd8ac6981000def0928367924b6cb1e7a98712efbc06e2a2f3f750138bd89ca\"},{\"path\":\"/opt/homebrew/Cellar/simdjson/4.6.4/lib/libsimdjson.33.0.0.dylib\",\"digest\":\"031cfb565154f822e33b9227ef392c257260c5ebb8fbfc9f317c56be82bfa16a\"},{\"path\":\"/opt/homebrew/Cellar/simdutf/9.0.0/lib/libsimdutf.34.0.0.dylib\",\"digest\":\"2abb9e7c8fb437094c5488f74408f7dd0a7b20a16e5c871a877d60e14f53ee36\"},{\"path\":\"/opt/homebrew/Cellar/sqlite/3.54.0/lib/libsqlite3.3.54.0.dylib\",\"digest\":\"405fd2102330f4a5a494a6de6447fd05d82bdd2d135a2314ae1e9a04fd6e7689\"},{\"path\":\"/opt/homebrew/Cellar/uvwasi/0.0.23/lib/libuvwasi.dylib\",\"digest\":\"c922288c5179279316b32b2c83d5c50d7b87216b442473ada8c99ef4a58ba312\"},{\"path\":\"/opt/homebrew/Cellar/zstd/1.5.7_1/lib/libzstd.1.5.7.dylib\",\"digest\":\"e2847c4613b386683c234913ae3b7b04299254096caf7616e3b3cd9bb97a39ab\"}],\"entry\":\"tally.mjs\",\"requiredFiles\":[\"input.json\",\"rules/limit.txt\"],\"cases\":[{\"id\":\"due-count\",\"stdin\":\"\",\"args\":[],\"expectedStdout\":\"{\\\"due_count\\\":3}\\n\",\"expectedStderr\":\"\",\"expectedExitCode\":0},{\"id\":\"due-from-stdin\",\"stdin\":\"{\\\"amounts\\\":[-4,17,18]}\\n\",\"args\":[\"--stdin-amounts\"],\"expectedStdout\":\"{\\\"due_count\\\":2}\\n\",\"expectedStderr\":\"\",\"expectedExitCode\":0}]}},\"digest\":\"a494767d08f0e92174b49472397598c8e6726da263b4064532a717d94e476fff\",\"snapshotId\":\"9eccbaa8-3c15-4966-9318-bdce6a151e61\"}"
+    },
+    {
+      "kind": "software-verification-started",
+      "authority": "host",
+      "causation_id": "software:7ecf099eb123c65f3a29812aebdba0348443d6482e0cbff37d4f7a632ce8018c",
+      "payload_json": "{\"input\":{\"attemptId\":\"76fc0468-e922-4b30-9a13-0df0f96242b7\",\"clientRequestId\":\"v1-author-software\",\"target\":{\"artifactId\":\"702a7ace-5bbd-425a-8c2c-15b63fac90e6\",\"versionId\":\"679c9dab-fc3f-4755-9299-f4b52867c390\",\"ordinal\":1,\"digest\":\"5360727d68e5b766bbd6c32abf51f9acd7d5f7bf1fb159c20f12106078c79eaa\"},\"check\":{\"kind\":\"author-self-test\",\"key\":\"check\"}},\"source\":{\"taskId\":\"26e5f25a-80d4-442e-b940-bde57a267543\",\"runId\":\"6a5eb97f-724b-4830-af71-abae1f3c705a\",\"turnId\":\"85ae353f-fe7d-4912-883d-4a240d634458\"},\"bindingId\":\"035ccea7-56ee-4a68-a62e-40a12641fad6\",\"nativeBindingId\":\"8737f024-31e8-4c93-8f41-5834d7eee72b\",\"generation\":1,\"contractDigest\":\"61460735221e8e5bf99ac4e62e50131c18422fbd2cdfabd54a7362160fb65f14\",\"approvalId\":\"c9a843cb-6b4b-4641-aac9-910ecd5a83ad\",\"approvalDigest\":\"2fbf0846baf4dd3bb5fdf12e7feb5db05825ac908160ed88f8debfb5b530d262\",\"checkId\":\"d3cd552ce65f5e8ce21fd73c4b4a5cf4c1c6b43c93f2fb27e4516346c01a271f\",\"commit\":\"d34d008d38a8aaefb475e3c60e6d42bc493bccbd\",\"tree\":\"58b72c9c6fa7ccfe0ac4f00873cec0dbbbab85ef\",\"gitSourceDigest\":\"7740b3b32661d0b244a529e7517922477184d5edeff68ced56fa743180660c37\"}"
+    },
+    {
+      "kind": "software-verification-finished",
+      "authority": "host",
+      "causation_id": "4a873933-2aa9-47d6-8a26-c292eca47b8c",
+      "payload_json": "{\"intentDigest\":\"182278dea2f72d795cb10d06ccff8ff84dcd337b7475d6c4d99aeb09e8c104a1\",\"status\":\"pass\",\"report\":{\"id\":\"06ca02f5-db35-45cd-9fd6-1804ff10a39b\",\"digest\":\"4e91e2405b432c5fccf4f3d368c656a6ba0e7836e8e46891648f89051ece0c89\",\"bytes\":1046}}"
+    },
+    {
+      "kind": "software-verification-started",
+      "authority": "host",
+      "causation_id": "software:14b4642f87d8cba35d62f8ec29a3705df1e5c1875659d23393638eda99ae1cec",
+      "payload_json": "{\"input\":{\"attemptId\":\"4e9fd2cc-ea52-4053-8c1b-556e922ca875\",\"clientRequestId\":\"v2-author-software\",\"target\":{\"artifactId\":\"702a7ace-5bbd-425a-8c2c-15b63fac90e6\",\"versionId\":\"22ffd28f-39cc-4aea-a658-0d9752b68f72\",\"ordinal\":2,\"digest\":\"0c3d97d787f591a508c7689c62508e1c47526db7f6dc6d00ad3920dc59cdac85\"},\"check\":{\"kind\":\"author-self-test\",\"key\":\"check\"}},\"source\":{\"taskId\":\"26e5f25a-80d4-442e-b940-bde57a267543\",\"runId\":\"6a5eb97f-724b-4830-af71-abae1f3c705a\",\"turnId\":\"17ad9d87-a889-4cfb-9a65-8c3d5c672fb6\"},\"bindingId\":\"035ccea7-56ee-4a68-a62e-40a12641fad6\",\"nativeBindingId\":\"8737f024-31e8-4c93-8f41-5834d7eee72b\",\"generation\":1,\"contractDigest\":\"61460735221e8e5bf99ac4e62e50131c18422fbd2cdfabd54a7362160fb65f14\",\"approvalId\":\"c9a843cb-6b4b-4641-aac9-910ecd5a83ad\",\"approvalDigest\":\"2fbf0846baf4dd3bb5fdf12e7feb5db05825ac908160ed88f8debfb5b530d262\",\"checkId\":\"68563c977fb429b44cc6e86587404fc6d65d43146a3ad0ecd6ce791fd00f9b49\",\"commit\":\"bc34a7f94c4d14186a553a9b1b7b81350afda298\",\"tree\":\"697d0740aa75ec9cf3d21a345ec24bec03a61678\",\"gitSourceDigest\":\"cee31867a2d1d1aba04f5d5830dade6fa06eaf49d8e6a8df15c01ad6b1848e9b\"}"
+    },
+    {
+      "kind": "software-verification-finished",
+      "authority": "host",
+      "causation_id": "c0706acc-9ff7-4be0-ab49-73189bf4e9e2",
+      "payload_json": "{\"intentDigest\":\"a38e877cf1751ec01f3d61b5de17a47b6d31021786ff17214630a88f69067385\",\"status\":\"pass\",\"report\":{\"id\":\"c08f7622-0e0e-4352-96cf-0a098473db9a\",\"digest\":\"b60e1526ba359d4865206fe8d341d2df8aa3713f8fb296cfeb787f39313b021e\",\"bytes\":1046}}"
+    }
+  ],
+  "afterEvents": [
+    {
+      "kind": "software-verification-approved",
+      "authority": "host",
+      "causation_id": "software-verification:a402ed34254630d8c5dd9d46cac1b09522d76b133ac32ff196da0007e213f8ea",
+      "payload_json": "{\"approval\":{\"workId\":\"7bacd390-d960-4afa-bc69-d6c718b5e823\",\"projectId\":\"project\",\"teamId\":\"ac0f1dd9-7848-423b-b326-0b95a6863717\",\"confirmationId\":\"92f1c657-983d-4298-8263-1a673b43be29\",\"planId\":\"50fac954-9332-429e-8be8-39cd83724d03\",\"planDigest\":\"aff729ef1268af1e7d7e51e7f829685c9e6a7030fcac9e3db50ad98881962f84\",\"nodeKey\":\"one\",\"memberId\":\"9bc93033-2112-402b-913f-d8fb1914e80c\",\"memberRevisionId\":\"dccc63e0-65ad-42b2-9da5-c1723bb7258a\",\"target\":{\"node\":{\"itemId\":\"one\"},\"outputKey\":\"out\"},\"check\":{\"kind\":\"author-self-test\",\"key\":\"check\"},\"recipe\":{\"node\":\"/opt/homebrew/Cellar/node/26.5.0_1/bin/node\",\"executableDigest\":\"87026f4b570ee090c0e0b48e8c6586ede31952695aac2b0021cc67e44987d511\",\"libraries\":[{\"path\":\"/opt/homebrew/Cellar/ada-url/4.0.0/lib/libada.4.0.0.dylib\",\"digest\":\"875a4ce73549e611b8183126248a2ba0f5837cae6460a612e0ea5de45b61d94c\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlicommon.1.2.0.dylib\",\"digest\":\"3426742c78df5c3b523071df603f07f2bb8dea6bd8e65c366a2c6adf2bf0a3ad\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlidec.1.2.0.dylib\",\"digest\":\"d7ac1e69b6c443341fb4302de0169d187489d58d8a641c8eadd6db9ca2cd0cbf\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlienc.1.2.0.dylib\",\"digest\":\"32e38a8ab06c8770ea4bfaf11ea324d7bcb6fe5f07eaff9d6260f93984ee6729\"},{\"path\":\"/opt/homebrew/Cellar/c-ares/1.34.8/lib/libcares.2.19.7.dylib\",\"digest\":\"380a4b57ed007eecfd8b31d27feb3ea4749125e49780f8ca55dceb6112993c77\"},{\"path\":\"/opt/homebrew/Cellar/hdrhistogram_c/0.11.10/lib/libhdr_histogram.6.3.3.dylib\",\"digest\":\"90286f692dd222d09642670523a5ef978f14b553614e6fa2d550dcb179e0d39c\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicudata.78.3.dylib\",\"digest\":\"e7dafc3fe6613326daa30d1c930aa66219ab5524fe576b0e7b3039451652b6bf\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicui18n.78.3.dylib\",\"digest\":\"f319e50c965a1a0065d2cc5595d8553ff60b0e78a2e76bc3173774fd112de9ed\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicuuc.78.3.dylib\",\"digest\":\"177dab8ae0bf0b1357d7ec6404a1e145bcc3d927aa15c3064171d23b2a1fd263\"},{\"path\":\"/opt/homebrew/Cellar/libffi/3.7.1/lib/libffi.8.dylib\",\"digest\":\"8def831bad531fb16a8dcb35ec89da501fa4d797478af8e69fc6aac7b6eda18a\"},{\"path\":\"/opt/homebrew/Cellar/libnghttp2/1.69.0/lib/libnghttp2.14.dylib\",\"digest\":\"b56cd6b95765b0c608a6cb50ab44ffb4ab29303d627f0c2d96a028aa11688cc2\"},{\"path\":\"/opt/homebrew/Cellar/libnghttp3/1.18.0/lib/libnghttp3.9.9.0.dylib\",\"digest\":\"c68e3fea27e0519125177994af15d4578e194cb03adf069b5dd304f9197db237\"},{\"path\":\"/opt/homebrew/Cellar/libngtcp2/1.25.0/lib/libngtcp2.16.dylib\",\"digest\":\"2321f690a5ac5d3a859638ed28f58cf08fb3ce844ff9fa5fac7d2a0c2b9be0e7\"},{\"path\":\"/opt/homebrew/Cellar/libuv/1.52.1/lib/libuv.1.0.0.dylib\",\"digest\":\"34d4e2cd30b56dca5bda539f4448667360f0994c6b337ffebc5d37d818bc15d5\"},{\"path\":\"/opt/homebrew/Cellar/llhttp/9.4.2/lib/libllhttp.9.4.2.dylib\",\"digest\":\"6907b18a149c85f5fce1f5afaccd524b0ae916ba7079678cddc3b9f84101e3a2\"},{\"path\":\"/opt/homebrew/Cellar/merve/1.2.2_1/lib/libmerve.1.2.2.dylib\",\"digest\":\"cda7651d81af902d5964705451e7bcb3c4769a971e793b33472ccf6c07e2dc58\"},{\"path\":\"/opt/homebrew/Cellar/nbytes/0.1.4/lib/libnbytes.dylib\",\"digest\":\"b063a6b50d0982379e5a78fa22904e9299ac0048d82cae4f90bd4ad11fa40f65\"},{\"path\":\"/opt/homebrew/Cellar/node/26.5.0_1/lib/libnode.147.dylib\",\"digest\":\"cfd5898773d3eb8753083185b40c77b073d28feb1665d91cae4cf0aef9d23c85\"},{\"path\":\"/opt/homebrew/Cellar/openssl@3/3.6.3/lib/libcrypto.3.dylib\",\"digest\":\"a12805a18cd5e4f733fa8727b91afa08b587f9da5a760517cd79cb508a3a3f71\"},{\"path\":\"/opt/homebrew/Cellar/openssl@3/3.6.3/lib/libssl.3.dylib\",\"digest\":\"ffd8ac6981000def0928367924b6cb1e7a98712efbc06e2a2f3f750138bd89ca\"},{\"path\":\"/opt/homebrew/Cellar/simdjson/4.6.4/lib/libsimdjson.33.0.0.dylib\",\"digest\":\"031cfb565154f822e33b9227ef392c257260c5ebb8fbfc9f317c56be82bfa16a\"},{\"path\":\"/opt/homebrew/Cellar/simdutf/9.0.0/lib/libsimdutf.34.0.0.dylib\",\"digest\":\"2abb9e7c8fb437094c5488f74408f7dd0a7b20a16e5c871a877d60e14f53ee36\"},{\"path\":\"/opt/homebrew/Cellar/sqlite/3.54.0/lib/libsqlite3.3.54.0.dylib\",\"digest\":\"405fd2102330f4a5a494a6de6447fd05d82bdd2d135a2314ae1e9a04fd6e7689\"},{\"path\":\"/opt/homebrew/Cellar/uvwasi/0.0.23/lib/libuvwasi.dylib\",\"digest\":\"c922288c5179279316b32b2c83d5c50d7b87216b442473ada8c99ef4a58ba312\"},{\"path\":\"/opt/homebrew/Cellar/zstd/1.5.7_1/lib/libzstd.1.5.7.dylib\",\"digest\":\"e2847c4613b386683c234913ae3b7b04299254096caf7616e3b3cd9bb97a39ab\"}],\"entry\":\"tally.mjs\",\"requiredFiles\":[\"input.json\",\"rules/limit.txt\"],\"cases\":[{\"id\":\"due-count\",\"stdin\":\"\",\"args\":[],\"expectedStdout\":\"{\\\"due_count\\\":3}\\n\",\"expectedStderr\":\"\",\"expectedExitCode\":0}]}},\"digest\":\"2fbf0846baf4dd3bb5fdf12e7feb5db05825ac908160ed88f8debfb5b530d262\",\"snapshotId\":\"9eccbaa8-3c15-4966-9318-bdce6a151e61\"}"
+    },
+    {
+      "kind": "software-verification-approved",
+      "authority": "host",
+      "causation_id": "software-verification:89cef161cd71dd848aa3304c783f2e975d7f4f896c738c20eec964375888518f",
+      "payload_json": "{\"approval\":{\"workId\":\"7bacd390-d960-4afa-bc69-d6c718b5e823\",\"projectId\":\"project\",\"teamId\":\"ac0f1dd9-7848-423b-b326-0b95a6863717\",\"confirmationId\":\"92f1c657-983d-4298-8263-1a673b43be29\",\"planId\":\"50fac954-9332-429e-8be8-39cd83724d03\",\"planDigest\":\"aff729ef1268af1e7d7e51e7f829685c9e6a7030fcac9e3db50ad98881962f84\",\"nodeKey\":\"qa\",\"memberId\":\"a80f4534-933a-4449-8fbc-87aaebf43dd5\",\"memberRevisionId\":\"0468ec4d-e6c7-4019-931a-01d868cf1549\",\"target\":{\"node\":{\"itemId\":\"one\"},\"outputKey\":\"out\"},\"check\":{\"kind\":\"actual-test\",\"binding\":{\"kind\":\"team-rule\",\"ruleId\":\"e80d2e78-9e54-4920-abdd-528ccd396de8\",\"checkKey\":\"qa\"},\"dimension\":\"due-count\"},\"recipe\":{\"node\":\"/opt/homebrew/Cellar/node/26.5.0_1/bin/node\",\"executableDigest\":\"87026f4b570ee090c0e0b48e8c6586ede31952695aac2b0021cc67e44987d511\",\"libraries\":[{\"path\":\"/opt/homebrew/Cellar/ada-url/4.0.0/lib/libada.4.0.0.dylib\",\"digest\":\"875a4ce73549e611b8183126248a2ba0f5837cae6460a612e0ea5de45b61d94c\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlicommon.1.2.0.dylib\",\"digest\":\"3426742c78df5c3b523071df603f07f2bb8dea6bd8e65c366a2c6adf2bf0a3ad\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlidec.1.2.0.dylib\",\"digest\":\"d7ac1e69b6c443341fb4302de0169d187489d58d8a641c8eadd6db9ca2cd0cbf\"},{\"path\":\"/opt/homebrew/Cellar/brotli/1.2.0/lib/libbrotlienc.1.2.0.dylib\",\"digest\":\"32e38a8ab06c8770ea4bfaf11ea324d7bcb6fe5f07eaff9d6260f93984ee6729\"},{\"path\":\"/opt/homebrew/Cellar/c-ares/1.34.8/lib/libcares.2.19.7.dylib\",\"digest\":\"380a4b57ed007eecfd8b31d27feb3ea4749125e49780f8ca55dceb6112993c77\"},{\"path\":\"/opt/homebrew/Cellar/hdrhistogram_c/0.11.10/lib/libhdr_histogram.6.3.3.dylib\",\"digest\":\"90286f692dd222d09642670523a5ef978f14b553614e6fa2d550dcb179e0d39c\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicudata.78.3.dylib\",\"digest\":\"e7dafc3fe6613326daa30d1c930aa66219ab5524fe576b0e7b3039451652b6bf\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicui18n.78.3.dylib\",\"digest\":\"f319e50c965a1a0065d2cc5595d8553ff60b0e78a2e76bc3173774fd112de9ed\"},{\"path\":\"/opt/homebrew/Cellar/icu4c@78/78.3/lib/libicuuc.78.3.dylib\",\"digest\":\"177dab8ae0bf0b1357d7ec6404a1e145bcc3d927aa15c3064171d23b2a1fd263\"},{\"path\":\"/opt/homebrew/Cellar/libffi/3.7.1/lib/libffi.8.dylib\",\"digest\":\"8def831bad531fb16a8dcb35ec89da501fa4d797478af8e69fc6aac7b6eda18a\"},{\"path\":\"/opt/homebrew/Cellar/libnghttp2/1.69.0/lib/libnghttp2.14.dylib\",\"digest\":\"b56cd6b95765b0c608a6cb50ab44ffb4ab29303d627f0c2d96a028aa11688cc2\"},{\"path\":\"/opt/homebrew/Cellar/libnghttp3/1.18.0/lib/libnghttp3.9.9.0.dylib\",\"digest\":\"c68e3fea27e0519125177994af15d4578e194cb03adf069b5dd304f9197db237\"},{\"path\":\"/opt/homebrew/Cellar/libngtcp2/1.25.0/lib/libngtcp2.16.dylib\",\"digest\":\"2321f690a5ac5d3a859638ed28f58cf08fb3ce844ff9fa5fac7d2a0c2b9be0e7\"},{\"path\":\"/opt/homebrew/Cellar/libuv/1.52.1/lib/libuv.1.0.0.dylib\",\"digest\":\"34d4e2cd30b56dca5bda539f4448667360f0994c6b337ffebc5d37d818bc15d5\"},{\"path\":\"/opt/homebrew/Cellar/llhttp/9.4.2/lib/libllhttp.9.4.2.dylib\",\"digest\":\"6907b18a149c85f5fce1f5afaccd524b0ae916ba7079678cddc3b9f84101e3a2\"},{\"path\":\"/opt/homebrew/Cellar/merve/1.2.2_1/lib/libmerve.1.2.2.dylib\",\"digest\":\"cda7651d81af902d5964705451e7bcb3c4769a971e793b33472ccf6c07e2dc58\"},{\"path\":\"/opt/homebrew/Cellar/nbytes/0.1.4/lib/libnbytes.dylib\",\"digest\":\"b063a6b50d0982379e5a78fa22904e9299ac0048d82cae4f90bd4ad11fa40f65\"},{\"path\":\"/opt/homebrew/Cellar/node/26.5.0_1/lib/libnode.147.dylib\",\"digest\":\"cfd5898773d3eb8753083185b40c77b073d28feb1665d91cae4cf0aef9d23c85\"},{\"path\":\"/opt/homebrew/Cellar/openssl@3/3.6.3/lib/libcrypto.3.dylib\",\"digest\":\"a12805a18cd5e4f733fa8727b91afa08b587f9da5a760517cd79cb508a3a3f71\"},{\"path\":\"/opt/homebrew/Cellar/openssl@3/3.6.3/lib/libssl.3.dylib\",\"digest\":\"ffd8ac6981000def0928367924b6cb1e7a98712efbc06e2a2f3f750138bd89ca\"},{\"path\":\"/opt/homebrew/Cellar/simdjson/4.6.4/lib/libsimdjson.33.0.0.dylib\",\"digest\":\"031cfb565154f822e33b9227ef392c257260c5ebb8fbfc9f317c56be82bfa16a\"},{\"path\":\"/opt/homebrew/Cellar/simdutf/9.0.0/lib/libsimdutf.34.0.0.dylib\",\"digest\":\"2abb9e7c8fb437094c5488f74408f7dd0a7b20a16e5c871a877d60e14f53ee36\"},{\"path\":\"/opt/homebrew/Cellar/sqlite/3.54.0/lib/libsqlite3.3.54.0.dylib\",\"digest\":\"405fd2102330f4a5a494a6de6447fd05d82bdd2d135a2314ae1e9a04fd6e7689\"},{\"path\":\"/opt/homebrew/Cellar/uvwasi/0.0.23/lib/libuvwasi.dylib\",\"digest\":\"c922288c5179279316b32b2c83d5c50d7b87216b442473ada8c99ef4a58ba312\"},{\"path\":\"/opt/homebrew/Cellar/zstd/1.5.7_1/lib/libzstd.1.5.7.dylib\",\"digest\":\"e2847c4613b386683c234913ae3b7b04299254096caf7616e3b3cd9bb97a39ab\"}],\"entry\":\"tally.mjs\",\"requiredFiles\":[\"input.json\",\"rules/limit.txt\"],\"cases\":[{\"id\":\"due-count\",\"stdin\":\"\",\"args\":[],\"expectedStdout\":\"{\\\"due_count\\\":3}\\n\",\"expectedStderr\":\"\",\"expectedExitCode\":0},{\"id\":\"due-from-stdin\",\"stdin\":\"{\\\"amounts\\\":[-4,17,18]}\\n\",\"args\":[\"--stdin-amounts\"],\"expectedStdout\":\"{\\\"due_count\\\":2}\\n\",\"expectedStderr\":\"\",\"expectedExitCode\":0}]}},\"digest\":\"a494767d08f0e92174b49472397598c8e6726da263b4064532a717d94e476fff\",\"snapshotId\":\"9eccbaa8-3c15-4966-9318-bdce6a151e61\"}"
+    },
+    {
+      "kind": "software-verification-started",
+      "authority": "host",
+      "causation_id": "software:7ecf099eb123c65f3a29812aebdba0348443d6482e0cbff37d4f7a632ce8018c",
+      "payload_json": "{\"input\":{\"attemptId\":\"76fc0468-e922-4b30-9a13-0df0f96242b7\",\"clientRequestId\":\"v1-author-software\",\"target\":{\"artifactId\":\"702a7ace-5bbd-425a-8c2c-15b63fac90e6\",\"versionId\":\"679c9dab-fc3f-4755-9299-f4b52867c390\",\"ordinal\":1,\"digest\":\"5360727d68e5b766bbd6c32abf51f9acd7d5f7bf1fb159c20f12106078c79eaa\"},\"check\":{\"kind\":\"author-self-test\",\"key\":\"check\"}},\"source\":{\"taskId\":\"26e5f25a-80d4-442e-b940-bde57a267543\",\"runId\":\"6a5eb97f-724b-4830-af71-abae1f3c705a\",\"turnId\":\"85ae353f-fe7d-4912-883d-4a240d634458\"},\"bindingId\":\"035ccea7-56ee-4a68-a62e-40a12641fad6\",\"nativeBindingId\":\"8737f024-31e8-4c93-8f41-5834d7eee72b\",\"generation\":1,\"contractDigest\":\"61460735221e8e5bf99ac4e62e50131c18422fbd2cdfabd54a7362160fb65f14\",\"approvalId\":\"c9a843cb-6b4b-4641-aac9-910ecd5a83ad\",\"approvalDigest\":\"2fbf0846baf4dd3bb5fdf12e7feb5db05825ac908160ed88f8debfb5b530d262\",\"checkId\":\"d3cd552ce65f5e8ce21fd73c4b4a5cf4c1c6b43c93f2fb27e4516346c01a271f\",\"commit\":\"d34d008d38a8aaefb475e3c60e6d42bc493bccbd\",\"tree\":\"58b72c9c6fa7ccfe0ac4f00873cec0dbbbab85ef\",\"gitSourceDigest\":\"7740b3b32661d0b244a529e7517922477184d5edeff68ced56fa743180660c37\"}"
+    },
+    {
+      "kind": "software-verification-finished",
+      "authority": "host",
+      "causation_id": "4a873933-2aa9-47d6-8a26-c292eca47b8c",
+      "payload_json": "{\"intentDigest\":\"182278dea2f72d795cb10d06ccff8ff84dcd337b7475d6c4d99aeb09e8c104a1\",\"status\":\"pass\",\"report\":{\"id\":\"06ca02f5-db35-45cd-9fd6-1804ff10a39b\",\"digest\":\"4e91e2405b432c5fccf4f3d368c656a6ba0e7836e8e46891648f89051ece0c89\",\"bytes\":1046}}"
+    },
+    {
+      "kind": "software-verification-started",
+      "authority": "host",
+      "causation_id": "software:14b4642f87d8cba35d62f8ec29a3705df1e5c1875659d23393638eda99ae1cec",
+      "payload_json": "{\"input\":{\"attemptId\":\"4e9fd2cc-ea52-4053-8c1b-556e922ca875\",\"clientRequestId\":\"v2-author-software\",\"target\":{\"artifactId\":\"702a7ace-5bbd-425a-8c2c-15b63fac90e6\",\"versionId\":\"22ffd28f-39cc-4aea-a658-0d9752b68f72\",\"ordinal\":2,\"digest\":\"0c3d97d787f591a508c7689c62508e1c47526db7f6dc6d00ad3920dc59cdac85\"},\"check\":{\"kind\":\"author-self-test\",\"key\":\"check\"}},\"source\":{\"taskId\":\"26e5f25a-80d4-442e-b940-bde57a267543\",\"runId\":\"6a5eb97f-724b-4830-af71-abae1f3c705a\",\"turnId\":\"17ad9d87-a889-4cfb-9a65-8c3d5c672fb6\"},\"bindingId\":\"035ccea7-56ee-4a68-a62e-40a12641fad6\",\"nativeBindingId\":\"8737f024-31e8-4c93-8f41-5834d7eee72b\",\"generation\":1,\"contractDigest\":\"61460735221e8e5bf99ac4e62e50131c18422fbd2cdfabd54a7362160fb65f14\",\"approvalId\":\"c9a843cb-6b4b-4641-aac9-910ecd5a83ad\",\"approvalDigest\":\"2fbf0846baf4dd3bb5fdf12e7feb5db05825ac908160ed88f8debfb5b530d262\",\"checkId\":\"68563c977fb429b44cc6e86587404fc6d65d43146a3ad0ecd6ce791fd00f9b49\",\"commit\":\"bc34a7f94c4d14186a553a9b1b7b81350afda298\",\"tree\":\"697d0740aa75ec9cf3d21a345ec24bec03a61678\",\"gitSourceDigest\":\"cee31867a2d1d1aba04f5d5830dade6fa06eaf49d8e6a8df15c01ad6b1848e9b\"}"
+    },
+    {
+      "kind": "software-verification-finished",
+      "authority": "host",
+      "causation_id": "c0706acc-9ff7-4be0-ab49-73189bf4e9e2",
+      "payload_json": "{\"intentDigest\":\"a38e877cf1751ec01f3d61b5de17a47b6d31021786ff17214630a88f69067385\",\"status\":\"pass\",\"report\":{\"id\":\"c08f7622-0e0e-4352-96cf-0a098473db9a\",\"digest\":\"b60e1526ba359d4865206fe8d341d2df8aa3713f8fb296cfeb787f39313b021e\",\"bytes\":1046}}"
+    }
+  ],
+  "qaPrior": [
+    {
+      "id": "a1dd1565-34ae-49c3-84e4-a5bdac8340e4",
+      "operation_ref": "document-check:07a9c3ab-f074-4625-a26e-745f52defbf0",
+      "original_operation_id": "document-check:07a9c3ab-f074-4625-a26e-745f52defbf0",
+      "proof_digest": "c3bd1d858914b60c0320e5098b9e2da1bf46d2c11b96f4b1ea69b1058c579dc5"
+    }
+  ],
+  "qaLater": [
+    {
+      "id": "a1dd1565-34ae-49c3-84e4-a5bdac8340e4",
+      "operation_ref": "document-check:07a9c3ab-f074-4625-a26e-745f52defbf0",
+      "original_operation_id": "document-check:07a9c3ab-f074-4625-a26e-745f52defbf0",
+      "proof_digest": "c3bd1d858914b60c0320e5098b9e2da1bf46d2c11b96f4b1ea69b1058c579dc5"
+    }
+  ],
+  "query": null
+}

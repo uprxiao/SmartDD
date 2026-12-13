@@ -1,0 +1,411 @@
+{
+  "origin": {
+    "projectId": "0e5af81a-4063-4181-b1fa-81a6e07fef7d",
+    "teamId": "a5f7f1c1-88e1-4279-9306-1b9e2ba6525b",
+    "workId": "ed7b637b-620a-41cc-9028-4315868d873a",
+    "origin": {
+      "kind": "group",
+      "groupId": "26824b28-0dd0-4b2a-bf4f-d3ecb6196628"
+    }
+  },
+  "turn": {
+    "id": "7b586bf4-0c10-482a-a0d2-401327a73c4f",
+    "status": "completed",
+    "errorCode": null
+  },
+  "actual": {
+    "candidate": {
+      "id": "79cff407-de57-49a5-bfc1-b5b46f067dc0",
+      "workId": "ed7b637b-620a-41cc-9028-4315868d873a",
+      "ordinal": 3,
+      "state": "validated",
+      "document": {
+        "requirement": {
+          "revisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+          "digest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374"
+        },
+        "stages": [
+          {
+            "id": "document",
+            "title": "私有合成说明"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "stageId": "document",
+            "id": "document-author",
+            "ownerInstanceId": "8cd45f61-6ffa-48bd-8da3-af2da372c1f6",
+            "roleKey": "document-author",
+            "goal": "编写一份只属于当前 Work 的简短合成说明，result 段包含 B016_SCOPE_EXPLICIT。 本任务按用户明确指定选择 A2（8cd45f61-6ffa-48bd-8da3-af2da372c1f6）；已核其具备 document-author，保持角色及团队默认不变。",
+            "selection": {
+              "kind": "explicit",
+              "reason": "用户在已确认当前需求中明确指定 A2 实例 8cd45f61-6ffa-48bd-8da3-af2da372c1f6；role-directory 确认具备 document-author。仅选择本任务作者，不修改团队默认。"
+            },
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+                "digest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "scope-note",
+                "artifactType": "document",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "policyRef": "willyou-host-private-documents-v1",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "AC1-result",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "原私有实际作者的 result 段须包含 B016_SCOPE_EXPLICIT。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "scope-note",
+                  "section": "result",
+                  "match": "contains",
+                  "text": "B016_SCOPE_EXPLICIT"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "document-author"
+            },
+            "outputKey": "scope-note"
+          }
+        ],
+        "purpose": "编写仅属于当前 Work 的简短合成说明；显式使用用户指定 A2，不改变团队默认。当前只提交候选，正式执行须经确认及宿主受理。",
+        "revisionReason": "按宿主 role-default 回执在 selection 明确记录用户指定 A2 的选择依据，保持唯一文档任务与团队默认不变。",
+        "baseRevisionId": "cd020bff-6dfb-4a59-8bf5-b541fe5f9168"
+      },
+      "original": {
+        "baseRevisionId": "cd020bff-6dfb-4a59-8bf5-b541fe5f9168",
+        "revisionReason": "按宿主 role-default 回执在 selection 明确记录用户指定 A2 的选择依据，保持唯一文档任务与团队默认不变。",
+        "requirement": {
+          "revisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+          "digest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374"
+        },
+        "purpose": "编写仅属于当前 Work 的简短合成说明；显式使用用户指定 A2，不改变团队默认。当前只提交候选，正式执行须经确认及宿主受理。",
+        "stages": [
+          {
+            "id": "document",
+            "title": "私有合成说明"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "id": "document-author",
+            "stageId": "document",
+            "ownerInstanceId": "8cd45f61-6ffa-48bd-8da3-af2da372c1f6",
+            "roleKey": "document-author",
+            "goal": "编写一份只属于当前 Work 的简短合成说明，result 段包含 B016_SCOPE_EXPLICIT。 本任务按用户明确指定选择 A2（8cd45f61-6ffa-48bd-8da3-af2da372c1f6）；已核其具备 document-author，保持角色及团队默认不变。",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+                "digest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "scope-note",
+                "artifactType": "document",
+                "purpose": "deliverable",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                }
+              }
+            ],
+            "access": {
+              "workspace": "private-work-documents",
+              "mode": "enforced-read-only",
+              "paths": [],
+              "policyRef": "willyou-host-private-documents-v1"
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "AC1-result",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "原私有实际作者的 result 段须包含 B016_SCOPE_EXPLICIT。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "scope-note",
+                  "section": "result",
+                  "match": "contains",
+                  "text": "B016_SCOPE_EXPLICIT"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            },
+            "selection": {
+              "kind": "explicit",
+              "reason": "用户在已确认当前需求中明确指定 A2 实例 8cd45f61-6ffa-48bd-8da3-af2da372c1f6；role-directory 确认具备 document-author。仅选择本任务作者，不修改团队默认。"
+            }
+          }
+        ],
+        "checks": [],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "document-author"
+            },
+            "outputKey": "scope-note"
+          }
+        ]
+      },
+      "diagnostics": [],
+      "digest": "9f67ab88bd05d0e1d612279d7661be4722ba4b34f2f48a192ea191a90d369411",
+      "requirementRevisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+      "requirementDigest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374",
+      "configDigest": "1bef10b1c08cdc22279159ac361b07c6cc0538047b4cc96b50c651f986f4d2a0",
+      "baseRevisionId": "cd020bff-6dfb-4a59-8bf5-b541fe5f9168",
+      "source": {
+        "actorBindingId": "199ee3fe-b492-41e7-beab-03881b022c67",
+        "taskId": "22714094-1fbf-4657-9f7e-5ef12e10de31",
+        "runId": "53572173-39d1-43fa-ba7c-c513048ee867",
+        "turnId": "7b586bf4-0c10-482a-a0d2-401327a73c4f",
+        "clientRequestId": "candidate-b016-a2-20261213-03"
+      },
+      "createdAt": 1797126223004,
+      "sealedAt": null,
+      "workRunId": null
+    },
+    "sealed": null,
+    "latest": {
+      "id": "79cff407-de57-49a5-bfc1-b5b46f067dc0",
+      "workId": "ed7b637b-620a-41cc-9028-4315868d873a",
+      "ordinal": 3,
+      "state": "validated",
+      "document": {
+        "requirement": {
+          "revisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+          "digest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374"
+        },
+        "stages": [
+          {
+            "id": "document",
+            "title": "私有合成说明"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "stageId": "document",
+            "id": "document-author",
+            "ownerInstanceId": "8cd45f61-6ffa-48bd-8da3-af2da372c1f6",
+            "roleKey": "document-author",
+            "goal": "编写一份只属于当前 Work 的简短合成说明，result 段包含 B016_SCOPE_EXPLICIT。 本任务按用户明确指定选择 A2（8cd45f61-6ffa-48bd-8da3-af2da372c1f6）；已核其具备 document-author，保持角色及团队默认不变。",
+            "selection": {
+              "kind": "explicit",
+              "reason": "用户在已确认当前需求中明确指定 A2 实例 8cd45f61-6ffa-48bd-8da3-af2da372c1f6；role-directory 确认具备 document-author。仅选择本任务作者，不修改团队默认。"
+            },
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+                "digest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "scope-note",
+                "artifactType": "document",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                },
+                "purpose": "deliverable"
+              }
+            ],
+            "access": {
+              "mode": "enforced-read-only",
+              "policyRef": "willyou-host-private-documents-v1",
+              "workspace": "private-work-documents",
+              "paths": []
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "AC1-result",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "原私有实际作者的 result 段须包含 B016_SCOPE_EXPLICIT。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "scope-note",
+                  "section": "result",
+                  "match": "contains",
+                  "text": "B016_SCOPE_EXPLICIT"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            }
+          }
+        ],
+        "checks": [],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "document-author"
+            },
+            "outputKey": "scope-note"
+          }
+        ],
+        "purpose": "编写仅属于当前 Work 的简短合成说明；显式使用用户指定 A2，不改变团队默认。当前只提交候选，正式执行须经确认及宿主受理。",
+        "revisionReason": "按宿主 role-default 回执在 selection 明确记录用户指定 A2 的选择依据，保持唯一文档任务与团队默认不变。",
+        "baseRevisionId": "cd020bff-6dfb-4a59-8bf5-b541fe5f9168"
+      },
+      "original": {
+        "baseRevisionId": "cd020bff-6dfb-4a59-8bf5-b541fe5f9168",
+        "revisionReason": "按宿主 role-default 回执在 selection 明确记录用户指定 A2 的选择依据，保持唯一文档任务与团队默认不变。",
+        "requirement": {
+          "revisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+          "digest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374"
+        },
+        "purpose": "编写仅属于当前 Work 的简短合成说明；显式使用用户指定 A2，不改变团队默认。当前只提交候选，正式执行须经确认及宿主受理。",
+        "stages": [
+          {
+            "id": "document",
+            "title": "私有合成说明"
+          }
+        ],
+        "entries": [
+          {
+            "kind": "task",
+            "id": "document-author",
+            "stageId": "document",
+            "ownerInstanceId": "8cd45f61-6ffa-48bd-8da3-af2da372c1f6",
+            "roleKey": "document-author",
+            "goal": "编写一份只属于当前 Work 的简短合成说明，result 段包含 B016_SCOPE_EXPLICIT。 本任务按用户明确指定选择 A2（8cd45f61-6ffa-48bd-8da3-af2da372c1f6）；已核其具备 document-author，保持角色及团队默认不变。",
+            "dependsOn": [],
+            "acceptanceCriteriaIds": [
+              "AC1"
+            ],
+            "inputs": [
+              {
+                "kind": "requirement",
+                "revisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+                "digest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374"
+              }
+            ],
+            "outputs": [
+              {
+                "key": "scope-note",
+                "artifactType": "document",
+                "purpose": "deliverable",
+                "template": {
+                  "kind": "generic",
+                  "version": 1
+                }
+              }
+            ],
+            "access": {
+              "workspace": "private-work-documents",
+              "mode": "enforced-read-only",
+              "paths": [],
+              "policyRef": "willyou-host-private-documents-v1"
+            },
+            "methods": [],
+            "validation": [
+              {
+                "key": "AC1-result",
+                "criterionIds": [
+                  "AC1"
+                ],
+                "expected": "原私有实际作者的 result 段须包含 B016_SCOPE_EXPLICIT。",
+                "documentCheck": {
+                  "kind": "section-text",
+                  "outputKey": "scope-note",
+                  "section": "result",
+                  "match": "contains",
+                  "text": "B016_SCOPE_EXPLICIT"
+                }
+              }
+            ],
+            "failurePolicy": {
+              "automaticTransientRetry": 0,
+              "onBusinessFailure": "rework"
+            },
+            "selection": {
+              "kind": "explicit",
+              "reason": "用户在已确认当前需求中明确指定 A2 实例 8cd45f61-6ffa-48bd-8da3-af2da372c1f6；role-directory 确认具备 document-author。仅选择本任务作者，不修改团队默认。"
+            }
+          }
+        ],
+        "checks": [],
+        "delivery": [
+          {
+            "node": {
+              "itemId": "document-author"
+            },
+            "outputKey": "scope-note"
+          }
+        ]
+      },
+      "diagnostics": [],
+      "digest": "9f67ab88bd05d0e1d612279d7661be4722ba4b34f2f48a192ea191a90d369411",
+      "requirementRevisionId": "b8b466cb-c700-41d9-b960-a69e90d49bc1",
+      "requirementDigest": "8e8f10075e02edfe2d3d889f2b9ef9b0922d598b841ff7f2f92ae2f25fba2374",
+      "configDigest": "1bef10b1c08cdc22279159ac361b07c6cc0538047b4cc96b50c651f986f4d2a0",
+      "baseRevisionId": "cd020bff-6dfb-4a59-8bf5-b541fe5f9168",
+      "source": {
+        "actorBindingId": "199ee3fe-b492-41e7-beab-03881b022c67",
+        "taskId": "22714094-1fbf-4657-9f7e-5ef12e10de31",
+        "runId": "53572173-39d1-43fa-ba7c-c513048ee867",
+        "turnId": "7b586bf4-0c10-482a-a0d2-401327a73c4f",
+        "clientRequestId": "candidate-b016-a2-20261213-03"
+      },
+      "createdAt": 1797126223004,
+      "sealedAt": null,
+      "workRunId": null
+    }
+  }
+}

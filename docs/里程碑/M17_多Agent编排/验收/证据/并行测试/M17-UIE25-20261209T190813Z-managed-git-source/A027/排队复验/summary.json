@@ -1,0 +1,73 @@
+{
+  "group": "M17-A027/A103",
+  "evidence": "Independent controlled gate of physical Git sources after accepted Delegate receipt",
+  "frozen": "/private/tmp/willyou-a027-git-source.7wgseCP4/regression-source",
+  "filesMatchingFrozen": {
+    "src/main/core/agent/delegation-service.ts": "64eb252cd140b30bbdf73794112e80e6553d6e19b7ece155d904ca1a2174541f",
+    "src/main/core/agent/git-workspaces.ts": "42b0551868a6dbaca1b1eace0a9cb0cd786b04290cbdd0633818aae594dc1ce6",
+    "src/main/core/agent/managed-work-boundary.ts": "e0df3ee1389980591ff5bd2ba8eb68130faedeff6fb08674e8774d20d8ab505c"
+  },
+  "results": {
+    "passed": 3,
+    "failed": 0,
+    "filtered": 70
+  },
+  "originalFixtureError": "Initial Delegate API does not include attemptId; switched to original persisted attempt plus production observe lookup.",
+  "finalCommand": "/bin/bash /private/tmp/willyou-a027-reg-drift.dOSwe7eT/run.sh",
+  "finalCommandSession": 1614,
+  "runnerRelease": {
+    "attempt-01/": {
+      "pid": 26343,
+      "reaped": true,
+      "exit": 1
+    },
+    "final": {
+      "pid": 28769,
+      "reaped": true,
+      "exit": 0
+    }
+  },
+  "gate": "Call-through GitWorkspaces.create held at method entry until accepted SQL seen and test change completed",
+  "cases": {
+    "unchanged.json": {
+      "delegations": 1,
+      "attempts": 1,
+      "childRuns": 0,
+      "worktrees": 1,
+      "createIntents": 1,
+      "gitEffects": 1,
+      "acceptedCalls": 1,
+      "childTurn": "accepted",
+      "delivery": "queued"
+    },
+    "replaced.json": {
+      "delegations": 1,
+      "attempts": 1,
+      "childRuns": 0,
+      "worktrees": 0,
+      "createIntents": 0,
+      "gitEffects": 0,
+      "acceptedCalls": 1,
+      "childTurn": "canceled",
+      "delivery": "failed"
+    },
+    "removed-registration.json": {
+      "delegations": 1,
+      "attempts": 1,
+      "childRuns": 0,
+      "worktrees": 0,
+      "createIntents": 0,
+      "gitEffects": 0,
+      "acceptedCalls": 1,
+      "childTurn": "canceled",
+      "delivery": "failed"
+    }
+  },
+  "scratchBeforeCleanup": [
+    "xcrun_db"
+  ],
+  "scratchAfterCleanup": [],
+  "testScope": "In-memory actual SQLite, synthetic native driver, actual physical local Git",
+  "supplierRuns": 0,
+  "guiRuns": 0
+}

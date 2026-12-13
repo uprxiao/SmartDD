@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { types } from 'node:util';
 import { z } from 'zod';
 import type { AgentStore } from './agent-store';
 
@@ -93,8 +94,8 @@ interface ReadState { binding:string;contract:string;role:string;capability:stri
  * only references/digests. After process restart there is no inherited grant. */
 export class ManagedContextController {
   private reads=new Map<string,ReadState>();
-  private retained=new Map<string,{binding:string;contract:string;role:string;capability:string;complete:Map<string,RetainedFullRead>}>();
-  private effect=new AsyncLocalStorage<{state:ReturnType<ManagedContextController['inspect']>;action:string;receiptId:string}>();
+  private retained=new Map<string,{binding:string;contract:string;role:string;capability:string;effectScope:symbol;complete:Map<string,RetainedFullRead>}>();
+  private effect=new AsyncLocalStorage<ReturnType<ManagedContextController['takeEffect']>&{active:boolean}>();
   constructor(private readonly store:AgentStore,private readonly authority:ManagedContextAuthority){}
   private identity(raw:ManagedContextIdentity){return managedContextIdentitySchema.parse(raw);}
   private record(identity:ManagedContextIdentity,source:string,metadata:Record<string,unknown>){
@@ -104,7 +105,9 @@ export class ManagedContextController {
   }
   private inspect(raw:ManagedContextIdentity,action:string){
     const identity=this.identity(raw),spec=managedContextSpecSchema.parse(this.authority.staticRole(identity));
-    const capability=managedContextCapabilitySchema.parse(this.authority.capability(identity));
+    const proof=this.authority.capability(identity);
+    if(proof===null)throw new Error('当前真实角色、通道或授权未验证');
+    const capability=managedContextCapabilitySchema.parse(proof);
     const transport=assertManagedTransport(this.authority.transport(identity),spec);
     if(transport.channel!==capability.channel||!this.authority.authorize(identity,action))throw new Error('当前真实角色、通道或授权未验证');
     const doc=this.authority.current(identity);
@@ -120,7 +123,8 @@ export class ManagedContextController {
       channel:transport.channel,continuity:capability.continuity,contractRef:doc.ref,contractDigest:doc.digest,requiredInputs,...(optionalInputs.length?{optionalInputs}:{})});
     const retained=this.retained.get(identity.runId);
     if(!retained||retained.binding!==binding||retained.contract!==contract||retained.role!==role||retained.capability!==proof)
-      this.retained.set(identity.runId,{binding,contract,role,capability:proof,complete:new Map()});
+      this.retained.set(identity.runId,{binding,contract,role,capability:proof,
+        effectScope:retained?.binding===binding?retained.effectScope:Symbol(),complete:new Map()});
     this.reads.set(identity.runId,{binding,contract,role,capability:proof,inputs:new Map(),physicalOffsets:new Map(),readReceipts:new Map(),contextReceiptId});
     return {...doc,contextReceiptId};
   }
@@ -177,40 +181,75 @@ export class ManagedContextController {
   private takeEffect(raw:ManagedContextIdentity,action:string){
     if(!action||action.startsWith('read-'))throw new Error('受控动作类型不符');
     const state=this.inspect(raw,action),read=this.matching(state);
+    const retained=this.retained.get(state.identity.runId);
+    if(retained?.binding!==state.binding)throw new Error('当前原生绑定的动作授权已失效，请重新读取当前交接');
     const necessary=state.doc.inputs.filter(v=>v.required!==false),optional=state.doc.inputs.filter(v=>v.required===false);
     const missing=necessary.filter(v=>read.inputs.get(v.ref)!==-1);
     if(missing.length)throw new Error('尚未实际读取本次必要的输入版本：'+missing.slice(0,6).map(v=>v.ref).join('、').slice(0,1500)+(missing.length>6?' 等':'')+'。当前周期 '+read.contextReceiptId+'：先完整读取这些 required 输入，然后直接调用受控动作；再次读取 current 会开启新周期。');
     const inputReceipts=necessary.map(i=>({ref:i.ref,digest:i.digest,...read.readReceipts.get(i.ref)}));
+    const inputReceiptDigest=sha(stable(inputReceipts));
     const optionalReceipts=optional.filter(i=>read.inputs.get(i.ref)===-1).map(i=>({ref:i.ref,digest:i.digest,...read.readReceipts.get(i.ref)}));
     const receiptId=this.record(state.identity,'before-effect',{action,contextReceiptId:read.contextReceiptId,contractRef:state.doc.ref,contractDigest:state.doc.digest,roleBundleDigest:state.role,
-      actualCapability:state.capability.proofId,inputReceiptDigest:sha(stable(inputReceipts)),fullReadCount:inputReceipts.filter(i=>i.mode==='full-read').length,reusedCount:inputReceipts.filter(i=>i.mode==='verified-same-binding-reuse').length,
+      actualCapability:state.capability.proofId,inputReceiptDigest,fullReadCount:inputReceipts.filter(i=>i.mode==='full-read').length,reusedCount:inputReceipts.filter(i=>i.mode==='verified-same-binding-reuse').length,
       ...(optional.length?{optionalInputReceiptDigest:sha(stable(optionalReceipts)),optionalOfferedCount:optional.length,optionalFullReadCount:optionalReceipts.filter(i=>i.mode==='full-read').length,optionalReusedCount:optionalReceipts.filter(i=>i.mode==='verified-same-binding-reuse').length}:{})});
     this.reads.delete(state.identity.runId);
-    return {state,action,receiptId};
+    return {state,action,receiptId,effectScope:retained.effectScope,contextReceiptId:read.contextReceiptId,inputReceipts,inputReceiptDigest};
   }
   beforeEffect(raw:ManagedContextIdentity,action:string){return this.takeEffect(raw,action).receiptId;}
-  withEffect<T>(raw:ManagedContextIdentity,action:string,perform:()=>T):T{
-    return this.effect.run(this.takeEffect(raw,action),perform);
-  }
-  hasEffect(raw:ManagedContextIdentity,action:string){
-    const current=this.effect.getStore();
-    if(!current||current.action!==action)return false;
+  withEffect<T>(raw:ManagedContextIdentity,action:string,perform:()=>T):T;
+  withEffect(raw:ManagedContextIdentity,action:string,perform:()=>unknown):unknown{
+    const token={...this.takeEffect(raw,action),active:true};
+    const finish=()=>{token.active=false;};
     try{
-      const fresh=this.inspect(raw,action);
-      return fresh.binding===current.state.binding&&fresh.contract===current.state.contract&&fresh.role===current.state.role&&fresh.proof===current.state.proof;
-    }catch{return false;}
+      const result=this.effect.run(token,perform);
+      if(types.isPromise(result))return result.finally(finish);
+      finish();
+      return result;
+    }catch(error){
+      finish();
+      throw error;
+    }
+  }
+  /** For a host-owned transport that persists the read receipt before sending. */
+  claimEffect(raw:ManagedContextIdentity,action:string){
+    const token={...this.takeEffect(raw,action),active:true};
+    return {receiptId:token.receiptId,assertCurrent:()=>{
+      if(!this.effectMatches(token,raw,action,true))throw new Error('当前原生绑定的动作授权已失效');
+    }};
+  }
+  private effectMatches(current:(ReturnType<ManagedContextController['takeEffect']>&{active:boolean})|undefined,
+    raw:ManagedContextIdentity,action:string,checkContract:boolean){
+    if(!current?.active||current.action!==action)return false;
+    // Native invalidation and run cleanup both remove this scope. Reading
+    // the same bytes again can authorize a new action, never the old one.
+    if(this.retained.get(current.state.identity.runId)?.effectScope!==current.effectScope)return false;
+    const identity=managedContextIdentitySchema.safeParse(raw);
+    if(!identity.success||sha(stable(identity.data))!==current.state.binding)return false;
+    try{
+      const fresh=this.inspect(identity.data,action);
+      if(fresh.role===current.state.role&&fresh.proof===current.state.proof)
+        return !checkContract||fresh.contract===current.state.contract;
+    }catch{
+      // The exact operation has lost its current authority.
+    }
+    current.active=false;
+    return false;
+  }
+  hasEffect(raw:ManagedContextIdentity,action:string){return this.effectMatches(this.effect.getStore(),raw,action,true);}
+  originalEffectInput(raw:ManagedContextIdentity,action:string,ref:string){
+    const effect=this.effect.getStore();
+    if(!effect||!this.effectMatches(effect,raw,action,true))throw Error('缺当前实际动作的原读取回执');
+    const original=effect.inputReceipts.find(input=>input.ref===ref);
+    if(original?.mode!=='full-read'||!original.receiptId)throw Error('该动作缺所引原件的本轮全文读取回执');
+    const input=this.authority.readInput(raw,ref);
+    if(input.ref!==ref||input.digest!==original.digest||sha(input.bytes)!==original.digest)throw Error('当前实际原件字节已变化');
+    return {identity:effect.state.identity,effectReceiptId:effect.receiptId,contextReceiptId:effect.contextReceiptId,
+      inputReadReceiptId:original.receiptId,inputReceiptDigest:effect.inputReceiptDigest,ref,digest:original.digest,bytes:input.bytes};
   }
   /** The original write-ahead intent may itself advance the runtime-state
    * document. Use only while rechecking that exact intent, never as a fresh
    * action permission. */
-  hasEffectBinding(raw:ManagedContextIdentity,action:string){
-    const current=this.effect.getStore();
-    if(!current||current.action!==action)return false;
-    try{
-      const fresh=this.inspect(raw,action);
-      return fresh.binding===current.state.binding&&fresh.role===current.state.role&&fresh.proof===current.state.proof;
-    }catch{return false;}
-  }
+  hasEffectBinding(raw:ManagedContextIdentity,action:string){return this.effectMatches(this.effect.getStore(),raw,action,false);}
   invalidate(raw:ManagedContextIdentity,reason:'known-native-event'|'identity-lost',eventKey?:string){
     const identity=this.identity(raw),read=this.reads.get(identity.runId),retained=this.retained.get(identity.runId),binding=sha(stable(identity));
     if(read?.binding!==binding&&retained?.binding!==binding)return false;

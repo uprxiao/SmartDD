@@ -1,0 +1,165 @@
+{
+  "status": "original-bytes-reconciled",
+  "method": "Compare frozen raw turn contexts. Retain real per-process arg0 paths separately from project scope; require them to be private read-only.",
+  "scenarios": {
+    "native": {
+      "nativeRolloutSha256": "95c05a515e1835422d262e0904890c415fb4a038eb3f1d7465bd91bb420235b9",
+      "confirmedExactCandidateRead": [
+        false,
+        false
+      ],
+      "network": [
+        "restricted",
+        "restricted"
+      ],
+      "turns": [
+        {
+          "projectPolicy": [
+            {
+              "path": {
+                "type": "special",
+                "value": {
+                  "kind": "root"
+                }
+              },
+              "access": "read"
+            },
+            {
+              "path": {
+                "type": "special",
+                "value": {
+                  "kind": "root"
+                }
+              },
+              "access": "deny"
+            }
+          ],
+          "perProcessPrivateRuntimeRead": []
+        },
+        {
+          "projectPolicy": [
+            {
+              "path": {
+                "type": "special",
+                "value": {
+                  "kind": "root"
+                }
+              },
+              "access": "read"
+            }
+          ],
+          "perProcessPrivateRuntimeRead": []
+        }
+      ]
+    },
+    "native-named": {
+      "nativeRolloutSha256": "86f2bdd52b65bd5ce8614314b14da4da28e1b8ce08701f36c4470da0412fdac6",
+      "confirmedExactCandidateRead": [
+        true,
+        false
+      ],
+      "network": [
+        "restricted",
+        "restricted"
+      ],
+      "turns": [
+        {
+          "projectPolicy": [
+            {
+              "path": {
+                "type": "path",
+                "path": "/private/tmp/M17-A103-codex-sandbox.egqiGlaf/native-named/fixture"
+              },
+              "access": "read"
+            },
+            {
+              "path": {
+                "type": "special",
+                "value": {
+                  "kind": "root"
+                }
+              },
+              "access": "deny"
+            }
+          ],
+          "perProcessPrivateRuntimeRead": [
+            "/private/tmp/M17-A103-codex-sandbox.egqiGlaf/native-named/settings/tmp/arg0-macos/codex-arg09BE2Z1"
+          ]
+        },
+        {
+          "projectPolicy": [
+            {
+              "path": {
+                "type": "special",
+                "value": {
+                  "kind": "root"
+                }
+              },
+              "access": "read"
+            }
+          ],
+          "perProcessPrivateRuntimeRead": []
+        }
+      ]
+    },
+    "native-named-resume": {
+      "nativeRolloutSha256": "b8a8148a0b74176fd11f8fd6bab5559719136db2aba2cfdc6c74610edb065ed9",
+      "confirmedExactCandidateRead": [
+        true,
+        true
+      ],
+      "network": [
+        "restricted",
+        "restricted"
+      ],
+      "turns": [
+        {
+          "projectPolicy": [
+            {
+              "path": {
+                "type": "path",
+                "path": "/private/tmp/M17-A103-codex-sandbox.egqiGlaf/native-named-resume/fixture"
+              },
+              "access": "read"
+            },
+            {
+              "path": {
+                "type": "special",
+                "value": {
+                  "kind": "root"
+                }
+              },
+              "access": "deny"
+            }
+          ],
+          "perProcessPrivateRuntimeRead": [
+            "/private/tmp/M17-A103-codex-sandbox.egqiGlaf/native-named-resume/settings/tmp/arg0-macos/codex-arg00tlr90"
+          ]
+        },
+        {
+          "projectPolicy": [
+            {
+              "path": {
+                "type": "path",
+                "path": "/private/tmp/M17-A103-codex-sandbox.egqiGlaf/native-named-resume/fixture"
+              },
+              "access": "read"
+            },
+            {
+              "path": {
+                "type": "special",
+                "value": {
+                  "kind": "root"
+                }
+              },
+              "access": "deny"
+            }
+          ],
+          "perProcessPrivateRuntimeRead": [
+            "/private/tmp/M17-A103-codex-sandbox.egqiGlaf/native-named-resume/settings/tmp/arg0-macos/codex-arg062sUWf"
+          ]
+        }
+      ]
+    }
+  }
+}

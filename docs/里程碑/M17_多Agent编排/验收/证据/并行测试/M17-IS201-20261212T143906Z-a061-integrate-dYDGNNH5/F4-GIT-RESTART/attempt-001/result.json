@@ -1,0 +1,32 @@
+{
+  "layers": "I/S",
+  "caseId": "M17-A061",
+  "environment": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+  "driverSha256": "13821d7951337375b40d3e58be12498087a697c7dd1d51d66ca8d3e23a723391",
+  "privateFiles": {
+    "manifest.json": "3e1a304d97e8df38cc9c1d90fa68b823a44ecd9ba2ef576c15ec356dce569803",
+    "result.json": "fae0d0dfc2c4cf519718d15b760ee91476de341b79d818accad7837962f67a61",
+    "cleanup.json": "001e0a7c5d5cb776f28d52842dd4a7507f45c5daf781329af87437137bce2441",
+    "a061-crash-recovery.test.patch": "58be235f9d0a4a9ac5f8b6b35ac92982f989ba9cd62bc32c06ed3229087841c0"
+  },
+  "privateFixtureSha256": "5095ae26b2fed14a4895e0448d1b920abca5184c8d253d644fa8352e464dd205",
+  "production": {
+    "src/main/core/bots/git-integration-service.ts": "5087158e8c38f2aa3b0d3d13d506747376142ffde709bf12642f4de258b77e36",
+    "src/main/core/bots/m14-git-input-authority.ts": "fa9e651466d0562b420dabb3e0cee6deaaf5ba3491ec2c5855697e0dd8fd3bb3",
+    "src/main/core/bots/work-runtime.ts": "4cf901e155140f74c3805e02d0f7c1d947787b7d90a37ac93b99fa8af0adfbe6",
+    "src/main/core/bots/work-control.ts": "44efcfb183bc15a181f6eb8fc6aafd084946dfb9ca605d11742628c7ae070bb1",
+    "src/main/core/agent/git-workspaces.ts": "e10d6679d5d021764c842a76dc9cb7c4bd098d44a852436ce58c89a3c836c649",
+    "src/main/index.ts": "e91fb8918e9f2c7822a870cb8046412ec6815d5f0e3e1288dd4de57a86ac18de"
+  },
+  "actual": "部分，正式 Git 集成写前通过，写后缺原应用回执",
+  "defect": "真实 CAS 后有确定已审 SHA、干净工作树和同原键实际 reflog。正常启动后仍缺原作用 applied，实际0／预期1。",
+  "retest": "IS204",
+  "runId": "M17-IS201-20261212T143906Z-a061-integrate-dYDGNNH5",
+  "groupId": "F4-GIT-RESTART",
+  "caseIds": [
+    "M17-A061"
+  ],
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "recordedAt": "2026-12-12T15:06:20.900899+00:00",
+  "formalComplete": false
+}

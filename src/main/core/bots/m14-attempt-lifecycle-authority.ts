@@ -64,6 +64,14 @@ export class M14AttemptLifecycleAuthority {
     try{return this.terminal(row,z.object({task_id:z.string(),run_id:z.string(),turn_id:z.string(),status:z.literal('completed')}).parse(JSON.parse(row.terminal_json)));}catch{return false;}
   }
   authorizeBusinessRework:NonNullable<AttemptAuthority['authorizeReattempt']>=(row,reason)=>reason==='business-rework'&&this.completed(row);
+  private originalResultNotified(row: ExecutionAttemptRow) {
+    return !!this.db.prepare(`SELECT 1 FROM agent_delegation_attempts
+      WHERE attempt_id=? AND delegation_id=? AND child_turn_id=? AND notified_at IS NOT NULL`)
+      .get(row.agent_attempt_id, row.delegation_id, row.agent_turn_id);
+  }
+  authorizeVerificationRetry: NonNullable<AttemptAuthority['authorizeReattempt']> = (row, reason) =>
+    reason === 'verification-retry' && !!row.delegation_id && !!row.agent_attempt_id &&
+    this.completed(row) && this.originalResultNotified(row);
   // An unissued, drained native startup TIMEOUT/EXITED is demonstrably safe
   // to retry. A failed issued turn, arbitrary tool failure, permission,
   // budget restriction, or unknown outcome is not in this class.
@@ -73,8 +81,7 @@ export class M14AttemptLifecycleAuthority {
       const terminal=z.object({kind:z.literal('not-issued'),task_id:z.string(),run_id:z.null(),turn_id:z.string(),status:z.literal('failed')}).parse(JSON.parse(row.terminal_json));
       if(!this.neverIssuedTerminal(row,terminal))return false;
       const actual=originalM14TurnTerminal(this.store,terminal.task_id,terminal.turn_id);
-      return !!actual&&['TIMEOUT','EXITED'].includes(actual.turn.error_code??'')&&
-        !!this.db.prepare("SELECT 1 FROM agent_delegation_attempts WHERE attempt_id=? AND delegation_id=? AND child_turn_id=? AND notified_at IS NOT NULL").get(row.agent_attempt_id,row.delegation_id,row.agent_turn_id);
+      return !!actual&&['TIMEOUT','EXITED'].includes(actual.turn.error_code??'')&&this.originalResultNotified(row);
     }catch{return false;}
   };
   verifyReattempt:NonNullable<AttemptAuthority['verifyReattemptReceipt']>=(previous,next,actual)=>{

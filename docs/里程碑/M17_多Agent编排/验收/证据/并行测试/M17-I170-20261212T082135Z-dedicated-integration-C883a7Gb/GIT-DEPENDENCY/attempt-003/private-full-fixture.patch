@@ -1,0 +1,355 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -1,8 +1,9 @@
+ import { randomUUID,createHash } from 'node:crypto';
+-import { chmodSync,cpSync,mkdirSync,mkdtempSync,rmSync,writeFileSync,symlinkSync,realpathSync,existsSync,readFileSync,renameSync,readdirSync } from 'node:fs';
++import { chmodSync,cpSync,mkdirSync,mkdtempSync,rmSync,rmdirSync,writeFileSync,symlinkSync,realpathSync,existsSync,readFileSync,renameSync,readdirSync } from 'node:fs';
+ import {execFileSync} from 'node:child_process';
+ import { dirname,join } from 'node:path';
+ import { tmpdir } from 'node:os';
++import {until} from '../agent/test-doubles';
+ import Database from 'better-sqlite3';
+ import {drizzle} from 'drizzle-orm/better-sqlite3';
+ import { afterEach,describe,expect,it,vi } from 'vitest';
+@@ -81,7 +82,7 @@
+ import { AgentTaskService } from '../agent/agent-task-service';
+ import { AgentRunService } from '../agent/agent-run-service';
+ import { DirectoryQueue,directoryIdentity } from '../agent/directory-queue';
+-import { GitWorkspaces } from '../agent/git-workspaces';
++import { GitWorkspaces,runWorkspaceCommand } from '../agent/git-workspaces';
+ import {botAdmissionRequestSchema,type BotBudgetUsageProof,type BotAdmissionProof} from '@shared/bot-admission';
+ import { markdownTemplate,renderArtifact } from './work-markdown';
+ import { verifyChangeKind,ordinaryBugReviewApplicability,consecutiveReviewFailures } from './quality-engine';
+@@ -349,15 +350,22 @@
+     expect(prepare(revised).approvals).toHaveLength(1);
+     expect(probeEnvironment).toHaveBeenCalledTimes(1);
+   });
+-  it.each(['fixture-git-scope',projectTextWorktreePolicyId])('A027/A107 checks the author carrier and freezes its Git base before Work acceptance (%s)',policyRef=>{
+-    const authorOutput={node:{itemId:'one'},outputKey:'out'};
+-    const f=fixture({officialMethod:true,privateLead:true,recipeManifest:{schema:1,recipes:[{
+-      node:authorOutput.node,roleKey:'author',target:authorOutput,check:{kind:'author-self-test',key:'check'},criterionIds:['AC1','AC2'],
++  it.each(['fixture-git-scope',projectTextWorktreePolicyId,'a038-integration-author'])('A027/A107 checks the author carrier and freezes its Git base before Work acceptance (%s)',mode=>{
++    const integrating=mode==='a038-integration-author',policyRef=integrating?'fixture-git-scope':mode;
++    const authorOutput={node:{itemId:'one'},outputKey:'out'},integrationOutput={node:{itemId:'integrate'},outputKey:'out'};
++    const recipe=(target:typeof authorOutput,roleKey:string)=>({
++      node:target.node,roleKey,target,check:{kind:'author-self-test',key:'check'},criterionIds:['AC1','AC2'],
+       recipe:{runtime:'bundled-node',entry:'validate.mjs',cases:[{id:'case',stdin:'',args:[],expectedStdout:'ok',expectedExitCode:0}]},
+-    }]}}),methods=f.methodStore!;
++    });
++    const f=fixture({officialMethod:true,privateLead:true,recipeManifest:{schema:1,recipes:[recipe(authorOutput,'author'),
++      ...(integrating?[recipe(integrationOutput,'tester')]:[])]}}),methods=f.methodStore!;
+     const implementation=f.task('one',f.author,{outputs:[output('out','implementation',{kind:'implementation',version:1})],
+       access:{mode:'write',workspace:'isolated-worktree',policyRef,paths:[{path:'note.txt',operation:'write'}]}});
+-    const plan=f.submit(f.doc([implementation]));expect(plan.state).toBe('validated');
++    const integration=f.task('integrate',f.tester,{dependsOn:[authorOutput.node],access:implementation.access,
++      inputs:[{kind:'output',source:authorOutput,artifactType:'implementation',versionPolicy:'current'}],outputs:implementation.outputs,
++      integration:{outputKey:'out',sources:[authorOutput]}});
++    const plan=f.submit(integrating?f.doc([implementation,integration],{delivery:[integrationOutput]}):f.doc([implementation]));
++    expect(plan.state,JSON.stringify(plan.diagnostics)).toBe('validated');
+     f.store.tx(emit=>emit(f.actor.taskId,'managed_context.receipt',{runId:f.actor.runId,turnId:f.actor.turnId,source:'before-effect',action:'submit-plan'}));
+     f.store.endTurn(f.actor.turnId,'completed');f.store.finishRun(f.actor.runId,f.actor.taskId,'stopped',null);
+     const terminal=originalM14TurnTerminal(f.store,f.actor.taskId,f.actor.turnId)!;
+@@ -404,6 +412,20 @@
+     const createGit=()=>{
+       git('init','-q');writeFileSync(join(f.dir,'note.txt'),'base note');git('add','note.txt');git('commit','-qm','fixture head');
+     };
++    if(integrating){
++      createGit();
++      const prepared=prepare(missingWriter.receipt!.id);
++      const evidenceRoot=process.env.WILLYOU_A021_A038_PRIVATE_EVIDENCE!;
++      writeFileSync(join(evidenceRoot,'actual-integrator-preflight.json'),JSON.stringify({
++        planState:plan.state,actual:prepared.state,checks:prepared.checks,workRuns:f.count('bot_work_runs'),
++        integration:{owner:f.tester.id,exactInput:authorOutput},scope:'controlled profile qualification only; product preflight and physical Git'
++      },null,2)+'\n');
++      expect(prepared.state,prepared.checks.map(c=>c.actual).join(' / ')).toBe('prepared');
++      const needed=prepared.checks.find(c=>c.key==='authorization')!.evidence.filter(e=>e.id.startsWith('software-verification:'));
++      expect(needed).toHaveLength(2);
++      expect(f.count('bot_work_runs')).toBe(0);
++      return;
++    }
+     if(policyRef===projectTextWorktreePolicyId){
+       createGit();
+       const wrongCarrier=prepare(missingWriter.receipt!.id);
+@@ -940,8 +962,9 @@
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
+   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
+ }
+-function executionFixture({withReview=true,ordinaryBugReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{withReview?:boolean;ordinaryBugReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
++function executionFixture({withReview=true,ordinaryBugReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false,dedicatedIntegrationFixture}:{withReview?:boolean;ordinaryBugReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean;dedicatedIntegrationFixture?:(repo:string)=>void}={}){
+   const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,singleLeadAccessMode,privateLead:privateLead||textCandidateFlow});
++  dedicatedIntegrationFixture?.(f.dir);
+   if(ordinaryBugReview){
+     const team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.scope.teamId});
+     f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+@@ -963,10 +986,23 @@
+   const target={node:{itemId:'one'},outputKey:'out'};
+   const check={binding,target,reviewer:{itemId:'review'},dimensions:independentDocumentFlow?['准确事实']:documentFlow?['check']:['技术','业务'],
+     ...(independentDocumentFlow?{documentChecks:[{dimension:'准确事实',check:{kind:'section-text' as const,outputKey:'out',section:'result',match:'equals' as const,text:'Actual fixture text for result'}}]}:{})};
++  const integrated=dedicatedIntegrationFixture?f.task('integrate',f.reviewer,{
++    dependsOn:[{itemId:'review'},{itemId:'one'}],access:gitAccess,
++    inputs:[
++      {kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'},
++      {kind:'output',source:{node:{itemId:'review'},outputKey:'report'},artifactType:'review-report',versionPolicy:'current'},
++    ],
++    outputs:[output('out','document',{kind:'implementation',version:1})],
++    integration:{outputKey:'out',sources:[{node:{itemId:'one'},outputKey:'out'}]},
++  }):null;
++  if(integrated){
++    after.dependsOn=[{itemId:'integrate'}];
++    after.inputs=[{kind:'output',source:{node:{itemId:'integrate'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}];
++  }
+   const downstream=upstreamReworkFlow?['audit','late'].map(key=>f.task(key,f.tester,{dependsOn:[{itemId:'after'}],
+     inputs:[{kind:'output',source:{node:{itemId:'after'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]})):[];
+   const delivery=(upstreamReworkFlow?['audit','late']:[withReview?'after':'one']).map(itemId=>({node:{itemId},outputKey:'out'}));
+-  const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),after,...downstream]:[author],{delivery,
++  const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),...(integrated?[integrated]:[]),after,...downstream]:[author],{delivery,
+     checks:withReview?[check]:[]}));
+   expect(checked.state,JSON.stringify(checked.diagnostics)).toBe('validated');
+   const textCandidateSetup=()=>{
+@@ -3213,6 +3249,246 @@
+     f.db.prepare('UPDATE bot_artifact_versions SET git_proof_json=? WHERE id=?').run(JSON.stringify(proof),artifact.ref.versionId);expect(guard.admission(input)).toBe(ready);
+     expect(git(f.dir,'rev-parse','HEAD')).toBe(verifiedSha);expect(git(candidate.root,'rev-parse','HEAD')).toBe(verifiedSha);
+   },30000);
++  it.each(['dedicated-work-ref','registered-head-control'] as const)('A021/A038 dedicated integration dispatch contract: %s',async mode=>{
++    const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['-C',cwd,'-c','core.hooksPath=/dev/null',...args],{
++      encoding:'utf8',timeout:5000,env:{PATH:'/usr/bin:/bin',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0'}}).trim();
++    const f=executionFixture({gitFlow:true,gitAfterPath:'local.txt',privateLead:true,dedicatedIntegrationFixture:repo=>{
++      git(repo,'init','--initial-branch=main');
++      git(repo,'config','user.name','Local fixture');
++      git(repo,'config','user.email','fixture@example.invalid');
++      writeFileSync(join(repo,'local.txt'),'original base\n');
++      git(repo,'add','local.txt');git(repo,'commit','-m','frozen original project base');
++    }});
++    const originalBase=git(f.dir,'rev-parse','HEAD');
++    const indexDigest=()=>createHash('sha256').update(readFileSync(join(f.dir,'.git','index'))).digest('hex');
++    const originalIndex=indexDigest();
++    const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
++    const guard=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
++    f.attempts.attachGitInputs(guard);
++    const service=new BotArtifactService(f.attempts,f.repo,new M14GitArtifactAuthority(f.store));
++    service.attachGitInputs((row,proof)=>guard.verifyCandidate(row,proof));
++
++    function worktree(taskId:string,branch:string){
++      const root=join(f.root,branch);
++      git(f.dir,'worktree','add','-b',branch,root,originalBase);
++      const id=randomUUID();
++      f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(root,taskId);
++      f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
++        .run(id,f.actor.taskId,taskId,f.dir,root,branch,originalBase,'2026-12-07','2026-12-07');
++      return {root,id,branch};
++    }
++    function submit(attemptId:string,child:ReturnType<typeof f.childFor>,workspace:ReturnType<typeof worktree>,commitSha:string){
++      const actual=service.submit(f.source(child),{
++        attemptId,clientRequestId:'a021-a038-exact-'+attemptId,outputKey:'out',sections:f.sections('implementation'),
++        gitCandidate:{workspaceId:workspace.id,commitSha},
++      });
++      expect(actual.gitProof?.commitSha).toBe(commitSha);
++      f.record(attemptId,child,[
++        {kind:'author-self-test',key:'check',target:actual.ref,status:'pass',changeFact:null,detail:'controlled semantic receipt; exact private Git read'},
++        {kind:'change-fact',key:'update',target:actual.ref,status:'pass',changeFact:'update',detail:'controlled semantic receipt; exact single-file change'},
++      ]);
++      f.finish(attemptId,child);
++      return actual;
++    }
++
++    const first=f.reserve('one'),author=f.childFor(first.id,f.author),front=worktree(author.taskId,'first-author');
++    writeFileSync(join(front.root,'local.txt'),'reviewed current predecessor\n');
++    git(front.root,'add','local.txt');git(front.root,'commit','-m','first exact author commit');
++    const firstSha=git(front.root,'rev-parse','HEAD'),source=submit(first.id,author,front,firstSha);
++    expect(f.quality.nodeGate(f.runId,'one').status).toBe('WAITING');
++    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),report=f.publish(review.id,reviewer,'report','review');
++    f.validation(review.id,reviewer,report.ref);
++    const acceptedReview=f.reviewOutcome(review.id,reviewer,source.ref,report.ref,'PASS').receipt;
++    f.finish(review.id,reviewer);
++    expect(acceptedReview.verdict).toBe('PASS');
++    expect(f.quality.nodeGate(f.runId,'one').status).toBe('PASS');
++    expect(()=>f.reserve('after')).toThrow('前置');
++
++    const integrated=f.reserve('integrate'),integrator=f.childFor(integrated.id,f.reviewer);
++    const workBranch='willyou-integration-'+f.runId,receiver=worktree(integrator.taskId,workBranch);
++    const integrationTarget=f.plans.hostNode(f.runId,'integrate').node.contract.task.integration;
++    expect(integrationTarget?.sources).toEqual([{node:{itemId:'one'},outputKey:'out'}]);
++    const submitOld=()=>service.submit(f.source(integrator),{
++      attemptId:integrated.id,clientRequestId:'invalid-before-integration',outputKey:'out',sections:f.sections('implementation'),
++      gitCandidate:{workspaceId:receiver.id,commitSha:originalBase},
++    });
++    expect(()=>submitOld()).toThrow('尚未实际集成');
++    expect(f.repo.current(f.runId,{node:{itemId:'integrate'},outputKey:'out'})).toBeNull();
++    // Physical effect performed by this isolated fixture. The original production
++    // integration issue adapter is absent; no authority event is invented.
++    git(receiver.root,'merge','--ff-only',firstSha);
++    const releasedSha=git(receiver.root,'rev-parse','HEAD');
++    expect(releasedSha).toBe(firstSha);
++    expect(git(f.dir,'rev-parse','refs/heads/'+workBranch)).toBe(releasedSha);
++    expect(git(receiver.root,'show','HEAD:local.txt')).toBe('reviewed current predecessor');
++    const currentIntegration=submit(integrated.id,integrator,receiver,releasedSha);
++    expect(f.quality.nodeGate(f.runId,'integrate').status).toBe('PASS');
++    expect(currentIntegration.inputs).toEqual(expect.arrayContaining([
++      expect.objectContaining({kind:'artifact',artifact:source.ref}),
++      expect.objectContaining({kind:'artifact',artifact:report.ref}),
++    ]));
++    const downstream=f.reserve('after');
++    expect(downstream.inputs).toEqual(expect.arrayContaining([expect.objectContaining({
++      kind:'artifact',source:{node:{itemId:'integrate'},outputKey:'out'},artifact:currentIntegration.ref,
++    })]));
++    const dispatched=()=>f.attempts.beginDispatch(lead,downstream.id);
++    const intents=()=>Number(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE kind='native-dispatch-intent' AND causation_id=?").pluck().get(downstream.id));
++    expect(git(f.dir,'rev-parse','HEAD')).toBe(originalBase);
++    expect(indexDigest()).toBe(originalIndex);
++    expect(readFileSync(join(f.dir,'local.txt'),'utf8')).toBe('original base\n');
++    expect(intents()).toBe(0);
++    if(mode==='registered-head-control'){
++      // Existing accepted behavior as a diagnostic control, not a product
++      // integration path or a modification of a user repository.
++      git(f.dir,'merge','--ff-only',releasedSha);
++      expect(git(f.dir,'rev-parse','HEAD')).toBe(releasedSha);
++    }
++    // Never move the user's registered branch to make the red path pass.
++    // Preserve distinct staged, unstaged and untracked bytes throughout preparation.
++    writeFileSync(join(f.dir,'local.txt'),'registered project staged contents\n');
++    git(f.dir,'add','--','local.txt');
++    writeFileSync(join(f.dir,'local.txt'),'registered project unstaged contents\n');
++    writeFileSync(join(f.dir,'untracked.txt'),'registered project untracked contents\n');
++    const registered=()=>({head:git(f.dir,'rev-parse','HEAD'),index:indexDigest(),
++      staged:git(f.dir,'show',':local.txt'),unstaged:readFileSync(join(f.dir,'local.txt'),'utf8'),
++      untracked:readFileSync(join(f.dir,'untracked.txt'),'utf8')});
++    const dirty=registered();
++    const fixtureHome=join(f.root,'m14-integration-checkouts');mkdirSync(fixtureHome,{mode:0o700});
++    let addCommands=0,otherCommands=0;
++    const isolatedGit=new GitWorkspaces({store:f.store,home:fixtureHome,command:(cwd,command,args,timeout,opts)=>{
++      if(command!=='git'){otherCommands++;throw Error('Unexpected external/installer command');}
++      if(args.includes('worktree')&&args.includes('add'))addCommands++;
++      return runWorkspaceCommand(cwd,command,args,timeout,opts);
++    }});
++    // Probe a selector-only correction using the current source shape. It
++    // is deliberately not a Work grant and does not create a fake receipt.
++    const frozenOriginal=guard.sourceBeforeLaunch(f.dir);
++    const plainSource={directoryId:'dir',...exactWorkspaceDirectory(f.dir)};
++    let currentM14PlainSourceError:string|null=null;
++    let currentNativeAuthorBaseError:string|null=null;
++    if(mode==='dedicated-work-ref'){
++      const probeTask=f.store.createTask({projectId:'project',dirId:null,cwd:f.dir,parentTaskId:lead.taskId,
++        title:'Local legacy source shape probe',selection:{driverId:'codex-app-server',profileId:'profile',model:'sample',tier:'ask'}});
++      const before=addCommands;
++      try{
++        await isolatedGit.create({parentTaskId:lead.taskId,childTaskId:probeTask,projectId:'project',
++          projectName:'Exact F2 fixture',title:'Local legacy source shape probe',cwd:f.dir,baseCommit:releasedSha,
++          expectedRoot:f.dir,expectedBranch:'main',managedSource:plainSource});
++      }catch(error){currentM14PlainSourceError=String(error);}
++      expect(currentM14PlainSourceError).toContain('已不包含原受理基线');
++      expect(addCommands).toBe(before);
++      expect(isolatedGit.workspace(probeTask)).toBeUndefined();
++      try{guard.assertAuthorBase(f.attempts.row(downstream.id),f.dir,frozenOriginal,releasedSha);}
++      catch(error){currentNativeAuthorBaseError=String(error);}
++      // This probe is a negative: a plain registered source cannot authorize an unrelated anchor.
++      expect(currentNativeAuthorBaseError).toContain('已不包含原受理基线');
++    }
++    const childCount=f.count('agent_tasks');
++    const currentArtifact=f.db.prepare('UPDATE bot_artifacts SET current_version_id=? WHERE id=?');
++    currentArtifact.run(null,currentIntegration.ref.artifactId);
++    try{expect(dispatched).toThrow();expect(intents()).toBe(0);expect(f.count('agent_tasks')).toBe(childCount);}
++    finally{currentArtifact.run(currentIntegration.ref.versionId,currentIntegration.ref.artifactId);}
++    expect(registered()).toEqual(dirty);
++
++    let actual:ReturnType<typeof dispatched>|undefined;
++    let actualError:string|null=null;
++    try{actual=dispatched();}catch(error){actualError=error instanceof Error?error.message:String(error);}
++    const physical={registeredHead:git(f.dir,'rev-parse','HEAD'),registeredIndex:indexDigest(),
++      dedicatedRef:'refs/heads/'+workBranch,dedicatedHead:git(f.dir,'rev-parse','refs/heads/'+workBranch),originalBase,originalIndex};
++    if(mode==='dedicated-work-ref'){
++      expect(physical.registeredHead).toBe(originalBase);
++      expect(registered()).toEqual(dirty);
++      if(actualError){
++        expect(intents()).toBe(0);
++        expect(f.count('agent_tasks')).toBe(childCount);
++        expect(f.attempts.row(downstream.id).state).toBe('prepared');
++      }
++    }
++    const evidenceRoot=process.env.WILLYOU_A021_A038_PRIVATE_EVIDENCE;
++    if(!evidenceRoot)throw Error('Private test evidence directory required');
++    writeFileSync(join(evidenceRoot,mode+'.json'),JSON.stringify({
++      mode,workId:f.work.id,workRunId:f.runId,caseIds:['M17-A021','M17-A038'],physical,
++      first:{artifact:source.ref,sha:firstSha,reviewReceiptId:acceptedReview.id,verdict:acceptedReview.verdict},
++      integration:{artifact:currentIntegration.ref,attemptId:integrated.id,sha:releasedSha,gate:'PASS',actualEffectBy:'isolated fixture Git fast-forward'},
++      after:{attempt:downstream.id,currentState:f.attempts.row(downstream.id).state,actualError,issuedBase:actual?.gitBase??null,
++        newDispatchIntents:intents(),newTasks:f.count('agent_tasks')-childCount},
++      legacyShape:{currentM14PlainSourceError,currentNativeAuthorBaseError},dirtyRegistered:dirty,
++      scope:'Production Plan, attempt, quality, exact artifact/content and Git-input services with real Git/SQLite; role/semantics via original fixture.',
++    },null,2)+'\n',{mode:0o600});
++    expect(actualError,'Current formal downstream should consume the exact sealed dedicated Work integration with the registered project untouched').toBeNull();
++    expect(actual?.mayIssueNative).toBe(true);
++    expect(actual?.gitBase?.commitSha).toBe(releasedSha);
++    expect(intents()).toBe(1);
++    const base=actual!.gitBase!,original=f.attempts.row(downstream.id);
++    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},
++      host:{instanceId:'isolated-git-test',pid:process.pid,startedAt:null}});
++    // This controls only the caller's prior native identity. Both the new
++    // M14 acceptance and actual worktree preparation stay production code.
++    const birth=f.db.prepare("UPDATE capability_runs SET process_started_at=? WHERE run_id=? AND task_id=? AND state='active' AND pid=1234");
++    expect(birth.run('isolated-test-parent-process',lead.runId,lead.taskId).changes).toBe(1);
++    vi.spyOn(runs,'active').mockImplementation(id=>id===lead.runId?
++      ({runId:lead.runId,taskId:lead.taskId,turnId:lead.turnId} as ReturnType<typeof runs.active>):undefined);
++    let nativeLaunches=0;
++    const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',
++      resolveLaunch:async()=>{nativeLaunches++;throw Error('No actual Native launch in this controlled Git test');}});
++    const boundary:import('../agent/managed-work-boundary').ManagedWorkBoundary={
++      isManagedTask:id=>f.actors.isManagedTask(id),isWorkOwnedTask:id=>f.actors.isManagedTask(id),claim:()=>false,
++      hasCurrentClaim:()=>false,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false,
++    };
++    tasks.attachManagedWork(boundary);
++    const profile={profileId:'profile',driverId:'codex-app-server' as const,name:'Synthetic exact model',
++      revision:'fixture-only',available:true,models:['sample'],trustedRead:false};
++    const m14=new DelegationService({store:f.store,runs,tasks,git:isolatedGit,profile:()=>profile,profiles:()=>[profile],
++      roots:()=>[f.dir],project:()=>({id:'project',name:'Real Git cross M14 fixture'})});
++    m14.attachManagedWork(boundary);
++    try{
++      const raw={requestKey:original.request_key,profileId:profile.profileId,profileRevision:profile.revision,model:'sample',
++        title:'Exact downstream worktree',instructions:'Current exact approved integration',access:'write' as const,workspaceMode:'worktree' as const};
++      const options={gitBase:base,effort:'high',assertAuthorized:()=>{expect(f.attempts.assertNativeIntent(lead,downstream.id).gitBase).toEqual(base);},
++        acceptOriginal:()=>{expect(f.attempts.reconcileDelegation(downstream.id).state).toBe('dispatched');}};
++      const m14Receipt=await m14.delegateManaged(lead.runId,raw,options);
++      expect(m14Receipt.baseCommit).toBe(releasedSha);
++      const replay=await m14.delegateManaged(lead.runId,raw,{...options,assertAuthorized:()=>{ /* Original is already accepted. */ }});
++      expect(replay).toEqual(m14Receipt);
++      const child=m14Receipt.childTaskId;
++      await until(()=>{
++        const workspace=isolatedGit.workspace(child);
++        return workspace?.state==='ready'&&f.store.task(child)?.cwd===workspace.path;
++      },8000);
++      const workspace=isolatedGit.workspace(child)!;
++      expect(workspace.base_commit).toBe(releasedSha);
++      expect(git(workspace.path,'rev-parse','HEAD')).toBe(releasedSha);
++      expect(git(workspace.path,'status','--porcelain=v1')).toBe('');
++      expect(readFileSync(join(workspace.path,'local.txt'),'utf8')).toBe('reviewed current predecessor\n');
++      expect(existsSync(join(workspace.path,'untracked.txt'))).toBe(false);
++      expect(registered()).toEqual(dirty);
++      expect(addCommands).toBe(1);
++      expect(intents()).toBe(1);
++      const after=f.attempts.row(downstream.id);
++      expect(after.agent_task_id).toBe(child);
++      const m14Attempt=f.db.prepare('SELECT child_turn_id FROM agent_delegation_attempts WHERE attempt_id=? AND delegation_id=?')
++        .get(after.agent_attempt_id,after.delegation_id) as {child_turn_id:string};
++      const nativeTurn=f.store.turn(m14Attempt.child_turn_id);
++      expect(nativeTurn).toMatchObject({task_id:child,status:'accepted',native_turn_id:null,run_id:null});
++      const admission=botAdmissionRequestSchema.parse({workId:f.work.id,workRunId:f.runId,attemptId:after.id,
++        memberId:after.member_id,taskId:child,turnId:m14Attempt.child_turn_id,profileId:'profile',model:'sample',effort:'high'});
++      expect(()=>guard.admission({...admission,workRunId:randomUUID()})).toThrow('准入身份不符');
++      const ready=guard.admission(admission);
++      expect(ready).toMatch(/^[a-f0-9]{64}$/);
++      const physicalOriginal=workspace.path+'-held-physical';
++      renameSync(workspace.path,physicalOriginal);mkdirSync(workspace.path,{mode:0o700});
++      try{expect(()=>guard.admission(admission)).toThrow();expect(intents()).toBe(1);}
++      finally{rmdirSync(workspace.path);renameSync(physicalOriginal,workspace.path);}
++      expect(guard.admission(admission)).toBe(ready);
++      f.actors.revoke(lead.taskId);
++      expect(()=>f.attempts.beginDispatch(lead,downstream.id)).toThrow('成员执行绑定已撤回');
++      expect(intents()).toBe(1);expect(addCommands).toBe(1);
++      expect(nativeLaunches).toBe(0);expect(otherCommands).toBe(0);
++      writeFileSync(join(evidenceRoot,mode+'-m14.json'),JSON.stringify({receipt:m14Receipt,worktree:workspace.path,
++        baseCommit:workspace.base_commit,worktreeAddCommands:addCommands,nativeLaunches,registered:registered(),
++        currentGateProof:ready,staleArtifactRefused:true,wrongWorkRefused:true,physicalReplacementRefused:true,revokedActorRefused:true},null,2)+'\n',{mode:0o600});
++    }finally{await m14.close();}
++  },30000);
+   it('A043: frozen deferral cannot hide own/predecessor/unowned or ambiguous missing files, skipped local review, or incomplete/nonindependent integration criteria',()=>{
+     const f=fixture();
+     f.teams.updateMember({projectId:f.scope.projectId,teamId:f.team.id,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,

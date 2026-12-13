@@ -36,10 +36,11 @@ const teamRow=z.object({id:botTeamIdSchema,group_id:z.string().uuid(),state:z.en
 const sha=(bytes:Buffer|string)=>createHash('sha256').update(bytes).digest('hex');
 type WorkRow=z.infer<typeof workRow>;
 type RequirementRow=z.infer<typeof requirementRow>;
-type IntentAttachment={name:string;mime:string;digest:string;bytes:number};
+type IntentAttachment={name:string;mime:string;digest:string;bytes:number;access?:BotRequirementAttachment['access']};
 type InputAttachment={kind:'upload';identity:IntentAttachment;bytes:Buffer}|{kind:'retained';identity:IntentAttachment;attachment:BotRequirementAttachment};
 type NormalizedRequirement={title:string;workTypeId:BotRequirementInput['workTypeId'];markdown:string;body:Buffer;acceptanceCriteria:BotRequirementInput['acceptanceCriteria'];attachments:InputAttachment[];digest:string};
-const identity=(attachment:BotRequirementAttachment):IntentAttachment=>({name:attachment.name,mime:attachment.mime,digest:attachment.content.digest,bytes:attachment.content.bytes});
+const identity=(attachment:BotRequirementAttachment):IntentAttachment=>({name:attachment.name,mime:attachment.mime,digest:attachment.content.digest,bytes:attachment.content.bytes,
+  ...(attachment.access?{access:attachment.access}:{})});
 const requirementDigest=(title:string,workTypeId:BotRequirementInput['workTypeId'],bodyDigest:string,attachments:readonly IntentAttachment[],acceptanceCriteria:BotRequirementInput['acceptanceCriteria'])=>
   // Empty legacy drafts keep their DEV-02 digest; meaningful criteria become
   // part of the exact confirmation. Old drafts are readable, not launchable.
@@ -48,9 +49,22 @@ export const workOriginId=(origin:BotWorkSource)=>origin.kind==='group'?origin.g
 const workOwner=(id:BotWorkId,projectId:string):BotContentOwner=>({kind:'work',id,projectId});
 const source=(row:WorkRow):BotWorkSource=>row.entry_kind==='group'?{kind:'group',groupId:row.origin_id}:{kind:'task',taskId:row.origin_id};
 
+type PreparationOrigin={
+  source:{taskId:string;runId:string;turnId:string;bindingId:string;memberId:string;memberRevisionId:string};
+  materials:readonly {versionId:string;digest:string}[];
+};
 export class BotWorkService {
-  private readonly content:BotContentStore;
+  readonly content:BotContentStore;
   readonly clock:BotLaunchClock;
+  private preparation?:{
+    transaction<T>(fn:()=>T):T;
+    retire(work:ReturnType<BotWorkService['getWork']>,reason:'requirement-changed'|'draft-cancelled'|'requirement-confirmed'):void;
+  };
+  attachPreparation(preparation:NonNullable<BotWorkService['preparation']>){this.preparation=preparation;}
+  private draftTransaction<T>(fn:()=>T):T{
+    // Delay M14 events until the revision, admissions and Work ledger commit.
+    return this.preparation?this.preparation.transaction(fn):this.sqlite.transaction(fn).immediate();
+  }
   constructor(readonly sqlite:Database.Database,root:string,private readonly d:{now?:()=>number;monotonic?:()=>number;assertProjectWritable?:(projectId:string)=>void}={}){
     this.content=new BotContentStore(sqlite,root,d.now);this.clock=new BotLaunchClock(sqlite,d.now,d.monotonic);
   }
@@ -152,9 +166,21 @@ export class BotWorkService {
   }
   getRequirement(input:unknown){const d=checked(botRequirementRevisionLookupSchema,input);return this.revision(this.authorized(d),d.revisionId);}
   readAttachment(scope:BotWorkOriginScope,revisionId:BotRequirementRevisionId,attachmentId:string){
-    const row=this.authorized(scope),rev=this.revision(row,revisionId),a=rev.attachments.find(a=>a.content.id===attachmentId);
+    const row=this.authorized(scope),rev=this.revision(row,revisionId),a=rev.attachments.find(a=>!a.access&&a.content.id===attachmentId);
     if(!a)throw new Error('附件不属于指定需求版本');
     return {name:a.name,mime:a.mime,bytes:this.content.read(workOwner(row.id,row.project_id),'attachment',a.content)};
+  }
+  /** The main process consumes only this user's currently confirmed recipe. */
+  readConfirmedVerificationManifest(scope:BotWorkOriginScope){
+    const row=this.authorized(scope),confirmation=this.confirmation(row);
+    if(!confirmation||!['confirmed','accepted'].includes(row.state))return null;
+    const current=this.current(row),manifests=current.attachments.filter(a=>a.access==='verification-recipe');
+    if(!manifests.length)return null;
+    const [manifest]=manifests;
+    if(manifests.length!==1||confirmation.requirementDigest!==current.digest||manifest.content.bytes>512*1024||manifest.mime!=='application/json')
+      throw Error('当前确认稿的验证配方文件不符');
+    return {confirmationId:confirmation.id,requirementDigest:current.digest,content:manifest.content,
+      bytes:this.content.read(workOwner(row.id,row.project_id),'attachment',manifest.content)};
   }
   attachmentPreviewSource(input:unknown){
     const d=checked(botRequirementAttachmentLookupSchema,input);
@@ -202,13 +228,18 @@ export class BotWorkService {
       if(a.kind==='upload'){
         const bytes=Buffer.from(a.base64,'base64');
         if(!bytes.length||bytes.length>BOT_REQUIREMENT_ATTACHMENT_LIMIT||bytes.toString('base64')!==a.base64)throw new Error('附件字节长度或编码无效');
-        return {kind:'upload',bytes,identity:{name:a.name,mime:a.mime,digest:sha(bytes),bytes:bytes.length}};
+        return {kind:'upload',bytes,identity:{name:a.name,mime:a.mime,digest:sha(bytes),bytes:bytes.length,...(a.access?{access:a.access}:{})}};
       }
       if(!row||!past.some(old=>botCanonicalDigest(old)===botCanonicalDigest(a.attachment)))throw new Error('保留附件不属于该 Work 的历史修订');
       this.content.read(workOwner(row.id,row.project_id),'attachment',a.attachment.content);
       return {kind:'retained',attachment:a.attachment,identity:identity(a.attachment)};
     });
     if(attachments.reduce((sum,a)=>sum+a.identity.bytes,0)>80*1024*1024)throw new Error('本次需求附件总量超过 80 MB');
+    const manifests=attachments.filter(a=>a.identity.access==='verification-recipe');
+    if(manifests.length>1||manifests.some(a=>a.identity.mime!=='application/json'||a.identity.bytes>512*1024))
+      throw Error('每份需求最多选一份 512 KiB 内的验证配方 JSON');
+    const ordinary=new Set(attachments.filter(a=>!a.identity.access).map(a=>a.identity.digest));
+    if(attachments.some(a=>a.identity.access&&ordinary.has(a.identity.digest)))throw Error('相同附件内容不能同时作为普通资料和独立验证材料');
     if(new Set(attachments.map(a=>botCanonicalDigest(a.identity))).size!==attachments.length)throw new Error('需求附件重复');
     return {title:req.title,workTypeId:req.workTypeId,markdown:req.markdown,body,acceptanceCriteria:req.acceptanceCriteria,attachments,digest:requirementDigest(req.title,req.workTypeId,sha(body),attachments.map(a=>a.identity),req.acceptanceCriteria)};
   }
@@ -219,7 +250,7 @@ export class BotWorkService {
       const attachments:BotRequirementAttachment[]=req.attachments.map(a=>{
         if(a.kind==='retained')return a.attachment;
         const prepared=this.content.prepare(owner,[{kind:'attachment',bytes:a.bytes}]);operations.push(prepared);
-        return {name:a.identity.name,mime:a.identity.mime,content:prepared.objects[0].ref};
+        return {name:a.identity.name,mime:a.identity.mime,content:prepared.objects[0].ref,...(a.identity.access?{access:a.identity.access}:{})};
       });
       const stored=botRequirementStoredSchema.parse({title:req.title,workTypeId:req.workTypeId,acceptanceCriteria:req.acceptanceCriteria,content:body.objects[0].ref,attachments});
       return {operations,stored};
@@ -268,11 +299,15 @@ export class BotWorkService {
       return this.view(row);
     }finally{for(const op of prepared.operations)this.content.abort(op.operationId);}
   }
-  reviseRequirement(input:unknown){
+  reviseRequirement(input:unknown){return this.reviseDraft(input);}
+  // A manager may offer a revision. Only the existing local-user route confirms it.
+  revisePreparation(input:unknown,verify:()=>PreparationOrigin){return this.reviseDraft(input,verify);}
+  private reviseDraft(input:unknown,manager?:()=>PreparationOrigin){
     const d=checked(botReviseRequirementSchema,input),row=this.authorized(d,true);
     const verify=()=>{
       const fresh=this.authorized(d,true);
       if(!['draft','confirmed'].includes(fresh.state))throw new Error('此工作不允许直接修订需求');
+      if(manager&&(fresh.state!=='draft'||fresh.confirmation_id))throw Error('已确认需求不能由负责人改写');
       if(fresh.current_revision_id!==d.expectedRevisionId)throw new Error('需求版本已变化');
       return fresh;
     };
@@ -280,15 +315,17 @@ export class BotWorkService {
     if(old.digest===req.digest)return this.view(row);
     const prepared=this.prepareRequirement(workOwner(row.id,row.project_id),req);
     try{
-      return this.sqlite.transaction(()=>{
+      return this.draftTransaction(()=>{
         const fresh=verify();const time=this.time(),before=this.current(fresh);
+        const preparation=manager?.();
+        this.preparation?.retire(this.view(fresh),'requirement-changed');
         for(const op of prepared.operations)this.content.register(op);
         const revisionId=this.insertRequirement(row.id,before.number+1,prepared.stored,req.digest,time);
         this.sqlite.prepare("UPDATE bot_works SET current_revision_id=?,state='draft',confirmation_id=NULL WHERE id=?").run(revisionId,row.id);
         rejectPendingWork(this.sqlite,row.id,'requirement-changed',this.clock.sample());
-        workEvent(this.sqlite,row.id,null,'requirement-revised','local-user',revisionId,{previousRevisionId:before.id,previousConfirmationId:fresh.confirmation_id,digest:req.digest},time);
+        workEvent(this.sqlite,row.id,null,'requirement-revised',preparation?'host':'local-user',revisionId,{previousRevisionId:before.id,previousConfirmationId:fresh.confirmation_id,digest:req.digest,...(preparation?{preparation}:{})},time);
         return this.view(this.row(d));
-      }).immediate();
+      });
     }finally{for(const op of prepared.operations)this.content.abort(op.operationId);}
   }
   private changeRow(row:WorkRow){
@@ -387,33 +424,35 @@ export class BotWorkService {
   }
   confirmRequirement(input:unknown){
     const d=checked(botConfirmRequirementSchema,input);
-    return this.sqlite.transaction(()=>{
+    return this.draftTransaction(()=>{
       const row=this.authorized(d,true),req=this.current(row);
       if(row.state==='cancelled'||req.id!==d.revisionId||req.digest!==d.contentDigest)throw new Error('不能确认取消、过时或摘要不符的需求稿');
       const prior=this.confirmation(row);
       if(prior){if(prior.requirementDigest!==req.digest)throw new Error('原确认摘要不符');return this.view(row);}
       if(row.state!=='draft')throw new Error('当前 Work 不允许确认');
       if(!req.acceptanceCriteria.length)throw new Error('确认稿须包含可判验收条件，请先完成需求澄清');
+      this.preparation?.retire(this.view(row),'requirement-confirmed');
       const id=botConfirmationIdSchema.parse(randomUUID()),time=this.time();
       this.sqlite.prepare('INSERT INTO bot_work_confirmations(id,work_id,requirement_revision_id,requirement_digest,actor_ref,confirmed_at) VALUES(?,?,?,?,?,?)')
         .run(id,row.id,req.id,req.digest,'local-user',time);
       this.sqlite.prepare("UPDATE bot_works SET confirmation_id=?,state='confirmed' WHERE id=?").run(id,row.id);
       workEvent(this.sqlite,row.id,null,'requirement-confirmed','local-user',id,{revisionId:req.id,digest:req.digest},time);
       return this.view(this.row(d));
-    }).immediate();
+    });
   }
   cancelDraft(input:unknown){
     const d=checked(botCancelWorkSchema,input);
-    return this.sqlite.transaction(()=>{
+    return this.draftTransaction(()=>{
       const row=this.authorized(d);
       if(row.current_revision_id!==d.expectedRevisionId)throw new Error('取消所依据的需求已变化');
       if(row.state==='cancelled')return this.view(row);
       if(row.state==='accepted')throw new Error('已受理工作须走运行停止，不可取消草案');
+      this.preparation?.retire(this.view(row),'draft-cancelled');
       this.sqlite.prepare("UPDATE bot_works SET state='cancelled' WHERE id=?").run(row.id);
       const sample=this.clock.sample();rejectPendingWork(this.sqlite,row.id,'draft-cancelled',sample);
       workEvent(this.sqlite,row.id,null,'draft-cancelled','local-user',d.expectedRevisionId,{revisionId:row.current_revision_id},sample.time);
       return this.view(this.row(d));
-    }).immediate();
+    });
   }
   // Internal host-only launch preparation input. Requires the actual source,
   // active project and exact immutable confirmation bytes before any admission.

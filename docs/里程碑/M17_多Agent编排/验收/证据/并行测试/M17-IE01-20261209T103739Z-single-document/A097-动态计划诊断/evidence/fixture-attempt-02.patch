@@ -1,0 +1,187 @@
+--- plan-service.test.ts
++++ fixture-attempt-02.test.ts
+@@ -83,7 +83,7 @@
+ type Member=ReturnType<BotTeamService['getTeam']>['members'][number];
+ const md={kind:'generic' as const,version:1 as const};
+ const output=(key='out',artifactType='document',template:TaskInput['outputs'][number]['template']=md,purpose:TaskInput['outputs'][number]['purpose']='deliverable')=>({key,artifactType,template,purpose});
+-function fixture({unconfirmed=false,officialMethod=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',privateLead=false}:{unconfirmed?:boolean;officialMethod?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;privateLead?:boolean}={}){
++function fixture({unconfirmed=false,officialMethod=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',privateLead=false,typeName}:{typeName?:string;unconfirmed?:boolean;officialMethod?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;privateLead?:boolean}={}){
+   const root=mkdtempSync(join(tmpdir(),'wy-plan-'));roots.push(root);
+   const dir=join(root,'project');mkdirSync(dir);const db=new Database(join(root,'state.sqlite'));dbs.push(db);db.pragma('foreign_keys=ON');runBundledMigrations(db);
+   db.exec("INSERT INTO projects(id,name,created_at,updated_at) VALUES('project','A',1,2),('other','B',1,2); INSERT INTO ai_profiles(id,name,runner,created_at,updated_at) VALUES('profile','Synthetic fixture','codex',1,2),('wrong-profile','Other synthetic','codex',1,2);");
+@@ -102,7 +102,7 @@
+   const member=(role:string)=>{const m=team.members.find(m=>m.revision.config.roleKeys.includes(role));if(!m)throw Error('member missing');return m;};
+   const leader=member('lead'),author=singleLead?leader:member('author'),reviewer=singleLead?leader:member('reviewer'),tester=singleLead?leader:member('tester');
+   const draft=works.createDraft({projectId:'project',teamId:team.id,origin:{kind:'group',groupId:team.groupId},clientRequestId:'new actual goal',directoryId:'dir',
+-    requirement:{title:'Structured acceptance',markdown:'# Goal\nA: fixed behavior.\nAcceptance: clear evidence.',workTypeId:null,
++    requirement:{title:'Structured acceptance',markdown:'# Goal\nA: fixed behavior.\nAcceptance: clear evidence.',workTypeId:typeName?bots.createWorkType({name:typeName}).id:null,
+       acceptanceCriteria:[{id:'AC1',description:'准确目标'},{id:'AC2',description:'可检查的结果'}],attachments:[]}});
+   const scope={workId:draft.id,projectId:draft.projectId,teamId:draft.teamId};
+   const originScope={...scope,origin:draft.origin};
+@@ -159,12 +159,12 @@
+     return {...originScope,clientRequestId:randomUUID(),requirementRevisionId:work.requirement.id,requirementDigest:work.requirement.digest,
+       confirmationId:work.confirmation.id,selectedRoles:[],plan:{id:plan.id,digest:plan.digest},previousRejectedReceiptId:null};
+   }
+-  function accept(plan:ReturnType<BotPlanService['submitPlan']>){
+-    const prepared=replicaLaunch.prepareWork(launchInput(plan));expect(prepared.state).toBe('prepared');
++  function accept(plan:ReturnType<BotPlanService['submitPlan']>,previousRejectedReceiptId: null|string=null){
++    const prepared=replicaLaunch.prepareWork({...launchInput(plan),previousRejectedReceiptId});expect(prepared.state).toBe('prepared');
+     return replicaLaunch.acceptWork({...originScope,clientRequestId:prepared.clientRequestId,intentDigest:prepared.intentDigest,prepareId:prepared.prepareId});
+   }
+   const count=(table:'bot_plan_revisions'|'bot_plan_nodes'|'bot_work_runs'|'bot_work_actor_bindings'|'agent_tasks')=>Number(db.prepare('SELECT count(*) FROM '+table).pluck().get());
+-  return {methodStore,root,dir,db,works,teams,team,other,leader,author,reviewer,tester,scope,originScope,work,store,current,actors,plans,source,actor,binding,live,task,ticket,doc,submit,replicaLaunch,launchInput,accept,count,privateLeads};
++  return {methodStore,root,dir,db,works,bots,teams,team,other,leader,author,reviewer,tester,scope,originScope,work,store,current,actors,plans,source,actor,binding,live,task,ticket,doc,submit,replicaLaunch,launchInput,accept,count,privateLeads};
+ }
+ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
+   it('B030/A006: accepted Work group supplement goes to the same frozen M14 lead and exact user input without changing the confirmation or issuing paused work',()=>{
+@@ -454,8 +454,8 @@
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
+   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
+ }
+-function executionFixture({withReview=true,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document'}:{withReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string}={}){
+-  const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,privateLead:textCandidateFlow});
++function executionFixture({withReview=true,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',preparedFixture,makeDocument,previousRejectedReceiptId=null}:{preparedFixture?:ReturnType<typeof fixture>;makeDocument?:(f:ReturnType<typeof fixture>)=>PlanInput;previousRejectedReceiptId?:string|null;withReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string}={}){
++  const f=preparedFixture??fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,privateLead:textCandidateFlow});
+   if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+   const documentValidation=(criteria:string[],outputKey='out',section='result')=>[{key:'check',criterionIds:criteria,expected:'精确段落核对',documentCheck:{kind:'section-text' as const,outputKey,section,match:'equals' as const,text:'Actual fixture text for '+section}}];
+@@ -471,7 +471,7 @@
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target={node:{itemId:'one'},outputKey:'out'};
+   const check={binding,target,reviewer:{itemId:'review'},dimensions:independentDocumentFlow?['准确事实']:documentFlow?['check']:['技术','业务'],
+     ...(independentDocumentFlow?{documentChecks:[{dimension:'准确事实',check:{kind:'section-text' as const,outputKey:'out',section:'result',match:'equals' as const,text:'Actual fixture text for result'}}]}:{})};
+-  const checked=f.submit(deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
++  const checked=f.submit(makeDocument?makeDocument(f):deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),after]:[author],{delivery:[{node:{itemId:withReview?'after':'one'},outputKey:'out'}],
+     checks:withReview?[check]:[]}));
+   expect(checked.state).toBe('validated');
+   const textCandidateSetup=()=>{
+@@ -501,7 +501,7 @@
+     return {repo,git,prior,next,snapshots,grant,approvals,approval,accept};
+   };
+   const textCandidate=textCandidateFlow?textCandidateSetup():null;
+-  const run=textCandidate?textCandidate.accept():f.accept(checked),runId=String(run.run?.id);
++  const run=textCandidate?textCandidate.accept():f.accept(checked,previousRejectedReceiptId),runId=String(run.run?.id);
+   expect(run.state).toBe('accepted');
+   // Explicit synthetic continuation/drain/admission inputs for this host
+   // U/I unit. No real driver, process, account or ACL is asserted.
+@@ -2925,3 +2925,121 @@
+     }finally{await runtime?.close();}
+   });
+ });
++
++it('A097 independent I: rejected revision and original refusal remain while another Work seals, then repaired graph respects the exact ruled input',()=>{
++  const initial=fixture({typeName:'Inventory reconciliation report'});
++  const ruleId=randomUUID();
++  const rule={id:ruleId,name:'Reconciled inventory facts',enabled:true,when:[{kind:'artifact-type' as const,value:'document'}],
++    checks:[{key:'confirm-facts',kind:'review' as const,memberId:initial.reviewer.id,dimensions:['库存事实'],independentOf:['author' as const],predecessorKeys:[]}]};
++  const revision=initial.teams.saveRules({projectId:initial.scope.projectId,teamId:initial.scope.teamId,expectedTeamRevision:initial.team.configRevision,
++    expectedRuleRevisionId:initial.team.ruleRevision.id,rules:{ordinaryBugReview:{kind:'default-skip'},rules:[rule]}});
++  const ref={node:{itemId:'one'},outputKey:'out'},binding={kind:'team-rule' as const,ruleId,checkKey:'confirm-facts'};
++  const outputInput={kind:'output' as const,source:ref,artifactType:'document',versionPolicy:'current' as const};
++  const first=initial.task('one',initial.author);
++  const review=initial.task('review',initial.reviewer,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],inputs:[outputInput],
++    outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],validation:[{key:'check',criterionIds:[],expected:'核验报告已封存'}]});
++  const after=initial.task('after',initial.tester,{dependsOn:[{itemId:'one'},{itemId:'review'}],inputs:[outputInput,
++    {kind:'output',source:{node:{itemId:'review'},outputKey:'report'},artifactType:'review-report',versionPolicy:'current'}],
++    outputs:[output('out','inventory-summary')]});
++  const check={binding,target:ref,reviewer:{itemId:'review'},dimensions:['库存事实']};
++  const corrected=initial.doc([first,review,after],{checks:[check],delivery:[{node:{itemId:'after'},outputKey:'out'}]});
++  const invalid=initial.doc([{...first,stageId:'phantom-stage',dependsOn:[{itemId:'review'},{itemId:'missing'}]},
++    {...review,inputs:[{...outputInput,source:{...ref,outputKey:'missing-output'}}]},
++    {...after,inputs:[...after.inputs,{kind:'requirement',revisionId:randomUUID(),digest:'0'.repeat(64)}]}],
++    {checks:[{...check,reviewer:{itemId:'after'},dimensions:['wrong']},{...check,binding:{...binding,ruleId:randomUUID()}},
++      {...check,binding:{...binding,ruleId:randomUUID()},target:{...ref,outputKey:'dangling-target'}}],
++    delivery:corrected.delivery});
++  const rejected=initial.submit(invalid,'frozen-a097-invalid-input');
++  expect(rejected.state).toBe('rejected');
++  expect(rejected.original).toEqual(invalid);
++  expect(rejected.diagnostics.map(({code,path})=>[code,path])).toEqual(expect.arrayContaining([
++    ['missing-stage','entries.0.stageId'],['missing-dependency','entries.0.dependsOn'],['dependency-cycle','entries.0'],
++    ['input-output','entries.1.inputs.0'],['input-version','entries.2.inputs.2'],['rule-reviewer','checks.0'],
++    ['rule-dimensions','checks.0.dimensions'],['rule-reference','checks.1'],['check-target','checks.2.target'],
++  ]));
++  expect(initial.plans.getCurrentPlan(initial.scope)).toMatchObject({candidate:null,sealed:null,latest:{id:rejected.id,state:'rejected'}});
++  const counts=()=>Object.fromEntries(['bot_work_runs','bot_plan_nodes','bot_execution_attempts','agent_delegations','agent_tasks'].map(table=>
++    [table,initial.db.prepare('SELECT count(*) FROM '+table).pluck().get()]));
++  const originalCounts=counts();
++  const badPrepare=initial.replicaLaunch.prepareWork(initial.launchInput(rejected));
++  expect(badPrepare).toMatchObject({state:'rejected',reason:'preflight-blocked',run:null});
++  expect(badPrepare.checks.find(c=>c.key==='goal-and-plan')).toMatchObject({state:'blocked',actual:'不是当前实际负责人已核的启动计划'});
++  const badAccept=initial.replicaLaunch.acceptWork({...initial.originScope,clientRequestId:badPrepare.clientRequestId,
++    intentDigest:badPrepare.intentDigest,prepareId:badPrepare.prepareId});
++  expect(badAccept).toEqual(badPrepare);
++  expect(counts()).toEqual(originalCounts);
++  const rejectionReceipt=badPrepare.receiptId;
++  expect(rejectionReceipt).toBeTruthy();
++
++  const slot={slotId:randomUUID(),templateId:initial.leader.templateId,templateRevisionId:initial.leader.revision.sourceTemplateRevisionId};
++  const sideTeam=initial.teams.createTeam({projectId:initial.scope.projectId,name:'Policy explanation team',source:{kind:'custom',slots:[slot],leadSlotId:slot.slotId}});
++  const sideMember=sideTeam.members[0],sideType=initial.bots.createWorkType({name:'Policy explanation document'});
++  const sideDraft=initial.works.createDraft({projectId:initial.scope.projectId,teamId:sideTeam.id,
++    origin:{kind:'group',groupId:sideTeam.groupId},clientRequestId:'frozen-side-goal',directoryId:'dir',requirement:{
++      title:'Explain existing policy',markdown:'# Independent policy explanation',workTypeId:sideType.id,
++      acceptanceCriteria:initial.work.requirement.acceptanceCriteria,attachments:[]}});
++  const sideScope={workId:sideDraft.id,projectId:sideDraft.projectId,teamId:sideDraft.teamId};
++  const sideOrigin={...sideScope,origin:sideDraft.origin};
++  const sideWork=initial.works.confirmRequirement({...sideOrigin,revisionId:sideDraft.requirement.id,contentDigest:sideDraft.requirement.digest});
++  const sideSource=initial.live(sideMember);
++  const {bindingId:_,...source}=sideSource;
++  initial.actors.register({...sideScope,instanceId:sideMember.id,instanceRevisionId:sideMember.revision.id,taskId:source.taskId,context:{phase:'preparation'}});
++  const sideRequirement={revisionId:sideWork.requirement.id,digest:sideWork.requirement.digest};
++  const sideTask=initial.task('one',sideMember,{goal:'Explain exact independent policy',inputs:[{kind:'requirement',...sideRequirement}],
++    outputs:[output('out','policy-summary')]});
++  const sideDoc=initial.doc([sideTask],{requirement:sideRequirement,purpose:'Independent policy explanation'});
++  const side=initial.plans.submitPlan(source,{workId:sideWork.id,clientRequestId:'exact-side-plan',document:sideDoc});
++  expect(side.state).toBe('validated');
++  const sideReady=initial.replicaLaunch.prepareWork({...sideOrigin,clientRequestId:'exact-side-prepare',requirementRevisionId:sideWork.requirement.id,
++    requirementDigest:sideWork.requirement.digest,confirmationId:sideWork.confirmation!.id,selectedRoles:[],plan:{id:side.id,digest:side.digest},previousRejectedReceiptId:null});
++  expect(sideReady.state).toBe('prepared');
++  const sideAccepted=initial.replicaLaunch.acceptWork({...sideOrigin,clientRequestId:sideReady.clientRequestId,intentDigest:sideReady.intentDigest,prepareId:sideReady.prepareId});
++  expect(sideAccepted.state).toBe('accepted');
++  const sideRunId=sideAccepted.run!.id;
++  expect(initial.plans.getCurrentPlan(sideScope).sealed?.id).toBe(side.id);
++  expect(initial.plans.getCurrentPlan(initial.scope)).toMatchObject({candidate:null,sealed:null,latest:{id:rejected.id}});
++  const sideBefore=initial.plans.hostNode(sideRunId,'one').node.row;
++  expect(counts()).toMatchObject({bot_work_runs:1,bot_plan_nodes:1,bot_execution_attempts:0,agent_delegations:0});
++  const f=executionFixture({withReview:false,preparedFixture:initial,previousRejectedReceiptId:rejectionReceipt,
++    makeDocument:()=>({...corrected,baseRevisionId:rejected.id,revisionReason:'Restore exact stage, dependency, source, target, and frozen reviewer references'})});
++  expect(f.checked.state).toBe('validated');
++  expect(f.plans.getCurrentPlan(f.scope).sealed?.id).toBe(f.checked.id);
++  expect(f.actors.snapshot(f.runId,f.work.id).team.ruleRevision.id).toBe(revision.ruleRevision.id);
++  expect(f.plans.getPlan({...f.scope,revisionId:rejected.id})).toEqual(rejected);
++  expect(f.work.requirement.workTypeId).not.toBe(sideWork.requirement.workTypeId);
++  expect(f.team.id).not.toBe(sideTeam.id);
++  expect(f.plans.hostNode(sideRunId,'one').node.row).toEqual(sideBefore);
++  expect(f.checked.document?.entries.map(x=>x.id)).toEqual(['one','review','after']);
++  expect(f.plans.hostNode(f.runId,'after').node.contract.dependencies).toEqual(['one','review']);
++  expect(()=>f.attempts.reserve(f.source,{...f.input('one'),workRunId:sideRunId})).toThrow();
++  expect(()=>f.attempts.reserve(f.source,{...f.input('one'),contractDigest:sideBefore.contract_digest})).toThrow();
++  expect(()=>f.reserve('review')).toThrow('前置');
++  expect(()=>f.reserve('after')).toThrow('前置');
++  expect(counts()).toMatchObject({bot_work_runs:2,bot_plan_nodes:4,bot_execution_attempts:0,agent_delegations:0});
++
++  const author=f.reserve('one'),authorChild=f.childFor(author.id,f.author);
++  const doc=f.publish(author.id,authorChild);
++  f.validation(author.id,authorChild,doc.ref);
++  expect(f.finish(author.id,authorChild).status).toBe('WAITING');
++  expect(()=>f.reserve('after')).toThrow('前置');
++  const reviewer=f.reserve('review'),reviewChild=f.childFor(reviewer.id,f.reviewer);
++  expect(f.attempts.inputs(f.attempts.row(reviewer.id))).toContainEqual(expect.objectContaining({kind:'artifact',artifact:doc.ref}));
++  const report=f.publish(reviewer.id,reviewChild,'report','review');
++  f.validation(reviewer.id,reviewChild,report.ref);
++  const evidence=f.record(reviewer.id,reviewChild,[{kind:'review-observation',key:'库存事实',target:doc.ref,status:'pass',changeFact:null,detail:'冻结源合成核验'}]);
++  const verdict=f.quality.submitReview(f.source(reviewChild),{attemptId:reviewer.id,clientRequestId:'frozen-review',target:doc.ref,binding,report:report.ref,
++    dimensions:[{name:'库存事实',verdict:'PASS',evidenceIds:[evidence.id],findings:[]}]});
++  expect(verdict.verdict).toBe('PASS');
++  f.finish(reviewer.id,reviewChild);
++  expect(f.quality.refreshNode(f.runId,'one').status).toBe('PASS');
++  const final=f.reserve('after'),finalChild=f.childFor(final.id,f.tester);
++  const finalInputs=f.attempts.inputs(f.attempts.row(final.id)).filter(i=>i.kind==='artifact').map(i=>i.artifact);
++  expect(finalInputs).toEqual([doc.ref,report.ref]);
++  expect(f.plans.getPlan({...f.scope,revisionId:rejected.id})).toEqual(rejected);
++  expect(f.plans.hostNode(sideRunId,'one').node.row).toEqual(sideBefore);
++  console.info('a097-independent-evidence',JSON.stringify({scope:'actual SQLite graph, local content store and M14 rows; synthetic authority and no native driver',
++    mainWork:f.work.id,mainType:f.work.requirement.workTypeId,mainTeam:f.team.id,mainRun:f.runId,rejected,preflight:badPrepare,sealed:f.checked,
++    sideWork:sideWork.id,sideType:sideWork.requirement.workTypeId,sideTeam:sideTeam.id,sideRunId,sideBefore,ruleRevision:revision.ruleRevision.id,
++    actualDispatch:[{attempt:author.id,task:authorChild.taskId},{attempt:reviewer.id,task:reviewChild.taskId},{attempt:final.id,task:finalChild.taskId}],
++    exactArtifact:doc.ref,exactReport:report.ref,finalInputs,verdict:verdict.verdict,finalCounts:counts()}));
++});

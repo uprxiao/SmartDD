@@ -1,0 +1,112 @@
+{
+  "caseId": "M17-A097",
+  "scope": "partial packaged-App E for original steps 2–4 on controlled production-host checkpoints",
+  "formalCaseComplete": false,
+  "formalCaseChange": 0,
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "package": {
+    "asarSha256": "bbcd66540e0ecb13c98ddbbc2d984e5725e5f27abbb2d3fa85f22c567dba3693",
+    "binarySha256": "80ae2a586300ba76ad801f62e266cc056ef2187227770d334acc77c084d8ec12",
+    "frozenInputsSha256": "58ecb1bc6bc23b4f02a6528e67cd73b3ad7fe7db7d58ce72fd789a123768d1ae",
+    "frozenInputsFullManifestVerified": true,
+    "sourceDeltaManifestSha256": "c5a340953c77b6d34710ca031982e7bc8b77dd3b12d348daa58dc1fc12f09344"
+  },
+  "environment": {
+    "os": "26.6.1",
+    "architecture": "arm64"
+  },
+  "prep": {
+    "vitestSelectedPassed": 1,
+    "controlledLeadTurnsClosedOnlyInCopies": true,
+    "sameRejectedRevisionAndOriginalReceipt": true
+  },
+  "observations": {
+    "originalDiagnostics": 10,
+    "repairedSealedNodes": 3,
+    "independentSealedNodes": 1,
+    "screenshots": 6,
+    "cdpInputs": 19,
+    "originalV1JsonSha256": "652066d94fdad8c5d602e6095f43b4ae55607709ad364fa69dbe46d2f0206384",
+    "allPlanGraphAndReceiptsBusinessProjectionsUnchanged": true,
+    "scopedRealApp": {
+      "rejected": {
+        "inputs": 7,
+        "screenshots": 3,
+        "pid": 52677,
+        "normalExit": {
+          "pid": 52677,
+          "code": 0,
+          "signal": null
+        },
+        "closed": {
+          "schema": 1,
+          "state": "stopped"
+        },
+        "databaseIntegrity": "ok",
+        "walAndShmAbsent": true,
+        "seedDbSha256": "d8e60c400cdcc89a56f9914be1bfda01e64a7c1b6d5ba82008cc845e2723572c"
+      },
+      "repaired": {
+        "inputs": 12,
+        "screenshots": 3,
+        "pid": 54243,
+        "normalExit": {
+          "pid": 54243,
+          "code": 0,
+          "signal": null
+        },
+        "closed": {
+          "schema": 1,
+          "state": "stopped"
+        },
+        "databaseIntegrity": "ok",
+        "walAndShmAbsent": true,
+        "seedDbSha256": "59e7c791c03ce008ac5993992a4375fa7bed4a5b2d280dabe0076864af39bcda"
+      }
+    }
+  },
+  "recoveries": {
+    "repairedDriverOrder": "first observer unnecessarily expected presentation order, actual edges were correct; corrected by exact unique node ID and dependency comparisons",
+    "copiedClosedDatabase": "standalone clone startup lacked a usable page, process confirmed stopped; exact reason unverified",
+    "physicalRoot": "restored the very same clean test directory with matching path/inode rather than recreate its gate and reopened that isolated test App"
+  },
+  "notCovered": [
+    "natural native planning by two real leads",
+    "actual native issuance of plan nodes and chronological dispatch",
+    "full original U/I/E case"
+  ],
+  "filesSha256": {
+    "evidence/README.md": "6c9da9c352c68138d8515747dd739a07bdd2bce6ae40f56735fac64cd8b7e0e5",
+    "evidence/package-verification.json": "3a604c6429f79b618fb8fe6252e7fb9eebd6c5c2287096f1d71570279186fc22",
+    "evidence/original-a097-i.test.ts": "6086228b7ccfff351335ab6a02f554cbb0f993b67707cb44ae44d47b12eeae95",
+    "evidence/seed-vitest.json": "097155fedfeaec0814018cfa200b379fd8d688fe97dbc92a7fc18c86d5b8265a",
+    "evidence/seed-vitest.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evidence/seed-vitest.log": "e2530982881a26e0236daa61ae22a68a6f6b39198a8d798ff6bf8ed0c3369ebd",
+    "evidence/repaired-driver-order-red/actual-app.json": "6c624efdd1c11cc84b763737aa2f4f790063a0b57a2487c251a5c952886df043",
+    "evidence/repaired-clone-startup-blocked/actual-app.json": "22b7ab8d48fa49834458610c792bddcf43b16174faddbabcad3396d38ed8bde2",
+    "evidence/repaired-clone-startup-blocked/app-driver.stderr": "ef8a1f7fecfccf4248d7ce5e5c2ed308a6148098c72a932a6aa9b355337d1013",
+    "source/src/main/core/bots/a097-app-plan-seed.private.test.ts": "9b904b271d96566841f7105c8d2d111901931b5a1ff9f5aff1d22bd9a00f538d",
+    "driver.mjs": "b82965f37926049c772593bfe5e07f3123eb396c3f80c083920346e0327f13e0",
+    "geometry.mjs": "3467a3362a5c182870afb91885e2915b3b1be1b97c292294c1b82fcfc47ef38d",
+    "prepare-driver.py": "2f747e879c39ea55c1d262b59cd0538b55d4b0d0cfcd5bf423f5a4a0eacfdd9c",
+    "prepare-seed.py": "b932b630fb168eaac19392b4d4bbf800bf4ac22e505358c9b4ec257c852c75d4",
+    "driver-body.mjs": "7a4f943cffc301e6d4c45509ad16ffc6e2af617c56dc5e33598bbbfff2fba573",
+    "export-snapshot.ts": "8ef9f39393e19e8ee0bfb9d7baf9032231ec5a2110e59ee6e498be301d18041e",
+    "evidence/rejected/actual-app.json": "b38eb1ea47a48afb327f9aa075e231368438a385a444ef2db6e681a3ff674ded",
+    "evidence/rejected/seed.json": "84e693f4721636bce1349b84c463abca3b3da48b864908e5c85ff0663b16f532",
+    "evidence/rejected/app-driver.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evidence/rejected/app-driver.stdout": "230438fae00dfc5b7ede9983c1a09c4e9f579cd7f48b6ef732449ef5c11dcf60",
+    "evidence/rejected/app-driver.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/rejected/01-real-rejection-and-original-check.png": "21acc259515f029d409bf96d270cc13a155123e983dfb214ac09c9ba229197ff",
+    "evidence/rejected/02-original-v1-opened-readonly.png": "e230ae06c691cffc0a833c8aba8d7a9ccb124ff20da6acfbd9b745d196ab3b2a",
+    "evidence/rejected/03-rejected-plan-no-dispatch.png": "285d5fead8564c478dc764a635fe5200c26c8a5a3df585d95a40d9846cad6933",
+    "evidence/repaired/actual-app.json": "03ff1a135f4d37ae4f985e75cff804dde8063239974eb6e0435eeaaf6532ac80",
+    "evidence/repaired/seed.json": "45d83c198ccf818b94e9408ad2b41e8916699b3958f35db25f2f8e1d173310d8",
+    "evidence/repaired/app-driver.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evidence/repaired/app-driver.stdout": "63f77785db766f1f697f08420b2a33302ff6a0ce8835340f1f55bca7fcad8155",
+    "evidence/repaired/app-driver.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/repaired/01-repaired-v2-actual-graph.png": "89ed2db4a4100bfc511cff1b5e728b58672dc68aa045d693b9ad9fe1c51ffdec",
+    "evidence/repaired/02-v1-readonly-with-v2-current.png": "0b6e12e2f870fcd86dbf9f1e0f72459116d428c8cb5afd62288f0c0d02484004",
+    "evidence/repaired/03-independent-other-project-sealed-v1.png": "06f398d0736b412505eccc1ca239f6e4abbf9e20ec898210fb59792ebd0787cd"
+  }
+}

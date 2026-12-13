@@ -7,6 +7,7 @@ import { packagedApp, productName, readJson, root, run, runBin } from './common.
 import { targets, writeManifest } from './artifacts.mjs';
 import { parseVersion } from './version.mjs';
 import { verifyInstallerPayloads } from './installer-smoke.mjs';
+import { prepareSoftwareNode } from './prepare-software-node.mjs';
 
 const require = createRequire(import.meta.url);
 const { values } = parseArgs({ options: {
@@ -47,6 +48,7 @@ env.CSC_IDENTITY_AUTO_DISCOVERY = signed ? 'true' : 'false';
 // builds may use a non-synced output directory; CI keeps its established paths.
 const output = values['output-dir'] ? resolve(values['output-dir']) : values.dir ? join(root, 'release') : join(root, 'release', 'packages', `${target.platform}-${target.arch}`);
 console.log(`Building ${productName} ${version}: ${target.platform}/${target.arch}, ${signed ? 'signed' : 'unsigned trial'}`);
+if (platform === 'darwin') await prepareSoftwareNode(target.arch);
 await rebuild({ buildPath: root, electronVersion, arch: target.arch, onlyModules: ['better-sqlite3', 'node-pty'], force: true, buildFromSource: true });
 runBin('electron-vite', 'electron-vite', ['build']);
 runBin('electron-builder', 'electron-builder', [

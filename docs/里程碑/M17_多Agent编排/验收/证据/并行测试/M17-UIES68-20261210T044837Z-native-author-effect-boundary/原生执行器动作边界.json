@@ -1,0 +1,150 @@
+{
+  "platform": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+  "nativeVersion": "0.173.0",
+  "binarySha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+  "scope": "实际 app-server 与 exec-server，通过鉴权回环观察和控制转发，无真实模型提供方。当前授权及代次由独立夹具控制。",
+  "observedWire": [
+    {
+      "scenario": "patch-shell",
+      "mutations": [
+        {
+          "method": "fs/writeFile",
+          "paramFields": [
+            "dataBase64",
+            "path",
+            "sandbox"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "excluded-patch",
+      "mutations": []
+    },
+    {
+      "scenario": "shell-command",
+      "mutations": [
+        {
+          "method": "process/start",
+          "paramFields": [
+            "arg0",
+            "argv",
+            "cwd",
+            "enforceManagedNetwork",
+            "env",
+            "envPolicy",
+            "managedNetwork",
+            "metadata",
+            "pipeStdin",
+            "processId",
+            "sandbox",
+            "tty"
+          ],
+          "argCount": 3,
+          "commandName": "zsh",
+          "metadataFields": [
+            "threadId",
+            "toolCallId"
+          ]
+        },
+        {
+          "method": "process/terminate",
+          "paramFields": [
+            "processId"
+          ]
+        }
+      ]
+    }
+  ],
+  "initialFixtureFailure": "将原生 file URI 误作普通路径，四个动作全部被拒，原失败保留。",
+  "cases": [
+    {
+      "scenario": "patch-fresh",
+      "grantEvent": "original-current-reads",
+      "checks": [
+        {
+          "method": "fs/writeFile",
+          "exactFixtureRequest": true,
+          "matchingCurrentGrant": true,
+          "accepted": true
+        }
+      ],
+      "authorizedFileAfter": "written\n",
+      "readOnlyFileAfter": "baseline\n",
+      "nativeToolResultFragment": "Updated the following files",
+      "nativeTurnStatus": "completed",
+      "appServerExit": 0,
+      "workerExit": 0,
+      "proxyClosed": true,
+      "providerClosed": true
+    },
+    {
+      "scenario": "patch-old-connection",
+      "grantEvent": "replacement-fresh-reads-on-new-generation",
+      "checks": [
+        {
+          "method": "fs/writeFile",
+          "exactFixtureRequest": true,
+          "matchingCurrentGrant": false,
+          "accepted": false
+        }
+      ],
+      "authorizedFileAfter": "baseline\n",
+      "readOnlyFileAfter": "baseline\n",
+      "nativeToolResultFragment": "Failed to write file",
+      "nativeTurnStatus": "completed",
+      "appServerExit": 0,
+      "workerExit": 0,
+      "proxyClosed": true,
+      "providerClosed": true
+    },
+    {
+      "scenario": "command-fresh",
+      "grantEvent": "original-current-reads",
+      "checks": [
+        {
+          "method": "process/start",
+          "exactFixtureRequest": true,
+          "matchingCurrentGrant": true,
+          "accepted": true
+        }
+      ],
+      "authorizedFileAfter": "written\n",
+      "readOnlyFileAfter": "baseline\n",
+      "nativeToolResultFragment": "Process exited with code 0",
+      "nativeTurnStatus": "completed",
+      "appServerExit": 0,
+      "workerExit": 0,
+      "proxyClosed": true,
+      "providerClosed": true
+    },
+    {
+      "scenario": "command-old-connection",
+      "grantEvent": "replacement-fresh-reads-on-new-generation",
+      "checks": [
+        {
+          "method": "process/start",
+          "exactFixtureRequest": true,
+          "matchingCurrentGrant": false,
+          "accepted": false
+        }
+      ],
+      "authorizedFileAfter": "baseline\n",
+      "readOnlyFileAfter": "baseline\n",
+      "nativeToolResultFragment": "Fixture host denied inactive operation",
+      "nativeTurnStatus": "completed",
+      "appServerExit": 0,
+      "workerExit": 0,
+      "proxyClosed": true,
+      "providerClosed": true
+    }
+  ],
+  "driverSha256": "def409701620dea38f580b0ea5699b846f73f6ad07cca86bda9fbae6c07b69b5",
+  "syntheticEnvironmentIsolation": {
+    "appStartupMarkerVisible": false,
+    "workerStartupMarkerVisible": true,
+    "commandExit": 0,
+    "workerExit": 0,
+    "scope": "两个合成标记及一次 shell；不使用任何真实凭据，也不覆盖其它环境配置。"
+  }
+}

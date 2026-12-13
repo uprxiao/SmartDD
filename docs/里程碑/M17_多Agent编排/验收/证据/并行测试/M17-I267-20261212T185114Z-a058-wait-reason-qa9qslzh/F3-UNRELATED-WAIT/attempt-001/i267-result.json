@@ -1,0 +1,109 @@
+{
+  "round": "M17-I267-20261212T185114Z-a058-wait-reason-qa9qslzh",
+  "case": "M17-A058",
+  "sourceContract": {
+    "file": "/Users/hx/hx/hxWork/SmartDD/docs/里程碑/M17_多Agent编排/验收/测试用例.md",
+    "caseLine": 122,
+    "caseLineSha256": "4e136086828fb671af4990e9a0d847373b8bb811010a01c048071399c6c81036",
+    "f3Line": 14,
+    "f3LineSha256": "85e25812685f24334dc1f07f0f97fcd47d16250244abba318d87f3ba154629e4"
+  },
+  "inputs": {
+    "before-exit": {
+      "file": "/private/tmp/willyou-a071-f3-start.5ceuwt4k/live-evidence/before-exit.json",
+      "sha256": "a0730f555db4bacece2d7f97d1fa33dfaea2461ca8cb9ec4f01b10c262dfde63",
+      "observedAt": "2026-12-12T17:48:47.793Z"
+    },
+    "closed": {
+      "file": "/private/tmp/willyou-a071-f3-start.5ceuwt4k/live-evidence/closed.json",
+      "sha256": "6240b780edd280e4ecd6ef070d37a555981c7e0798b04d7a53ec63fb603dc8bc",
+      "observedAt": "2026-12-12T18:47:56.280Z"
+    },
+    "cold-start": {
+      "file": "/private/tmp/willyou-a071-f3-start.5ceuwt4k/live-evidence/cold-start.json",
+      "sha256": "5827cfc427bc9453309751612aae3ab6af11e28c93e100f8f0befac23400ad15",
+      "observedAt": "2026-12-12T18:49:09.794Z"
+    },
+    "cold-after-window": {
+      "file": "/private/tmp/willyou-a071-f3-start.5ceuwt4k/live-evidence/cold-after-window.json",
+      "sha256": "1e8ca132d21123999891aa331000a287e84a73d77d3ffa05b1af4cdf64aacd50",
+      "observedAt": "2026-12-12T18:49:12.197Z"
+    },
+    "after-first-continue": {
+      "file": "/private/tmp/willyou-a071-f3-start.5ceuwt4k/live-evidence/after-first-continue.json",
+      "sha256": "fde911b411d56bd97d7d3642810e7a86d7f130cf6dfd3ddf0ede27e5d02d27ba",
+      "observedAt": "2026-12-12T18:49:21.849Z"
+    },
+    "after-repeat": {
+      "file": "/private/tmp/willyou-a071-f3-start.5ceuwt4k/live-evidence/after-repeat.json",
+      "sha256": "38a2ccc537284f69935b839b9ff314e2dd34b324401390765a0f8f54f4c2e3e2",
+      "observedAt": "2026-12-12T18:50:05.905Z"
+    }
+  },
+  "sources": {
+    "admission": {
+      "file": "/private/tmp/willyou-supplement-package.ms1rdqtf/source/src/main/core/bots/admission-service.ts",
+      "sha256": "97524958c22a3d0e5c800a2fe7fd77bea6f6f1c6cdee71806008303b60aa0833"
+    },
+    "restore": {
+      "file": "/private/tmp/willyou-supplement-package.ms1rdqtf/source/src/main/core/bots/work-control.ts",
+      "sha256": "44efcfb183bc15a181f6eb8fc6aafd084946dfb9ca605d11742628c7ae070bb1"
+    },
+    "continue": {
+      "file": "/private/tmp/willyou-supplement-package.ms1rdqtf/source/src/main/core/bots/work-runtime.ts",
+      "sha256": "4cf901e155140f74c3805e02d0f7c1d947787b7d90a37ac93b99fa8af0adfbe6"
+    },
+    "ui": {
+      "file": "/private/tmp/willyou-supplement-package.ms1rdqtf/source/src/renderer/features/bots/work-group.tsx",
+      "sha256": "dfe2278339719cdb5e02d10deb6c0ba767648bc23f1f59ab6d55a41df36b21c3"
+    }
+  },
+  "exactDeltas": {
+    "preExitToClosedZ": [
+      "ledger append for a different admission"
+    ],
+    "coldStartToWindow": [],
+    "coldWindowToFirstZ": [
+      "original.reason"
+    ],
+    "firstToRepeatAll": []
+  },
+  "observations": {
+    "coldWindowMs": 2403,
+    "scope": "selected Y and independent Z share the original stable C",
+    "Y": {
+      "sequence": 14,
+      "starts": 1,
+      "localUserDecisions": 1,
+      "budgetIssues": 1,
+      "retainedOriginalIdentityFields": 14,
+      "extraNoNativeRow": "0e53c869-a905-4a0c-b1c0-949fa384c24c",
+      "observedTerminal": false
+    },
+    "Z": {
+      "sequence": 15,
+      "starts": 0,
+      "state": "awaiting-continue",
+      "originalRow": true,
+      "diagnostic": [
+        "work-paused-or-terminal",
+        "stable-member-busy-or-unknown"
+      ],
+      "durableActionChanges": 0
+    },
+    "X": "entire projection identical across all six phases, one original delivery"
+  },
+  "classification": "Expected queue diagnostic precedence, no change to other Work or its queue eligibility; this difference does not block A058.",
+  "complementaryEvidenceNeededForFormalCount": [
+    "physical normal exit and owner receipt, same physical database on restart",
+    "actual coordination-cycle coverage during observed cold window",
+    "actual first and repeat UI input and outcome, joined to same local-user receipt, and F3 preconditions"
+  ],
+  "scope": {
+    "openedDatabase": false,
+    "initiatedApp": false,
+    "networkUsed": false,
+    "credentialRead": false
+  },
+  "formalCountChanged": false
+}

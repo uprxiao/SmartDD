@@ -1,0 +1,63 @@
+{
+  "testScope": [
+    "src/main/core/bots",
+    "src/renderer/features/bots"
+  ],
+  "source": "/private/tmp/willyou-m17-current-regression.0D5Vtt3u/evidence",
+  "runs": {
+    "results.json": {
+      "sha256": "9b8d8030ae436459d363e5c161001ae33c11a3f4d305d461affb3b1d931ad369",
+      "files": 25,
+      "tests": 349,
+      "passed": 331,
+      "failed": 6,
+      "skippedOrFiltered": 12,
+      "failingTests": [
+        {
+          "file": "codex-author-executor.test.ts",
+          "title": "requires one authenticated active turn and records the exact original file request before forwarding"
+        },
+        {
+          "file": "codex-author-executor.test.ts",
+          "title": "requires actual command exit and close, and keeps the original process available for terminal cleanup"
+        },
+        {
+          "file": "codex-author-executor.test.ts",
+          "title": "binds the original and forwarded bytes when the owner enforces the outer OS sandbox"
+        },
+        {
+          "file": "codex-author-executor.test.ts",
+          "title": "withdraws the connection and preserves the in-flight effect on withdraw-on-receipt"
+        },
+        {
+          "file": "codex-author-executor.test.ts",
+          "title": "withdraws the connection and preserves the in-flight effect on worker-disconnect"
+        },
+        {
+          "file": "plan-service.test.ts",
+          "title": "A102: an original ordinary Bug review FAIL still needs the same reviewer on the next repair"
+        }
+      ]
+    },
+    "diagnostic.json": {
+      "sha256": "128860e8d6d95e085de0c4490369b353a9bc392123695c0a5e33d994f9a98d98",
+      "files": 2,
+      "tests": 152,
+      "passed": 6,
+      "failed": 0,
+      "skippedOrFiltered": 146,
+      "failingTests": []
+    },
+    "serial.json": {
+      "sha256": "f9de3e679a3dc4bef7bac8feed2264fd03141a97f53cb14e7b669c8033319f14",
+      "files": 25,
+      "tests": 349,
+      "passed": 337,
+      "failed": 0,
+      "skippedOrFiltered": 12,
+      "failingTests": []
+    }
+  },
+  "investigation": "The sandbox refused an isolated bind to 127.0.0.1 on five local socket tests. The sixth initial failure was the legacy ordinary Bug reviewer assertion exceeding the default five seconds. All six passed on an isolated serial run with the loopback permission and the same per-test timeout.",
+  "formalPassImpact": 0
+}

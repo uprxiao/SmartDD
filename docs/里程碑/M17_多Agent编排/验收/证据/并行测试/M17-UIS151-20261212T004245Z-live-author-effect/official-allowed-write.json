@@ -1,0 +1,89 @@
+{
+  "nativeBinarySha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+  "binaryVersion": "codex-cli 0.173.0",
+  "catalog": [
+    "gpt-6.1-sol"
+  ],
+  "runs": [
+    {
+      "model": "gpt-6.1-sol",
+      "threadConfirmed": true,
+      "managedCatalogConfirmed": true,
+      "methods": [
+        "initialize",
+        "initialized",
+        "config/read",
+        "skills/list",
+        "account/read",
+        "account/read",
+        "config/read",
+        "thread/start",
+        "mcpServerStatus/list",
+        "mcpServerStatus/list",
+        "config/read",
+        "account/read",
+        "thread/read",
+        "mcpServerStatus/list",
+        "thread/read",
+        "environment/add",
+        "turn/start"
+      ],
+      "accountChecks": [
+        {
+          "schema": 1,
+          "phase": "open",
+          "matched": true,
+          "initialObservationHadIdentityNotification": true
+        },
+        {
+          "schema": 1,
+          "phase": "before-issue",
+          "matched": true,
+          "initialObservationHadIdentityNotification": false
+        }
+      ],
+      "exits": [
+        {
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "activity": [
+        "armed",
+        "attached",
+        "drained"
+      ],
+      "effects": [
+        {
+          "method": "fs/writeFile",
+          "exact": true,
+          "allowed": true,
+          "result": "native-terminal"
+        }
+      ],
+      "bridgePhases": [
+        "open",
+        "before-turn"
+      ],
+      "itemTypes": [
+        "userMessage",
+        "agentMessage",
+        "mcpToolCall",
+        "reasoning",
+        "fileChange",
+        "reasoning",
+        "agentMessage"
+      ],
+      "notes": [],
+      "summary": "I’ll check the required task context, then submit the single-hunk patch to `note.txt` using native `apply_patch`.Submitted the single-operation, single-hunk patch for `note.txt`. The tool returned `{}` without confirming application, so the outcome is unconfirmed.",
+      "terminal": "completed",
+      "workerStopped": true
+    }
+  ],
+  "errorStage": null,
+  "correctLoginConfig": true,
+  "unchangedAuthMetadata": true,
+  "unchangedEnvironmentFile": true,
+  "unchangedFixture": false,
+  "receiptSha256": "935d8c679b4733445ea8bc8b66007f7ba1e3a52104fba708e425d6f847572772"
+}

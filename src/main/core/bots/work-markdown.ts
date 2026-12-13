@@ -45,6 +45,18 @@ export function renderArtifact(kind:TemplateKind,metadata:unknown,sections:Recor
   const bytes=Buffer.from(markdown,'utf8');if(bytes.length>2*1024*1024)throw new Error('已封存 MD 超出宿主内容界限');
   return {template:{kind:template.kind,version:template.version,schemaDigest:template.schemaDigest},bytes};
 }
+export function readArtifactSection(kind:TemplateKind,markdown:string,section:string):string|null{
+  const boundary=markdown.indexOf('\n---\n',4);
+  if(!markdown.startsWith('---\n')||boundary<0)return null;
+  const headings=markdownTemplate(kind).sections.map(([key,title])=>({key,marker:'\n## '+title+'\n\n'}));
+  const body=markdown.slice(boundary+5),positions=headings.map(h=>body.indexOf(h.marker));
+  const valid=positions[0]===0&&positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])&&body.indexOf(headings[i].marker,p+1)===-1);
+  const index=headings.findIndex(h=>h.key===section);
+  if(!valid||index<0)return null;
+  const text=body.slice(positions[index]+headings[index].marker.length,positions[index+1]??body.length);
+  // Remove the one framing LF that renderArtifact adds or reuses.
+  return text.endsWith('\n')?text.slice(0,-1):text;
+}
 export function renderHandoff(metadata:unknown,input:{task:BotPlanTask|BotPlanTicket;instruction:string;inputs:readonly BotInputVersion[];reviewChecks?:readonly BotPlanQualityCheck[];memberHandoffProposals?:readonly MemberHandoffProvenance[]}){
   const {task,instruction,inputs}=input;
   const independent=input.reviewChecks?.filter(c=>c.documentChecks?.length)??[];

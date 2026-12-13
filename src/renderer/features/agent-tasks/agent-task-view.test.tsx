@@ -10,8 +10,9 @@ import type { AgentLiveFrame } from '@shared/events';
 const mocks = vi.hoisted(() => ({ snapshot: vi.fn(), managedSkills: vi.fn(), history: vi.fn(), events: vi.fn(), historyItems: vi.fn(), profiles: vi.fn(), submit: vi.fn(), saveDraft: vi.fn(), holdDraftAttachments: vi.fn(), on: vi.fn(), archive:vi.fn(), unarchive:vi.fn(), discardAttachment:vi.fn(), prepareAttachment: vi.fn(), itemBody: vi.fn(), draftBody: vi.fn(), businessReview: vi.fn(), requestBody: vi.fn(), respond: vi.fn(), readUserInput: vi.fn(), editQueued: vi.fn(), sendQueued: vi.fn(), resumeQueued: vi.fn(), cancelQueued: vi.fn(), retryFailedInput: vi.fn(), stop: vi.fn(), forceStop: vi.fn(), setReplyLiked: vi.fn(), branchFromReply: vi.fn(), saveProjectPlan: vi.fn(), command: vi.fn(), goal: vi.fn(), toast: vi.fn() }));
 const imageRead = vi.hoisted(() => vi.fn());
 const commandPreview = vi.hoisted(() => vi.fn());
+const compactWork = vi.hoisted(() => vi.fn());
 const diagrams = vi.hoisted(() => ({ messageDiagram: vi.fn(), cancelDiagram: vi.fn() }));
-vi.mock('@renderer/lib/ipc', () => ({ rpc: { agentTasks: Object.assign(mocks, { attachmentImage: imageRead, commandPreview }), files: diagrams }, events: { on: mocks.on } }));
+vi.mock('@renderer/lib/ipc', () => ({ rpc: { agentTasks: Object.assign(mocks, { attachmentImage: imageRead, commandPreview }), botControls:{compactContext:compactWork}, files: diagrams }, events: { on: mocks.on } }));
 vi.mock('@renderer/core/agent-tasks-store', () => ({ agentTasksStore: { refresh: vi.fn() } }));
 vi.mock('@renderer/core/navigation', () => ({ navigation: { newTask: vi.fn(), openAgentTask:vi.fn(), openBotGroup:vi.fn(), setAgentTaskReadOnly:vi.fn() } }));
 vi.mock('@renderer/lib/hooks/useAppSettingsKey', () => ({ useAppSettingsKey: () => ({ value: { fullConfirmed: true }, update: vi.fn() }) }));
@@ -87,6 +88,24 @@ it('B028: an internal managed Task is read-only without a false source-team acti
   expect(await screen.findByText('独立普通会话')).toBeTruthy();
   expect(screen.getByRole<HTMLTextAreaElement>('textbox').disabled).toBe(false);
   expect(navigation.setAgentTaskReadOnly).toHaveBeenLastCalledWith('task',false);
+});
+it('A089 uses the exact managed run for an explicit compact action and keeps ordinary input read-only',async()=>{
+  const idle=snapshot({workReadOnly:true,canCompactManagedContext:true,run:{runId:'original-run',busy:false},seq:1});
+  const publish=publishTaskUpdates(idle);
+  let complete!:(value:{status:string})=>void;
+  compactWork.mockReturnValueOnce(new Promise(resolve=>{complete=resolve;}));
+  render(<AgentTaskView taskId="task"/>);
+  const action=await screen.findByRole('button',{name:'压缩上下文'});
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox',{name:'团队工作原会话输入'}).disabled).toBe(true);
+  fireEvent.click(action);
+  expect(compactWork).toHaveBeenCalledExactlyOnceWith({taskId:'task',runId:'original-run',requestId:expect.any(String)});
+  expect(screen.getByRole<HTMLButtonElement>('button',{name:'正在压缩上下文…'}).disabled).toBe(true);
+  expect(mocks.command).not.toHaveBeenCalled();
+  expect(mocks.submit).not.toHaveBeenCalled();
+  await act(async()=>complete({status:'completed'}));
+  expect(mocks.toast).toHaveBeenCalledWith('上下文已压缩');
+  await publish({...idle,canCompactManagedContext:false,seq:2});
+  await waitFor(()=>expect(screen.queryByRole('button',{name:'压缩上下文'})).toBeNull());
 });
 function publishTaskUpdates(initial: ReturnType<typeof snapshot>) {
   let state = initial;

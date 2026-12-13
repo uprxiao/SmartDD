@@ -1,0 +1,40 @@
+
+> smartdd@0.1.7 test /private/tmp/willyou-a061-i-W8iyny/source
+> node scripts/run-tests.mjs --maxWorkers=1 --reporter=default --reporter=json --outputFile=/private/tmp/willyou-a085-i-clmxJE/vitest.json src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts
+
+[1209/191604.076738:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+
+ RUN  v4.1.11 /private/tmp/willyou-a061-i-W8iyny/source
+
+[1209/191604.216319:ERROR:electron/shell/common/mac/codesign_util.cc:79] task_name_for_pid: (os/kern) failure (5)
+ ❯ src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts (2 tests | 1 failed) 1525ms
+   × A085 all approved v1 template kinds persist with host-owned metadata; wrong template, required sections and actual author fail atomically 456ms
+   ✓ A085 PASS text or raw exits cannot replace original independent evidence, and a retained old input cannot authorize a current review  1069ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts > A085 all approved v1 template kinds persist with host-owned metadata; wrong template, required sections and actual author fail atomically
+AssertionError: expected 'rejected' to be 'validated' // Object.is equality
+
+Expected: "validated"
+Received: "rejected"
+
+ ❯ executionFixture src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts:220:25
+    218|   }
+    219|   const checked=f.submit(candidate);
+    220|   expect(checked.state).toBe('validated');
+       |                         ^
+    221|   const textCandidateSetup=()=>{
+    222|     const repo=realpathSync(f.dir),git=(...args:string[])=>execFileSyn…
+ ❯ src/main/core/bots/a085-frozen-artifact-boundaries.private.test.ts:352:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  19:16:04
+   Duration  1.98s (transform 299ms, setup 0ms, import 385ms, tests 1.53s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a085-i-clmxJE/vitest.json
+ ELIFECYCLE  Test failed. See above for more details.

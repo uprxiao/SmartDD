@@ -1,0 +1,388 @@
+{
+  "boundary": "Physical Codex 0.173.0 and isolated deterministic loopback model; no subscription credentials or official work.",
+  "typescript": {
+    "node": "passed",
+    "web": "passed",
+    "session": 58816
+  },
+  "isolatedProtocolRed": {
+    "passed": 0,
+    "failed": 3,
+    "pending": 90,
+    "fileSha256": "8a08293148a8be82e78f06598d7953bc028279764927fad0fc0baa2552ff0789",
+    "failures": [
+      {
+        "test": "holds the next managed input until the original manual compaction finishes (complete)",
+        "actual": "Error: promise resolved \"{ nativeTurnId: 'turn-1' }\" instead of rejecting"
+      },
+      {
+        "test": "holds the next managed input until the original manual compaction finishes (missing-item)",
+        "actual": "Error: promise resolved \"{ nativeTurnId: 'turn-1' }\" instead of rejecting"
+      },
+      {
+        "test": "holds the next managed input until the original manual compaction finishes (interrupted)",
+        "actual": "Error: promise resolved \"{ nativeTurnId: 'turn-1' }\" instead of rejecting"
+      }
+    ]
+  },
+  "driverRegression": {
+    "passed": 93,
+    "failed": 0,
+    "pending": 0,
+    "fileSha256": "5148d96cd49614679e92987af6f31487641a6b6c6d6b1eede72fbb1818f9780d",
+    "failures": []
+  },
+  "packagedRelatedRegression": {
+    "passed": 342,
+    "failed": 0,
+    "pending": 0,
+    "fileSha256": "529131565945da023e345677a8b9a06c7656aa230f59b994a0be84ba5c9815df",
+    "failures": []
+  },
+  "physicalOldDriver": {
+    "report": {
+      "passed": 0,
+      "failed": 1,
+      "pending": 0,
+      "fileSha256": "46ea70602d0c8c680dedab25a99d91868ec8108c8f54ac68124a9671d1419283",
+      "failures": [
+        {
+          "test": "real private Codex binds manual compaction before the next launch",
+          "actual": "AssertionError: expected true to be false // Object.is equality"
+        }
+      ]
+    },
+    "resultSha256": "15a9a7560c5278e4f8bee2e5d61338f8269b49a0e391f62e0c80ae0ae2e64e44",
+    "result": {
+      "outcome": "incomplete",
+      "thread": "01a25e8f-3e2f-70c3-95b2-7ceaa537a41f",
+      "requests": [
+        {
+          "path": "/v1/responses",
+          "phase": "seed",
+          "roleExact": true,
+          "sha256": "bf09dd8efafe33cde4547dfd2a8374fe05045647e62c0f3af902e31e7183506f"
+        },
+        {
+          "path": "/v1/responses",
+          "phase": "compaction",
+          "roleExact": true,
+          "sha256": "321cbc936bc61c6516a78b91b1ce6185e6e6dcb73173101d71d86f9e3e6db999"
+        }
+      ],
+      "compactEvents": [
+        {
+          "type": "turn.started",
+          "nativeTurnId": "01a25e8f-3e36-75c0-9ac1-29010c53135c",
+          "clientInputId": "fixture-seed",
+          "codexUsageStart": {
+            "nativeThreadId": "01a25e8f-3e2f-70c3-95b2-7ceaa537a41f",
+            "clientInputId": "fixture-seed"
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25e8f-3e36-75c0-9ac1-29010c53135c",
+          "status": "completed",
+          "codexUsageTerminal": {
+            "nativeThreadId": "01a25e8f-3e2f-70c3-95b2-7ceaa537a41f",
+            "clientInputId": "fixture-seed"
+          }
+        },
+        {
+          "type": "turn.started",
+          "nativeTurnId": "01a25e8f-3e6c-7e50-b68a-23b1aacb5354",
+          "clientInputId": ""
+        },
+        {
+          "type": "native",
+          "name": "item/started",
+          "payload": {
+            "item": {
+              "type": "contextCompaction",
+              "id": "01a25e8f-3e6f-7602-9af0-fd75348527d8",
+              "startedAtMs": 1796882775663,
+              "completedAtMs": null
+            },
+            "threadId": "01a25e8f-3e2f-70c3-95b2-7ceaa537a41f",
+            "turnId": "01a25e8f-3e6c-7e50-b68a-23b1aacb5354",
+            "startedAtMs": 1796882775663
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25e8f-3e6c-7e50-b68a-23b1aacb5354",
+          "status": "failed",
+          "error": "app-server 退出"
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "held": true,
+      "finished": true
+    }
+  },
+  "physicalCorrectedDriverPreflight": {
+    "report": {
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "fileSha256": "a9393acbc321236936bfacfc54dc170cf8c6ba366a28d16b8a142a79b188ebba",
+      "failures": []
+    },
+    "resultSha256": "417a84a2eb24f21d37558febf2ed7f13948c789927280e1f4a2abd641e3f02e5",
+    "result": {
+      "outcome": "passed",
+      "thread": "01a25e8e-c14f-7e00-8112-d9adce408b58",
+      "requests": [
+        {
+          "path": "/v1/responses",
+          "phase": "seed",
+          "roleExact": true,
+          "sha256": "69423596626358ae853616cb109caffa1ec800fbe28b830df6b2afca3788f301"
+        },
+        {
+          "path": "/v1/responses",
+          "phase": "compaction",
+          "roleExact": true,
+          "sha256": "c78347e19920422aee9541e9b9b4a0eddd3d99bdef25c3c1b4da52a2171c70ca"
+        },
+        {
+          "path": "/v1/responses",
+          "phase": "after",
+          "roleExact": true,
+          "sha256": "c69f0b7c202685eef4713f9dc8311f6b2987c69f554b36116084e5c550854985"
+        }
+      ],
+      "compactEvents": [
+        {
+          "type": "turn.started",
+          "nativeTurnId": "01a25e8e-c160-7da3-8149-845ef4a0f80d",
+          "clientInputId": "fixture-seed",
+          "codexUsageStart": {
+            "nativeThreadId": "01a25e8e-c14f-7e00-8112-d9adce408b58",
+            "clientInputId": "fixture-seed"
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25e8e-c160-7da3-8149-845ef4a0f80d",
+          "status": "completed",
+          "codexUsageTerminal": {
+            "nativeThreadId": "01a25e8e-c14f-7e00-8112-d9adce408b58",
+            "clientInputId": "fixture-seed"
+          }
+        },
+        {
+          "type": "turn.started",
+          "nativeTurnId": "01a25e8e-c19b-7c61-8c0c-1eb697e53c2c",
+          "clientInputId": ""
+        },
+        {
+          "type": "native",
+          "name": "item/started",
+          "payload": {
+            "item": {
+              "type": "contextCompaction",
+              "id": "01a25e8e-c19e-7e43-9850-86deca09e3bc",
+              "startedAtMs": 1796882743710,
+              "completedAtMs": null
+            },
+            "threadId": "01a25e8e-c14f-7e00-8112-d9adce408b58",
+            "turnId": "01a25e8e-c19b-7c61-8c0c-1eb697e53c2c",
+            "startedAtMs": 1796882743710
+          }
+        },
+        {
+          "type": "native",
+          "name": "item/completed",
+          "payload": {
+            "item": {
+              "type": "contextCompaction",
+              "id": "01a25e8e-c19e-7e43-9850-86deca09e3bc",
+              "startedAtMs": 1796882743710,
+              "completedAtMs": 1796882743763
+            },
+            "threadId": "01a25e8e-c14f-7e00-8112-d9adce408b58",
+            "turnId": "01a25e8e-c19b-7c61-8c0c-1eb697e53c2c",
+            "contentTokenCount": null,
+            "completedAtMs": 1796882743763
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25e8e-c19b-7c61-8c0c-1eb697e53c2c",
+          "status": "completed"
+        },
+        {
+          "type": "native",
+          "name": "host/codex-managed-manual-compaction",
+          "payload": {
+            "schema": 1,
+            "nativeThreadId": "01a25e8e-c14f-7e00-8112-d9adce408b58",
+            "nativeTurnId": "01a25e8e-c19b-7c61-8c0c-1eb697e53c2c",
+            "nativeCompactionId": "01a25e8e-c19e-7e43-9850-86deca09e3bc"
+          }
+        },
+        {
+          "type": "turn.started",
+          "nativeTurnId": "01a25e8e-c1d6-7441-9269-4a07aaad0e97",
+          "clientInputId": "fixture-next",
+          "codexUsageStart": {
+            "nativeThreadId": "01a25e8e-c14f-7e00-8112-d9adce408b58",
+            "clientInputId": "fixture-next"
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25e8e-c1d6-7441-9269-4a07aaad0e97",
+          "status": "completed",
+          "codexUsageTerminal": {
+            "nativeThreadId": "01a25e8e-c14f-7e00-8112-d9adce408b58",
+            "clientInputId": "fixture-next"
+          }
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "held": true,
+      "finished": true
+    }
+  },
+  "physicalNewPackagedElectron": {
+    "report": {
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "fileSha256": "807657f068ba005deb8781fa5fa8d53b8a01bcb359ddf33ff16858ed753a4cc3",
+      "failures": []
+    },
+    "resultSha256": "40331606c6b8d6f40be3af6c8e5b551a93acb6a1854662415ada9641e952f89e",
+    "result": {
+      "outcome": "passed",
+      "thread": "01a25e91-b787-7eb2-a6a4-e4bdf52de991",
+      "requests": [
+        {
+          "path": "/v1/responses",
+          "phase": "seed",
+          "roleExact": true,
+          "sha256": "0df05cd44d36affee062d22d91befd814f753dd4a1f75dd01a4f8c50dc1c3595"
+        },
+        {
+          "path": "/v1/responses",
+          "phase": "compaction",
+          "roleExact": true,
+          "sha256": "f66a534296cb0b25a1a40582eb8c38553fc5595d7248217bde09dc6280a52572"
+        },
+        {
+          "path": "/v1/responses",
+          "phase": "after",
+          "roleExact": true,
+          "sha256": "1a7533f6de2289d310c09b83541f6038663c95c24800a72e48f9646290fae3d4"
+        }
+      ],
+      "compactEvents": [
+        {
+          "type": "turn.started",
+          "nativeTurnId": "01a25e91-b795-7b10-802a-32d13c558057",
+          "clientInputId": "fixture-seed",
+          "codexUsageStart": {
+            "nativeThreadId": "01a25e91-b787-7eb2-a6a4-e4bdf52de991",
+            "clientInputId": "fixture-seed"
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25e91-b795-7b10-802a-32d13c558057",
+          "status": "completed",
+          "codexUsageTerminal": {
+            "nativeThreadId": "01a25e91-b787-7eb2-a6a4-e4bdf52de991",
+            "clientInputId": "fixture-seed"
+          }
+        },
+        {
+          "type": "turn.started",
+          "nativeTurnId": "01a25e91-b7cd-7e00-b571-641a816aa657",
+          "clientInputId": ""
+        },
+        {
+          "type": "native",
+          "name": "item/started",
+          "payload": {
+            "item": {
+              "type": "contextCompaction",
+              "id": "01a25e91-b7d0-7303-802b-94dda6718890",
+              "startedAtMs": 1796882937808,
+              "completedAtMs": null
+            },
+            "threadId": "01a25e91-b787-7eb2-a6a4-e4bdf52de991",
+            "turnId": "01a25e91-b7cd-7e00-b571-641a816aa657",
+            "startedAtMs": 1796882937808
+          }
+        },
+        {
+          "type": "native",
+          "name": "item/completed",
+          "payload": {
+            "item": {
+              "type": "contextCompaction",
+              "id": "01a25e91-b7d0-7303-802b-94dda6718890",
+              "startedAtMs": 1796882937808,
+              "completedAtMs": 1796882937862
+            },
+            "threadId": "01a25e91-b787-7eb2-a6a4-e4bdf52de991",
+            "turnId": "01a25e91-b7cd-7e00-b571-641a816aa657",
+            "contentTokenCount": null,
+            "completedAtMs": 1796882937862
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25e91-b7cd-7e00-b571-641a816aa657",
+          "status": "completed"
+        },
+        {
+          "type": "native",
+          "name": "host/codex-managed-manual-compaction",
+          "payload": {
+            "schema": 1,
+            "nativeThreadId": "01a25e91-b787-7eb2-a6a4-e4bdf52de991",
+            "nativeTurnId": "01a25e91-b7cd-7e00-b571-641a816aa657",
+            "nativeCompactionId": "01a25e91-b7d0-7303-802b-94dda6718890"
+          }
+        },
+        {
+          "type": "turn.started",
+          "nativeTurnId": "01a25e91-b808-7851-a0ca-d442201014a4",
+          "clientInputId": "fixture-next",
+          "codexUsageStart": {
+            "nativeThreadId": "01a25e91-b787-7eb2-a6a4-e4bdf52de991",
+            "clientInputId": "fixture-next"
+          }
+        },
+        {
+          "type": "turn.completed",
+          "nativeTurnId": "01a25e91-b808-7851-a0ca-d442201014a4",
+          "status": "completed",
+          "codexUsageTerminal": {
+            "nativeThreadId": "01a25e91-b787-7eb2-a6a4-e4bdf52de991",
+            "clientInputId": "fixture-next"
+          }
+        },
+        {
+          "type": "exit",
+          "code": 0,
+          "signal": null
+        }
+      ],
+      "held": true,
+      "finished": true
+    }
+  }
+}

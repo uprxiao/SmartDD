@@ -1,0 +1,55 @@
+async function readSameFrozenEvaluatorMethods(){
+ assert(memberRead);
+ const proof=await startWork();
+ const actor=expected.reports[0],original=proof.frozen.members.find(m=>m.id===memberRead.actorId);
+ assert.equal(actor.author_id,memberRead.actorId);
+ assert.equal(original.revisionId,memberRead.authorFrozenRevision);
+ assert.equal(proof.frozen.snapshotDigest,memberRead.frozenTeamDigest);
+ await tab('计划',tabs);
+ await contains(pane,expected.sealedPlan.plan_digest.slice(0,14));
+ const planText=await readText(pane);
+ const methods=expected.dualMethods.selectedPlanMethods;
+ const sealed=proof.plan.document.entries.flatMap(e=>e.kind==='group'?e.tickets.map(t=>({node:e.id+'/'+t.id,task:t})):[{node:e.id,task:e}])
+  .find(e=>e.node===expected.dualMethods.targetNode);
+ assert.equal(sealed.task.ownerInstanceId,memberRead.actorId);
+ assert.deepEqual(sealed.task.methods,methods);
+ assert(methods.every(item=>item.capabilityId!==expected.dualMethods.unselectedId));
+ const planProjection={id:proof.plan.id,methodIdsExplicitlyExposedInPlanDisplay:methods.map(m=>[m.capabilityId,planText.includes(m.capabilityId)]),
+  plannedMethodRefs:methods,reportedThirdExplicitInWorkPlan:planText.includes(expected.dualMethods.unselectedId)};
+ await screenshot('07-same-work-frozen-plan');
+ await button('管理团队',group+' > header button');
+ const team='[data-testid="project-bots"]';
+ await contains(team,expected.teamName);
+ await click({selector:team+' .wy-bot-member-grid button',childSelector:'small',childTitle:memberRead.actorId});
+ await contains(team+' .wy-bot-member-detail h2',actor.author_name);
+ await contains(team+' .wy-bot-member-detail .wy-bot-detail-head','实例 V'+memberRead.current.revision_no);
+ const actual=(await readonly('botTeams.team',{teamId:ownWork.teamId,projectId:ownWork.projectId})).members.find(m=>m.id===memberRead.actorId);
+ assert(actual);assert.equal(actual.revision.id,memberRead.authorFrozenRevision);
+ assert.deepEqual(actual.revision.config.skills,memberRead.frozenExactSkills);
+ await tab('模型与 Skills','Bot 配置');
+ const editor=team+' .wy-bot-member-detail .wy-bot-editor';
+ await contains(editor,'已选方法（3）');
+ const pins=JSON.parse(readFileSync(join(root,'evidence','pinned-methods.json'))).entries;
+ const selected=await until(()=>obs((selector,names)=>{
+  const host=document.querySelector(selector);
+  if(!host)return null;
+  return {chips:[...host.querySelectorAll('.wy-bot-chip')].map(x=>({name:x.childNodes[0]?.textContent?.trim(),reference:x.querySelector('button')?.getAttribute('aria-label')})),
+    boxes:names.map(n=>[n,[...host.querySelectorAll('.wy-bot-check-grid label')].filter(e=>[...e.childNodes].some(child=>child.nodeType===3&&child.textContent.trim()===n))
+      .map(e=>({checked:e.querySelector('input')?.checked,description:e.querySelector('small')?.innerText}))])};
+ },editor,['code-review','principle-prove-it-works','diagnosing-bugs']),candidate=>candidate?.chips.length===3&&candidate.boxes.every(v=>v[1].length===1),'all three bound candidate methods shown on original revision');
+ for(const [name,[box]] of selected.boxes){
+  assert(box.checked);
+  assert(box.description.includes(pins[name].packageDigest.slice(0,10)));
+  assert(selected.chips.some(chip=>chip.name===name&&chip.reference==='移除 '+pins[name].id));
+ }
+ const after=(await readonly('botTeams.team',{teamId:ownWork.teamId,projectId:ownWork.projectId})).members.find(m=>m.id===memberRead.actorId);
+ assert.deepEqual(after.revision,actual.revision);
+ assert.equal((await readonly('botWorks.get',ownWork)).run.state,'awaiting-continue');
+ assert.deepEqual(result.renderedHttpRequests,[]);
+ assert(result.inputs.every(a=>a.kind==='click'&&!['保存版本','继续','启动','发起独立工作'].includes(a.spec.text)));
+ await screenshot('08-original-evaluator-three-candidate-methods-no-edit');
+ store('same-original-evaluator-method-config-ui',{scope:ownWork,actor:memberRead.actorId,againstFrozen:original,memberRevision:actual.revision.id,
+  planProjection,selected,thirdMethod:{candidateMemberBindingExists:true,selectedByOriginalTask:false,presentInOriginalTaskDeliveryOrReadReceipts:false}});
+ step('same frozen evaluator revision shows three candidate method bindings; Work task sealed two',{actor:memberRead.actorId,revision:actual.revision.id,
+  candidateBindings:actual.revision.config.skills,taskBindings:methods,changed:false});
+}

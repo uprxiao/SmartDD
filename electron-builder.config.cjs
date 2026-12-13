@@ -29,6 +29,7 @@ module.exports = {
       { from: 'out/native/tex', to: 'native/tex' },
       { from: 'out/native/office', to: 'native/office' },
       { from: 'out/native/libreoffice', to: 'native/libreoffice' },
+      { from: 'out/native/software-node', to: 'native/software-node', filter: ['${arch}/node', '${arch}/LICENSE'] },
     ],
     binaries: ['Contents/Resources/native/smartdd-voice', 'Contents/Resources/native/willyou-files', 'Contents/Resources/native/willyou-foxmail', 'Contents/Resources/native/willyou-process-identity', 'Contents/Resources/native/willyou-app', 'Contents/Resources/native/tex/tectonic', 'Contents/Resources/native/office/jre/bin/java'],
     // Preserve the complete vendor-signed LibreOffice bundle, including its
@@ -36,7 +37,8 @@ module.exports = {
     // this resource, and runtime verification checks both seals and file hashes.
     // Preserve the verified source-built helper's existing ad-hoc signature and byte hash.
     // The enclosing application signature seals its binary and SOURCE metadata.
-    signIgnore: ['[/\\\\]agent-browser[/\\\\](arm64|x64)[/\\\\]agent-browser$', '[/\\\\]native[/\\\\]libreoffice[/\\\\]LibreOffice\\.app(?:[/\\\\]|$)'],
+    signIgnore: ['[/\\\\]agent-browser[/\\\\](arm64|x64)[/\\\\]agent-browser$', '[/\\\\]native[/\\\\]libreoffice[/\\\\]LibreOffice\\.app(?:[/\\\\]|$)',
+      '[/\\\\]native[/\\\\]software-node[/\\\\](arm64|x64)[/\\\\]node$'],
     target: [{ target: 'dmg', arch: ['arm64', 'x64'] }],
     category: 'public.app-category.developer-tools',
     hardenedRuntime: true,

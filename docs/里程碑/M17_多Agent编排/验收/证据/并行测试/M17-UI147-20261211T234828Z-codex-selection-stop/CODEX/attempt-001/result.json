@@ -1,0 +1,54 @@
+{
+  "caseIds": [
+    "M17-A093",
+    "M17-A095"
+  ],
+  "layer": [
+    "U",
+    "I"
+  ],
+  "branch": "feature/0.1.8",
+  "commit": "8acea80a7f27a85499dd20c9b18f88c815c0c067",
+  "frozenSourceSha256": {
+    "src/main/core/agent/drivers/codex-app-server.ts": "9ec6e437db0b5a734d4d3b6b7a4650bf2ac41250e2b3e24bc4d4975631765db8",
+    "src/main/core/agent/drivers/codex-subscription-binding.test.ts": "97d3ba89e67b040462f36b18eb7039f6cc501e67641093a7808f5f208b2a68c0",
+    "src/main/core/agent/codex-managed-writer-policy.test.ts": "3bafd11fc5d757cc168c0df65f32d7ee40c8fe118f10a746287eb2da56dd8ecb"
+  },
+  "environment": {
+    "platform": "macOS",
+    "architecture": "arm64",
+    "node": "26.5.0",
+    "vitest": "4.1.11"
+  },
+  "red": {
+    "failures": 2,
+    "passing": 11,
+    "sha256": "a5283298244a2f49f6800ba2275dd8f98f621f7473e1f7f973177360b00dcf6e",
+    "observed": "账号变化与模型重路由两个原回合未发出中断。"
+  },
+  "green": {
+    "files": 5,
+    "passing": 262,
+    "sha256": "edf4398d21d1c5b9edf382584523718fb2d34d668532a0bbf40de5de4ab5ac7d"
+  },
+  "assertions": [
+    "当前账号变化或同线程重新路由只对原线程和原回合发出一次中断，迟到的成功通知保留待核状态，缺原真实用量回执。",
+    "其他线程的模型通知不影响原回合。",
+    "作者启动前发现另一账号路由时未领取独立 worker、未登记环境、未发出 turn/start。",
+    "同一账号已开始原作者回合时，变更通知撤销原 worker，精确中断原回合，迟到的成功通知仍待核。"
+  ],
+  "typecheck": {
+    "config": "tsconfig.node.json",
+    "exitCode": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "boundary": "使用本地受控协议替身和本机原宿主生命周期回归。尚无真实供应商切换故障、正式软件作者资格和原用例其余真实场景。",
+  "newFormalPasses": 0,
+  "adjacentRegression": {
+    "files": 4,
+    "passed": 264,
+    "skipped": 11,
+    "sha256": "f11f03473f1c58e3dee585383e6fd8e4d8e19d36ce1e353f0e43300b16993e04",
+    "skipBoundary": "当前未支持的普通 Codex Skill 目录和未开启的真实项目文本系统组。两条成员规则回归包含在这批，不单独累计。"
+  }
+}

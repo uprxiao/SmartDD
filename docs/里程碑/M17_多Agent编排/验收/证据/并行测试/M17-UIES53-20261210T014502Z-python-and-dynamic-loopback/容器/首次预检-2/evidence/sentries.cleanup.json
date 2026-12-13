@@ -1,0 +1,46 @@
+{
+  "pids": [
+    {
+      "exit": 0,
+      "pid": 83689,
+      "stdout": "{\"accepted\": 0, \"pid\": 83689}\n",
+      "stderr": ""
+    },
+    {
+      "exit": 1,
+      "pid": 83690,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/control/control.py\", line 87, in <module>\n    elif mode=='sibling':sentry(True)\n                         ^^^^^^^^^^^^\n  File \"/control/control.py\", line 33, in sentry\n    who=identity() if container else {'pid':os.getpid()}\n        ^^^^^^^^^^\n  File \"/control/control.py\", line 14, in identity\n    assert [name for _,name in ifaces]==['lo'] and not any(row.strip() for row in routes),(ifaces,routes)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ([(1, 'lo'), (2, 'tunl0'), (3, 'gre0'), (4, 'gretap0'), (5, 'erspan0'), (6, 'ip_vti0'), (7, 'ip6_vti0'), (8, 'sit0'), (9, 'ip6tnl0'), (10, 'ip6gre0')], [])\n"
+    }
+  ],
+  "host": {
+    "who": {
+      "pid": 83689
+    },
+    "port": 49678
+  },
+  "sibling": null,
+  "ownContainer": {
+    "ownIdCreated": true,
+    "containerId": "460ac391fcbdc2db25f47c4463af6a401e7d68ff903e104974322e5f55944960",
+    "emergencyCleanup": null,
+    "confirmedGone": {
+      "command": [
+        "/Applications/Docker.app/Contents/Resources/bin/docker",
+        "--config",
+        "/private/tmp/willyou-a043-a044-docker.gDuepC4v/config",
+        "--host",
+        "unix:///Users/hx/.docker/run/docker.sock",
+        "container",
+        "inspect",
+        "--format",
+        "{{.Id}}",
+        "460ac391fcbdc2db25f47c4463af6a401e7d68ff903e104974322e5f55944960"
+      ],
+      "pid": 83691,
+      "exit": 1,
+      "stdout": "\n",
+      "stderr": "Error response from daemon: No such container: 460ac391fcbdc2db25f47c4463af6a401e7d68ff903e104974322e5f55944960\n"
+    }
+  }
+}

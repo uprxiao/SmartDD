@@ -1,0 +1,161 @@
+{
+  "case": "M17-A005/R22",
+  "scenario": "unrelated",
+  "scope": "Current production local services, controlled preconditions and M14 emission/terminal/drain fixtures only",
+  "noNativeDriverOrExternalModel": true,
+  "noProjectCommand": true,
+  "noRealQualificationOrNativeExecutionReceipt": true,
+  "workId": "5b01cb13-050c-450b-98f2-03bb7cecd074",
+  "workRunId": "900f226e-b089-4150-a3a5-2992699e740d",
+  "planId": "9388f0dd-9387-4feb-917a-93f1da5a3cac",
+  "controlledRunStateSetBySharedFixture": true,
+  "rule": {
+    "id": "562cebf5-d2ca-4a06-91a9-317a0fe05ad2",
+    "number": 2,
+    "savedAt": 1796652000000,
+    "rules": {
+      "ordinaryBugReview": {
+        "kind": "default-skip"
+      },
+      "rules": [
+        {
+          "id": "e0503611-fb89-4cf5-bf31-3444061037e9",
+          "name": "Independent literal review only for the chosen artifact type",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "artifact-type",
+              "value": "unrelated-doc-type"
+            }
+          ],
+          "checks": [
+            {
+              "key": "frozen-second-person",
+              "kind": "review",
+              "memberId": "4f070d67-e509-4231-bc8c-9d4caed00a97",
+              "dimensions": [
+                "exact-text"
+              ],
+              "independentOf": [
+                "author"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        }
+      ]
+    },
+    "digest": "8feec3f4eec15ccc23d2b38cd13e7b50cb3b8167074fe8862ab2bff8e5e86844"
+  },
+  "planChecks": [],
+  "leadId": "d66e4686-cb05-4557-8c90-0bfa4e241e51",
+  "reviewerId": "4f070d67-e509-4231-bc8c-9d4caed00a97",
+  "preSealNegative": {},
+  "artifact": {
+    "artifactId": "7db8be49-599a-46d7-9440-ad457029f71f",
+    "versionId": "9fbd9b62-6513-4ab9-a229-8322550a24fd",
+    "ordinal": 1,
+    "digest": "488c31f3369761e41fcfb9c5ef7cedd8da17f14a1f118049b358788ca799d369"
+  },
+  "authorValidation": {
+    "originalOperationId": "document-check:bd526844-ee55-4fdc-9d23-ca969b403e6d",
+    "originalDigest": "543bd748884172d8a9ca83edf2ed7f993ce418e99ee7cf303034b7f6e86d5785",
+    "observedAt": 1796652000000,
+    "fullOutput": {
+      "ref": "document-check:bd526844-ee55-4fdc-9d23-ca969b403e6d",
+      "digest": "2819f0d1baae79edc342198df13e6456717099e0a6354de6b2251636a71ae0df",
+      "complete": true
+    },
+    "observations": [
+      {
+        "kind": "validation",
+        "key": "check",
+        "target": {
+          "artifactId": "7db8be49-599a-46d7-9440-ad457029f71f",
+          "versionId": "9fbd9b62-6513-4ab9-a229-8322550a24fd",
+          "ordinal": 1,
+          "digest": "488c31f3369761e41fcfb9c5ef7cedd8da17f14a1f118049b358788ca799d369"
+        },
+        "status": "pass",
+        "changeFact": null,
+        "detail": "宿主核对原封存当前段落与冻结文本判据相符；不外推业务语义"
+      }
+    ]
+  },
+  "registeredEvidence": "a3359e0b-627b-443b-91e2-06f80176c04d",
+  "early": "当前必要成果或复核/验收未完，不得交付",
+  "attemptedSelfSign": null,
+  "authorEnd": {
+    "terminal": {
+      "receiptId": "m14-turn-terminal:ff066abe-0ca6-4d0d-8557-43f7f4466245:19",
+      "digest": "344e7c0d0fa4ab65744ecdbc9e3e7341152742f8cd557906cf721a83940f79ae"
+    },
+    "admissionId": "b6b7f01a-236e-4c8b-8557-825ca301c19b",
+    "budgetOperationId": "a0647a43-e2c8-4f3d-8e45-08eb11c31285"
+  },
+  "quality": {
+    "nodeStatus": "PASS",
+    "validation": [
+      {
+        "key": "check",
+        "status": "PASS",
+        "evidenceIds": [
+          "a3359e0b-627b-443b-91e2-06f80176c04d"
+        ]
+      }
+    ],
+    "gates": [],
+    "ready": true
+  },
+  "state": "delivered",
+  "closureTrace": {
+    "request": {
+      "id": "9c689c55-ae54-498a-9529-c4e2aa8a9c4f",
+      "causation_id": "a005-original-delivery",
+      "payload_json": "{\"source\":{\"taskId\":\"420cdce6-efe7-4ffb-b7ff-8105c71da90a\",\"runId\":\"669fe03d-5c33-44ac-b013-9c0e55af1eb6\",\"turnId\":\"6544675a-fb09-47e5-aa5c-274cba5db226\",\"memberId\":\"d66e4686-cb05-4557-8c90-0bfa4e241e51\",\"actorBindingId\":\"643494c5-1cfb-458c-9fb4-30f0bff85c01\"},\"factsDigest\":\"12b14a53b2c619c3b11d5390683635e701712aeff6193e5bc0be0a6c5ddc1339\",\"summary\":\"Accurate original author public summary\",\"intentDigest\":\"1eff61dc55ee214a40b3c80abc033778f3f9597589ca0569ef1c942f7b053d23\"}"
+    },
+    "closureEnd": {
+      "terminal": {
+        "receiptId": "m14-turn-terminal:6544675a-fb09-47e5-aa5c-274cba5db226:30",
+        "digest": "0a38c5eb77545e3b6951bcb8632415b244d5370fa3ecf6c4bb4fc0ca1018ec12"
+      },
+      "admissionId": "be98cce7-cc41-4052-99f4-a5317fbb8ce4",
+      "budgetOperationId": "c794fee7-0b00-4696-bc85-3a3f50f55adc"
+    },
+    "confirmed": {
+      "receiptId": "9c689c55-ae54-498a-9529-c4e2aa8a9c4f",
+      "digest": "3c77ce159f23ee14a103242d516d447be5bc0d01099412b45d12dca044a06bb0"
+    }
+  },
+  "originalTables": {
+    "run": {
+      "state": "delivered",
+      "ended_at": 1796652000000
+    },
+    "nodes": [
+      {
+        "node_key": "one",
+        "instance_id": "d66e4686-cb05-4557-8c90-0bfa4e241e51",
+        "state": "complete"
+      }
+    ],
+    "reviews": 0,
+    "requested": [
+      {
+        "id": "9c689c55-ae54-498a-9529-c4e2aa8a9c4f",
+        "causation_id": "a005-original-delivery",
+        "payload_json": "{\"source\":{\"taskId\":\"420cdce6-efe7-4ffb-b7ff-8105c71da90a\",\"runId\":\"669fe03d-5c33-44ac-b013-9c0e55af1eb6\",\"turnId\":\"6544675a-fb09-47e5-aa5c-274cba5db226\",\"memberId\":\"d66e4686-cb05-4557-8c90-0bfa4e241e51\",\"actorBindingId\":\"643494c5-1cfb-458c-9fb4-30f0bff85c01\"},\"factsDigest\":\"12b14a53b2c619c3b11d5390683635e701712aeff6193e5bc0be0a6c5ddc1339\",\"summary\":\"Accurate original author public summary\",\"intentDigest\":\"1eff61dc55ee214a40b3c80abc033778f3f9597589ca0569ef1c942f7b053d23\"}"
+      }
+    ],
+    "verified": [
+      {
+        "id": "e3da1582-993c-4803-9ff8-7b582b4e9d94",
+        "causation_id": "9c689c55-ae54-498a-9529-c4e2aa8a9c4f",
+        "payload_json": "{\"proof\":{\"receiptId\":\"9c689c55-ae54-498a-9529-c4e2aa8a9c4f\",\"digest\":\"3c77ce159f23ee14a103242d516d447be5bc0d01099412b45d12dca044a06bb0\"}}"
+      }
+    ]
+  },
+  "independentReadOnlyDatabaseProjectionMatched": true,
+  "modelLaunchAttempts": 0,
+  "projectCommandAttempts": 0
+}

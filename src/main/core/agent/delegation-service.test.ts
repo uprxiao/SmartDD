@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { afterEach, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { runBundledMigrations } from '../../db/migrations';
@@ -49,7 +49,7 @@ class Instance implements DriverInstance {
   async goalState() { return goals.get(this.nativeId) ?? null; }
 }
 const cleanups: (() => Promise<void>)[] = []; afterEach(async () => { for (const f of cleanups.splice(0)) await f(); });
-function fixture(command?: typeof runWorkspaceCommand) {
+function fixture(command?: typeof runWorkspaceCommand, managedModelOffered?: (profileId: string, model: string, effort?: string) => boolean) {
   const base = realpathSync(mkdtempSync(join(tmpdir(), 'm14-delegation-'))), root = join(base, 'work'), home = join(base, 'home'), db = new Database(':memory:'); mkdirSync(root); mkdirSync(home); db.pragma('foreign_keys=ON'); runBundledMigrations(db);
   const store = new AgentStore(db), instances: Instance[] = [];
   const driver: AgentDriver = { id: 'codex-app-server', command: 'fixture', create: () => { const i = new Instance('codex-app-server'); instances.push(i); return i; } };
@@ -58,7 +58,7 @@ function fixture(command?: typeof runWorkspaceCommand) {
   const profile = (id: string) => { if (!['main', 'child'].includes(id)) throw Error('unknown profile'); return { profileId: id, driverId: 'codex-app-server' as const, name: id, revision, available: true, trustedRead, models: ['test'] }; };
   const tasks = new AgentTaskService({ store, runs, profileDriver: () => 'codex-app-server', resolveLaunch: async () => ({ driverId: 'codex-app-server', executable: { path: '/fixture', version: '0.169.0' }, env: {}, stateRoot: join(root, 'state'), compatibility: {}, extraArgs: [] }) });
   const git = new GitWorkspaces({ store, home, command });
-  const co = new DelegationService({ store, runs, tasks, git, profile, profiles: () => [profile('main'), profile('child')], roots: id => [git.workspace(id)?.path ?? root], project: () => ({ id: 'fixture-project', name: 'Fixture' }), drained: async () => drained });
+  const co = new DelegationService({ store, runs, tasks, git, profile, profiles: () => [profile('main'), profile('child')], managedModelOffered, roots: id => [git.workspace(id)?.path ?? root], project: () => ({ id: 'fixture-project', name: 'Fixture' }), drained: async () => drained });
   const taskId = tasks.create({ projectId: null, dirId: null, cwd: root, title: 'parent', profileId: 'main', tier: 'ask' }).taskId; co.setMode(taskId, true);
   cleanups.push(async () => { await co.close(); for (const t of store.tasksWithQueue()) for (const q of store.queuedTurns(t)) tasks.cancelQueued(t, q.turn_id); instances.forEach(i => { i.delayedExit = false; }); await runs.closeAll(); await tick(20); db.close(); rmSync(base, { recursive: true, force: true }); });
   const send = async (text: string, id = taskId) => { const r = await tasks.submit(id, { text, clientInputId: randomUUID(), expectedSelectionRevision: tasks.snapshot(id).selectionRevision }); await until(() => instances.some(i => i.turns.some(t => t.clientInputId === store.turn(r.turnId)?.client_input_id)), 5000); return instances.find(i => i.turns.some(t => t.clientInputId === store.turn(r.turnId)?.client_input_id))!; };
@@ -103,6 +103,52 @@ function nativeInstanceForTurn(f: Pick<ReturnType<typeof fixture>,'store'|'insta
   return instance;
 }
 
+it.each([false,true])('renews the original managed profile before claiming an existing turn (ended=%s)',async ended=>{
+  const f=fixture();
+  const {turn}=f.store.acceptTurn({taskId:f.taskId,clientInputId:'original-queued-work',text:'Continue the original Work',sourceKind:'system'});
+  let release!:()=>void;
+  const refresh=vi.fn(()=>new Promise<void>(resolve=>{release=resolve;}));
+  const claim=vi.fn(()=>true);
+  f.co.attachManagedWork({isManagedTask:id=>id===f.taskId,isWorkOwnedTask:id=>id===f.taskId,
+    refreshWorkProfile:refresh,claim,hasCurrentClaim:()=>true,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>true});
+  const ready=f.co.beforeDispatch(f.taskId,turn.turn_id);
+  expect(refresh).toHaveBeenCalledExactlyOnceWith(f.taskId);
+  expect(claim).not.toHaveBeenCalled();
+  if(ended)f.store.endTurn(turn.turn_id,'canceled','controlled-stop-during-recheck');
+  release();
+  expect(await ready).toBe(!ended);
+  if(ended)expect(claim).not.toHaveBeenCalled();
+  else expect(claim).toHaveBeenCalledExactlyOnceWith(f.taskId,turn.turn_id);
+});
+
+it('admits an exact live offering for managed delegation and rechecks it without admitting ordinary delegation', async () => {
+  let available = true;
+  const model = 'live-codex-model', effort = 'high';
+  const f = fixture(undefined, (profileId, selected, selectedEffort) =>
+    available && profileId === 'child' && selected === model && selectedEffort === effort);
+  f.setRead(true);
+  await f.send('parent source');
+  const runId = f.runs.runForTask(f.taskId)!.runId;
+  const input = { requestKey: 'live-offering', profileId: 'child', profileRevision: 'r1', title: 'reviewer',
+    instructions: 'review current version', model, access: 'read' as const };
+  await expect(f.co.delegate(runId, input)).rejects.toThrow('配置或模型已经变化');
+  expect(() => f.co.managedTarget(input.profileId, model, 'low')).toThrow('配置或模型已经变化');
+  const managed = new Set([f.taskId]);
+  f.co.attachManagedWork({ isManagedTask: id => managed.has(id), isWorkOwnedTask: id => managed.has(id),
+    claim: () => true, hasCurrentClaim: () => true, conflictsWithIdentity: () => false, beforeNativeIssue: () => true });
+  expect(f.co.managedTarget(input.profileId, model, effort).revision).toBe('r1');
+  const receipt = await f.co.delegateManaged(runId, input, { effort, assertAuthorized: () => {}, acceptOriginal: () => {
+    const child = f.db.prepare('SELECT child_task_id FROM agent_delegations WHERE parent_task_id=? AND request_key=?')
+      .pluck().get(f.taskId, input.requestKey) as string;
+    managed.add(child);
+  } });
+  await until(() => !!f.runs.runForTask(receipt.childTaskId)?.turnId, 5000);
+  expect(f.tasks.snapshot(receipt.childTaskId).selection).toMatchObject({ profileId: 'child', model, effort });
+  available = false;
+  expect(() => f.co.assertTargetCurrent(receipt.childTaskId)).toThrow('配置或模型已经变化');
+  expect(() => f.co.managedTarget(input.profileId, model, effort)).toThrow('配置或模型已经变化');
+}, 15000);
+
 it('managed rework uses the exact previous M14 child and one new original turn, retaining the native binding (synthetic driver and admission only)',async()=>{
   const f=fixture();f.setRead(true);
   await f.send('parent source');const parentRun=f.runs.runForTask(f.taskId)!;
@@ -116,16 +162,28 @@ it('managed rework uses the exact previous M14 child and one new original turn, 
   await until(()=>!!f.runs.runForTask(original.childTaskId)?.turnId,5000);
   const firstRun=f.runs.runForTask(original.childTaskId)!,instance=nativeInstanceForTurn(f,firstRun.turnId!);
   const old=f.db.prepare('SELECT attempt_id,ordinal,child_turn_id FROM agent_delegation_attempts WHERE delegation_id=?').get(original.delegationId) as {attempt_id:string;ordinal:number;child_turn_id:string};
-  const options={delegationId:original.delegationId,previousAttemptId:old.attempt_id,childTaskId:original.childTaskId,assertAuthorized:()=>{},acceptOriginal:()=>{}};
+  const options={delegationId:original.delegationId,previousAttemptId:old.attempt_id,childTaskId:original.childTaskId,assertNoticeUnissued:vi.fn(),assertAuthorized:()=>{},acceptOriginal:()=>{}};
   const redo={...input,requestKey:'managed-rework',instructions:'new authorized contract'};
   expect(()=>f.co.reattemptManaged(parentRun.runId,redo,options)).toThrow('尚未安全结束');
   instance.finish('old original result');
   await until(()=>!f.runs.runForTask(original.childTaskId)&&!f.runs.closingForTask(original.childTaskId)&&!f.co.blocked(original.childTaskId)&&!!f.db.prepare("SELECT 1 FROM agent_delegation_attempts WHERE attempt_id=? AND notified_at IS NOT NULL").get(old.attempt_id),5000);
   expect(()=>f.co.reattemptManaged(parentRun.runId,{...redo,access:'write'},options)).toThrow('访问合同');
   const before=f.db.prepare('SELECT COUNT(*) FROM agent_tasks').pluck().get();
+  const noticeId=f.store.turnByClientInput(f.taskId,'result-'+old.attempt_id)!.turn_id;
+  const previous=()=>f.store.inputForTurn(noticeId);
+  expect(previous()).toMatchObject({status:'accepted',source_kind:'notification',run_id:null,native_turn_id:null});
+  options.assertNoticeUnissued.mockImplementationOnce(()=>{throw Error('notice already admitted');});
+  expect(()=>f.co.reattemptManaged(parentRun.runId,redo,options)).toThrow('notice already admitted');
+  expect(options.assertNoticeUnissued).toHaveBeenCalledWith(noticeId);
+  expect(previous()?.status).toBe('accepted');
+  expect(()=>f.co.reattemptManaged(parentRun.runId,redo,{...options,acceptOriginal:()=>{throw Error('binding failed');}})).toThrow('binding failed');
+  expect(previous()?.status).toBe('accepted');
+  expect(f.db.prepare('SELECT count(*) FROM agent_delegation_attempts WHERE delegation_id=?').pluck().get(original.delegationId)).toBe(1);
   const second=f.co.reattemptManaged(parentRun.runId,redo,options);
+  expect(previous()).toMatchObject({status:'canceled',error_code:'BOT_RESULT_SUPERSEDED_BY_REWORK',run_id:null,native_turn_id:null});
   expect(second.childTaskId).toBe(original.childTaskId);expect(second.delegationId).toBe(original.delegationId);expect(second.attemptId).not.toBe(old.attempt_id);
   expect(f.co.reattemptManaged(parentRun.runId,redo,options)).toMatchObject({childTaskId:original.childTaskId,attemptId:second.attemptId,duplicate:true});
+  expect(options.assertNoticeUnissued).toHaveBeenCalledTimes(3);
   expect(()=>f.co.reattemptManaged(parentRun.runId,{...redo,instructions:'different'},options)).toThrow('其他来源、合同或尝试');
   const next=f.db.prepare('SELECT ordinal,child_turn_id,input_ref FROM agent_delegation_attempts WHERE attempt_id=?').get(second.attemptId) as {ordinal:number;child_turn_id:string;input_ref:string};
   expect(next.ordinal).toBe(old.ordinal+1);expect(next.child_turn_id).not.toBe(old.child_turn_id);expect(JSON.parse(next.input_ref)).toMatchObject({requestKey:redo.requestKey,sourceTaskId:f.taskId,parentRunId:parentRun.runId,parentTurnId:parentRun.turnId});
@@ -806,6 +864,45 @@ it('managed Git delegate binds the actual source commit snapshot, never a stale 
   await until(()=>f.git.workspace(receipt.childTaskId)?.state==='ready',8000);const worktree=f.git.workspace(receipt.childTaskId)!;
   expect(worktree.base_commit).toBe(current);expect(readFileSync(join(worktree.path,'a.txt'),'utf8')).toBe('integrated');
   expect(f.instances).toHaveLength(1);expect(await git('rev-parse','HEAD')).toBe(current);
+},20000);
+
+it('A027 managed Git source resolves the registered project from a private lead and rechecks it before preparation',async()=>{
+  const attemptedInstalls:string[]=[];
+  const f=fixture((cwd,command,args,timeout,options)=>{
+    if(command==='git')return runWorkspaceCommand(cwd,command,args,timeout,options);
+    attemptedInstalls.push(command);
+    return Promise.resolve({code:0,stdout:'',stderr:''});
+  });
+  const project=join(f.root,'registered'),git=async(...args:string[])=>{
+    const result=await runWorkspaceCommand(project,'git',args);expect(result.code,result.stderr).toBe(0);return result.stdout.trim();
+  };
+  const privateLead=join(f.root,'lead-documents');mkdirSync(project);mkdirSync(privateLead);
+  f.db.exec("INSERT INTO projects(id,name,created_at,updated_at) VALUES('fixture-project','Fixture',1,1)");
+  f.db.prepare("INSERT INTO project_dirs(id,project_id,path,created_at,updated_at) VALUES('registered-dir','fixture-project',?,1,1)").run(project);
+  f.db.prepare("UPDATE tasks SET cwd=?,project_id='fixture-project' WHERE id=?").run(privateLead,f.taskId);
+  await git('init','-q','-b','main');await git('config','user.name','Fixture');await git('config','user.email','fixture@example.invalid');
+  writeFileSync(join(project,'a.txt'),'approved source\n');
+  writeFileSync(join(project,'package-lock.json'),'{}\n');
+  await git('add','a.txt','package-lock.json');await git('commit','-qm','base');
+  const head=await git('rev-parse','HEAD'),stat=lstatSync(project,{bigint:true});
+  await f.send('lead in its own physical directory');
+  const run=f.runs.runForTask(f.taskId)!,managed=new Set([f.taskId]);
+  f.co.attachManagedWork({isManagedTask:id=>managed.has(id),isWorkOwnedTask:id=>managed.has(id),claim:()=>false,hasCurrentClaim:()=>false,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false});
+  const input={requestKey:'managed-group-source',profileId:'child',profileRevision:'r1',title:'Actual author',instructions:'current contract',model:'test',access:'write' as const,workspaceMode:'worktree' as const};
+  const source={directoryId:'registered-dir',path:project,device:String(stat.dev),inode:String(stat.ino)};
+  const options={assertAuthorized:()=>{},acceptOriginal:()=>{managed.add(String(f.db.prepare('SELECT child_task_id FROM agent_delegations WHERE request_key=?').pluck().get(input.requestKey)));}};
+  const wrong={...source,inode:String(stat.ino+1n)};
+  await expect(f.co.delegateManaged(run.runId,input,{...options,gitBase:{repoRoot:project,commitSha:head,source:wrong}})).rejects.toThrow('原登记 Git 源目录');
+  expect(f.db.prepare('SELECT count(*) FROM agent_delegations').pluck().get()).toBe(0);
+  const receipt=await f.co.delegateManaged(run.runId,input,{...options,gitBase:{repoRoot:project,commitSha:head,source}});
+  await until(()=>f.git.workspace(receipt.childTaskId)?.state==='ready',8000);
+  const worktree=f.git.workspace(receipt.childTaskId)!;
+  expect(worktree).toMatchObject({repo_root:project,base_commit:head});
+  expect(readFileSync(join(worktree.path,'a.txt'),'utf8')).toBe('approved source\n');
+  expect(JSON.parse(worktree.deps_result!)).toMatchObject({state:'skipped'});
+  expect(attemptedInstalls).toEqual([]);
+  expect(f.store.task(f.taskId)!.cwd).toBe(privateLead);
+  expect(f.instances).toHaveLength(1);
 },20000);
 
 it('F35 A21: four worktree children occupy the host limit, and a child cannot create another delegation', async () => {

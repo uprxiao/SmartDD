@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <algorithm>
 #include <cerrno>
 #include <climits>
 #include <cstdio>
@@ -179,6 +180,60 @@ static int owned_group(int argc,char **argv) {
  std::printf("{\"schema\":5,\"state\":\"%s\",\"rootPid\":%ld,\"rootStartedAt\":%s,\"processes\":[",group.empty()?"stopped":"running",pid,escaped(argv[3]).c_str());
  for(size_t i=0;i<group.size();i++){std::printf("%s{\"pid\":%u,\"startedAt\":",i?",":"",group[i].pbi_pid);birth(group[i]);std::printf("}");}std::puts("]}");return 0;
 }
+
+// Check one explicit host-owned tree, including children in other process
+// groups. Verify the root's birth and resample every parent before returning.
+static int owned_tree(int argc,char **argv) {
+ const auto unknown=[](){std::puts("{\"schema\":7,\"state\":\"unknown\"}");return 0;};
+ if(argc!=4)return unknown();
+ char *end=nullptr;
+ errno=0;
+ const long pid=std::strtol(argv[2],&end,10);
+ if(errno||!end||*end||pid<1||pid>INT_MAX)return unknown();
+ proc_bsdinfo root={};
+ if(!inspect(static_cast<pid_t>(pid),root)||root.pbi_uid!=getuid())return unknown();
+ char stamp[128]={};
+ std::snprintf(stamp,sizeof(stamp),"darwin-proc-v1:%llu:%llu",
+   static_cast<unsigned long long>(root.pbi_start_tvsec),static_cast<unsigned long long>(root.pbi_start_tvusec));
+ if(std::strcmp(stamp,argv[3])!=0)return unknown();
+ struct TreeNode {proc_bsdinfo identity;std::vector<pid_t> children;};
+ std::vector<TreeNode> nodes={{root,{}}};
+ auto children_of=[](const proc_bsdinfo &parent,std::vector<pid_t> &children){
+  pid_t pids[257]={};
+  errno=0;
+  const int count=proc_listchildpids(parent.pbi_pid,pids,sizeof(pids));
+  if(count<0||(count==0&&errno)||count>=257)return false;
+  children.assign(pids,pids+count);
+  std::sort(children.begin(),children.end());
+  return children.empty()||children.front()>0;
+ };
+ for(size_t index=0;index<nodes.size();index++){
+  const proc_bsdinfo parent=nodes[index].identity;
+  std::vector<pid_t> children;
+  if(!children_of(parent,children)||nodes.size()+children.size()>256)return unknown();
+  nodes[index].children=children;
+  for(const auto pid:children){
+   proc_bsdinfo child={};
+   if(!inspect(pid,child)||child.pbi_uid!=getuid()||child.pbi_ppid!=parent.pbi_pid)return unknown();
+   for(const auto &seen:nodes)if(seen.identity.pbi_pid==child.pbi_pid)return unknown();
+   nodes.push_back({child,{}});
+  }
+ }
+ for(const auto &node:nodes){
+  proc_bsdinfo after={};
+  std::vector<pid_t> children;
+  if(!inspect(node.identity.pbi_pid,after)||!same(node.identity,after)||after.pbi_uid!=getuid()||
+     !children_of(after,children)||children!=node.children)return unknown();
+ }
+ std::printf("{\"schema\":7,\"state\":\"observed\",\"rootPid\":%ld,\"rootStartedAt\":%s,\"descendants\":[",pid,escaped(argv[3]).c_str());
+ for(size_t index=1;index<nodes.size();index++){
+  if(index>1)std::putchar(',');
+  std::printf("{\"pid\":%u,\"startedAt\":",nodes[index].identity.pbi_pid);
+  birth(nodes[index].identity);std::putchar('}');
+ }
+ std::puts("]}");
+ return 0;
+}
 enum class IdentityState { Running, Stopped, Unknown };
 struct IdentityObservation { IdentityState state; proc_bsdinfo info; };
 // Same kernel read and failure classification for both the single and batched
@@ -227,6 +282,7 @@ static int observe_owned_identities(int argc, char **argv) {
 int main(int argc, char **argv) {
   if(argc>=2&&std::strcmp(argv[1],"--observe-owned-identities")==0)return observe_owned_identities(argc,argv);
   if(argc>=2&&std::strcmp(argv[1],"--owned-process-group")==0)return owned_group(argc,argv);
+  if(argc>=2&&std::strcmp(argv[1],"--owned-process-tree")==0)return owned_tree(argc,argv);
   if(argc>=2&&std::strcmp(argv[1],"--owned-native-child")==0)return owned_native_child(argc,argv);
   if(argc>=2&&std::strcmp(argv[1],"--sqlite-files")==0)return sqlite_files(argc,argv);
   if(argc>=2&&std::strcmp(argv[1],"--restore-owned-directory")==0)return restore_owned(argc,argv);

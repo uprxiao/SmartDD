@@ -1,0 +1,40 @@
+
+ RUN  v4.1.11 /private/tmp/willyou-a041-run.NuTGnpmv/source
+
+ ✓ src/main/core/bots/a041-system.private.test.ts (1 test) 1996ms
+   ✓ runs the actual approved Node recipe under OS isolation using direct committed objects  1995ms
+ ✓ src/main/core/bots/project-text-worktree.test.ts (3 tests | 1 skipped) 2507ms
+     ✓ rejects a read-only grant, unapproved path, changed original digest, duplicate path and cancelled authority before any actual write  1178ms
+     ✓ blocks unsupported checkout attributes and nonordinary committed trees before a candidate mutation  1329ms
+ ✓ src/main/core/bots/project-snapshot-inputs.test.ts (2 tests) 2019ms
+     ✓ freezes the exact committed ordinary file by node; new HEAD and uncommitted work do not substitute the original bytes  1016ms
+     ✓ fails closed for untracked/secret/traversal/root/directory/symlink/binary and replaced physical root, without adding permissions  1002ms
+ ❯ src/main/core/bots/software-test-git-tree.test.ts (2 tests | 1 failed) 490ms
+   × reads the complete exact commit for software verification despite archive substitutions and checkout edits 218ms
+   ✓ blocks a mismatched frozen tree and a mode that cannot be exported as an exact ordinary file 271ms
+ ✓ src/main/core/bots/software-test-observation.test.ts (8 tests) 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/main/core/bots/software-test-git-tree.test.ts > reads the complete exact commit for software verification despite archive substitutions and checkout edits
+Error: Command failed: /usr/bin/git config --local --no-includes --unset include.path
+fatal: bad config line 1 in file .git/private-config
+
+ ❯ git src/main/core/bots/software-test-git-tree.test.ts:14:33
+     12|   const root=realpathSync(mkdtempSync(join(tmpdir(),'willyou-software-…
+     13|   created.push(root);
+     14|   const git=(...args:string[])=>execFileSync('/usr/bin/git',args,{cwd:…
+       |                                 ^
+     15|   git('init','-q');git('config','user.name','Isolation Fixture');git('…
+     16|   const commit=()=>{
+ ❯ src/main/core/bots/software-test-git-tree.test.ts:47:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 14 passed | 1 skipped (16)
+   Start at  20:18:15
+   Duration  7.75s (transform 109ms, setup 0ms, import 283ms, tests 7.02s, environment 0ms)
+
+JSON report written to /private/tmp/willyou-a041-run.NuTGnpmv/evidence/reviewed-targeted.json

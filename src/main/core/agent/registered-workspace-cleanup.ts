@@ -3,12 +3,16 @@ import {createHash} from 'node:crypto';
 import {lstatSync,realpathSync,statSync} from 'node:fs';
 import {isAbsolute,relative,resolve,sep} from 'node:path';
 import {z} from 'zod';
+import type Database from 'better-sqlite3';
 import type {WorkspaceRow} from './git-workspaces';
 import {unfinishedGitOperations} from './git-operation-state';
 
 const pathSchema=z.string().min(1).max(4096).refine(p=>isAbsolute(p)&&!/[\0\r\n]/.test(p));
 const commit=z.string().regex(/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/);
 const identity=z.object({path:pathSchema,device:z.string().regex(/^\d+$/),inode:z.string().regex(/^\d+$/)}).strict();
+const checkoutIdentity=z.object({checkout:identity,repo:identity,common:identity,gitDir:identity}).strict();
+type CheckoutIdentity=z.infer<typeof checkoutIdentity>;
+type CheckoutRegistration=Pick<WorkspaceRow,'workspace_id'|'task_id'|'child_task_id'|'path'|'repo_root'|'base_commit'>;
 const digest=z.string().regex(/^[a-f0-9]{64}$/);
 export const registeredCleanupFactsSchema=z.object({
   workspaceId:z.string().min(1),parentTaskId:z.string().min(1),childTaskId:z.string().min(1),
@@ -37,6 +41,13 @@ function read(cwd:string,...args:string[]){
   return execFileSync('git',[...cleanupGitArgs,'-C',cwd,...args],{env:cleanupGitEnv(process.env),encoding:'utf8',
     timeout:5000,maxBuffer:4*1024*1024,stdio:['ignore','pipe','pipe']});
 }
+export function assertGitBaseStillReachable(cwd:string,base:string){
+  try{read(cwd,'merge-base','--is-ancestor',commit.parse(base),'HEAD');}
+  catch(error){
+    if((error as {status?:number}).status===1)throw Error('原项目当前 Git 版本已不包含原受理基线');
+    throw Error('原项目当前 Git 基线不可核');
+  }
+}
 export function exactWorkspaceDirectory(p:string){
   pathSchema.parse(p);
   if(realpathSync(p)!==p||lstatSync(p).isSymbolicLink())fail('实际登记目录发生链接或路径变化');
@@ -48,6 +59,31 @@ function gitDirectory(cwd:string,kind:'common'|'objects'|'gitDir'){
     kind==='objects'?read(cwd,'rev-parse','--path-format=absolute','--git-path','objects'):
       read(cwd,'rev-parse','--absolute-git-dir')).trim();
   return exactWorkspaceDirectory(resolve(cwd,raw));
+}
+
+export function observeRegisteredGitCheckout(workspace:Pick<WorkspaceRow,'path'|'repo_root'>):CheckoutIdentity{
+  const checkout=exactWorkspaceDirectory(realpathSync(workspace.path)),repo=exactWorkspaceDirectory(realpathSync(workspace.repo_root));
+  const common=gitDirectory(repo.path,'common'),gitDir=gitDirectory(checkout.path,'gitDir');
+  if(workspacePathsOverlap(repo.path,checkout.path)||!same(gitDirectory(checkout.path,'common'),common)||
+    gitDir.path===common.path||!workspacePathWithin(common.path,gitDir.path))fail('原 Git 工作副本物理身份或共用对象目录不符');
+  return {checkout,repo,common,gitDir};
+}
+
+/** Compare only with physically observed facts from the original creation.
+ * Legacy registrations have no such receipt. Never backfill them from today's path. */
+export function assertRegisteredGitCheckout(db:Database.Database,workspace:CheckoutRegistration,
+  observed?:CheckoutIdentity,state:'done'|'intended'='done'){
+  const originals=db.prepare(`SELECT state,task_id,target_ref,head_before,result_json FROM agent_intents WHERE action='worktree_add'
+    AND json_extract(result_json,'$.workspaceId')=?`).all(workspace.workspace_id);
+  if(!originals.length)return;
+  const valid=z.object({state:z.literal(state),task_id:z.string(),target_ref:pathSchema,head_before:commit,result_json:z.string()}).safeParse(originals[0]);
+  if(originals.length!==1||!valid.success||valid.data.task_id!==workspace.task_id||valid.data.target_ref!==workspace.path||
+    valid.data.head_before!==workspace.base_commit)return fail('原 Git 工作副本物理身份收据不符');
+  const stored=z.object({childTaskId:z.string(),physicalCheckout:checkoutIdentity}).safeParse(JSON.parse(valid.data.result_json));
+  if(!stored.success||stored.data.childTaskId!==workspace.child_task_id)return fail('原 Git 工作副本物理身份不可核');
+  const current=observed??observeRegisteredGitCheckout(workspace);
+  if(!same(stored.data.physicalCheckout,{checkout:current.checkout,repo:current.repo,common:current.common,gitDir:current.gitDir}))
+    fail('原 Git 工作副本物理身份已变化');
 }
 function registrations(repo:string){
   const raw=read(repo,'worktree','list','--porcelain','-z');
