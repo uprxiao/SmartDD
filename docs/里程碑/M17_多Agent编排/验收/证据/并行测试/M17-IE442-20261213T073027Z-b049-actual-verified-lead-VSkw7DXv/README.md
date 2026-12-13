@@ -32,3 +32,8 @@
 冷开后新建符合原角色顺序的消费工作。实际经理生成的候选图可校验，但独立复核节点声明了一个没有配置具体文档检查的验收项，未通过真实文档工作准入。驱动在启动前拦截。保留这条原确认稿、原候选与已批准 V1，以同一待启动工作补齐候选。隔离 App 正常退出。本轮没有再次发布，独立 B 消费仍待。
 
 [实际结果](original-source-and-real-lead-memory/attempt-006/result.json) · [清理回执](original-source-and-real-lead-memory/attempt-006/cleanup.json) · [校验清单](original-source-and-real-lead-memory/attempt-006/manifest.json)
+# B049 实际负责人批准与新成员工作引用原记忆
+
+原真实作者 A 从已验证的成果提议普通经验，另一成员的批准前原生目录无法看到这条建议。实际负责人批准原建议并保留 verified-lead。保留原消费 Work 确认稿，通过实际界面修订候选的确定性复核条件后正式受理。独立 B 在新真实回合读取同一批准的 V1，复核报告引用其完整事实和身份，真实界面核原来源。原私有经验、批准记录、原工作历史及正常退出均留证。末尾驱动将正常的交付状态更新误判为原受理变化，闭库对照证明原回执、批准来源及独审一致，状态按预期由运行中更新为已交付。
+
+[实际结果](original-source-and-real-lead-memory/attempt-007/result.json) · [清理回执](original-source-and-real-lead-memory/attempt-007/cleanup.json) · [校验清单](original-source-and-real-lead-memory/attempt-007/manifest.json)
