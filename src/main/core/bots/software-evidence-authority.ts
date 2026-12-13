@@ -3,8 +3,8 @@ import {lstatSync,realpathSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {botContentRefSchema,botDigestSchema,botReferenceIdSchema} from '@shared/bot-config';
-import {botEvidenceProofSchema,botReadSoftwareReportSchema,botVerifySoftwareSchema,type BotEvidenceProof} from '@shared/bot-execution';
-import {botDeferredMissingSchema,botPlanNodeKey,type BotPlanActor} from '@shared/bot-plan';
+import {botArtifactRefSchema,botEvidenceProofSchema,botReadSoftwareCheckReportSchema,botRunSoftwareCheckSchema,botVerifySoftwareSchema,botVerifySoftwareBaselineSchema,type BotEvidenceProof} from '@shared/bot-execution';
+import {botDeferredMissingSchema,botPlanNodeKey,type BotPlanActor,type BotPlanOutputRef} from '@shared/bot-plan';
 import type {ActualBotActor} from './actor-service';
 import type {BotArtifactRepository,BotArtifactView} from './artifact-repository';
 import type {BotAttemptService,ExecutionAttemptRow} from './attempt-service';
@@ -12,6 +12,7 @@ import {botCanonicalDigest,type PreparedBotContent} from './content-store';
 import type {BotEvidenceService,EvidenceAuthority} from './evidence-service';
 import type {M14EvidenceAuthority} from './m14-evidence-authority';
 import type {M14GitArtifactAuthority} from './m14-git-artifact-authority';
+import type {TreeRef} from '../agent/turn-diff-worker';
 import type {BotNativeGitRegistration} from './native-git-registration';
 import type {BotQualityService} from './quality-service';
 import {assessSoftwareVerificationCases,SoftwareVerificationBlocked,softwareVerificationBlockedMessages,softwareVerificationBlockedReasonSchema,softwareVerificationCaseResultSchema} from './software-test-runner';
@@ -19,6 +20,7 @@ import {runApprovedSoftwareVerification,softwareVerificationRequiresPrivateCwd,t
 import type {SoftwareVerificationApprovals} from './software-verification-approvals';
 import {readCoveredSoftwareCases,softwareCaseCoverageSchema} from './software-case-manifest';
 import {readRecordedNodeCommand} from './software-author-command';
+import {readSoftwareTestGitTree} from './software-test-git-tree';
 import {workEvent} from './work-ledger';
 import {readArtifactSection} from './work-markdown';
 
@@ -30,18 +32,30 @@ const oid=z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
 const sourceSchema=z.object({taskId:botReferenceIdSchema,runId:botReferenceIdSchema,turnId:botReferenceIdSchema}).strict();
 type Source=z.infer<typeof sourceSchema>;
 type Verify=z.infer<typeof botVerifySoftwareSchema>;
-const intentSchema=z.object({input:botVerifySoftwareSchema,source:sourceSchema,bindingId:z.string(),nativeBindingId:z.string(),generation:z.number().int(),
+type Baseline=z.infer<typeof botVerifySoftwareBaselineSchema>;
+type SoftwareCheck=z.infer<typeof botRunSoftwareCheckSchema>;
+const reproductionSchema=z.object({evidenceId:z.string().uuid(),defect:botArtifactRefSchema,operationRef:botReferenceIdSchema,
+  originalDigest:botDigestSchema}).strict();
+type Reproduction=z.infer<typeof reproductionSchema>;
+const repairApprovalSchema=z.object({id:z.string().uuid(),digest:botDigestSchema,environmentDigest:botDigestSchema}).strict();
+type Repair={approval:z.infer<typeof repairApprovalSchema>;recipe:SoftwareVerificationRecipe};
+const intentSchema=z.object({input:botRunSoftwareCheckSchema,source:sourceSchema,bindingId:z.string(),nativeBindingId:z.string(),generation:z.number().int(),
   contractDigest:botDigestSchema,approvalId:z.string().uuid(),approvalDigest:botDigestSchema,checkId:botDigestSchema,
-  commit:oid,tree:oid,gitSourceDigest:botDigestSchema,environmentDigest:botDigestSchema.optional(),caseCoverage:softwareCaseCoverageSchema.optional()}).strict();
+  commit:oid,tree:oid,gitSourceDigest:botDigestSchema,environmentDigest:botDigestSchema.optional(),caseCoverage:softwareCaseCoverageSchema.optional(),
+  reproduction:reproductionSchema.optional(),repairApproval:repairApprovalSchema.optional()}).strict();
 type Intent=z.infer<typeof intentSchema>;
 // Keep exception text out of durable events. This optional stage only
 // differentiates unknown outcomes that have no committed report.
 const failureStage=z.enum(['before-run-check','root-ready','runner','report-validation','after-run-check',
   'content-prepare','final-check','content-register','receipt-write']);
+const repairReasonSchema=z.union([softwareVerificationBlockedReasonSchema,z.enum(['detector-changed','verification-unavailable'])]);
+const repairReportSchema=z.object({status:z.enum(['pass','fail','unknown','blocked']),report:botContentRefSchema.nullable(),reason:repairReasonSchema.optional()}).strict()
+  .refine(value=>!['pass','fail'].includes(value.status)||value.report!==null);
 const endSchema=z.object({intentDigest:botDigestSchema,status:z.enum(['pass','fail','blocked','unknown']),
   report:botContentRefSchema.nullable(),blockedReason:softwareVerificationBlockedReasonSchema.optional(),
   absentDependencies:z.array(z.object({key:botReferenceIdSchema,missing:z.array(botDeferredMissingSchema).min(1).max(64)}).strict()).min(1).max(128).optional(),
-  failureStage:failureStage.optional()}).strict()
+  failureStage:failureStage.optional(),repair:repairReportSchema.optional()}).strict()
+  .refine(value=>!value.repair||value.status==='pass'&&value.report!==null)
   .refine(value=>!value.absentDependencies||value.status==='pass'&&value.report!==null)
   .refine(value=>value.failureStage===undefined||value.status==='unknown'&&value.report===null)
   .refine(value=>value.blockedReason===undefined||value.status==='blocked'&&value.report===null);
@@ -103,6 +117,8 @@ function status(report:Report,intent:Intent,recipe:SoftwareVerificationRecipe){
 export class SoftwareEvidenceAuthority implements EvidenceAuthority{
   constructor(private readonly d:{attempts:BotAttemptService;artifacts:BotArtifactRepository;approvals:SoftwareVerificationApprovals;
     quality:BotQualityService;git:M14GitArtifactAuthority;root:string;
+    evidence?:Pick<BotEvidenceService,'get'|'forAttempt'>;
+    baselineSource?:(row:ExecutionAttemptRow,registered:{path:string;device:string;inode:string})=>TreeRef;
     verifyMissing?:(row:ExecutionAttemptRow,target:BotArtifactView,paths:readonly string[])=>void;
     authorCommands?:{native:M14EvidenceAuthority;evidence:BotEvidenceService;git:Pick<BotNativeGitRegistration,'observedCheckoutWrites'>}},private readonly now=Date.now){}
   private get db(){return this.d.artifacts.db;}
@@ -146,9 +162,56 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
     if(!physical.isDirectory()||realpathSync(scope.repo_root)!==approval.repository.path||
       String(physical.dev)!==approval.repository.device||String(physical.ino)!==approval.repository.inode)
       throw Error('该候选项目目录与受理时的软件快照权限不符');
-    const original=this.d.git.historicalSource(target,approval.approval.projectId,approval.approval.teamId).after;
+    const {before,after:original}=this.d.git.historicalSource(target,approval.approval.projectId,approval.approval.teamId);
     if(original.commit!==target.gitProof!.commitSha)throw Error('该候选与原封存实际提交不符');
-    return {approval,original};
+    const reproduction=input.check.kind==='author-self-test'&&approval.approval.ordinaryBugSelfTest
+      ?this.reproduction(row,target,approval.approval.target,before):undefined;
+    return {approval,original,before,reproduction};
+  }
+  private reproduction(row:ExecutionAttemptRow,target:BotArtifactView,planTarget:BotPlanOutputRef,before:TreeRef,retained?:Reproduction){
+    const evidence=this.d.evidence;
+    if(!evidence||!before)return;
+    const links:{link:Reproduction;repair?:Repair}[]=[];
+    for(const input of target.inputs){
+      if(input.kind!=='artifact'||input.template.kind!=='defect'||retained&&!same(input.artifact,retained.defect))continue;
+      try{
+        const defect=this.d.artifacts.exact(row.work_run_id,input.artifact,true),qa=this.d.attempts.row(defect.attemptId);
+        if(defect.workId!==row.work_id||defect.workRunId!==row.work_run_id||defect.template.kind!=='defect'||
+          defect.nodeKey!==botPlanNodeKey(input.source.node)||defect.outputKey!==input.source.outputKey||
+          qa.work_id!==row.work_id||qa.work_run_id!==row.work_run_id||qa.plan_revision_id!==row.plan_revision_id||
+          qa.node_key!==defect.nodeKey||qa.member_id!==defect.authorId||qa.member_id===row.member_id||!this.d.attempts.terminalVerified(qa))continue;
+        const receipts=retained?[evidence.get(row.work_run_id,retained.evidenceId)]:evidence.forAttempt(row.work_run_id,qa.id);
+        for(const receipt of receipts){
+          if(receipt.workRunId!==row.work_run_id||receipt.attemptId!==qa.id||!same(receipt.source,defect.source)||
+            !this.owns(receipt.operationRef)||receipt.proof.fullOutput?.complete!==true||
+            !receipt.proof.observations.some(o=>o.kind==='ordinary-bug-baseline'&&o.target===null&&o.status==='pass'))continue;
+          try{
+            const {intent,end}=this.operation(qa,z.uuid().parse(receipt.operationRef.slice(prefix.length)));
+            if(!('baselineTarget' in intent.input)||!same(intent.input.baselineTarget,planTarget)||
+              end?.status!=='pass'||intent.commit!==before.commit||intent.tree!==before.tree||
+              !same(this.proof(receipt.source,qa,receipt.operationRef),receipt.proof))continue;
+            const link={evidenceId:receipt.id,defect:defect.ref,operationRef:receipt.operationRef,originalDigest:receipt.proof.originalDigest};
+            links.push({link,repair:this.repairApproval(qa,intent.input)});
+          }catch{/* The independent receipt no longer proves this exact base. */}
+        }
+      }catch{/* An unusable defect input can never provide a positive change fact. */}
+    }
+    return links.length===1?links[0]:undefined;
+  }
+  private repairApproval(row:ExecutionAttemptRow,input:Baseline):Repair|undefined{
+    try{
+      const {approval}=this.baseline(row,input),fixed=this.d.approvals.repairForBaseline(row,approval.approval);
+      if(!fixed?.environment||!('cases' in fixed.approval.recipe))return;
+      return {approval:{id:fixed.id,digest:fixed.digest,environmentDigest:fixed.environment.digest},recipe:fixed.approval.recipe};
+    }catch{return;}
+  }
+  private baseline(row:ExecutionAttemptRow,input:Baseline){
+    const approved=this.d.approvals.forAttempt(row).filter(({approval})=>same(approval.check,input.check)&&same(approval.target,input.baselineTarget));
+    const grant=approved[0];
+    if(approved.length!==1||!grant||!('cases' in grant.approval.recipe)||!this.d.baselineSource)
+      throw Error('当前独立 QA 尝试缺唯一获准的原 Git 基线复现配方');
+    this.d.artifacts.assertInputsCurrent(row.work_run_id,this.d.attempts.inputs(row));
+    return {approval:{...grant,recipe:grant.approval.recipe,caseCoverage:[]},original:this.d.baselineSource(row,grant.repository)};
   }
   canVerify(actor:ActualBotActor){
     try{
@@ -167,7 +230,7 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
           if (receipt.attemptId !== row.id || !this.owns(ref)) return false;
           const { intent, end } = this.operation(row, z.uuid().parse(ref.slice(prefix.length)));
           const check = intent.input.check;
-          if (end?.status !== 'blocked' || !end.blockedReason ||
+          if ('baselineTarget' in intent.input || end?.status !== 'blocked' || !end.blockedReason ||
             !['sandbox-unavailable','runtime-dependency-missing','isolation-not-proven','private-scratch-unavailable'].includes(end.blockedReason) ||
             intent.input.attemptId !== row.id || intent.contractDigest !== row.contract_digest ||
             !same(intent.source, receipt.source) || !same(intent.input.target, target) ||
@@ -192,14 +255,38 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
       return false;
     }
   }
-  private checkIntent(actor:ActualBotActor,row:ExecutionAttemptRow,input:Verify){
-    const {approval,original}=this.candidate(row,input),intent=intentSchema.parse({input,source:this.source(actor),bindingId:actor.bindingId,
+  private checkIntent(actor:ActualBotActor,row:ExecutionAttemptRow,input:SoftwareCheck){
+    const target='baselineTarget' in input?input.baselineTarget:input.target;
+    const candidate='baselineTarget' in input?this.baseline(row,input):this.candidate(row,input);
+    const {approval,original}=candidate;
+    const reproduction='reproduction' in candidate?candidate.reproduction:undefined;
+    const intent=intentSchema.parse({input,source:this.source(actor),bindingId:actor.bindingId,
       nativeBindingId:actor.nativeBindingId,generation:actor.generation,contractDigest:row.contract_digest,
-      approvalId:approval.id,approvalDigest:approval.digest,checkId:botCanonicalDigest({attemptId:row.id,approvalId:approval.id,target:input.target}),
+      approvalId:approval.id,approvalDigest:approval.digest,checkId:botCanonicalDigest({attemptId:row.id,approvalId:approval.id,target}),
       commit:original.commit,tree:original.tree,gitSourceDigest:botCanonicalDigest(original),
       ...(approval.environment?{environmentDigest:approval.environment.digest}:{}),
-      ...(approval.caseCoverage.length?{caseCoverage:approval.caseCoverage}:{})});
-    return {approval,original,intent};
+      ...(approval.caseCoverage.length?{caseCoverage:approval.caseCoverage}:{}),
+      ...(reproduction?{reproduction:reproduction.link}:{}),
+      ...(reproduction?.repair?{repairApproval:reproduction.repair.approval}:{})});
+    return {approval,original,intent,repair:reproduction?.repair,before:'before' in candidate?candidate.before:undefined};
+  }
+  private async checkRepair(root:string,before:TreeRef,after:TreeRef,intent:Intent,repair:Repair,signal:AbortSignal,owner:ReturnType<BotArtifactRepository['owner']>){
+    try{
+      const {recipe}=repair;
+      if(!('runtime' in recipe)){
+        const [baseline,candidate]=await Promise.all([readSoftwareTestGitTree(before,signal),readSoftwareTestGitTree(after,signal)]);
+        const original=new Map(baseline.files.map(file=>[file.path,file])),fixed=new Map(candidate.files.map(file=>[file.path,file]));
+        for(const path of new Set([recipe.entry,...recipe.requiredFiles])){
+          const a=original.get(path),b=fixed.get(path);
+          if(!a||!b||a.executable!==b.executable||!a.bytes.equals(b.bytes))return {status:'blocked' as const,reason:'detector-changed' as const};
+        }
+      }
+      const environmentDigest=repair.approval.environmentDigest;
+      const report=reportSchema.parse(await runApprovedSoftwareVerification(root,after,recipe,signal,environmentDigest,
+        ref=>this.d.artifacts.content.read(owner,'attachment',ref)));
+      return {status:status(report,{...intent,environmentDigest,caseCoverage:undefined},recipe),report};
+    }catch(error){return error instanceof SoftwareVerificationBlocked?{status:'blocked' as const,reason:error.reason}:
+      {status:'unknown' as const,reason:'verification-unavailable' as const};}
   }
   private request(row:ExecutionAttemptRow,clientRequestId:string){return 'software:'+botCanonicalDigest({attemptId:row.id,clientRequestId});}
   private operation(row:ExecutionAttemptRow,operationId:string){
@@ -216,7 +303,7 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
       ...(end?.blockedReason?{blockedReason:end.blockedReason}:{})};
   }
   async verify(source:BotPlanActor,raw:unknown,signal:AbortSignal){
-    const input=botVerifySoftwareSchema.parse(raw);
+    const input=botRunSoftwareCheckSchema.parse(raw);
     signal.throwIfAborted();
     const reservation=this.db.transaction(()=>{
       const {actor,row}=this.d.attempts.activate(source,input.attemptId,'verify-software'),request=this.request(row,input.clientRequestId);
@@ -226,20 +313,21 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
         if(!same(intent.input,input)||!same(intent.source,this.source(actor)))throw Error('原软件验证请求键用于其他实际意图');
         return {duplicate:true as const,view:this.receiptView(row,prior.id)};
       }
-      const {approval,original,intent}=this.checkIntent(actor,row,input);
+      const {approval,original,intent,repair,before}=this.checkIntent(actor,row,input);
       if(this.db.prepare("SELECT 1 FROM bot_work_events WHERE work_run_id=? AND kind=? AND authority='host' AND json_extract(payload_json,'$.checkId')=?")
         .get(row.work_run_id,started,intent.checkId))throw Error('该实际版本的软件验证已有原请求；查询原收据');
       workEvent(this.db,row.work_id,row.work_run_id,started,'host',request,intent,this.now());
-      return {duplicate:false as const,row,approval,original,intent,id:this.event(row,started,'causation_id',request)!.id};
+      return {duplicate:false as const,row,approval,original,intent,repair,before,id:this.event(row,started,'causation_id',request)!.id};
     }).immediate();
     if(reservation.duplicate)return {...reservation.view,duplicate:true};
-    const {row,approval,original,intent,id}=reservation;
+    const {row,approval,original,intent,repair,before,id}=reservation;
     const assertCurrent=()=>{
       const fresh=this.d.attempts.verifyActor(source,row.id,'verify-software');
       if(!same(this.checkIntent(fresh.actor,fresh.row,input).intent,intent))throw Error('当前软件验证的原角色、权限或候选已经变化');
       return fresh;
     };
-    let report:PreparedBotContent|undefined,outcome:End['status']='unknown',blockedReason:End['blockedReason'];
+    let report:PreparedBotContent|undefined,repairContent:PreparedBotContent|undefined,outcome:End['status']='unknown',blockedReason:End['blockedReason'];
+    let restored:Awaited<ReturnType<SoftwareEvidenceAuthority['checkRepair']>>|undefined;
     let stage:z.infer<typeof failureStage>='before-run-check',failedAt:End['failureStage'];
     try{
       assertCurrent();
@@ -259,9 +347,17 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
       const observed=status(originalReport,intent,approval.recipe);
       stage='after-run-check';
       assertCurrent();
+      if(observed==='pass'&&repair&&before){
+        restored=await this.checkRepair(root,before,original,intent,repair,signal,owner);
+        assertCurrent();
+      }
       stage='content-prepare';
       const bytes=Buffer.from(JSON.stringify(originalReport),'utf8');
       report=this.d.artifacts.content.prepare(owner,[{kind:'evidence',bytes}]);
+      if(restored?.report){
+        try{repairContent=this.d.artifacts.content.prepare(owner,[{kind:'evidence',bytes:Buffer.from(JSON.stringify(restored.report),'utf8')}]);}
+        catch{restored={status:'unknown',reason:'verification-unavailable'};}
+      }
       outcome=observed;
     }catch(error){
       if(error instanceof SoftwareVerificationBlocked){outcome='blocked';blockedReason=error.reason;}
@@ -274,7 +370,7 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
         // Only the host can observe the absence of a frozen future input.
         // Persist it with the exact original check, never infer it on replay.
         const absentDependencies:NonNullable<End['absentDependencies']>=[];
-        if(verified&&outcome==='pass'&&input.check.kind==='author-self-test'&&this.d.verifyMissing){
+        if(verified&&outcome==='pass'&&'target' in input&&input.check.kind==='author-self-test'&&this.d.verifyMissing){
           const target=this.d.artifacts.exact(row.work_run_id,input.target,true);
           for(const {key,defer} of verified.current.node.contract.task.validation){
             if(!defer||defer.authoredOutputKey!==target.outputKey)continue;
@@ -285,13 +381,16 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
         }
         stage='content-register';
         if(report)this.d.artifacts.content.register(report);
+        if(repairContent)this.d.artifacts.content.register(repairContent);
         stage='receipt-write';
         workEvent(this.db,row.work_id,row.work_run_id,finished,'host',id,{intentDigest:botCanonicalDigest(intent),status:outcome,report:report?.objects[0].ref??null,
+          ...(report&&restored?{repair:{status:restored.status,report:repairContent?.objects[0].ref??null,...(restored.reason?{reason:restored.reason}:{})}}:{}),
           ...(absentDependencies.length?{absentDependencies}:{}),
           ...(blockedReason?{blockedReason}:{}),...(failedAt?{failureStage:failedAt}:{})},this.now());
       }).immediate();
     }catch{
       if(report)this.d.artifacts.content.abort(report.operationId);
+      if(repairContent)this.d.artifacts.content.abort(repairContent.operationId);
       this.db.transaction(()=>workEvent(this.db,row.work_id,row.work_run_id,finished,'host',id,{intentDigest:botCanonicalDigest(intent),status:'unknown',report:null,failureStage:stage},this.now())).immediate();
     }
     return {...this.receiptView(row,id),duplicate:false};
@@ -306,7 +405,7 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
   }
   private authorReportObservations(target:BotArtifactView,origin:ExecutionAttemptRow,intent:Intent){
     const adapters=this.d.authorCommands,seal=target.gitProof?.nativeCommand;
-    if(!adapters||origin.id!==target.attemptId||intent.input.check.kind!=='author-self-test'||!seal?.reported.cwdDigest||
+    if(!adapters||origin.id!==target.attemptId||'baselineTarget' in intent.input||intent.input.check.kind!=='author-self-test'||!seal?.reported.cwdDigest||
       !seal.item.firstObserved||!this.d.attempts.terminalVerified(origin))return {};
     const section=readArtifactSection('implementation',target.markdown,'selftest');
     if(!section)return {};
@@ -356,7 +455,15 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
     }catch{return {authorCommandObservations};}
   }
   readReport(source:BotPlanActor,raw:unknown){
-    const input=botReadSoftwareReportSchema.parse(raw),{actor,row}=this.d.attempts.verifyActor(source,input.attemptId,'read-handoff');
+    const input=botReadSoftwareCheckReportSchema.parse(raw),{actor,row}=this.d.attempts.verifyActor(source,input.attemptId,'read-handoff');
+    if('baselineTarget' in input){
+      if(!this.owns(input.operationRef))throw Error('原软件验证引用不符');
+      const {intent,end}=this.operation(row,z.uuid().parse(input.operationRef.slice(prefix.length)));
+      if(!('baselineTarget' in intent.input)||!same(input.baselineTarget,intent.input.baselineTarget)||!end?.report)
+        throw Error('原软件报告不属于当前获准的原版复现');
+      this.proof(this.source(actor),row,input.operationRef);
+      return this.reportPage(row,input.operationRef,end.report,input.offset??0);
+    }
     const target=this.d.artifacts.exact(row.work_run_id,input.target,true);
     const finalKeys=this.d.quality.assertSoftwareReportAccess(row,target);
     const ownedReport=(id:string)=>{
@@ -364,10 +471,10 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
       const allowed=finalKeys
         ?origin.id===row.id&&same(intent.source,this.source(actor))&&check.kind==='final-integration-test'&&finalKeys.includes(check.key)
         :origin.id===row.id||check.kind==='author-self-test'&&origin.id===target.attemptId;
-      if(!end?.report||!same(intent.input.target,target.ref)||!allowed)
+      if(!end?.report||'baselineTarget' in intent.input||!same(intent.input.target,target.ref)||!allowed)
         throw Error('原软件报告不属于已获准的当前目标和尝试');
       const operationRef=prefix+id,proof=this.proof(intent.source,origin,operationRef);
-      return {operationRef,proof,report:end.report,intent,origin};
+      return {operationRef,proof,report:end.report,repair:end.repair,intent,origin};
     };
     if(input.operationRef===undefined){
       const records=z.array(z.string().uuid()).parse(this.db.prepare(`SELECT id FROM bot_work_events WHERE work_id=? AND work_run_id=?
@@ -376,21 +483,27 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
         .pluck().all(row.work_id,row.work_run_id,started,target.ref.versionId,row.id,finalKeys?row.id:target.attemptId));
       return {reports:records.flatMap(id=>{
         try{
-          const {operationRef,proof,report,intent,origin}=ownedReport(id);
+          const {operationRef,proof,report,repair,intent,origin}=ownedReport(id);
           let observations:ReturnType<SoftwareEvidenceAuthority['authorReportObservations']>={};
           if(!finalKeys&&row.id!==target.attemptId){
             try{observations=this.authorReportObservations(target,origin,intent);}catch{/* The original host report remains authoritative. */}
           }
-          return [{operationRef,status:proof.observations[0].status,observedAt:proof.observedAt,bytes:report.bytes,digest:report.digest,...observations}];
+          return [{operationRef,status:proof.observations[0].status,observedAt:proof.observedAt,bytes:report.bytes,digest:report.digest,
+            ...(repair?{restoration:{status:repair.status,reason:repair.reason,report:repair.report}}:{}),...observations}];
         }catch{return [];}
       })};
     }
     if(!this.owns(input.operationRef))throw Error('原软件验证引用不符');
-    const {report}=ownedReport(z.uuid().parse(input.operationRef.slice(prefix.length)));
-    const bytes=this.d.artifacts.content.read(this.d.artifacts.owner(row.work_id),'evidence',report),offset=input.offset??0;
+    const {report,repair}=ownedReport(z.uuid().parse(input.operationRef.slice(prefix.length)));
+    const content=input.reportKind==='restoration'?repair?.report:report;
+    if(!content)throw Error('缺当前候选的已封存恢复验证原件');
+    return this.reportPage(row,input.operationRef,content,input.offset??0);
+  }
+  private reportPage(row:ExecutionAttemptRow,operationRef:string,report:z.infer<typeof botContentRefSchema>,offset:number){
+    const bytes=this.d.artifacts.content.read(this.d.artifacts.owner(row.work_id),'evidence',report);
     if(offset>=bytes.length)throw Error('原软件报告读取位置越界');
     const end=Math.min(offset+32*1024,bytes.length);
-    return {operationRef:input.operationRef,digest:report.digest,totalBytes:bytes.length,offset,base64:bytes.subarray(offset,end).toString('base64'),
+    return {operationRef,digest:report.digest,totalBytes:bytes.length,offset,base64:bytes.subarray(offset,end).toString('base64'),
       nextOffset:end<bytes.length?end:null};
   }
   owns(ref:string){return ref.startsWith(prefix);}
@@ -400,6 +513,20 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
     if(!end||!close||!same(source,intent.source)||intent.input.attemptId!==row.id||intent.contractDigest!==row.contract_digest||
       row.agent_task_id!==source.taskId||row.agent_run_id!==source.runId||row.agent_turn_id!==source.turnId)
       throw Error('原软件验证终态、实际来源或合同不可核');
+    if('baselineTarget' in intent.input){
+      const {approval,original}=this.baseline(row,intent.input);
+      if(approval.id!==intent.approvalId||approval.digest!==intent.approvalDigest||
+        approval.environment?.digest!==intent.environmentDigest||botCanonicalDigest(original)!==intent.gitSourceDigest||end.absentDependencies||intent.reproduction||intent.repairApproval||end.repair)
+        throw Error('原版复现的冻结 Git 基线或资格已变化');
+      if(end.report){
+        const report=reportSchema.parse(JSON.parse(this.d.artifacts.content.read(this.d.artifacts.owner(row.work_id),'evidence',end.report).toString('utf8')));
+        if(status(report,intent,approval.recipe)!==end.status)throw Error('原版复现的完整结果或终态收据不符');
+      }else if(end.status==='pass'||end.status==='fail')throw Error('原版复现缺原始报告');
+      return botEvidenceProofSchema.parse({originalOperationId:ref,originalDigest:botCanonicalDigest({ref,intent,end}),observedAt:close.persisted_at,
+        fullOutput:end.report?{ref:end.report.id,digest:end.report.digest,complete:end.status==='pass'||end.status==='fail'}:null,
+        observations:[{kind:'ordinary-bug-baseline',key:intent.input.check.key,target:null,status:end.status,changeFact:null,
+          detail:end.status==='pass'?'当前 Work 冻结原版完整复现了已确认缺陷输出':'原版复现未证实已确认缺陷输出'}]});
+    }
     const target=this.d.artifacts.exact(row.work_run_id,intent.input.target,true),approval=this.approval(row,intent.input,target);
     if(target.gitProof?.commitSha!==intent.commit||approval.id!==intent.approvalId||approval.digest!==intent.approvalDigest||
       intent.environmentDigest!==undefined&&intent.environmentDigest!==approval.environment?.digest||
@@ -411,11 +538,36 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
     }else if(end.status==='pass'||end.status==='fail')throw Error('软件验收明确结果缺原始报告');
     const check=intent.input.check,details={pass:'当前精确提交的冻结用例已按独立期望完成',fail:'当前精确提交的实际测试输出不符',blocked:'当前精确提交缺冻结验证的必要条件',unknown:'当前软件验证结果或原始收尾证据未知'};
     if(end.absentDependencies&&check.kind!=='author-self-test')throw Error('延期缺失事实不属于原作者自测');
+    const bugSelfTest=approval.approval.ordinaryBugSelfTest&&check.kind==='author-self-test'&&end.report&&
+      !end.absentDependencies&&(end.status==='pass'||end.status==='fail');
+    if(end.repair&&(!bugSelfTest||!intent.reproduction||!intent.repairApproval))throw Error('候选恢复验证缺原独立复现和修复配方');
+    if(bugSelfTest){
+      const current=this.d.git.historicalSource(target,approval.approval.projectId,approval.approval.teamId);
+      if(current.after.commit!==intent.commit||current.after.tree!==intent.tree)throw Error('普通 Bug 作者自测的原 Git 树已不可核');
+      if(intent.reproduction){
+        const retained=this.reproduction(row,target,approval.approval.target,current.before,intent.reproduction);
+        if(!retained||!same(retained.link,intent.reproduction))throw Error('该修复版本绑定的原独立复现证据已不可核');
+        if(end.repair){
+          if(!retained.repair||!same(retained.repair.approval,intent.repairApproval))throw Error('该修复版本的获准恢复验证配方已变化');
+          if(end.repair.report){
+            const report=reportSchema.parse(JSON.parse(this.d.artifacts.content.read(this.d.artifacts.owner(row.work_id),'evidence',end.repair.report).toString('utf8')));
+            if(status(report,{...intent,environmentDigest:retained.repair.approval.environmentDigest,caseCoverage:undefined},retained.repair.recipe)!==end.repair.status)
+              throw Error('当前修复版本的原始恢复报告与终态不符');
+          }
+        }
+      }
+    }
     return botEvidenceProofSchema.parse({originalOperationId:ref,originalDigest:botCanonicalDigest({ref,intent,end}),observedAt:close.persisted_at,
       fullOutput:end.report?{ref:end.report.id,digest:end.report.digest,complete:end.status==='pass'||end.status==='fail'}:null,
       observations:[{kind:check.kind,
         key:check.kind==='actual-test'?check.dimension:check.key,target:target.ref,status:end.status,changeFact:null,
         detail:end.blockedReason?softwareVerificationBlockedMessages[end.blockedReason]:details[end.status]},
+        ...(bugSelfTest?[{kind:'change-fact',key:check.key,target:target.ref,status:end.status,
+          changeFact:'ordinary-bug-author-self-test',detail:details[end.status]}]:[]),
+        ...(bugSelfTest&&intent.reproduction?[{kind:'change-fact',key:check.key,target:target.ref,status:'pass',
+          changeFact:'ordinary-bug-reproduction',detail:'独立 QA 的原版复现已核实对应本候选的 Git 基线：'+intent.reproduction.operationRef}]:[]),
+        ...(check.kind==='author-self-test'&&end.repair?.report&&['pass','fail'].includes(end.repair.status)?[{kind:'change-fact',key:check.key,target:target.ref,status:end.repair.status,
+          changeFact:'ordinary-bug-restoration',detail:'精确修复版按已确认独立检测配方实测，原始恢复报告：'+end.repair.report.id}]:[]),
         ...(end.absentDependencies??[]).map(({key,missing})=>({kind:'validation-deferred',key,target:target.ref,
           status:'blocked',changeFact:null,deferredMissing:missing,detail:'原作者自测已通过，Git 提交和工作副本均缺冻结后票文件，等待独立集成终验'}))]});
   }

@@ -903,6 +903,15 @@ export class AgentTaskService {
     const launch = await this.d.resolveLaunch({ taskId, profileId: selection.profileId, cwd, runId: randomUUID(), carryExtensions: workDirectory?false:selection.carryExtensions,
       ...(this.isHostManagedTask(taskId)?{model:selection.model,effort:selection.effort??null}:{}),...(nativeGit?{nativeGitPreparation:nativeGit}:{}) });
     if (startCancelled()) throw new DriverError('STATE', '启动已停止');
+    if (nativeGit) {
+      // The writer's private launch does not renew the delegated profile's
+      // model observation, which may have aged during launch resolution.
+      const renewal = this.managedWork?.refreshWorkProfile?.(taskId);
+      if (renewal) {
+        await renewal;
+        if (startCancelled()) throw new DriverError('STATE', '启动已停止');
+      }
+    }
     if (launch.driverId !== selection.driverId) throw new DriverError('REJECTED', '配置档案的执行器已变化');
     if (this.d.runs.closingForTask(taskId)) throw new DriverError('STATE', '上一运行仍在退出，请稍后');
     const options = this.runInput(taskId, cwd, selection, launch, startCancelled,workDirectory,nativeGit);
@@ -1296,6 +1305,13 @@ export class AgentTaskService {
       const context = [transfer?.text, hostContext].filter(Boolean).join('\n\n');
       if (!run.readOnly) await this.diffs?.before(taskId, next.turn_id, run.runId, this.d.runs.nativeBusy(run.runId));
       if(stoppedSince())return;
+      if (run.managedContext?.nativeGitAuthor) {
+        const renewal = this.managedWork?.refreshWorkProfile?.(taskId);
+        if (renewal) {
+          await renewal;
+          if (stoppedSince()) return;
+        }
+      }
       if(governed!==(this.managedWork?.isManagedTask(taskId)===true))
         throw new DriverError('REJECTED','原受管角色在发行前已变化，不能沿用旧准入');
       const beforeNative=(browserContinuation||governed)?async(assertNativeCurrent?:()=>void)=>{

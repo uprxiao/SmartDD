@@ -11,18 +11,22 @@ const complete=(proof:BotEvidenceProof)=>proof.fullOutput?.complete===true;
  * supply the four independent ordinary-Bug considerations.
  */
 export function verifyChangeKind(target:BotArtifactRef,facts:readonly QualityFact[]):VerifiedChange{
-  const current=facts.flatMap(f=>complete(f.proof)?f.proof.observations.filter(o=>sameArtifact(o.target,target)&&o.kind==='change-fact'&&o.status==='pass').map(observation=>({id:f.id,proof:f.proof,observation})):[]);
-  const positive=new Map(current.filter(f=>f.observation.changeFact!==null).map(f=>[f.observation.changeFact,f]));
+  const current=facts.flatMap(({id,proof})=>complete(proof)?proof.observations
+    .filter(o=>sameArtifact(o.target,target)&&o.kind==='change-fact'&&o.changeFact!==null)
+    .map(({changeFact,status})=>({id,changeFact,status})):[]);
+  const positive=new Map(current.filter(f=>f.status==='pass').map(f=>[f.changeFact,f.id]));
+  // A retained failure for the same fact and candidate must prevent a review exemption.
+  if(current.some(f=>f.status==='fail'&&positive.has(f.changeFact)))return {kind:'unknown'};
   const explicit=(['new','update','read-only'] as const).filter(kind=>positive.has(kind));
   const bugKeys=['ordinary-bug-reproduction','ordinary-bug-restoration','ordinary-bug-bounded-diff','ordinary-bug-author-self-test'] as const;
   const hasBug=bugKeys.every(key=>positive.has(key));
   if(explicit.length+(hasBug?1:0)!==1)return {kind:'unknown'};
   if(hasBug){
-    const rows=bugKeys.flatMap(key=>{const f=positive.get(key);return f?[f]:[];});
-    return {kind:'ordinary-bug',evidenceIds:[...new Set(rows.map(f=>f.id))]};
+    const evidenceIds=bugKeys.flatMap(key=>{const id=positive.get(key);return id===undefined?[]:[id];});
+    return {kind:'ordinary-bug',evidenceIds:[...new Set(evidenceIds)]};
   }
-  const kind=explicit[0],fact=kind?positive.get(kind):undefined;
-  return kind&&fact?{kind,evidenceIds:[fact.id]}:{kind:'unknown'};
+  const kind=explicit[0],id=kind?positive.get(kind):undefined;
+  return kind&&id!==undefined?{kind,evidenceIds:[id]}:{kind:'unknown'};
 }
 export type Applicability='applicable'|'not-required'|'unknown';
 export function ruleApplicability(rule:BotTeamRules['rules'][number],

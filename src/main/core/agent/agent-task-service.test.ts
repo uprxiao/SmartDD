@@ -2790,17 +2790,27 @@ it('A088 actual task launch delivers independently measured base and final bridg
   }finally{await f.runs.closeAll();rmSync(root,{recursive:true,force:true});}
 });
 
-it.each(['matched','old-turn','changed-checkout','wrong-permit','no-permit','cold-writer-continuation','cold-writer-changed-projection','cold-writer-unverified-drain'] as const)('A027 native Git preparation reaches only its original managed launch: %s',async scenario=>{
+it.each([
+  'matched','old-turn','changed-checkout','wrong-permit','no-permit',
+  'cold-writer-continuation','cold-writer-changed-projection','cold-writer-unverified-drain',
+  'expired-offering-renewed','expired-offering-unavailable',
+  'cold-writer-expired-offering-renewed','cold-writer-expired-offering-unavailable',
+] as const)('A027 native Git preparation reaches only its original managed launch: %s',async scenario=>{
   const coldWriter=scenario.startsWith('cold-writer-');
+  const expiresAfterResume=scenario.startsWith('cold-writer-expired-offering-');
   const root=realpathSync(mkdtempSync(join(tmpdir(),'wy-native-author-launch-')));
   const checkout=join(root,'checkout'),objects=join(root,'objects'),shared=join(root,'shared'),stateRoot=join(root,'state'),path=join(root,'owned-cli');
   for(const directory of [checkout,objects,shared,stateRoot])mkdirSync(directory);
   writeFileSync(path,'#!/bin/sh\nexit 0\n',{mode:0o700});
   const identity=(directory:string)=>{const st=statSync(directory,{bigint:true});return {path:directory,device:String(st.dev),inode:String(st.ino)};};
   let launchCount=0;
+  let offeringCurrent=true;
+  const renewOffering=vi.fn(async (_taskId:string)=>{offeringCurrent=scenario.endsWith('offering-renewed');});
+  const refreshWorkProfile=(taskId:string)=>offeringCurrent?undefined:renewOffering(taskId);
   const resolveLaunch=vi.fn<LaunchResolver>(async()=>{
     launchCount++;
     if(scenario==='changed-checkout'){renameSync(checkout,join(root,'original-checkout'));mkdirSync(checkout);}
+    if(scenario.startsWith('expired-offering-'))offeringCurrent=false;
     const changed=scenario==='cold-writer-changed-projection'&&launchCount>1;
     return {driverId:'codex-app-server',executable:{path,version:'0.173.0'},env:{PATH:'/bin'},stateRoot,
       compatibility:{extensions:false,...(changed?{fixtureRevision:2}:{})},model:'fixture-model',extraArgs:[]};
@@ -2812,8 +2822,11 @@ it.each(['matched','old-turn','changed-checkout','wrong-permit','no-permit','col
       const instance=f.insts.at(-1)!;
       instance.prepareNativeGitAuthorTurn=async()=>({assertCurrent(){},discard(){}});
       instance.needsNativeGitAuthorColdResume=()=>instance.turns.length>0;
+      if(expiresAfterResume&&f.insts.length===2)offeringCurrent=false;
     }
-  },settleClosedRun:async()=>{},assertTargetCurrent(){},blocked:()=>false,waitingChildren:()=>false,userContinued(){},userStopped:async()=>{},hasUnfinishedChildren:()=>false});
+  },settleClosedRun:async()=>{},assertTargetCurrent(){
+    if(!offeringCurrent)throw new DriverError('REJECTED','委派目标配置或模型已经变化');
+  },blocked:()=>false,waitingChildren:()=>false,userContinued(){},userStopped:async()=>{},hasUnfinishedChildren:()=>false});
   const spec=compileManagedContext({soul:'fixture author',scope:'scope',sop:'sop',common:'rules'}),receiptDigest=sha256('fixture preparation');
   const prepare=vi.fn((taskId:string,turnId:string)=>({taskId,turnId:scenario==='old-turn'?'old accepted turn':turnId,attemptId:'original-attempt',workRunId:'original-run',
     contractDigest:sha256('fixture contract'),receiptDigest,workspaceId:'fixture-worktree',checkout:identity(checkout),objects:identity(objects),sharedGit:identity(shared),
@@ -2828,7 +2841,7 @@ it.each(['matched','old-turn','changed-checkout','wrong-permit','no-permit','col
   });
   const beforeNativeIssue=vi.fn(()=>coldWriter),open=vi.spyOn(f.runs,'open');
   tasks.attachManagedWork({isManagedTask:id=>id===task,isWorkOwnedTask:id=>id===task,claim:()=>true,hasCurrentClaim:()=>true,
-    prepareNativeGit:prepare,contextForLaunch:context,conflictsWithIdentity:()=>false,beforeNativeIssue});
+    prepareNativeGit:prepare,contextForLaunch:context,conflictsWithIdentity:()=>false,beforeNativeIssue,refreshWorkProfile});
   try{
     const {turn}=tasks.enqueueHost(task,id(97104),'original controlled author input','system');
     await until(()=>!tasks.isDispatching(task)&&f.store.turn(turn.turn_id)?.status!=='accepted');
@@ -2841,7 +2854,15 @@ it.each(['matched','old-turn','changed-checkout','wrong-permit','no-permit','col
       const accepted=tasks.enqueueHost(task,id(97105),'continue the original authorized author scope','system').turn;
       await until(()=>!tasks.isDispatching(task)&&f.store.turn(accepted.turn_id)?.status!=='accepted');
       expect(f.store.run(original.runId)?.state).toBe('stopped');
-      if(scenario!=='cold-writer-continuation'){
+      if(expiresAfterResume)expect(renewOffering).toHaveBeenCalledExactlyOnceWith(task);
+      if(scenario==='cold-writer-expired-offering-unavailable'){
+        expect(f.store.turn(accepted.turn_id)).toMatchObject({status:'failed',native_turn_id:null,run_id:null});
+        expect(f.insts).toHaveLength(2);
+        expect(f.insts[1].turns).toHaveLength(0);
+        expect(beforeNativeIssue).toHaveBeenCalledTimes(1);
+        return;
+      }
+      if(scenario!=='cold-writer-continuation'&&scenario!=='cold-writer-expired-offering-renewed'){
         expect(f.runs.runForTask(task)).toBeUndefined();
         expect(f.store.turn(accepted.turn_id)).toMatchObject({status:'failed',native_turn_id:null,run_id:null});
         expect(f.insts).toHaveLength(1);
@@ -2862,7 +2883,8 @@ it.each(['matched','old-turn','changed-checkout','wrong-permit','no-permit','col
     else expect(resolveLaunch.mock.calls[0]?.[0].nativeGitPreparation).toBe(prepare.mock.results[0].value);
     if(scenario==='old-turn'||scenario==='changed-checkout')expect(context).not.toHaveBeenCalled();
     else expect(context.mock.calls[0]?.[3]).toBe(prepare.mock.results[0].value);
-    if(scenario==='matched')expect(open.mock.calls[0]?.[0].managedContext?.nativeGitAuthor?.receiptDigest).toBe(receiptDigest);
+    if(scenario.startsWith('expired-offering-'))expect(renewOffering).toHaveBeenCalledExactlyOnceWith(task);
+    if(scenario==='matched'||scenario==='expired-offering-renewed')expect(open.mock.calls[0]?.[0].managedContext?.nativeGitAuthor?.receiptDigest).toBe(receiptDigest);
     else expect(open).not.toHaveBeenCalled();
     expect(beforeNativeIssue).not.toHaveBeenCalled();
     expect(f.insts.every(instance=>instance.turns.length===0)).toBe(true);

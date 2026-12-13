@@ -15,6 +15,7 @@ import { botCanonicalDigest } from './content-store';
 import { ruleApplicability,verifyChangeKind,ordinaryBugReviewApplicability,reviewVerdict,checkGate,consecutiveReviewFailures,allGatesSatisfied,type Applicability } from './quality-engine';
 import { workEvent } from './work-ledger';
 import { documentWorkPolicyId } from './private-lead-workspace';
+import { ordinaryBugCoverageNodes,ordinaryBugSelfTestApproved,softwareBaselineChecks } from './software-verification-approvals';
 
 const reviewRow=z.object({
   id:botReviewReceiptIdSchema,work_run_id:botWorkRunIdSchema,attempt_id:botAttemptIdSchema,target_artifact_id:botArtifactIdSchema,target_version_id:botArtifactVersionIdSchema,
@@ -230,6 +231,24 @@ export class BotQualityService {
     if(!['PASS','DEFERRED'].includes(author.status)||!author.artifacts.some(a=>sameRef(a.ref,target.ref)))
       throw Error('原作者的当前成果、必要自测或真实终态尚不可核');
     return {dimensions:check.dimensions,projectId:run.run.project_id,teamId:run.run.team_id};
+  }
+  ordinaryBugImpactScope(runId:string,nodeKey:string,target:BotArtifactView){
+    if(target.template.kind!=='implementation'||!target.gitProof||target.workRunId!==runId)return null;
+    const {node,run,nodes,plan}=this.plans.hostNode(runId,nodeKey),author=this.attempts.row(target.attemptId);
+    const parent=nodes.find(item=>item.row.node_key===target.nodeKey);
+    if(run.work_id!==target.workId||!plan.document||!parent||parent.row.contract_digest!==author.contract_digest||
+      author.work_run_id!==runId||author.work_id!==run.work_id||author.member_id!==target.authorId||
+      !ordinaryBugSelfTestApproved(this.db,author,target.outputKey))return null;
+    const rules=this.actors.snapshot(runId,run.work_id).team.ruleRevision.rules.rules;
+    if(!ordinaryBugCoverageNodes(plan.document,rules,{node:parent.contract.ref,outputKey:target.outputKey}).includes(nodeKey))return null;
+    const writePaths=parent.contract.task.access.paths.filter(path=>path.operation==='write'&&path.path!=='.').map(path=>path.path).sort();
+    return {projectId:run.project_id,teamId:run.team_id,memberId:node.row.instance_id,contractDigest:node.row.contract_digest,writePaths};
+  }
+  ordinaryBugImpactForAttempt(row:ExecutionAttemptRow,target:BotArtifactView){
+    const scope=this.ordinaryBugImpactScope(row.work_run_id,row.node_key,target);
+    if(!scope||scope.memberId!==row.member_id||scope.contractDigest!==row.contract_digest||target.source.taskId===row.agent_task_id||
+      !this.attempts.inputs(row).some(input=>input.kind==='artifact'&&sameRef(input.artifact,target.ref)))return null;
+    return scope;
   }
   private verifyDimensions(runId:string,attemptId:string,target:BotArtifactRef,required:readonly string[],dimensions:readonly BotReviewDimension[],checkKind:'review'|'test'|'coverage',binding:BotReviewBindingRef,report:BotArtifactRef){
     const kinds=reviewObservationKinds(checkKind);
@@ -465,7 +484,16 @@ export class BotQualityService {
     const all=this.evidence.list(runId);
     // Missing or no-longer-readable original receipts cannot support positive
     // applicability or evidence. Keep them visible in historical records.
-    return all.flatMap(row=>{try{return [this.evidence.currentEvidence(runId,row.id)];}catch{return [];}});
+    return all.flatMap(row=>{
+      try{
+        const current=this.evidence.currentEvidence(runId,row.id);
+        if(current.proof.observations.some(o=>o.changeFact==='ordinary-bug-bounded-diff'&&o.status==='pass')){
+          const origin=this.attempts.row(current.attemptId);
+          if(origin.state!=='completed'||!this.attempts.terminalVerified(origin))return [];
+        }
+        return [current];
+      }catch{return [];}
+    });
   }
   private checkOnArtifact(target:BotArtifactView,check:BotPlanQualityCheck,applicability:Applicability,applicabilityEvidence:string[]):GateEntry{
     const key=reviewBindingKey(check.binding);
@@ -514,22 +542,38 @@ export class BotQualityService {
     const participationComplete=run.nodes.every(n=>['complete','cancelled','failed'].includes(n.row.state));
     const facts={artifactType:target.artifactType,templateKind:target.template.kind,workTypeId:run.work.requirement.workTypeId,participants:actualParticipants,participationComplete,change:policyChange};
     const checks=producer.contract.checks.filter(c=>botPlanNodeKey(c.target.node)===target.nodeKey&&c.target.outputKey===target.outputKey);
+    const outstandingFailures=new Map(failedReviews.map(review=>[review.binding_key,review]));
+    const missingRecheck=(failure:typeof failedReviews[number]):GateEntry=>({
+      key:failure.binding_key,status:'BLOCKED',applicability:'applicable',receiptId:null,evidenceIds:[],
+      reviewerInstanceId:failure.reviewer_id,reason:'原独立 FAIL 缺当前版本的同一复核合同或原评审者',
+    });
     const result:GateEntry[]=[];
     for(const check of checks){
+      const key=reviewBindingKey(check.binding),failure=outstandingFailures.get(key);
+      if(failure){
+        outstandingFailures.delete(key);
+        const reviewer=run.nodes.find(node=>node.row.node_key===botPlanNodeKey(check.reviewer));
+        if(reviewer?.row.instance_id!==failure.reviewer_id){
+          result.push(missingRecheck(failure));
+          continue;
+        }
+      }
       let applies:Applicability='applicable',ids:string[]=[];
       if(check.binding.kind==='team-rule'){
         const binding=check.binding,rule=rules.rules.find(r=>r.id===binding.ruleId);
-        if(!rule){result.push({key:reviewBindingKey(binding),status:'BLOCKED',applicability:'unknown',receiptId:null,evidenceIds:[],reason:'冻结规则缺失'});continue;}
+        if(!rule){result.push({key,status:'BLOCKED',applicability:'unknown',receiptId:null,evidenceIds:[],reason:'冻结规则缺失'});continue;}
         applies=ruleApplicability(rule,facts);if(rule.when.some(c=>c.kind==='change-kind'))ids=changeIds;
       }else if(check.binding.kind==='ordinary-bug-review'){
-        applies=bugReviewFailed&&reviewBindingKey(check.binding)===bugKey?'applicable':ordinaryBugReviewApplicability(bugReview,policyChange);
+        applies=ordinaryBugReviewApplicability(bugReview,policyChange);
         ids=changeIds;
       }
-      const decision=this.checkOnArtifact(target,check,applies,ids);
-      if(applies!=='not-required'&&!this.coverageReady(runId,check)&&decision.status!=='FAIL')
+      const applicability=failure?'applicable':applies;
+      const decision=this.checkOnArtifact(target,check,applicability,ids);
+      if(applicability!=='not-required'&&!this.coverageReady(runId,check)&&decision.status!=='FAIL')
         result.push({...decision,status:'BLOCKED',reason:'当前实际测试必须取得所读用例版本的独立业务覆盖通过；缺失或待核'});
       else result.push(decision);
     }
+    for(const failure of outstandingFailures.values())result.push(missingRecheck(failure));
     // Re-derive the expected rule set from the snapshot and actual facts.
     // No candidate omission or caller's artifact label can mint a PASS.
     for(const rule of rules.rules){
@@ -602,6 +646,9 @@ export class BotQualityService {
       });
     }catch(error){return {...empty,status:'BLOCKED',reason:error instanceof Error?error.message:'当前产物不可核'};}
     const receipts=this.evidence.forAttempt(runId,attempt.id),inputs=this.attempts.inputs(attempt);
+    let baselineKeys:Set<string>;
+    try{baselineKeys=new Set(softwareBaselineChecks(this.db,attempt).map(({check})=>check.key));}
+    catch{return {...empty,status:'BLOCKED',reason:'当前独立 QA 的冻结原版复现约定不可核'};}
     const finalTargets=nodes.flatMap(n=>n.contract.task.validation.flatMap(v=>v.defer&&botPlanNodeKey(v.defer.final.validator)===nodeKey?[v.defer.final]:[]));
     const validation=node.contract.task.validation.map(contract=>{
       const results:{id:string;status:BotGateStatus}[]=[];
@@ -617,7 +664,8 @@ export class BotQualityService {
         if(!integrated)return {key:contract.key,status:'BLOCKED' as const,evidenceIds:[]};
       }
       for(const receipt of receipts){
-        const observations=receipt.proof.observations.filter(o=>o.key===contract.key&&(finalTarget?
+        const observations=receipt.proof.observations.filter(o=>o.key===contract.key&&(baselineKeys.has(contract.key)?
+          o.kind==='ordinary-bug-baseline'&&o.target===null:finalTarget?
           (o.kind==='actual-test'||o.kind==='final-integration-test')&&integrated!==null&&sameRef(o.target,integrated.ref):
           ['validation','author-self-test','actual-test'].includes(o.kind)&&(o.target===null||artifacts.some(a=>sameRef(o.target,a.ref)))));
         if(!observations.length)continue;
@@ -676,7 +724,59 @@ export class BotQualityService {
     const status:BotGateStatus=allGatesSatisfied(gates.map(g=>g.status))?base.status:gates.some(g=>g.status==='FAIL')?'FAIL':gates.some(g=>g.status==='BLOCKED'||g.status==='STALE')?'BLOCKED':'WAITING';
     return {...base,status,gates,reason:status==='PASS'?'当前版本全部适用的必要关卡通过':status==='DEFERRED'?'局部自测及独立质量关卡已核；延期项仍须当前集成版本最终实际测试（非 PASS）':'当前产物质量关卡未齐备'};
   }
-  dependencyReady(runId:string,nodeKey:string,dependencyKey:string){
+  private ordinaryBugDefectDependencyReady(runId:string,dependencyKey:string,current:ReturnType<BotPlanService['hostNode']>,parent:BaseNode,
+    activeEffect?:ExecutionAttemptRow){
+    const {node,run,nodes,plan}=current,attempt=parent.attempt;
+    if(!plan.document||!attempt||attempt.plan_revision_id!==run.current_plan_revision_id||
+      !node.contract.dependencies.includes(dependencyKey)||attempt.member_id===node.row.instance_id)return false;
+
+    const inputs=node.contract.task.inputs.flatMap(input=>input.kind==='output'&&botPlanNodeKey(input.source.node)===dependencyKey?[input]:[]);
+    const input=inputs[0],defect=parent.artifacts.find(artifact=>artifact.outputKey===input?.source.outputKey);
+    if(inputs.length!==1||!input||defect?.template.kind!=='defect'||defect.artifactType!==input.artifactType||
+      !sameRef(this.artifacts.current(runId,input.source)?.ref??null,defect.ref)||
+      !allGatesSatisfied(this.artifactGates(runId,defect.ref).map(gate=>gate.status)))return false;
+
+    const implementations=node.contract.task.outputs.filter(output=>output.template.kind==='implementation');
+    if(implementations.length!==1)return false;
+    const target={node:node.contract.ref,outputKey:implementations[0].key};
+    const frozen=this.actors.snapshot(runId,run.work_id);
+    const author=frozen.team.allMemberBindings.find(member=>member.id===node.row.instance_id&&member.state==='active');
+    if(!author||!ordinaryBugSelfTestApproved(this.db,{
+      work_id:run.work_id,work_run_id:run.id,node_key:node.row.node_key,plan_revision_id:run.current_plan_revision_id,
+      member_id:author.id,member_revision_id:author.revisionId,
+    },target.outputKey)||
+      !softwareBaselineChecks(this.db,attempt).some(({baselineTarget,check})=>botPlanOutputKey(baselineTarget)===botPlanOutputKey(target)&&
+        parent.validation.some(result=>result.key===check.key&&result.status==='PASS'&&result.evidenceIds.length)))return false;
+
+    // Only the scoped repair can proceed while its own output is still needed by the frozen coverage step.
+    const pending=parent.artifacts.filter(artifact=>artifact!==defect).flatMap(artifact=>
+      this.artifactGates(runId,artifact.ref).filter(gate=>gate.status!=='PASS').map(gate=>({artifact,gate})));
+    const waiting=pending[0],producer=nodes.find(item=>item.row.node_key===dependencyKey);
+    if(pending.length!==1||!waiting||!producer||waiting.artifact.template.kind!=='test-cases'||
+      waiting.gate.status!=='NOT_EXECUTED'||waiting.gate.applicability!=='applicable'||waiting.gate.receiptId!==null)return false;
+    const cases={node:producer.contract.ref,outputKey:waiting.artifact.outputKey};
+    const coverage=producer.contract.checks.find(check=>check.binding.kind==='team-rule'&&
+      reviewBindingKey(check.binding)===waiting.gate.key&&botPlanOutputKey(check.target)===botPlanOutputKey(cases));
+    if(!coverage)return false;
+    const candidate=this.artifacts.current(runId,target);
+    // A published candidate cannot open a new admission. The original
+    // active author still needs this exact defect to verify that candidate.
+    if(candidate){
+      if(!activeEffect||activeEffect.state!=='active'||activeEffect.settled_at!==null||activeEffect.id!==candidate.attemptId||
+        activeEffect.work_run_id!==runId||activeEffect.work_id!==run.work_id||activeEffect.plan_revision_id!==run.current_plan_revision_id||
+        activeEffect.node_key!==node.row.node_key||activeEffect.member_id!==author.id||activeEffect.member_revision_id!==author.revisionId||
+        activeEffect.contract_digest!==node.row.contract_digest||candidate.authorId!==author.id||
+        candidate.source.taskId!==activeEffect.agent_task_id||candidate.source.runId!==activeEffect.agent_run_id||candidate.source.turnId!==activeEffect.agent_turn_id||
+        this.attempts.latestForNode(runId,node.row.node_key)?.id!==activeEffect.id)return false;
+      const heldInputs=this.attempts.inputs(activeEffect);
+      if(botCanonicalDigest(candidate.inputs)!==botCanonicalDigest(heldInputs)||
+        !heldInputs.some(held=>held.kind==='artifact'&&botPlanOutputKey(held.source)===botPlanOutputKey(input.source)&&sameRef(held.artifact,defect.ref)))return false;
+    }
+    const reviewerKey=botPlanNodeKey(coverage.reviewer),reviewer=nodes.find(item=>item.row.node_key===reviewerKey);
+    return !!reviewer?.contract.dependencies.includes(node.row.node_key)&&!this.attempts.latestForNode(runId,reviewerKey)&&
+      ordinaryBugCoverageNodes(plan.document,frozen.team.ruleRevision.rules.rules,target,cases).includes(reviewerKey);
+  }
+  dependencyReady(runId:string,nodeKey:string,dependencyKey:string,activeEffect?:ExecutionAttemptRow){
     try{
       const current=this.plans.hostNode(runId,nodeKey),gate=this.nodeGate(runId,dependencyKey);
       if(gate.status==='PASS'||gate.status==='NOT_REQUIRED'||gate.status==='DEFERRED'){
@@ -701,6 +801,8 @@ export class BotQualityService {
       // applicable gates; a frozen deferral never means AC PASS.
       const parent=this.baseNode(runId,dependencyKey);
       if(parent.status!=='PASS'&&parent.status!=='DEFERRED')return false;
+      if(parent.status==='PASS'&&parent.artifacts.some(target=>this.ordinaryBugImpactScope(runId,nodeKey,target)))return true;
+      if(gate.status==='WAITING'&&parent.status==='PASS'&&this.ordinaryBugDefectDependencyReady(runId,dependencyKey,current,parent,activeEffect))return true;
       const checks=current.node.contract.checks.filter(c=>botPlanNodeKey(c.reviewer)===nodeKey&&botPlanNodeKey(c.target.node)===dependencyKey);
       const frozen=this.actors.snapshot(runId,current.run.work_id);
       return checks.some(check=>{

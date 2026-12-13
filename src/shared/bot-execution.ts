@@ -51,7 +51,7 @@ export const botSubmitArtifactSchema=z.object({
 }).strict();
 export const botEvidenceStatusSchema=z.enum(['pass','fail','blocked','unknown']);
 export const botEvidenceKindSchema=z.enum([
-  'validation','validation-deferred','review-observation','author-self-test','actual-test','final-integration-test','change-fact','input-read','git-state','runtime-terminal','other',
+  'validation','validation-deferred','review-observation','author-self-test','actual-test','final-integration-test','ordinary-bug-baseline','change-fact','input-read','git-state','runtime-terminal','other',
 ]);
 export const botEvidenceObservationSchema=z.object({
   kind:botEvidenceKindSchema,key:botReferenceIdSchema,target:botArtifactRefSchema.nullable(),status:botEvidenceStatusSchema,
@@ -78,14 +78,21 @@ export const botReviewDimensionSchema=z.object({
   evidenceIds:z.array(botEvidenceIdSchema).min(1).max(128).refine(ids=>new Set(ids).size===ids.length),
   findings:z.array(z.object({id:botContractKeySchema,location:z.string().min(1).max(4000),description:z.string().min(1).max(8000)}).strict()).max(256),
 }).strict();
-export const botObserveCodeReviewSchema=z.object({
-  attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema,target:botArtifactRefSchema,binding:botReviewBindingRefSchema,report:botArtifactRefSchema,
-  dimensions:z.array(z.object({
+const codeObservationDimensionSchema=z.object({
     name:botReviewDimensionSchema.shape.name,verdict:botReviewDimensionSchema.shape.verdict,
     excerpt:z.string().min(4).max(3000).refine(value=>value.trim().length>=4,'须引用已读原差异的明确片段'),
     analysis:z.string().trim().min(1).max(4000),
-  }).strict()).min(1).max(16).refine(d=>new Set(d.map(v=>v.name)).size===d.length),
 }).strict();
+export const botObserveCodeReviewSchema=z.object({
+  attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema,target:botArtifactRefSchema,binding:botReviewBindingRefSchema,report:botArtifactRefSchema,
+  dimensions:z.array(codeObservationDimensionSchema).min(1).max(16).refine(d=>new Set(d.map(v=>v.name)).size===d.length),
+}).strict();
+export const ordinaryBugImpactDimensions=['改动与影响范围','架构与公共接口','既有业务规则','数据结构与存储','权限与授权'] as const;
+export const botObserveOrdinaryBugImpactSchema=botObserveCodeReviewSchema.omit({binding:true,dimensions:true}).extend({
+  kind:z.literal('ordinary-bug-impact'),dimensions:z.array(codeObservationDimensionSchema.extend({name:z.enum(ordinaryBugImpactDimensions)}))
+    .length(ordinaryBugImpactDimensions.length).refine(values=>new Set(values.map(value=>value.name)).size===ordinaryBugImpactDimensions.length),
+}).strict();
+export const botObserveCodeChangeSchema=z.union([botObserveCodeReviewSchema,botObserveOrdinaryBugImpactSchema]);
 const documentVerificationSource={attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema};
 export const botVerifyDocumentSchema=z.discriminatedUnion('kind',[
   z.object({...documentVerificationSource,kind:z.literal('validation'),validationKey:botContractKeySchema}).strict(),
@@ -97,9 +104,16 @@ export const botSoftwareVerificationCheckSchema=z.discriminatedUnion('kind',[
   z.object({kind:z.literal('final-integration-test'),key:botContractKeySchema}).strict(),
 ]);
 export const botVerifySoftwareSchema=z.object({...documentVerificationSource,target:botArtifactRefSchema,check:botSoftwareVerificationCheckSchema}).strict();
+export const botBugBaselineCheckSchema=z.object({kind:z.literal('ordinary-bug-baseline'),key:botContractKeySchema}).strict();
+export const botSoftwareApprovalCheckSchema=z.union([botSoftwareVerificationCheckSchema,botBugBaselineCheckSchema]);
+export const botVerifySoftwareBaselineSchema=z.object({...documentVerificationSource,baselineTarget:botPlanOutputRefSchema,check:botBugBaselineCheckSchema}).strict();
+export const botRunSoftwareCheckSchema=z.union([botVerifySoftwareSchema,botVerifySoftwareBaselineSchema]);
 export const botReadSoftwareReportSchema=z.object({attemptId:botAttemptIdSchema,target:botArtifactRefSchema,
-  operationRef:botReferenceIdSchema.optional(),offset:z.number().int().nonnegative().max(2*1024*1024).optional(),
-}).strict().refine(input=>input.offset===undefined||input.operationRef!==undefined,'读取原报告分页须指定准确操作引用');
+  operationRef:botReferenceIdSchema.optional(),offset:z.number().int().nonnegative().max(2*1024*1024).optional(),reportKind:z.literal('restoration').optional(),
+}).strict().refine(input=>input.offset===undefined&&input.reportKind===undefined||input.operationRef!==undefined,'读取报告分页或修复验证须指定准确操作引用');
+export const botReadSoftwareCheckReportSchema=z.union([botReadSoftwareReportSchema,z.object({attemptId:botAttemptIdSchema,
+  baselineTarget:botPlanOutputRefSchema,operationRef:botReferenceIdSchema,offset:z.number().int().nonnegative().max(2*1024*1024).optional(),
+}).strict()]);
 export const botSubmitReviewSchema=z.object({
   attemptId:botAttemptIdSchema,clientRequestId:botReferenceIdSchema,target:botArtifactRefSchema,
   binding:botReviewBindingRefSchema,report:botArtifactRefSchema,

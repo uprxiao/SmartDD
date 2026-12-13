@@ -23,7 +23,7 @@ import type {BotPreflightContext} from './launch-service';
 import type {QualifiedNativeRuntime} from './native-qualification';
 import type {DocumentEvidenceAuthority} from './document-evidence-authority';
 import type {SoftwareEvidenceAuthority} from './software-evidence-authority';
-import {softwareVerificationApprovalEvidence,type SoftwareVerificationApprovals,type SoftwareVerificationApproval} from './software-verification-approvals';
+import {softwareBaselineChecks,softwareVerificationApprovalEvidence,type SoftwareVerificationApprovals,type SoftwareVerificationApproval} from './software-verification-approvals';
 import type {BotNativeGitRegistration} from './native-git-registration';
 import type {M14GitInputAuthority} from './m14-git-input-authority';
 import {nativeCommandExecutableDigest} from './native-git-author-command';
@@ -77,7 +77,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     softwareEvidence?:SoftwareEvidenceAuthority;projectInputs?:BotProjectSnapshotInputs;
     nativeAuthor?:{profiles:NativeAuthorProfile;git:Pick<BotNativeGitRegistration,'projectLaunch'> &
       Partial<Pick<BotNativeGitRegistration,'retainedCandidate'|'supplementCandidate'>>;
-      inputs:Pick<M14GitInputAuthority,'sourceBeforeLaunch'|'assertAuthorBase'>;approvals:Pick<SoftwareVerificationApprovals,'checkPlanContract'>}},private readonly now=Date.now){}
+      inputs:Pick<M14GitInputAuthority,'sourceBeforeLaunch'|'assertAuthorBase'|'softwareBaseline'>;approvals:Pick<SoftwareVerificationApprovals,'checkPlanContract'>}},private readonly now=Date.now){}
   private get db(){return this.d.store.sqlite;}
   private profile(model:Model){
     const p=this.d.profiles.profileProof(model);if(!p||p.tier!=='ask')throw Error(this.d.profiles.status(model).detail||'原具体原生 Profile 未建立宿主专用资格');
@@ -131,7 +131,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
       catch{return [];}// Unchosen optional methods are neither required proof nor permission.
     });
   }
-  private taskContract(task:Task,frozen:boolean,softwareReview=false){
+  private taskContract(task:Task,frozen:boolean,softwareReview=false,baselineKeys:readonly string[]=[]){
     const documents=privateDocuments(task),git=gitTask(task),integration=task.integration;
     if(git){
       if(projectTextWorktreeAccess(task.access))
@@ -143,10 +143,13 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
         throw Error('任务 '+task.id+' 缺正式独立 Git 集成合同');
     }else if((!documents&&!(this.d.projectInputs&&projectSnapshotReadAccess(task.access)))||task.outputs.some(o=>o.template.kind==='implementation'))
       throw Error('任务 '+task.id+' 申请了未获实际原生资格的项目/工具/代码工作范围');
-    if(!git&&!softwareReview&&task.validation.some(v=>v.defer||!v.documentCheck))throw Error('任务 '+task.id+' 的实际必要验证器未核；宿主专用文档只支持冻结的明确文本核对');
+    if(!git&&!softwareReview&&task.validation.some(v=>v.defer||!v.documentCheck&&
+      !(documents&&task.access.mode==='enforced-read-only'&&baselineKeys.includes(v.key))))
+      throw Error('任务 '+task.id+' 的实际必要验证器未核；宿主专用文档需要冻结的文本核对或原版复现批准');
     return task.methods.map(m=>this.method(m.capabilityId,m.packageDigest,frozen));
   }
-  private supportedPlan(document:BotPlanDocument,rules:BotPreflightContext['configuration']['team']['ruleRevision']['rules'],frozen:boolean){
+  private supportedPlan(document:BotPlanDocument,rules:BotPreflightContext['configuration']['team']['ruleRevision']['rules'],frozen:boolean,
+    baselineKeys?:(nodeKey:string,task:Task)=>readonly string[]){
     const tasks=planTasks(document),softwareReviewers=new Set<string>();
     for(const c of document.checks){
       const producer=tasks.find(t=>t.key===botPlanNodeKey(c.target.node)),reviewer=tasks.find(t=>t.key===botPlanNodeKey(c.reviewer));
@@ -188,7 +191,13 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
         throw Error('最终集成验证须使用独立只读成员及已绑定的软件验证键');
       softwareReviewers.add(key);
     }
-    return tasks.flatMap(t=>this.taskContract(t.task,frozen,softwareReviewers.has(t.key)));
+    return tasks.flatMap(t=>this.taskContract(t.task,frozen,softwareReviewers.has(t.key),baselineKeys?.(t.key,t.task)));
+  }
+  private frozenBaselineKeys(grant:Grant,planId:ExecutionAttemptRow['plan_revision_id'],nodeKey:string,task:Task){
+    const member=grant.profiles.find(p=>p.memberId===task.ownerInstanceId);
+    if(!member||!privateDocuments(task)||task.validation.every(v=>v.documentCheck))return [];
+    return softwareBaselineChecks(this.db,{work_id:grant.workId,work_run_id:grant.runId,node_key:nodeKey,
+      plan_revision_id:planId,member_id:member.memberId,member_revision_id:member.revisionId}).map(receipt=>receipt.check.key);
   }
   private captureProjectReads(document:BotPlanDocument,registered:Grant['registered']){
     const requests=projectRequests(document);
@@ -293,9 +302,11 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     const writers=planTasks(plan.document).filter(({task})=>gitTask(task));
     if(writers.some(({task})=>task.ownerInstanceId===context.configuration.team.leadInstanceId))throw Error('原负责人不能用私有准备会话直接领取 Git 执行工作副本');
     const profiles=this.selected(plan.document,context.configuration.team.leadInstanceId!,context.configuration.bindings);
-    const methods=this.supportedPlan(plan.document,context.configuration.team.ruleRevision.rules,false),budget=this.budget(context.input.workId);
     const approvals=writers.length&&this.d.nativeAuthor?this.d.nativeAuthor.approvals.checkPlanContract(context,plan.document,confirmedSoftware??[]):[];
     if(writers.length&&!approvals.length)throw Error('当前软件 Work 缺与原确认稿一致的验证配方');
+    const methods=this.supportedPlan(plan.document,context.configuration.team.ruleRevision.rules,false,nodeKey=>
+      approvals.flatMap(approval=>approval.nodeKey===nodeKey&&approval.check.kind==='ordinary-bug-baseline'?[approval.check.key]:[]));
+    const budget=this.budget(context.input.workId);
     const originalGit=writers.length?this.d.nativeAuthor?.inputs.sourceBeforeLaunch(context.directory.actual.path):undefined;
     const projectReads=this.captureProjectReads(plan.document,context.directory.actual);
     return {plan,lead,owner,profiles,methods,budget,terminal,admission,registered:context.directory.actual,projectReads,approvals,originalGit};
@@ -366,6 +377,12 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     if(grant.workId!==workId||grant.runId!==runId||botCanonicalDigest(grant)!==digest||!this.db.prepare('SELECT 1 FROM bot_work_runs WHERE id=? AND work_id=? AND snapshot_id=?').get(runId,workId,grant.snapshotId))throw Error('原正式私有资料准入身份或摘要不符');
     return {grant,receipt:{id:event.id,digest}};
   }
+  softwareBaseline(row:ExecutionAttemptRow,registered:Grant['registered']){
+    const {grant}=this.grant(row.work_run_id,row.work_id);
+    if(!grant.originalGit||!this.d.nativeAuthor||!same(grant.registered,registered)||grant.planId!==row.plan_revision_id)
+      throw Error('当前独立复现缺原正式受理的 Git 基线');
+    return this.d.nativeAuthor.inputs.softwareBaseline(registered,grant.originalGit);
+  }
   private permittedProfile(grant:Grant,memberId:string,model:Model,requiresAuthor=false){
     const original=grant.profiles.find(p=>p.memberId===memberId);
     const current=this.profile(model);
@@ -383,7 +400,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
         cur.work.origin,cur.run.project_id,cur.work.row.directory_id);
       if(!same(lead.receipt,grant.lead.receipt))throw Error('原正式工作负责人目录凭据已变化');
     }
-    this.supportedPlan(cur.plan.document,frozen.team.ruleRevision.rules,true);
+    this.supportedPlan(cur.plan.document,frozen.team.ruleRevision.rules,true,(nodeKey,task)=>this.frozenBaselineKeys(grant,cur.plan.id,nodeKey,task));
     this.verifyProjectReads(cur.plan.document,grant);
     const tasks=planTasks(cur.plan.document),selected=new Set([frozen.team.leadInstanceId,...tasks.map(t=>t.task.ownerInstanceId)]);
     const authors=new Set(tasks.filter(({task})=>authorTask(task)).map(({task})=>task.ownerInstanceId));
@@ -598,14 +615,15 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     },
     planRevisionAllowed:(actor,ref)=>{try{
       const t=this.active(actor);
-      if(!t.grant||actor.phase!=='accepted'||actor.nodeKey!==null||!actor.workRunId)return false;
+      const grant=t.grant;
+      if(!grant||actor.phase!=='accepted'||actor.nodeKey!==null||!actor.workRunId)return false;
       const head=this.d.plans.getCurrentPlan({projectId:actor.projectId,teamId:actor.teamId,workId:actor.workId}).candidate;
       if(!head?.document||head.id!==ref.id||head.digest!==ref.digest||head.state!=='validated')return false;
       const frozen=this.d.actors.snapshot(actor.workRunId,actor.workId);
-      this.supportedPlan(head.document,frozen.team.ruleRevision.rules,true);
-      this.verifyProjectReads(head.document,t.grant);
+      this.supportedPlan(head.document,frozen.team.ruleRevision.rules,true,(nodeKey,task)=>this.frozenBaselineKeys(grant,head.id,nodeKey,task));
+      this.verifyProjectReads(head.document,grant);
       for(const m of this.selected(head.document,frozen.team.leadInstanceId,frozen.team.allMemberBindings))
-        this.permittedProfile(t.grant,m.memberId,m.model,!!m.author);
+        this.permittedProfile(grant,m.memberId,m.model,!!m.author);
       return true;
     }catch{return false;}},
     // This is a frozen Work obligation. It grants neither a new lead tool

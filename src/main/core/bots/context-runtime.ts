@@ -32,6 +32,8 @@ import {markdownTemplate} from './work-markdown';
 import { readProjectRules } from './launch-service';
 import { botCanonicalDigest } from './content-store';
 import { verificationManifestPlanKeys } from './software-verification-manifest';
+import { softwareBaselineChecks } from './software-verification-approvals';
+import { ordinaryBugImpactDimensions } from '@shared/bot-execution';
 import { directDocumentCompletionKey,workEvent } from './work-ledger';
 
 const sha=(data:Buffer|string)=>createHash('sha256').update(data).digest('hex');
@@ -242,11 +244,13 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
     const {row,current}=attempt;
     const eligible=new Set(current.node.contract.checks.filter(check=>botPlanNodeKey(check.reviewer)===row.node_key).map(check=>botPlanOutputKey(check.target)));
     const targets=attempt.inputs.flatMap(input=>{
-      if(input.kind!=='artifact'||!eligible.has(botPlanOutputKey(input.source)))return [];
+      if(input.kind!=='artifact'||input.template.kind!=='implementation')return [];
       const artifact=artifacts.exact(row.work_run_id,input.artifact,true);
-      if(!quality.requiresCodeReviewMaterial(row,artifact))return [];
+      const review=eligible.has(botPlanOutputKey(input.source))&&quality.requiresCodeReviewMaterial(row,artifact);
+      const impact=quality.ordinaryBugImpactForAttempt(row,artifact);
+      if(!review&&!impact)return [];
       assertArtifactReadable(artifacts.db,artifact,actor.projectId,actor.teamId);
-      return [{ref:artifact.ref,receipt:artifact.gitProof!.receiptDigest}];
+      return [{ref:artifact.ref,receipt:artifact.gitProof!.receiptDigest,review,impact:impact?.writePaths}];
     });
     if(!targets.length)return null;
     const scope={projectId:actor.projectId,teamId:actor.teamId,workId:actor.workId,workRunId:row.work_run_id};
@@ -413,10 +417,18 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
         current:this.host.artifacts.current(attempt.row.work_run_id,{node:attempt.current.node.contract.ref,outputKey:output.key})?.ref??null}));
       const checks=attempt.current.node.contract.checks.filter(c=>botPlanNodeKey(c.reviewer)===attempt.row.node_key).map(c=>({...c,
         currentTarget:this.host.artifacts.current(attempt.row.work_run_id,c.target)?.ref??null}));
+      const baselineChecks=softwareBaselineChecks(this.host.artifacts.db,attempt.row);
+      const codeReviews=review?.targets.filter(item=>item.review)??[];
+      const bugImpact=review?.targets.filter(item=>item.impact!==undefined)??[];
       metadata={methods:methodRefs,phase:actor.phase,workRunId:actor.workRunId,memberId:actor.memberId,attemptId:attempt.row.id,contractDigest:attempt.row.contract_digest,inputDigest:attempt.row.input_digest,
         planRevisionId:attempt.current.run.current_plan_revision_id,nodeKey:actor.nodeKey,handoff:ref,outputs:outgoing,validation:task.validation,reviewChecks:checks,
-        ...(review?{gitReview:review.targets.map(({ref})=>({target:ref,ref:reviewInputRef(ref.versionId)})),
-          reviewEvidence:'提交本回合独立报告后，用 wy_work_observe_code_review 记录各维度判断并引用准确差异片段，再用返回的原操作引用登记证据、提交判决。独立判断不替代作者自测或 QA 实测。'}:{}),
+        ...(task.validation.some(item=>item.documentCheck)?{documentValidationInstruction:'提交本轮成果后，按 validation 中的 documentCheck 和对应 key 调用 wy_work_verify_document。将返回的 operationRef 原样传给 wy_work_register_evidence，绑定本次 attemptId。查询未知结果时用同一请求键调用 wy_work_document_receipt。'}:{}),
+        ...(checks.length?{reviewSubmissionInstruction:'按照 reviewChecks 的当前准确目标和绑定，分别取得各维判断所需的观察。软件实际复测用 wy_work_verify_software，使用冻结的 actual-test 绑定和维度。将验证或专业观察返回的 operationRef 原样登记。用登记响应的 id 填各维 evidenceIds，再以本人本轮报告、当前目标和冻结绑定显式调用 wy_work_submit_review。本人报告的文档核对另行登记。'}:{}),
+        ...(baselineChecks.length?{softwareBaseline:{checks:baselineChecks,instruction:'用原 attemptId、baselineTarget 和 check 调用 wy_work_verify_software 复现受理时的缺陷。用 wy_work_software_report 按原 operationRef 读取真实输出，登记证据并提交缺陷报告。结果未知时只查询同一请求键。'}}:{}),
+        ...(codeReviews.length?{gitReview:codeReviews.map(({ref})=>({target:ref,ref:reviewInputRef(ref.versionId)})),
+          reviewEvidence:'提交本回合独立报告后，用 wy_work_observe_code_review 记录各维度判断并引用准确差异片段，再用返回的原操作引用登记证据、提交判决。'}:{}),
+        ...(bugImpact.length?{ordinaryBugImpact:{targets:bugImpact.map(({ref,impact})=>({target:ref,ref:reviewInputRef(ref.versionId),writePaths:impact})),
+          dimensions:ordinaryBugImpactDimensions,instruction:'全文读取当前候选差异，按各维度判断实际影响。在本轮覆盖报告记录结论，用 wy_work_observe_code_review 提交 kind=ordinary-bug-impact 和原差异摘录，再登记返回的原操作引用。'}}:{}),
         ...(supplement?{missingOutputSupplement:{resultId:supplement.resultId,proofDigest:supplement.proofDigest,
           parts:supplement.parts.map(p=>({ref:p.ref,originalRef:p.originalRef,kind:p.kind,revision:p.revision,digest:p.digest,bytes:p.bytes.length})),
           scope:'只核同原完整结果，不另做实现或任务。每一原件必须本次全文读取。',
@@ -544,7 +556,7 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
             outputTemplate:{kind:'implementation',version:1},
             outputSections:markdownTemplate('implementation').sections,
             instruction:'确认稿要求代码实现时，用 implementation 产物安排实际作者，将 outputTemplate 填入产出的 template。outputSections 是提交成果正文时使用的模板段落。在独立 Git 工作树申请确认范围内所需的明确相对路径，分别安排作者自测及适用的独立复核和实际验收。宿主在启动预检核对原权限、实际执行资格和验证环境。',
-            ...(verificationSelectors?{verificationSelectors,verificationInstruction:'读取已确认验证配方中的节点、职责、目标、检查键和验收编号。计划沿用这些标识及范围。'}:{}),
+            ...(verificationSelectors?{verificationSelectors,verificationInstruction:'读取已确认验证配方中的节点、职责、目标、检查键和验收编号。若包含 ordinary-bug-baseline，由同一独立 QA 在私有只读任务复现并提交缺陷，研发依赖该输出。由原独立业务覆盖责任者领取当前实现和 QA 用例，核实际影响。已核且适用的用例覆盖可沿用。原 QA 随后复测修复版。'}:{}),
           },
         }:{tool:null,instruction:'当前版本尚未确认。先澄清业务目标并请用户确认需求，再提交本版计划。'}}:{}),
         ...(privateLead?{methods,availableAccessPolicies:[{id:documentWorkPolicyId,workspace:'private-work-documents',paths:[],scope:'仅宿主当前输入与准确文档提交，无原生文件/命令/项目路径；其他资源须实际核证',

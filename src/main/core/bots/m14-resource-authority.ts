@@ -22,7 +22,7 @@ const workspaceRowSchema=z.object({workspace_id:botReferenceIdSchema,path:z.stri
 type ManagedCheckoutOwner={checkout:string|null;attemptId:string;memberId:string;attemptState:string;attemptSettledAt:number|null;
   attemptTurnId:string|null;turnId:string;turnStatus:string;turnEndedAt:string|null;childCwd:string;repoRoot:string|null;
   claimState:string|null;
-  terminalId:string|null;claimRequest:string|null;claimIntentDigest:string|null;claimProof:string|null;claimProofDigest:string|null};
+  terminalId:string|null;terminalKind:string|null;claimRequest:string|null;claimIntentDigest:string|null;claimProof:string|null;claimProofDigest:string|null};
 export interface NativeResourcePolicy {
   inspect(input:BotAdmissionRequest,observed:Observed):{ready:true;proof:z.infer<typeof policyProofSchema>}|{ready:false;reason:string};
   drain(input:BotAdmissionRequest,proof:BotAdmissionProof,runId:string|null,receiptId:string):BotAdmissionDrain;
@@ -70,7 +70,7 @@ export class M14BotResourceAuthority implements AdmissionResourceAuthority {
     const found=this.db.prepare(`SELECT json_extract(prep.payload_json,'$.checkout') AS checkout,
         a.id AS attemptId,a.member_id AS memberId,a.state AS attemptState,a.settled_at AS attemptSettledAt,a.agent_turn_id AS attemptTurnId,
         t.turn_id AS turnId,t.status AS turnStatus,t.ended_at AS turnEndedAt,childTask.cwd AS childCwd,
-        json_extract(d.target_json,'$.repoRoot') AS repoRoot,terminal.id AS terminalId,
+        json_extract(d.target_json,'$.repoRoot') AS repoRoot,terminal.id AS terminalId,terminal.kind AS terminalKind,
         claim.state AS claimState,claim.request_json AS claimRequest,claim.intent_digest AS claimIntentDigest,
         claim.resource_proof_json AS claimProof,claim.resource_proof_digest AS claimProofDigest
       FROM bot_execution_attempts a
@@ -87,9 +87,15 @@ export class M14BotResourceAuthority implements AdmissionResourceAuthority {
         AND prep.kind='native-git-registration-prepared' AND prep.authority='host'
         AND json_extract(prep.payload_json,'$.workspaceId')=? AND json_extract(prep.payload_json,'$.turnId')=t.turn_id
       LEFT JOIN bot_work_events terminal ON terminal.work_run_id=a.work_run_id AND terminal.causation_id=a.id
-        AND terminal.kind='native-terminal-verified' AND terminal.authority='host'
+        AND terminal.work_id=a.work_id AND terminal.authority='host'
+        AND ((a.agent_run_id IS NOT NULL AND terminal.kind='native-terminal-verified') OR
+          (a.agent_run_id IS NULL AND terminal.kind='native-not-issued-terminal-verified'
+            AND t.native_turn_id IS NULL AND t.started_at IS NULL AND t.status IN ('failed','canceled')
+            AND json_extract(terminal.payload_json,'$.actualTurn.kind')='not-issued'
+            AND json_type(terminal.payload_json,'$.actualTurn.run_id')='null'))
         AND json_extract(terminal.payload_json,'$.attemptState')=a.state
-        AND json_extract(terminal.payload_json,'$.actualTurn.run_id')=a.agent_run_id
+        AND json_extract(terminal.payload_json,'$.actualTurn.task_id')=t.task_id
+        AND json_extract(terminal.payload_json,'$.actualTurn.run_id') IS a.agent_run_id
         AND json_extract(terminal.payload_json,'$.actualTurn.turn_id')=a.agent_turn_id
         AND json_extract(terminal.payload_json,'$.actualTurn.status')=t.status
       LEFT JOIN bot_admissions claim ON claim.work_id=a.work_id AND claim.work_run_id=a.work_run_id AND claim.task_id=t.task_id
@@ -108,7 +114,8 @@ export class M14BotResourceAuthority implements AdmissionResourceAuthority {
     if(checkout.path!==actual.path||checkout.device!==actual.device||checkout.inode!==actual.inode||workspacePathWithin(actual.path,cwd))return false;
     const active=owner.attemptSettledAt===null&&owner.turnEndedAt===null&&['dispatched','active'].includes(owner.attemptState)&&
       ['accepted','dispatching','started'].includes(owner.turnStatus);
-    if(active||hostOnly){
+    const neverIssued=owner.terminalKind==='native-not-issued-terminal-verified';
+    if(active||hostOnly||neverIssued){
       if(owner.claimState!==(active?'claimed':'released')||!owner.claimRequest||!owner.claimProof)return false;
       if(owner.childCwd!==actual.path||owner.repoRoot!==workspace.repo_root||workspacePathWithin(cwd,actual.path))return false;
       const request=botAdmissionRequestSchema.parse(JSON.parse(owner.claimRequest));

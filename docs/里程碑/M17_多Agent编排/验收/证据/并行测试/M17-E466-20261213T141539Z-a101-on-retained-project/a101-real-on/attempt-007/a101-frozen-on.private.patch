@@ -1,0 +1,193 @@
+--- a/src/main/core/bots/plan-service.test.ts
++++ b/src/main/core/bots/plan-service.test.ts
+@@ -1120,11 +1120,12 @@
+   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
+   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
+ }
+-function executionFixture({withReview=true,afterWithoutReview=false,bugImpactFlow=false,ordinaryBugReview=false,newChangeReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{withReview?:boolean;afterWithoutReview?:boolean;bugImpactFlow?:boolean|'with-baseline';ordinaryBugReview?:boolean;newChangeReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
++function executionFixture({withReview=true,afterWithoutReview=false,bugImpactFlow=false,ordinaryBugReview=false,ordinaryBugQa=false,newChangeReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{withReview?:boolean;afterWithoutReview?:boolean;bugImpactFlow?:boolean|'with-baseline';ordinaryBugReview?:boolean;ordinaryBugQa?:boolean;newChangeReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
+   const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,singleLeadAccessMode,privateLead:privateLead||textCandidateFlow});
+   const newChangeRuleId=newChangeReview?randomUUID():null;
+   const coverageBinding={kind:'team-rule' as const,ruleId:randomUUID(),checkKey:'cover'};
+   const qaBinding={kind:'team-rule' as const,ruleId:randomUUID(),checkKey:'test'};
++  const auditBinding={...qaBinding,checkKey:'audit'};
+   if(bugImpactFlow){
+     const team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.team.id});
+     f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+@@ -1140,7 +1141,11 @@
+       rules:{ordinaryBugReview:ordinaryBugReview?{kind:'required',reviewerInstanceId:f.reviewer.id}:{kind:'default-skip'},
+         rules:newChangeRuleId?[{id:newChangeRuleId,name:'New implementation review',enabled:true,
+           when:[{kind:'template-kind',value:'implementation'},{kind:'change-kind',value:'new'}],
+-          checks:[{key:'implementation',kind:'review',memberId:f.reviewer.id,dimensions:['技术','业务'],independentOf:['author'],predecessorKeys:[]}]}]:[]}});
++          checks:[{key:'implementation',kind:'review',memberId:f.reviewer.id,dimensions:['技术','业务'],independentOf:['author'],predecessorKeys:[]}]}]:ordinaryBugQa?[{
++          id:qaBinding.ruleId,name:'Actual final QA',enabled:true,when:[{kind:'template-kind',value:'implementation'}],
++          checks:[{key:qaBinding.checkKey,kind:'test',memberId:f.tester.id,dimensions:['实际验收'],independentOf:['author'],waitForKinds:['review'],predecessorKeys:[]},
++            {key:auditBinding.checkKey,kind:'test',memberId:f.tester.id,dimensions:['专项核验'],independentOf:['author'],waitForKinds:['review'],predecessorKeys:[]}],
++        }]:[]}});
+   }else if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
+     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+   const documentValidation=(criteria:string[],outputKey='out',section='result')=>[{key:'check',criterionIds:criteria,expected:'精确段落核对',documentCheck:{kind:'section-text' as const,outputKey,section,match:'equals' as const,text:'Actual fixture text for '+section}}];
+@@ -1161,7 +1166,14 @@
+     ...(independentDocumentFlow?{documentChecks:[{dimension:'准确事实',check:{kind:'section-text' as const,outputKey:'out',section:'result',match:'equals' as const,text:'Actual fixture text for result'}}]}:{})};
+   const downstream=upstreamReworkFlow?['audit','late'].map(key=>f.task(key,f.tester,{dependsOn:[{itemId:'after'}],
+     inputs:[{kind:'output',source:{node:{itemId:'after'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]})):[];
+-  const delivery=(upstreamReworkFlow?['audit','late']:[withReview||afterWithoutReview?'after':'one']).map(itemId=>({node:{itemId},outputKey:'out'}));
++  if(ordinaryBugQa){
++    const candidate={node:{itemId:'one'},outputKey:'out'};
++    after.inputs.push({kind:'output',source:candidate,artifactType:'document',versionPolicy:'current'});
++    after.access={mode:'enforced-read-only',workspace:'private-work-documents',policyRef:'willyou-host-private-documents-v1',paths:[]};
++    after.outputs=[output('out','test-report',{kind:'test-report',version:1},'test-evidence')];
++    downstream.push(f.task('audit',f.tester,{dependsOn:after.dependsOn,inputs:after.inputs,access:after.access,outputs:after.outputs}));
++  }
++  const delivery=(ordinaryBugQa?['one']:upstreamReworkFlow?['audit','late']:[withReview||afterWithoutReview?'after':'one']).map(itemId=>({node:{itemId},outputKey:'out'}));
+   const caseTarget={node:{itemId:'cases'},outputKey:'out'};
+   const bugImpactPlan=()=>{
+     const readOnly={mode:'enforced-read-only' as const,workspace:'private-work-documents' as const,policyRef:'willyou-host-private-documents-v1',paths:[]};
+@@ -1183,7 +1195,7 @@
+     ]});
+   };
+   const checked=f.submit(bugImpactFlow?bugImpactPlan():deferredFlow?deferredPlan(f).document:f.doc(withReview?[author,review,...(middle?[middle]:[]),after,...downstream]:afterWithoutReview?[author,after]:[author],{delivery,
+-    checks:withReview?[check]:[]}));
++    checks:withReview?[check,...(ordinaryBugQa?[{binding:qaBinding,target,reviewer:{itemId:'after'},dimensions:['实际验收']},{binding:auditBinding,target,reviewer:{itemId:'audit'},dimensions:['专项核验']}]:[])]:[]}));
+   expect(checked.state,JSON.stringify(checked.diagnostics)).toBe('validated');
+   const textCandidateSetup=()=>{
+     const repo=realpathSync(f.dir),git=(...args:string[])=>execFileSync('/usr/bin/git',['-C',repo,'-c','core.hooksPath=/dev/null',...args],{
+@@ -1295,6 +1307,138 @@
+   return {...f,runId,checked,content,repo,attempts,artifacts,evidence,additional,documentEvidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome,textCandidate,coverageBinding};
+ }
+ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority)',()=>{
++  it('A101 I: ordinary Bug ON rejects a configured wrong independent reviewer before formal acceptance',()=>{
++    const f=fixture(), team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.team.id});
++    const configured=f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
++      rules:{ordinaryBugReview:{kind:'required',reviewerInstanceId:f.reviewer.id},rules:[]}});
++    const target={node:{itemId:'one'},outputKey:'out'};
++    const candidate=f.task('one',f.author,{access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-git-scope',paths:[{path:'local.txt',operation:'write'}]},
++      outputs:[output('out','document',{kind:'implementation',version:1})]});
++    const reviewer=(member:Member)=>f.task('review',member,{dependsOn:[target.node],acceptanceCriteriaIds:[],
++      inputs:[{kind:'output',source:target,artifactType:'document',versionPolicy:'current'}],
++      outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],validation:[{key:'check',criterionIds:[],expected:'original proof'}]});
++    const check={binding:{kind:'ordinary-bug-review' as const,reviewerInstanceId:f.reviewer.id},target,reviewer:{itemId:'review'},dimensions:['技术','业务']};
++    expect(configured.ruleRevision.rules.ordinaryBugReview).toEqual({kind:'required',reviewerInstanceId:f.reviewer.id});
++    const wrong=f.submit(f.doc([candidate,reviewer(f.tester)],{checks:[check]}));
++    expect(wrong.state).toBe('rejected');
++    expect(wrong.diagnostics).toEqual(expect.arrayContaining([expect.objectContaining({code:'bug-review-binding'}),expect.objectContaining({code:'bug-review-required'})]));
++    expect(f.count('bot_work_runs')).toBe(0);
++    const fixed=f.submit(f.doc([candidate,reviewer(f.reviewer)],{checks:[check],baseRevisionId:wrong.id,revisionReason:'Use the original frozen independent reviewer'}));
++    expect(fixed.state,JSON.stringify(fixed.diagnostics)).toBe('validated');
++    const accepted=f.accept(fixed);
++    expect(accepted.state).toBe('accepted');
++    expect(f.count('bot_work_runs')).toBe(1);
++    if(process.env.WILLYOU_A101_I_EVIDENCE)writeFileSync(join(process.env.WILLYOU_A101_I_EVIDENCE,'wrong-reviewer-plan.json'),JSON.stringify({
++      executableBoundary:'controlled host only; no GUI, provider or native launch',policy:configured.ruleRevision.rules.ordinaryBugReview,
++      wrongMember:f.tester.id,exactReviewer:f.reviewer.id,rejectedPlan:wrong.id,diagnostics:wrong.diagnostics,zeroRunsAfterRejection:true,
++      acceptedPlan:fixed.id,acceptedRun:accepted.run?.id,
++    },null,2));
++  });
++  it('A101 I: frozen ordinary Bug ON does not start actual-test QA from a genuine old PASS',()=>{
++    const f=executionFixture({gitFlow:true,ordinaryBugReview:true,ordinaryBugQa:true});
++    const leader={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
++    const first=f.reserve('one'),author=f.childFor(first.id,f.author);
++    const frozen=f.actors.snapshot(f.runId,f.work.id);
++    expect(frozen.team.ruleRevision.rules.ordinaryBugReview).toEqual({kind:'required',reviewerInstanceId:f.reviewer.id});
++    expect(new Set([f.author.id,f.reviewer.id,f.tester.id]).size).toBe(3);
++    const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['-C',cwd,'-c','core.hooksPath=/dev/null',...args],{encoding:'utf8',timeout:10000}).trim();
++    git(f.dir,'init','-q','--initial-branch=main');
++    git(f.dir,'config','user.name','A101 controlled Git fixture');
++    git(f.dir,'config','user.email','fixture@example.invalid');
++    writeFileSync(join(f.dir,'local.txt'),'bad original\n');
++    git(f.dir,'add','--','local.txt');git(f.dir,'commit','-qm','base');
++    const base=git(f.dir,'rev-parse','HEAD'),tree=join(f.root,'a101-writer'),workspaceId=randomUUID();
++    git(f.dir,'worktree','add','-q','-b','a101-writer',tree);
++    f.db.prepare('UPDATE tasks SET cwd=? WHERE id=?').run(tree,author.taskId);
++    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?,'ready',?,?)")
++      .run(workspaceId,f.actor.taskId,author.taskId,f.dir,tree,'a101-writer',base,'2026-12-07','2026-12-07');
++    const submission=new BotArtifactService(f.attempts,f.repo,new M14GitArtifactAuthority(f.store));
++    const gitInputs=new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans});
++    submission.attachGitInputs((row,proof)=>gitInputs.verifyCandidate(row,proof));
++    const bugFacts=['ordinary-bug-reproduction','ordinary-bug-restoration','ordinary-bug-bounded-diff','ordinary-bug-author-self-test'] as const;
++    const publish=(id:string,owner:typeof author,body:string)=>{
++      writeFileSync(join(tree,'local.txt'),body);
++      git(tree,'add','--','local.txt');git(tree,'commit','-qm','bounded original scope');
++      const commit=git(tree,'rev-parse','HEAD');
++      const artifact=submission.submit(f.source(owner),{attemptId:id,clientRequestId:'exact-candidate',outputKey:'out',
++        sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:commit}});
++      f.record(id,owner,[
++        ...bugFacts.map(changeFact=>({kind:'change-fact' as const,key:changeFact,status:'pass' as const,target:artifact.ref,changeFact,detail:'Controlled positive fact, exact current Git version'})),
++        {kind:'author-self-test',key:'check',status:'pass',target:artifact.ref,changeFact:null,detail:'Controlled author self-test, exact current Git version'},
++      ]);
++      f.finish(id,owner);
++      return {ref:artifact.ref,commit};
++    };
++    const v1=publish(first.id,author,'fixed V1\n');
++    const qaAttempts=()=>f.db.prepare("SELECT id FROM bot_execution_attempts WHERE work_run_id=? AND node_key='after' ORDER BY ordinal").pluck().all(f.runId);
++    const qaDispatches=()=>Number(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='native-dispatch-intent' AND causation_id IN (SELECT id FROM bot_execution_attempts WHERE work_run_id=? AND node_key='after')").pluck().get(f.runId,f.runId));
++    const noQA=()=>{
++      expect(f.attempts.dependencyReady(f.runId,'after','one')).toBe(false);
++      expect(()=>f.reserve('after')).toThrow('前置');
++      expect(qaAttempts()).toHaveLength(0);
++      expect(qaDispatches()).toBe(0);
++    };
++    noQA();
++    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),r1=f.publish(review.id,reviewer,'report','review');
++    f.validation(review.id,reviewer,r1.ref);
++    const oldDecision=f.reviewOutcome(review.id,reviewer,v1.ref,r1.ref,'PASS'),history=oldDecision.receipt;
++    f.finish(review.id,reviewer);
++    expect(f.quality.artifactGates(f.runId,v1.ref)).toContainEqual(expect.objectContaining({
++      key:reviewBindingKey(f.binding),status:'PASS',receiptId:history.id,targetVersionId:v1.ref.versionId,
++    }));
++
++    const v1Qa=f.reserve('audit'),originalQa=f.childFor(v1Qa.id,f.tester),finding=f.publish(v1Qa.id,originalQa,'out','test-report');
++    const fault=f.record(v1Qa.id,originalQa,[{kind:'validation',key:'check',status:'fail',target:finding.ref,changeFact:null,detail:'A separate exact V1 audit found a bounded correction after independent approval'}]);
++    expect(f.finish(v1Qa.id,originalQa).status).toBe('FAIL');
++    const change=f.attempts.reserveReattempt(leader,f.input('one'),first.id,'business-rework',{downstreamAttemptId:v1Qa.id,evidenceId:fault.id});
++    const sameAuthor=f.childFor(change.id,f.author,author);
++    expect(sameAuthor.taskId).toBe(author.taskId);
++    const v2=publish(change.id,sameAuthor,'fixed V2\n');
++    expect(v2.ref).toMatchObject({artifactId:v1.ref.artifactId,ordinal:2});
++    expect(v2.ref.versionId).not.toBe(v1.ref.versionId);
++    expect(git(tree,'rev-parse',v2.commit+'^')).toBe(v1.commit);
++    expect(f.quality.recordedReviewsForArtifact(f.runId,v1.ref)).toContainEqual(history);
++    expect(f.quality.artifactGates(f.runId,v2.ref)).toContainEqual(expect.objectContaining({
++      key:reviewBindingKey(f.binding),status:'NOT_EXECUTED',receiptId:null,
++    }));
++    expect(f.quality.artifactGates(f.runId,v2.ref)).toContainEqual(expect.objectContaining({key:'ordinary-bug-policy',status:'BLOCKED'}));
++    noQA();
++    const secondReview=f.attempts.reserveReattempt(leader,f.input('review'),review.id,'business-rework');
++    const sameReviewer=f.childFor(secondReview.id,f.reviewer,reviewer),r2=f.publish(secondReview.id,sameReviewer,'report','review');
++    f.validation(secondReview.id,sameReviewer,r2.ref);
++    expect(sameReviewer.taskId).toBe(reviewer.taskId);
++    expect(()=>f.quality.submitReview(f.source(sameReviewer),{
++      attemptId:secondReview.id,clientRequestId:'old-version',target:v1.ref,binding:f.binding,report:r2.ref,
++      dimensions:oldDecision.input.dimensions,
++    })).toThrow('产物引用不是指定准确当前版本');
++    noQA();
++    const observation=f.record(secondReview.id,sameReviewer,['技术','业务'].map(key=>({
++      kind:'review-observation',key,status:'pass',target:v2.ref,changeFact:null,detail:'Current target, controlled independent technical and business observations',
++    })));
++    const currentInput={attemptId:secondReview.id,clientRequestId:'current-version',target:v2.ref,binding:f.binding,report:r2.ref,
++      dimensions:['技术','业务'].map(name=>({name,verdict:'PASS',evidenceIds:[observation.id],findings:[]}))};
++    const reviewRows=()=>f.db.prepare('SELECT id,reviewer_id,target_version_id,verdict FROM bot_review_receipts WHERE work_run_id=? ORDER BY rowid').all(f.runId);
++    const before=reviewRows();
++    expect(()=>f.quality.submitReview(leader,currentInput)).toThrow('不是该尝试获准的实际执行者');
++    expect(()=>f.quality.submitReview(f.source(sameReviewer),{...currentInput,clientRequestId:'only-technical',dimensions:currentInput.dimensions.slice(0,1)})).toThrow('维度');
++    expect(reviewRows()).toEqual(before);
++    noQA();
++    const current=f.quality.submitReview(f.source(sameReviewer),currentInput);
++    noQA();
++    f.finish(secondReview.id,sameReviewer);
++    const qa=f.reserve('after');
++    expect(qa.inputs).toEqual(expect.arrayContaining([expect.objectContaining({artifact:v2.ref}),expect.objectContaining({artifact:r2.ref})]));
++    expect(f.quality.artifactGates(f.runId,v2.ref)).toContainEqual(expect.objectContaining({key:reviewBindingKey(f.binding),status:'PASS',receiptId:current.id}));
++    expect(qaAttempts()).toEqual([qa.id]);
++    expect(qaDispatches()).toBe(0);
++    if(process.env.WILLYOU_A101_I_EVIDENCE)writeFileSync(join(process.env.WILLYOU_A101_I_EVIDENCE,'old-pass-current-qa.json'),JSON.stringify({
++      executableBoundary:'actual local Git, SQLite and host; synthetic M14 bindings and evidence carrier; no GUI, provider or native launch',
++      ids:{workId:f.work.id,runId:f.runId,reviewer:f.reviewer.id,author:f.author.id,qa:f.tester.id},rule:frozen.team.ruleRevision.rules.ordinaryBugReview,
++      v1:{...v1,receipt:history.id,verdict:history.verdict},v2:{...v2,receipt:current.id,verdict:current.verdict},retained:reviewRows(),
++      rejects:{oldVersion:'产物引用不是指定准确当前版本',wrongActor:'不是该尝试获准的实际执行者',missingDimension:true},
++      finalQABefore:{attempts:0,nativeDispatchIntents:0},finalQAAfter:{attempt:qa.id,nativeDispatchIntents:qaDispatches(),inputs:qa.inputs},
++    },null,2));
++  });
+   it('A100 lets the approved author take the exact reproduced defect before its sibling cases can be covered',()=>{
+     const f=executionFixture({bugImpactFlow:'with-baseline',gitFlow:true,withReview:false});
+     const attempt=f.reserve('cases'),child=f.childFor(attempt.id,f.tester),row=f.attempts.row(attempt.id);

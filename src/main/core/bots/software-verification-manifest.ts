@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {botDigestSchema} from '@shared/bot-config';
 import {botContractKeySchema,type BotRequirementAttachment,type BotWorkOriginScope} from '@shared/bot-work';
-import {botSoftwareVerificationCheckSchema} from '@shared/bot-execution';
+import {botSoftwareApprovalCheckSchema} from '@shared/bot-execution';
 import {botPlanDeferredFinalTests,botPlanNodeKey,botPlanNodeRefSchema,botPlanOutputKey,botPlanOutputRefSchema,type BotPlanDocument} from '@shared/bot-plan';
 import {botCanonicalDigest} from './content-store';
 import type {BotPreflightContext} from './launch-service';
@@ -21,7 +21,8 @@ const criterionIds=z.array(botContractKeySchema).max(128)
   .refine(ids=>new Set(ids).size===ids.length,'验证配方的验收编号不能重复');
 const manifestSchema=z.object({schema:z.literal(1),recipes:z.array(z.object({
   node:botPlanNodeRefSchema,roleKey:botContractKeySchema,target:botPlanOutputRefSchema,
-  check:botSoftwareVerificationCheckSchema,criterionIds,recipe:z.union([pythonContainerRecipeSchema,observer,bundledNode]),
+  check:botSoftwareApprovalCheckSchema,criterionIds,recipe:z.union([pythonContainerRecipeSchema,observer,bundledNode]),
+  ordinaryBugSelfTest:z.literal(true).optional(),
 }).strict()).min(1).max(256)}).strict();
 const sameSet=(a:readonly string[],b:readonly string[])=>botCanonicalDigest([...a].sort())===botCanonicalDigest([...b].sort());
 type Source=NonNullable<ReturnType<BotWorkService['readConfirmedVerificationManifest']>>;
@@ -38,7 +39,7 @@ function parse(content:Source){
 /** Only selectors help the planning role align its plan to the confirmation. */
 export function verificationManifestPlanKeys(works:Pick<BotWorkService,'readConfirmedVerificationManifest'>,scope:BotWorkOriginScope){
   const current=works.readConfirmedVerificationManifest(scope);
-  return current?parse(current).recipes.map(({recipe,...selector})=>selector):null;
+  return current?parse(current).recipes.map(({recipe,ordinaryBugSelfTest,...selector})=>selector):null;
 }
 
 function bindSources(bundle:z.infer<typeof source>,attachments:readonly BotRequirementAttachment[]){
@@ -75,7 +76,7 @@ export class SoftwareVerificationManifest{
       entry.tickets.map(ticket=>[entry.id+'/'+ticket.id,ticket] as const)));
     const finals=botPlanDeferredFinalTests(document);
     const approvalIds=new Set<string>();
-    const approvals=parse(current).recipes.map(({node:ref,roleKey,target,check,criterionIds,recipe}):SoftwareVerificationApproval=>{
+    const approvals=parse(current).recipes.map(({node:ref,roleKey,target,check,criterionIds,recipe,ordinaryBugSelfTest}):SoftwareVerificationApproval=>{
       const nodeKey=botPlanNodeKey(ref),node=nodes.get(nodeKey),targetKey=botPlanNodeKey(target.node);
       const output=nodes.get(targetKey)?.outputs.find(o=>o.key===target.outputKey);
       const member=configuration.bindings.find(m=>m.id===node?.ownerInstanceId&&m.state==='active');
@@ -86,6 +87,10 @@ export class SoftwareVerificationManifest{
         const validation=node.validation.find(v=>v.key===check.key&&!v.defer&&!v.documentCheck);
         if(nodeKey!==targetKey||!validation||!sameSet(criterionIds,validation.criterionIds))
           throw Error('作者配方未覆盖本实施任务的原验证项');
+      }else if(check.kind==='ordinary-bug-baseline'){
+        const validation=node.validation.find(v=>v.key===check.key&&!v.defer&&!v.documentCheck);
+        if(!criterionIds.length||!validation||!sameSet(criterionIds,validation.criterionIds)||!sameSet(criterionIds,recipe.cases.map(c=>c.id)))
+          throw Error('普通 Bug 原版复现配方未覆盖冻结的实际复现验收编号');
       }else{
         if(!criterionIds.length)throw Error('独立验收配方缺原验收编号');
         const final=finals.find(v=>botPlanNodeKey(v.validator)===nodeKey&&botPlanOutputKey(v.integrated)===botPlanOutputKey(target)&&
@@ -105,7 +110,7 @@ export class SoftwareVerificationManifest{
       }
       const approval={workId:input.workId,projectId:input.projectId,teamId:input.teamId,confirmationId:input.confirmationId,
         planId:input.plan.id,planDigest:input.plan.digest,nodeKey,memberId:member.id,memberRevisionId:member.revisionId,
-        target,check,recipe:bindRecipe(recipe,work.requirement.attachments,this.nodeRuntime)};
+        target,check,recipe:bindRecipe(recipe,work.requirement.attachments,this.nodeRuntime),...(ordinaryBugSelfTest?{ordinaryBugSelfTest}:{})};
       const {id}=softwareVerificationApprovalEvidence(approval);
       if(approvalIds.has(id))throw Error('当前计划的同一软件验证配方重复');
       approvalIds.add(id);

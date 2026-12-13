@@ -1,0 +1,198 @@
+{
+  "workRunId": "b9a95f4d-e226-45b9-8268-dadb4481dc8e",
+  "snapshotDigest": "92957a6e74713d9fff134fff37efa4824714bbacbe4fe011894cd28ed6f52181",
+  "configRevision": 3,
+  "executionDigest": "fdd216e82d6e70ff4078792f2ab81fd28d9e27c109265b374b1780de800827b1",
+  "ruleRevision": {
+    "id": "9b00a320-feef-4866-9a5e-5e31ec976226",
+    "number": 3,
+    "savedAt": 1797171671520,
+    "rules": {
+      "ordinaryBugReview": {
+        "kind": "required",
+        "reviewerInstanceId": "ab5442f4-4bff-4b0e-bbdc-03802a4be269"
+      },
+      "rules": [
+        {
+          "id": "498c3972-f38e-4950-9a83-fe579ebb963d",
+          "name": "QA 用例业务覆盖",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "test-cases"
+            }
+          ],
+          "checks": [
+            {
+              "key": "coverage",
+              "kind": "coverage",
+              "memberId": "be951147-23e7-426c-90e2-d866d0c1bbd4",
+              "dimensions": [
+                "业务覆盖",
+                "验收预期"
+              ],
+              "independentOf": [
+                "author"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        },
+        {
+          "id": "7d36ba6e-9b01-4528-91d8-2c6a4d1be263",
+          "name": "当前实现实际测试",
+          "enabled": true,
+          "when": [
+            {
+              "kind": "template-kind",
+              "value": "implementation"
+            }
+          ],
+          "checks": [
+            {
+              "key": "actual-test",
+              "kind": "test",
+              "memberId": "e0ee4a98-3f1e-4d17-8896-42482e39a369",
+              "waitForKinds": [
+                "review",
+                "coverage"
+              ],
+              "dimensions": [
+                "实际验收"
+              ],
+              "independentOf": [
+                "author",
+                "reviewer"
+              ],
+              "predecessorKeys": []
+            }
+          ]
+        }
+      ]
+    },
+    "digest": "5147268a6c514c9d195e053a0068a435d585bb14b2934adc80ed57028218b591"
+  },
+  "members": [
+    {
+      "id": "b57720df-1728-45b6-b08b-87a9501bf1c9",
+      "state": "active",
+      "name": "A101 隔离 lead",
+      "model": {
+        "kind": "profile",
+        "profileId": "b666c7a1-49a3-4a08-919c-2616516d8b8d",
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "revisionId": "f7d7fc76-13ed-449c-98bd-5117bbebcc97",
+      "revisionNumber": 1,
+      "templateVersion": 1,
+      "roleKeys": [
+        "lead"
+      ],
+      "review": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "54ec8c7e-b843-4e5b-b19a-8918a6c8ca1e",
+      "state": "active",
+      "name": "A101 隔离 developer",
+      "model": {
+        "kind": "profile",
+        "profileId": "b666c7a1-49a3-4a08-919c-2616516d8b8d",
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "revisionId": "73a2e26c-7789-434b-9e66-6d1762e69b28",
+      "revisionNumber": 1,
+      "templateVersion": 1,
+      "roleKeys": [
+        "developer"
+      ],
+      "review": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "e0ee4a98-3f1e-4d17-8896-42482e39a369",
+      "state": "active",
+      "name": "A101 隔离 tester",
+      "model": {
+        "kind": "profile",
+        "profileId": "b666c7a1-49a3-4a08-919c-2616516d8b8d",
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "revisionId": "565b90f7-099e-49a6-985e-a0402d72cf04",
+      "revisionNumber": 1,
+      "templateVersion": 1,
+      "roleKeys": [
+        "tester"
+      ],
+      "review": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "be951147-23e7-426c-90e2-d866d0c1bbd4",
+      "state": "active",
+      "name": "A101 隔离 product",
+      "model": {
+        "kind": "profile",
+        "profileId": "b666c7a1-49a3-4a08-919c-2616516d8b8d",
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "revisionId": "debab06c-32a0-4336-8539-2ba0c8f66923",
+      "revisionNumber": 1,
+      "templateVersion": 1,
+      "roleKeys": [
+        "product"
+      ],
+      "review": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "ab5442f4-4bff-4b0e-bbdc-03802a4be269",
+      "state": "active",
+      "name": "Reviewer A101 · spec",
+      "model": {
+        "kind": "profile",
+        "profileId": "b666c7a1-49a3-4a08-919c-2616516d8b8d",
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "revisionId": "e5735ac8-2bf2-4625-9659-b10759df03ec",
+      "revisionNumber": 1,
+      "templateVersion": 1,
+      "roleKeys": [
+        "spec"
+      ],
+      "review": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "c6408be9-d828-4f1a-9c76-a2ee935267e9",
+      "state": "active",
+      "name": "A101 隔离 architect",
+      "model": {
+        "kind": "profile",
+        "profileId": "b666c7a1-49a3-4a08-919c-2616516d8b8d",
+        "model": "gpt-6.1-sol",
+        "effort": "high"
+      },
+      "revisionId": "d3865def-8ab5-420f-a2e6-beace338d097",
+      "revisionNumber": 1,
+      "templateVersion": 1,
+      "roleKeys": [
+        "architect"
+      ],
+      "review": {
+        "kind": "none"
+      }
+    }
+  ]
+}

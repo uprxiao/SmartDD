@@ -7,7 +7,7 @@ import { z } from 'zod';
 import type { BridgeTool } from '@shared/application-bridge';
 import {botPlanRefSchema} from '@shared/bot-work';
 import { botPlanDocumentSchema,botPlanNodeKey,botPlanSubmissionSchema } from '@shared/bot-plan';
-import { botReserveAttemptSchema,botSubmitArtifactSchema,botRegisterEvidenceSchema,botSubmitReviewSchema,botObserveCodeReviewSchema,botVerifyDocumentSchema,botVerifySoftwareSchema,botReadSoftwareReportSchema,botAttemptIdSchema,botResultReceiptIdSchema,botProposeHandoffSchema,botUpstreamReworkSchema } from '@shared/bot-execution';
+import { botReserveAttemptSchema,botSubmitArtifactSchema,botRegisterEvidenceSchema,botSubmitReviewSchema,botObserveCodeChangeSchema,botVerifyDocumentSchema,botRunSoftwareCheckSchema,botReadSoftwareCheckReportSchema,botAttemptIdSchema,botResultReceiptIdSchema,botProposeHandoffSchema,botUpstreamReworkSchema } from '@shared/bot-execution';
 import type { AgentHostTools } from '../applications/agent-host-tools';
 import type { RunContext } from '../applications/run-registry';
 import type { AgentRunService } from '../agent/agent-run-service';
@@ -90,15 +90,15 @@ const managedTools=[
   tool('wy_work_integrate_git','实际集成成员使用原尝试和固定请求键，申请宿主在专属工作副本快进当前已审核的 Git 版本。使用返回的 gitCandidate 提交集成成果。',gitIntegrationRequestSchema,false),
   tool('wy_work_submit_artifact','按当前合同提交完整成果和真实 Git 候选；候选可关联当前实际回合的原生命令回执。质量判据另行验证。',botSubmitArtifactSchema,false),
   tool('wy_work_propose_handoff','实际成员可对当前资料中的合法直接下游提出交接，提供本次已提交的全部相关准确产物版本及模板段落键。仅记录来源提案，不派发、不启动、不改计划、不替代独立审核或合同确认。',botProposeHandoffSchema,false),
-  tool('wy_work_operation_receipts','分页列出本实际尝试已完成的原生原操作引用及回执状态；不是业务验收判决。',operationList,true),
+  tool('wy_work_operation_receipts','以空对象或 before 分页列出本实际尝试的 M14 原生操作及回执状态。文档、软件和专业观察验证返回的 operationRef 可直接登记。',operationList,true),
   tool('wy_work_verify_document','执行当前冻结的确定性文档文本核对（作者验证或独立复核），只读实际现有封存字节；不接受期望/结果/判决覆盖，也不等于业务或软件测试。返回原操作引用供登记。',botVerifyDocumentSchema,false),
   tool('wy_work_document_receipt','只查询并校验本实际当前尝试的原确定性文档核对请求键和保留证据；不发行新动作。',documentReceipt,true),
-  tool('wy_work_verify_software','执行当前尝试已获准的固定软件测试。仅提交原尝试、准确当前成果和冻结验证项，宿主核对实际角色与独立配方。结果未知时只查询原收据。',botVerifySoftwareSchema,false),
+  tool('wy_work_verify_software','执行当前尝试已获准的固定软件测试。验证交付候选提交 target 和冻结 check；独立复现提交已确认的 baselineTarget 和 ordinary-bug-baseline 验证键，由宿主读取受理时的原 Git 版本。结果未知时只查询原收据。',botRunSoftwareCheckSchema,false),
   tool('wy_work_software_receipt','按原请求键查询本实际尝试的软件验证收据。查询不启动测试。',documentReceipt,true),
-  tool('wy_work_software_report','查看本人及当前获准复核范围内的实际软件报告。可按目标查原报告引用，或分页读取该报告的原字节。',botReadSoftwareReportSchema,true),
-  tool('wy_work_register_evidence','关联实际宿主原操作证据，使用原操作引用，不接受自报输出或判决。',botRegisterEvidenceSchema,false),
-  tool('wy_work_observe_code_review','对本轮已全文读取的当前 Git 差异记录独立专业判断。填写原检查、本回合报告、逐维判决与分析。实证发现问题时填 FAIL，材料不足以判断时填 BLOCKED 并写明缺项。每维 excerpt 逐字引用单个变更段正文内的连续片段，或单独引用一行文件模式变更。返回原操作引用供登记。',botObserveCodeReviewSchema,false),
-  tool('wy_work_submit_review','对当前精确目标按已绑定独立质量规则提交逐维度专业判决。',botSubmitReviewSchema,false),
+  tool('wy_work_software_report','查看本人及当前获准复核范围内的实际软件报告。原版复现按 baselineTarget 和原 operationRef 读取。按候选目标查看报告列表，使用原 operationRef 与 reportKind=restoration 读取同候选的修复验证原件。',botReadSoftwareCheckReportSchema,true),
+  tool('wy_work_register_evidence','以本次 attemptId 和宿主操作返回的 operationRef 登记实际证据。提交审核判决时使用登记响应的 id。',botRegisterEvidenceSchema,false),
+  tool('wy_work_observe_code_review','记录本轮已全文读取的 Git 差异及独立专业判断。实现审提交原 binding。普通 Bug 的业务覆盖成员使用 kind=ordinary-bug-impact 核验范围与影响。每维引用差异原文、提交本轮报告，问题填 FAIL，材料不足填 BLOCKED。返回原操作引用供登记。',botObserveCodeChangeSchema,false),
+  tool('wy_work_submit_review','用已绑定独立质量规则和本人本轮报告，对当前精确目标提交逐维度专业判决。各维 evidenceIds 填对应登记返回的证据 ID。',botSubmitReviewSchema,false),
   tool('wy_work_request_delivery','原负责人提交当前真实成果及独立验收汇总；宿主重新核必要门与原实际收尾后才交付。',deliveryRequest,false),
 ];
 export const managedHostToolNames=Object.freeze(managedTools.map(t=>t.name));

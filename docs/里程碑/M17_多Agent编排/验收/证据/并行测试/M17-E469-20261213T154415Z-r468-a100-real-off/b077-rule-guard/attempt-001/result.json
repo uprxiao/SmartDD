@@ -1,0 +1,30 @@
+{
+  "caseId": "M18-B077",
+  "layer": "I",
+  "formalComplete": false,
+  "newFormalPasses": 0,
+  "at": "2026-12-13T15:53:14.861711+00:00",
+  "source": "src/main/core/bots/team-service.test.ts",
+  "sourceSha256": "e20e704a5b50a78c4590d21ef2917e8bb6342239e1d781125feb1213c4811f95",
+  "implementationSources": {
+    "src/main/core/bots/team-controller.ts": "9ccf45742b33efb91f6888f0146d2e3506a188e0b25fe11867e4bd1dd5548419",
+    "src/shared/ipc/rpc.ts": "09935acdc39de546d283bb540999e47b7d696a62a361ed4a1d504e266dd711ac",
+    "src/main/core/bots/team-service.ts": "93290469cf7db77792073e14d684ac8da03c75d3fb3eac66d6e9775bbb9b3f6d"
+  },
+  "testName": "B077: the registered team rule editor rejects an untrusted caller before creating a revision",
+  "result": "PASS",
+  "nativeModuleAbi": 147,
+  "passed": 15,
+  "failed": 0,
+  "control": "生产注册处理器及真实隔离 SQLite。无权事件返回专用错误并无新修订，可信控制事件保存一条修订。Electron 事件在集成层合成。",
+  "previousAttempt": "默认 Electron 运行时 ABI 146 与工作树 SQLite 原生模块 ABI 147 不符。改用加载该现有原生模块的 Node 运行，不改原生模块及产品包。",
+  "relatedWindowAndRpcRegression": {
+    "passed": 16,
+    "failed": 0,
+    "sourcePaths": [
+      "src/main/app/window.test.ts",
+      "src/shared/ipc/rpc.test.ts"
+    ],
+    "scenario": "生产可信主文档识别拒绝异页面、查询、子 frame 与其他窗口，同窗口 hash 导航保持可用。"
+  }
+}

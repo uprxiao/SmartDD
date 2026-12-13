@@ -347,9 +347,11 @@ async function main(): Promise<void> {
     privateWorkspaces:botPrivateWorkspaces,privateLeads:botPrivateLeads,worktrees:new BotProjectTextWorktree(join(app.getPath('userData'),'bot-project-text-candidates'),botProjectInputs)});
   const botDocumentEvidence=new DocumentEvidenceAuthority({attempts:botAttempts,plans:botPlans,actors:botActors,artifacts:botArtifacts});
   const botSoftwareEvidence=new SoftwareEvidenceAuthority({attempts:botAttempts,artifacts:botArtifacts,approvals:botSoftwareApprovals,
+    evidence:botEvidence,
+    baselineSource:(row,registered)=>botDocumentNative.softwareBaseline(row,registered),
     verifyMissing:(row,target,paths)=>botGitInputs.verifyMissing(row,target,paths),
     quality:botQuality,git:botGitAuthority,root:softwareVerificationRoot,authorCommands:{native:botNativeEvidence,evidence:botEvidence,git:botNativeGit}});
-  const botDocumentNative=new NativeDocumentWorkRuntime({store:agentWorkspace.store,runs:agentWorkspace.runs,works:botWorks,teams:botTeams,actors:botActors,
+  const botDocumentNative:NativeDocumentWorkRuntime=new NativeDocumentWorkRuntime({store:agentWorkspace.store,runs:agentWorkspace.runs,works:botWorks,teams:botTeams,actors:botActors,
     plans:botPlans,attempts:botAttempts,methods:botMethods,budget:botBudget,profiles:botNativeProfiles,privateLeads:botPrivateLeads,privateWorkspaces:botPrivateWorkspaces,projectInputs:botProjectInputs,
     businessBusy:id=>agentWorkspace.delegations.businessBusy(id),documentEvidence:botDocumentEvidence,softwareEvidence:botSoftwareEvidence,
     nativeAuthor:{profiles:botNativeProfiles,git:botNativeGit,inputs:botGitInputs,approvals:botSoftwareApprovals}});

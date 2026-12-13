@@ -15,7 +15,8 @@ import {botCanonicalDigest} from './content-store';
 import {M14GitArtifactAuthority} from './m14-git-artifact-authority';
 import {unfinishedGitOperations} from '../agent/git-operation-state';
 import {isProjectTextCandidateRegistration} from '../agent/host-artifact-workspace';
-import {assertGitBaseStillReachable,assertRegisteredGitCheckout,observeRegisteredGitCheckout} from '../agent/registered-workspace-cleanup';
+import {assertGitBaseStillReachable,assertRegisteredGitCheckout,exactWorkspaceDirectory,observeRegisteredGitCheckout} from '../agent/registered-workspace-cleanup';
+import type {TreeRef} from '../agent/turn-diff-worker';
 
 const commit=z.string().regex(/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/);
 const physical=(path:string)=>{const real=realpathSync(path);if(!statSync(real).isDirectory())throw Error('实际 Git 输入目录不可核');return real;};
@@ -56,6 +57,21 @@ export class M14GitInputAuthority{
       return {root,head,common:{path:common,device:String(s.dev),inode:String(s.ino)}};
     }
     catch{throw Error('原登记软件项目没有当前可核的 Git 提交');}
+  }
+  softwareBaseline(registered:ReturnType<typeof exactWorkspaceDirectory>,original:ReturnType<M14GitInputAuthority['sourceBeforeLaunch']>):TreeRef{
+    if(botCanonicalDigest(exactWorkspaceDirectory(registered.path))!==botCanonicalDigest(registered))throw Error('原登记软件项目目录物理身份已变化');
+    const root=physical(this.read(registered.path,'rev-parse','--show-toplevel'));
+    const common=physical(this.read(root,'rev-parse','--path-format=absolute','--git-common-dir'));
+    if(!inside(root,registered.path)||root!==original.root||botCanonicalDigest(exactWorkspaceDirectory(common))!==botCanonicalDigest(original.common))
+      throw Error('原软件验证 Git 对象库物理身份已变化');
+    const sha=commit.parse(original.head);
+    const checkout=exactWorkspaceDirectory(root);
+    const gitDir=physical(this.read(root,'rev-parse','--path-format=absolute','--git-dir'));
+    try{
+      if(this.read(root,'rev-parse','--verify',`${sha}^{commit}`)!==sha)throw Error('原 Git 对象类型不符');
+      const tree=commit.parse(this.read(root,'rev-parse','--verify',`${sha}^{tree}`));
+      return {cwd:root,workTree:root,gitDir,dev:checkout.device,ino:checkout.inode,ref:sha,commit:sha,tree,private:false};
+    }catch{throw Error('原正式受理的软件 Git 基线已不可读取');}
   }
   assertAuthorBase(row:ExecutionAttemptRow,cwd:string,original:ReturnType<M14GitInputAuthority['sourceBeforeLaunch']>,preparedHead?:string){
     const actual=this.sourceBeforeLaunch(cwd);

@@ -1,9 +1,9 @@
 import {z} from 'zod';
 import type Database from 'better-sqlite3';
-import {botDigestSchema,botInstanceIdSchema,botInstanceRevisionIdSchema,botReferenceIdSchema,botTeamIdSchema} from '@shared/bot-config';
+import {botDigestSchema,botInstanceIdSchema,botInstanceRevisionIdSchema,botReferenceIdSchema,botTeamIdSchema,type BotTeamRules} from '@shared/bot-config';
 import {botConfirmationIdSchema,botPlanRevisionIdSchema,botSoftwareRuntimeReceiptSchema,botWorkIdSchema,type BotPreflightProof,type BotRequirementAttachment} from '@shared/bot-work';
-import {botSoftwareVerificationCheckSchema} from '@shared/bot-execution';
-import {botPlanDeferredFinalTests,botPlanNodeKey,botPlanOutputKey,botPlanOutputRefSchema,type BotPlanDocument} from '@shared/bot-plan';
+import {botSoftwareApprovalCheckSchema} from '@shared/bot-execution';
+import {botPlanDeferredFinalTests,botPlanNodeKey,botPlanOutputKey,botPlanOutputRefSchema,type BotPlanDocument,type BotPlanOutputRef,type BotPlanQualityCheck} from '@shared/bot-plan';
 import type {BotActorService} from './actor-service';
 import type {BotPlanService} from './plan-service';
 import type {ExecutionAttemptRow} from './attempt-service';
@@ -19,12 +19,15 @@ const coveredRecipe=trustedNodeRecipeSchema.omit({cases:true}).extend({caseSourc
 const approvalSchema=z.object({
   workId:botWorkIdSchema,projectId:botReferenceIdSchema,teamId:botTeamIdSchema,confirmationId:botConfirmationIdSchema,
   planId:botPlanRevisionIdSchema,planDigest:botDigestSchema,nodeKey:botReferenceIdSchema,memberId:botInstanceIdSchema,
-  memberRevisionId:botInstanceRevisionIdSchema,target:botPlanOutputRefSchema,check:botSoftwareVerificationCheckSchema,recipe:z.union([softwareVerificationRecipeSchema,coveredRecipe]),
+  memberRevisionId:botInstanceRevisionIdSchema,target:botPlanOutputRefSchema,check:botSoftwareApprovalCheckSchema,recipe:z.union([softwareVerificationRecipeSchema,coveredRecipe]),
+  ordinaryBugSelfTest:z.literal(true).optional(),
 }).strict().refine(approval=>approval.check.kind==='actual-test'||'cases' in approval.recipe,
   {path:['recipe'],message:'只有独立 QA 可在实际覆盖后绑定用例'})
+  .refine(approval=>!approval.ordinaryBugSelfTest||approval.check.kind==='author-self-test',
+    {path:['ordinaryBugSelfTest'],message:'普通 Bug 自测事实只能由原实施作者的实际验证配方提供'})
   .refine(({recipe,check})=>!('runtime' in recipe)||(
     recipe.runtime==='python-container'?check.kind==='author-self-test':
-    check.kind==='actual-test'||check.kind==='final-integration-test'&&recipe.runs===2
+    check.kind==='actual-test'||check.kind==='ordinary-bug-baseline'||check.kind==='final-integration-test'&&recipe.runs===2
   ),{path:['recipe'],message:'独立 QA 须有独立观察入口及获准复验次数，作者自测须使用作者配方'});
 type Approval=z.infer<typeof approvalSchema>;
 export type SoftwareVerificationApproval=Approval;
@@ -32,6 +35,8 @@ type SoftwareCheck=Approval['check'];
 const retained=z.object({approval:approvalSchema,digest:botDigestSchema,snapshotId:botReferenceIdSchema,environment:botSoftwareRuntimeReceiptSchema.optional()}).strict();
 const event=z.object({id:z.string().uuid(),payload_json:z.string()});
 const same=(a:unknown,b:unknown)=>botCanonicalDigest(a)===botCanonicalDigest(b);
+const planTasks=(document:BotPlanDocument)=>new Map(document.entries.flatMap(entry=>entry.kind==='task'?[[entry.id,entry] as const]:
+  entry.tickets.map(ticket=>[entry.id+'/'+ticket.id,ticket] as const)));
 const isDeferredFinalTest=(document:BotPlanDocument,nodeKey:string,key:string,target:Approval['target'])=>
   botPlanDeferredFinalTests(document).some(final=>botPlanNodeKey(final.validator)===nodeKey&&final.validationKey===key&&
     botPlanOutputKey(final.integrated)===botPlanOutputKey(target));
@@ -40,6 +45,64 @@ export function softwareVerificationApprovalEvidence(raw:unknown){
   const a=approvalSchema.parse(raw);
   const id='software-verification:'+botCanonicalDigest({workId:a.workId,planId:a.planId,nodeKey:a.nodeKey,target:a.target,check:a.check});
   return {id,digest:botCanonicalDigest(a)};
+}
+
+type SoftwareApprovalIdentity=Pick<ExecutionAttemptRow,
+  'work_id'|'work_run_id'|'node_key'|'plan_revision_id'|'member_id'|'member_revision_id'>;
+
+export function softwareBaselineChecks(db:Database.Database,row:SoftwareApprovalIdentity){
+  const approvals=z.array(event).parse(db.prepare(`SELECT id,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=?
+    AND kind=? AND authority='host' AND json_extract(payload_json,'$.approval.nodeKey')=?
+    AND json_extract(payload_json,'$.approval.check.kind')='ordinary-bug-baseline'`).all(row.work_id,row.work_run_id,kind,row.node_key));
+  return approvals.map(({payload_json})=>{
+    const {approval,digest}=retained.parse(JSON.parse(payload_json));
+    if(approval.check.kind!=='ordinary-bug-baseline'||approval.planId!==row.plan_revision_id||approval.memberId!==row.member_id||
+      approval.memberRevisionId!==row.member_revision_id||softwareVerificationApprovalEvidence(approval).digest!==digest)
+      throw Error('原版复现约定与当前 QA 合同不符');
+    return {baselineTarget:approval.target,check:approval.check};
+  });
+}
+
+export function ordinaryBugSelfTestApproved(db:Database.Database,row:SoftwareApprovalIdentity,outputKey:string){
+  const rows=z.array(event).parse(db.prepare(`SELECT id,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=?
+    AND kind=? AND authority='host' AND json_extract(payload_json,'$.approval.nodeKey')=?
+    AND json_extract(payload_json,'$.approval.ordinaryBugSelfTest')=1`).all(row.work_id,row.work_run_id,kind,row.node_key));
+  return rows.some(({payload_json})=>{
+    const {approval,digest}=retained.parse(JSON.parse(payload_json));
+    return approval.check.kind==='author-self-test'&&approval.ordinaryBugSelfTest&&approval.target.outputKey===outputKey&&
+      botPlanNodeKey(approval.target.node)===row.node_key&&approval.planId===row.plan_revision_id&&approval.memberId===row.member_id&&
+      approval.memberRevisionId===row.member_revision_id&&softwareVerificationApprovalEvidence(approval).digest===digest;
+  });
+}
+
+export function ordinaryBugCoverageNodes(document:BotPlanDocument,rules:BotTeamRules['rules'],target:BotPlanOutputRef,casesTarget?:BotPlanOutputRef){
+  const nodes=planTasks(document),author=nodes.get(botPlanNodeKey(target.node));
+  if(!author)return [];
+  const policy=(check:BotPlanQualityCheck)=>{
+    const binding=check.binding;
+    return binding.kind==='team-rule'?rules.find(rule=>rule.enabled&&rule.id===binding.ruleId)?.checks.find(item=>item.key===binding.checkKey):undefined;
+  };
+  const qa=document.checks.filter(check=>botPlanOutputKey(check.target)===botPlanOutputKey(target)&&policy(check)?.kind==='test');
+  return [...new Set(document.checks.flatMap(coverage=>{
+    if(casesTarget&&botPlanOutputKey(coverage.target)!==botPlanOutputKey(casesTarget))return [];
+    const rule=policy(coverage),key=botPlanNodeKey(coverage.reviewer),member=nodes.get(key),cases=nodes.get(botPlanNodeKey(coverage.target.node));
+    if(rule?.kind!=='coverage'||!member||!cases||rule.memberId!==member.ownerInstanceId||
+      member.ownerInstanceId===author.ownerInstanceId||member.ownerInstanceId===cases.ownerInstanceId||cases.ownerInstanceId===author.ownerInstanceId||
+      !cases.outputs.some(output=>output.key===coverage.target.outputKey&&output.template.kind==='test-cases'))return [];
+    const expectedQa=qa.some(check=>{
+      const tester=nodes.get(botPlanNodeKey(check.reviewer));
+      return tester?.ownerInstanceId===cases.ownerInstanceId&&policy(check)?.memberId===tester.ownerInstanceId&&
+        tester.inputs.some(input=>input.kind==='output'&&botPlanOutputKey(input.source)===botPlanOutputKey(coverage.target));
+    });
+    if(!expectedQa)return [];
+    // An already approved coverage result stays reusable. The same frozen
+    // business owner can read the new implementation in a separate task.
+    return [...nodes].flatMap(([nodeKey,task])=>{
+      const inputs=task.inputs.flatMap(input=>input.kind==='output'?[botPlanOutputKey(input.source)]:[]);
+      return task.ownerInstanceId===member.ownerInstanceId&&task.access.mode==='enforced-read-only'&&task.access.workspace==='private-work-documents'&&
+        inputs.includes(botPlanOutputKey(target))&&inputs.includes(botPlanOutputKey(coverage.target))?[nodeKey]:[];
+    });
+  }))];
 }
 
 function assertObserverSources(recipe:Approval['recipe'],attachments:readonly BotRequirementAttachment[]){
@@ -55,6 +118,17 @@ function hasSoftwareProof(proof:BotPreflightProof,approval:Approval){
     const check=proof.checks.find(entry=>entry.key===key);
     return check?.state==='verified'&&check.evidence.filter(e=>e.id===agreed.id).length===1&&check.evidence.some(e=>same(e,agreed));
   });
+}
+
+function baselineDetector(recipe:Approval['recipe']){
+  if(!('cases' in recipe))return null;
+  const {cases,...runner}=recipe;
+  return {...runner,cases:cases.map(({id,stdin,args})=>({id,stdin,args}))};
+}
+function matchesRepairDetector(baseline:Approval,repair:Approval){
+  return repair.check.kind==='actual-test'&&repair.memberId===baseline.memberId&&repair.nodeKey!==baseline.nodeKey&&
+    botPlanOutputKey(repair.target)===botPlanOutputKey(baseline.target)&&
+    same(baselineDetector(baseline.recipe),baselineDetector(repair.recipe))&&!same(baseline.recipe,repair.recipe);
 }
 
 /** Original host-approved recipe, scoped to the same accepted plan and actual member. */
@@ -73,8 +147,7 @@ export class SoftwareVerificationApprovals{
   /** Check which confirmed recipes cover the frozen plan before considering runtime permissions. */
   checkPlanContract(context:BotPreflightContext,document:BotPlanDocument,raw:readonly unknown[]){
     const {input,configuration,work}=context;
-    const nodes=new Map(document.entries.flatMap(entry=>entry.kind==='task'?[[entry.id,entry] as const]:
-      entry.tickets.map(ticket=>[entry.id+'/'+ticket.id,ticket] as const)));
+    const nodes=planTasks(document);
     const outputAt=(target:Approval['target'])=>nodes.get(botPlanNodeKey(target.node))?.outputs.find(output=>output.key===target.outputKey);
     const key=(nodeKey:string,check:SoftwareCheck,target?:Approval['target'])=>botCanonicalDigest({nodeKey,check,
       ...(check.kind!=='author-self-test'&&target?{target:botPlanOutputKey(target)}:{})});
@@ -129,14 +202,38 @@ export class SoftwareVerificationApprovals{
     const registered=new Set<string>();
     for(const approval of approvals){
       const member=configuration.bindings.find(item=>item.id===approval.memberId);
+      const node=nodes.get(approval.nodeKey);
       const requiredKey=key(approval.nodeKey,approval.check,approval.target),registration=softwareVerificationApprovalEvidence(approval).id;
       if(approval.workId!==input.workId||approval.projectId!==input.projectId||approval.teamId!==input.teamId||
         approval.confirmationId!==input.confirmationId||approval.planId!==input.plan.id||approval.planDigest!==input.plan.digest||
         member?.state!=='active'||member.revisionId!==approval.memberRevisionId||
-        nodes.get(approval.nodeKey)?.ownerInstanceId!==approval.memberId||outputAt(approval.target)?.template.kind!=='implementation'||
+        node?.ownerInstanceId!==approval.memberId||outputAt(approval.target)?.template.kind!=='implementation'||
         (approval.check.kind==='author-self-test'&&approval.nodeKey!==botPlanNodeKey(approval.target.node))||
-        !required.has(requiredKey)||registered.has(registration)){
+        (approval.check.kind!=='ordinary-bug-baseline'&&!required.has(requiredKey))||registered.has(registration)){
         throw Error('当前计划的软件验证配方、具体成员或目标不符');
+      }
+      if(approval.check.kind==='ordinary-bug-baseline'){
+        const checkKey=approval.check.key,author=nodes.get(botPlanNodeKey(approval.target.node));
+        const ids=node.validation.find(check=>check.key===checkKey&&!check.defer&&!check.documentCheck)?.criterionIds;
+        const takesDefect=author?.inputs.some(input=>input.kind==='output'&&botPlanNodeKey(input.source.node)===approval.nodeKey&&
+          node.outputs.some(output=>output.key===input.source.outputKey&&output.template.kind==='defect'));
+        const itsFixedCheck=approvals.some(fixed=>matchesRepairDetector(approval,fixed));
+        if(!author||author.ownerInstanceId===approval.memberId||!takesDefect||node.access.mode!=='enforced-read-only'||
+          node.access.workspace!=='private-work-documents'||!ids?.length||!('cases' in approval.recipe)||
+          !same([...ids].sort(),approval.recipe.cases.map(test=>test.id).sort())||!itsFixedCheck)
+          throw Error('普通 Bug 原版复现须由同一独立 QA 在研发前按已确认配方复现，并绑定使用同一检测器的修复版测试');
+      }
+      if(approval.ordinaryBugSelfTest&&approval.check.kind==='author-self-test'){
+        const key=approval.check.key;
+        const validation=node.validation.find(item=>item.key===key);
+        const ids=validation?.criterionIds??[];
+        if(node.integration||node.validation.some(item=>item.defer)||!ids.length||!('cases' in approval.recipe)||
+          !same([...ids].sort(),[...node.acceptanceCriteriaIds].sort())||
+          !same([...ids].sort(),approval.recipe.cases.map(test=>test.id).sort()))
+          throw Error('普通 Bug 作者自测须覆盖本实施任务已确认的全部验收编号，且不可延期或用于集成成果');
+        if(approvals.some(original=>original.check.kind==='ordinary-bug-baseline'&&botPlanOutputKey(original.target)===botPlanOutputKey(approval.target))&&
+          !ordinaryBugCoverageNodes(document,configuration.team.ruleRevision.rules.rules,approval.target).length)
+          throw Error('普通 Bug 的独立业务覆盖任务须领取当前实现和原 QA 用例，以核验实际变更影响');
       }
       assertObserverSources(approval.recipe,work.requirement.attachments);
       registered.add(registration);
@@ -197,6 +294,10 @@ export class SoftwareVerificationApprovals{
     }else if(check.kind==='final-integration-test'){
       if(!plan.document||!isDeferredFinalTest(plan.document,approval.nodeKey,check.key,approval.target))
         throw Error('原软件验证与冻结延期的最终集成目标或独立验证键不符');
+    }else if(check.kind==='ordinary-bug-baseline'){
+      const validation=node.contract.task.validation.find(v=>v.key===check.key);
+      if(!validation||validation.defer||validation.documentCheck||node.contract.task.access.mode!=='enforced-read-only'||
+        node.contract.task.access.workspace!=='private-work-documents')throw Error('原版复现缺冻结的独立 QA 验证与只读资格');
     }else{
       const rule=frozen.team.ruleRevision.rules.rules.find(r=>r.id===check.binding.ruleId&&r.enabled),policy=rule?.checks.find(c=>c.key===check.binding.checkKey);
       if(policy?.kind!=='test'||policy.memberId!==approval.memberId||!node.contract.checks.some(c=>same(c.binding,check.binding)&&
@@ -235,15 +336,27 @@ export class SoftwareVerificationApprovals{
     const rows=z.array(event).parse(this.d.db.prepare("SELECT id,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=? AND kind=? AND authority='host' AND json_extract(payload_json,'$.approval.nodeKey')=?")
       .all(row.work_id,row.work_run_id,kind,row.node_key));
     return rows.map(original=>{
-      const {approval,digest,snapshotId,environment}=retained.parse(JSON.parse(original.payload_json));
-      const {node,repository,environment:frozen}=this.scope(row.work_run_id,snapshotId,approval,false);
+      const {node,...grant}=this.retainedGrant(row.work_run_id,original),{approval}=grant;
       if(row.reason==='missing-output-supplement'&&(approval.check.kind!=='author-self-test'||!this.d.retainedAuthor?.(row))||
         row.plan_revision_id!==approval.planId||row.member_id!==approval.memberId||
-        row.member_revision_id!==approval.memberRevisionId||node.row.contract_digest!==row.contract_digest||softwareVerificationApprovalEvidence(approval).digest!==digest)
+        row.member_revision_id!==approval.memberRevisionId||node.row.contract_digest!==row.contract_digest)
         throw Error('该实际尝试不属于原软件验证配方');
-      if(environment&&(environment.id!==softwareVerificationRuntimeId(approval.recipe)||frozen&&!same(environment,frozen)))
-        throw Error('软件验证运行环境不属于原受理收据');
-      return {id:original.id,digest,approval,repository,environment:environment??frozen};
+      return grant;
     });
+  }
+  repairForBaseline(row:ExecutionAttemptRow,baseline:Approval){
+    const rows=z.array(event).parse(this.d.db.prepare(`SELECT id,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=?
+      AND kind=? AND authority='host' AND json_extract(payload_json,'$.approval.memberId')=?
+      AND json_extract(payload_json,'$.approval.check.kind')='actual-test'`).all(row.work_id,row.work_run_id,kind,row.member_id));
+    const matches=rows.filter(({payload_json})=>matchesRepairDetector(baseline,retained.parse(JSON.parse(payload_json)).approval));
+    return matches.length===1?this.retainedGrant(row.work_run_id,matches[0]):undefined;
+  }
+  private retainedGrant(runId:string,original:z.infer<typeof event>){
+    const {approval,digest,snapshotId,environment}=retained.parse(JSON.parse(original.payload_json));
+    const {node,repository,environment:frozen}=this.scope(runId,snapshotId,approval,false);
+    if(softwareVerificationApprovalEvidence(approval).digest!==digest||
+      environment&&(environment.id!==softwareVerificationRuntimeId(approval.recipe)||frozen&&!same(environment,frozen)))
+      throw Error('软件验证配方或运行环境不属于原受理收据');
+    return {id:original.id,digest,approval,node,repository,environment:environment??frozen};
   }
 }

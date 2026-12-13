@@ -262,7 +262,7 @@ export class BotAdmissionService {
       return this.store.tx(()=>{const row=this.row(queued.id);this.setReason(row,error.message);return {managed:true as const,granted:false,admission:this.view(this.row(row.id))};});
     }
   }
-  private workAllowsNewAction(input:BotAdmissionRequest){
+  private workAllowsNewAction(input:BotAdmissionRequest,effectRunId?:string){
     try{
       const binding=this.actors.hostBindingForTask(input.taskId);
       if(!binding||binding.binding.work_id!==input.workId||binding.binding.instance_id!==input.memberId||binding.binding.work_run_id!==input.workRunId)return false;
@@ -272,7 +272,10 @@ export class BotAdmissionService {
       if(input.attemptId){
         if(current.plan.requirementRevisionId!==current.work.requirement.id)return false;
         const attempt=this.attempts.row(input.attemptId),node=this.plans.hostNode(runId,attempt.node_key);
-        if(node.node.row.contract_digest!==attempt.contract_digest||node.node.contract.dependencies.some(dep=>!this.quality.dependencyReady(runId,attempt.node_key,dep)))return false;
+        if(node.node.row.contract_digest!==attempt.contract_digest)return false;
+        const activeEffect=effectRunId&&attempt.state==='active'&&attempt.settled_at===null&&attempt.agent_run_id===effectRunId&&
+          attempt.agent_turn_id===input.turnId&&attempt.agent_task_id===input.taskId?attempt:undefined;
+        if(node.node.contract.dependencies.some(dep=>!this.quality.dependencyReady(runId,attempt.node_key,dep,activeEffect)))return false;
       }
       return true;
     }catch{return false;}
@@ -287,7 +290,7 @@ export class BotAdmissionService {
     try{
       const row=this.forTurn(taskId,turnId);if(!row||row.state!=='claimed'||row.run_id!==runId||row.owner_epoch!==this.ownerEpoch)return false;
       const input=this.input(row),proof=this.proof(row);
-      return this.workAllowsNewAction(input)&&!!proof&&this.resources?.verifyCurrent(input,proof)===true&&
+      return this.workAllowsNewAction(input,runId)&&!!proof&&this.resources?.verifyCurrent(input,proof)===true&&
         !!this.db.prepare("SELECT 1 FROM bot_budget_operations WHERE id=? AND state='issued'").get(row.budget_operation_id);
     }catch{return false;}
   }

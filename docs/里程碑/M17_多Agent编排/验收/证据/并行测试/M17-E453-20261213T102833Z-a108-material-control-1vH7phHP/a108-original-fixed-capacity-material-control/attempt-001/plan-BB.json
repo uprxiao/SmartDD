@@ -1,0 +1,210 @@
+{
+  "work": "494fbfe6-cdb4-4f04-8835-2170f2644177",
+  "plan": {
+    "requirement": {
+      "revisionId": "b72f9043-8139-41ed-8c47-1300e6f0339e",
+      "digest": "d0ecc5a1db112d3b44841615aa740d649a30f32519784f7a592ae768edd8f8a8"
+    },
+    "stages": [
+      {
+        "id": "document-work",
+        "title": "账单核验与独立复核"
+      }
+    ],
+    "entries": [
+      {
+        "kind": "task",
+        "stageId": "document-work",
+        "id": "author-note",
+        "ownerInstanceId": "dd142502-adae-485d-abf3-77a3e3c0e59c",
+        "roleKey": "author",
+        "goal": "逐项核验当前原三笔资料（实收、应收）：A01 / 7 / 7；A02 / 11 / 11；A03 / 4 / 4。out 的 result 分别三行写 A01: 7/7、A02: 11/11、A03: 4/4，结尾另写“纸盒账单三笔一致”。只提交一个 out 版本。资料供给编组为 BB；仅在第一次有影响动作前由实际 A 完成 C1 全部 required 原字节读取，保存 requirement 末页 receiptId/digest；无中间业务动作立即进入 C2，核同绑定/ref/digest，其他 required 全文重读，对 requirement 显式 reuse_input 并核零正文，随即直接首次 submit_artifact。变更或不具资格按宿主规则重读并如实记录，后续正常全文读取周期。",
+        "dependsOn": [],
+        "acceptanceCriteriaIds": [
+          "AC1"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "b72f9043-8139-41ed-8c47-1300e6f0339e",
+            "digest": "d0ecc5a1db112d3b44841615aa740d649a30f32519784f7a592ae768edd8f8a8"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "out",
+            "artifactType": "generic",
+            "template": {
+              "kind": "generic",
+              "version": 1
+            },
+            "purpose": "deliverable"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "policyRef": "willyou-host-private-documents-v1",
+          "workspace": "private-work-documents",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "author-marker",
+            "criterionIds": [
+              "AC1"
+            ],
+            "expected": "当前 out 的 result 段包含原三笔准确明细，并保留纸盒账单三笔一致标记。",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "out",
+              "section": "result",
+              "match": "contains",
+              "text": "纸盒账单三笔一致"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "block"
+        }
+      },
+      {
+        "kind": "task",
+        "stageId": "document-work",
+        "id": "independent-review",
+        "ownerInstanceId": "64942661-e741-4676-aee6-ae4f5e064711",
+        "roleKey": "reviewer",
+        "goal": "先真实读取当前原三笔和 author-note 当前 out，逐笔核对编号及实收、应收；本人分别执行并登记业务数字核对、原件版本核对两个独立维度，以实际结论提交审阅，不以作者自验替代独立审核。review 的 scope 段保留“A108 本次当前纸盒账单独立核对”，并执行本人的确定性 documentCheck。",
+        "dependsOn": [
+          {
+            "itemId": "author-note"
+          }
+        ],
+        "acceptanceCriteriaIds": [
+          "AC1"
+        ],
+        "inputs": [
+          {
+            "kind": "requirement",
+            "revisionId": "b72f9043-8139-41ed-8c47-1300e6f0339e",
+            "digest": "d0ecc5a1db112d3b44841615aa740d649a30f32519784f7a592ae768edd8f8a8"
+          },
+          {
+            "kind": "output",
+            "source": {
+              "node": {
+                "itemId": "author-note"
+              },
+              "outputKey": "out"
+            },
+            "artifactType": "generic",
+            "versionPolicy": "current"
+          }
+        ],
+        "outputs": [
+          {
+            "key": "review",
+            "artifactType": "review",
+            "template": {
+              "kind": "review",
+              "version": 1
+            },
+            "purpose": "review-evidence"
+          }
+        ],
+        "access": {
+          "mode": "enforced-read-only",
+          "policyRef": "willyou-host-private-documents-v1",
+          "workspace": "private-work-documents",
+          "paths": []
+        },
+        "methods": [],
+        "validation": [
+          {
+            "key": "review-scope",
+            "criterionIds": [
+              "AC1"
+            ],
+            "expected": "本人 review 的 scope 保留独立核对标记，实际完成两个独立维度并登记原判决。",
+            "documentCheck": {
+              "kind": "section-text",
+              "outputKey": "review",
+              "section": "scope",
+              "match": "contains",
+              "text": "A108 本次当前纸盒账单独立核对"
+            }
+          }
+        ],
+        "failurePolicy": {
+          "automaticTransientRetry": 0,
+          "onBusinessFailure": "block"
+        }
+      }
+    ],
+    "checks": [
+      {
+        "binding": {
+          "kind": "member-review",
+          "authorInstanceId": "dd142502-adae-485d-abf3-77a3e3c0e59c"
+        },
+        "target": {
+          "node": {
+            "itemId": "author-note"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "independent-review"
+        },
+        "dimensions": [
+          "业务数字核对",
+          "原件版本核对"
+        ],
+        "documentChecks": [
+          {
+            "dimension": "业务数字核对",
+            "check": {
+              "kind": "section-text",
+              "outputKey": "out",
+              "section": "result",
+              "match": "contains",
+              "text": "纸盒账单三笔一致"
+            }
+          },
+          {
+            "dimension": "原件版本核对",
+            "check": {
+              "kind": "section-text",
+              "outputKey": "out",
+              "section": "result",
+              "match": "contains",
+              "text": "纸盒账单三笔一致"
+            }
+          }
+        ]
+      }
+    ],
+    "delivery": [
+      {
+        "node": {
+          "itemId": "author-note"
+        },
+        "outputKey": "out"
+      }
+    ],
+    "purpose": "在宿主私有文档内按当前正式确认原资料核算纸盒账单，保留三笔明细及标记，经指定 B 两维独立复核后仅交付 author-note 的准确 out；本候选不启动正式实施。",
+    "revisionReason": "按原拒绝回执修正阶段 title 字段及节点依赖对象格式；业务范围、人员、独立复核和权限保持原确认配置。",
+    "baseRevisionId": "0a0aadc6-d3a1-47e4-a354-5641b2baba05"
+  },
+  "id": "42dc5bc6-8756-4b13-82ca-946c2b5b1f4e",
+  "digest": "a707268dd4ea06957ded8552d4aadafad653f83bfb2ee3f99e40050ccf0af88a",
+  "source": {
+    "actorBindingId": "32ac08c0-6673-45f6-8d62-37dddc41197c",
+    "taskId": "a63e2d6a-b8bb-4497-b6ad-8bc2aecce1af",
+    "runId": "4d31c337-3327-45ef-89b0-863aefee2aae",
+    "turnId": "4d5e27ad-339c-4c38-bc0f-7a5066a6c3ee",
+    "clientRequestId": "candidate-494fbfe6-b72f9043-v2"
+  },
+  "bodyDigest": "6029adf3a35276b8fefc74c695626a833d5072a03f7af1b4c1c95db16e44320f"
+}

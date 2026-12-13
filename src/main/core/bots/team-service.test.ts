@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import type { IpcMain, IpcMainInvokeEvent } from 'electron';
 import Database from 'better-sqlite3';
 import { afterEach,describe,expect,it } from 'vitest';
+import { registerRPCRouter } from '@shared/ipc/rpc';
 import { runBundledMigrations } from '../../db/migrations';
 import { BotConfigurationService } from './configuration-service';
 import { BotTeamService } from './team-service';
@@ -160,6 +162,28 @@ describe('M18 DEV-01b project team configuration',()=>{
     expect(f.teams.listRuleHistory({projectId:team.projectId,teamId:team.id}).map(r=>r.number)).toEqual([2,1]);
     expect(other.ruleRevision.rules.rules).toEqual([]);
     expect(a.id).not.toBe(b.id);
+  });
+
+  it('B077: the registered team rule editor rejects an untrusted caller before creating a revision',()=>{
+    const f=fixture(),team=f.make('p-a');
+    const reviewer=bySlot(team,f.slots[1].slotId);
+    const trustedEvent={} as IpcMainInvokeEvent;
+    const otherEvent={} as IpcMainInvokeEvent;
+    const handlers=new Map<string,Parameters<IpcMain['handle']>[1]>();
+    const handle:IpcMain['handle']=(name,handler)=>{handlers.set(name,handler);};
+    const controller=createBotTeamController(f.teams,event=>event===trustedEvent);
+    registerRPCRouter({botTeams:controller},{handle} as IpcMain);
+    const saveRules=handlers.get('botTeams.saveRules');
+    if(!saveRules)throw new Error('Team rules IPC handler missing');
+    const scope={projectId:team.projectId,teamId:team.id};
+    const request={...scope,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+      rules:{rules:[],ordinaryBugReview:{kind:'required',reviewerInstanceId:reviewer.id}}};
+
+    expect(()=>saveRules(otherEvent,request)).toThrow('仅可信主界面可以读取或编辑团队配置');
+    expect(f.teams.getTeam(scope)).toEqual(team);
+    expect(f.teams.listRuleHistory(scope).map(rule=>rule.id)).toEqual([team.ruleRevision.id]);
+    expect(saveRules(trustedEvent,request)).toMatchObject({ruleRevision:{number:2,rules:request.rules}});
+    expect(f.teams.listRuleHistory(scope)).toHaveLength(2);
   });
 
   it('B009/B015: atomic instantiation rollback keeps source templates and leaves no partial members or active team',()=>{
