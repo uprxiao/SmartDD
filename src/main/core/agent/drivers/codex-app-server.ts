@@ -485,7 +485,9 @@ export class CodexAppServerInstance implements DriverInstance {
       this.secrets.push(token);
       try{await this.rpc!.call('environment/add',{environmentId:executor.id,execServerUrl:url,authBearerToken:token},5000);}
       catch{throw new DriverError('REJECTED','原作者执行器未获原生注册确认');}
+      const ready=await lease.ready;
       if(this.writerExecutor!==executor||this.stopPending||this.exited)throw new DriverError('STATE','原作者执行器注册期间已停止');
+      if(!ready)throw new DriverError('REJECTED','原作者执行器未完成实际连接与初始化');
       lease.assertCurrent();
       return executor;
     }catch(error){
@@ -517,7 +519,7 @@ export class CodexAppServerInstance implements DriverInstance {
         assertCurrent?.();const remaining=deadline-Date.now();
         if(!this.rpc||this.exited||this.threadId!==threadId||remaining<=0)throw new DriverError('REJECTED','Codex 原专用目录观察已失效');
         return this.rpc.call<unknown>('mcpServerStatus/list',params,Math.min(remaining,10_000));
-      });
+      },waitForStartup?'open':'before-turn');
       assertCurrent?.();
       if(!this.rpc||this.exited||this.threadId!==threadId)throw new DriverError('REJECTED','Codex 原专用目录观察已失效');
       if(revision!==this.managedMcpObservationRevision){

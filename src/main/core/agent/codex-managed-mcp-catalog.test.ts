@@ -57,6 +57,19 @@ describe('strict managed Codex native catalogue contract (scripted protocol only
   ] as const)('rejects %s, never derives qualification from a nonempty tool map',async(_label,response)=>{
     await expect(observeCodexManagedMcpCatalog('thread-fixture',expectation,async()=>response())).rejects.toThrow('目录不可核');
   });
+  it('distinguishes local metadata mismatches without exposing their native values',async()=>{
+    const supplied=server({environmentId:undefined,httpOrigin:'private-origin',pluginId:'private-plugin',
+      authStatus:'bearerToken',resources:[{name:'private-resource'}],resourceTemplates:[{}],toolsError:'private-error'});
+    await expect(observeCodexManagedMcpCatalog('thread-fixture',expectation,async()=>read([supplied]),'open')).rejects.toMatchObject({
+      code:'REJECTED',
+      message:'Codex 受管专用工具目录不可核：原专用本机服务器来源、能力或认证不符（open, environmentId=missing, httpOrigin=present, pluginId=present, authStatus=bearerToken, resources=1, resourceTemplates=1, toolsError=present）',
+    });
+    const environment=server({environmentId:'private-environment',toolsError:undefined});
+    await expect(observeCodexManagedMcpCatalog('thread-fixture',expectation,async()=>read([environment]),'before-turn')).rejects.toMatchObject({
+      code:'REJECTED',
+      message:'Codex 受管专用工具目录不可核：原专用本机服务器来源、能力或认证不符（before-turn, environmentId=present）',
+    });
+  });
   it('rejects a later extra server, repeated pagination cursor or incomplete pagination',async()=>{
     const extra=vi.fn().mockResolvedValueOnce(read([server()],'next')).mockResolvedValueOnce(read([server({name:'other'})]));
     await expect(observeCodexManagedMcpCatalog('thread-fixture',expectation,extra)).rejects.toThrow('其他或重复');

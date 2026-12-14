@@ -5,3 +5,5 @@
 后票剩余结束、释放、独审与集成交付由原轮继续。A021 尚缺原 F1 另一执行器，A037 的 F2 尚待。
 
 [实际结果](ordered-candidate-physical/attempt-001/result.json) · [清理回执](ordered-candidate-physical/attempt-001/cleanup.json) · [校验清单](ordered-candidate-physical/attempt-001/manifest.json)
+
+R483 在同一合成的脏 Git 根实际创建四个独立工作副本，并在两个专属集成分支真实快进。两位合成作者的文件在最终版本逐字继承，原分支、索引、暂存、未暂存、未跟踪文件及权限均保留。真实生产入口拒绝缺授权、旧基线和非快进候选。原 F5 后票正式排空和同 Work 第四副本，以及 F2 验收仍待。 [R483 独立 Git 物理边界](ordered-candidate-physical/attempt-002/manifest.json)

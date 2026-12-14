@@ -665,7 +665,11 @@ it('A097 exposes the confirmed software contract and recipe selectors to the ori
   outputSections:expect.any(Array),
   verificationSelectors:ref,
   reviewAccess:{workspace:'private-work-documents',mode:'enforced-read-only',policyRef:documentWorkPolicyId,paths:[]},
+  reviewSections:expect.arrayContaining([['scope','维度与实际核查范围']]),
  });
+ expect(contract.reviewInstruction).toContain('每项 validation 需要可执行证据');
+ expect(contract.reviewInstruction).toContain('documentCheck');
+ expect(contract.reviewInstruction).toContain('独立技术和业务判决仍按实际证据分别提交');
  expect(planning.fieldContract.validation).toMatch(/expected.*automaticTransientRetry.*onBusinessFailure/);
  expect(planning.fieldContract.review).toContain('独立审核任务的节点引用');
  expect(JSON.parse(inputs.bodies[ref]!.toString('utf8'))).toEqual([selector]);

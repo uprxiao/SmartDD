@@ -190,7 +190,7 @@ function fixture({unconfirmed=false,officialMethod=false,singleLead=false,single
     return replicaLaunch.acceptWork({...originScope,clientRequestId:prepared.clientRequestId,intentDigest:prepared.intentDigest,prepareId:prepared.prepareId});
   }
   const count=(table:'bot_plan_revisions'|'bot_plan_nodes'|'bot_work_runs'|'bot_work_actor_bindings'|'agent_tasks')=>Number(db.prepare('SELECT count(*) FROM '+table).pluck().get());
-  return {methodStore,root,dir,db,works,teams,team,other,leader,author,reviewer,tester,scope,originScope,work,store,current,actors,plans,source,actor,binding,live,task,ticket,doc,submit,replicaLaunch,launchInput,accept,count,privateLeads};
+  return {methodStore,root,dir,db,works,bots,teams,team,other,leader,author,reviewer,tester,scope,originScope,work,store,current,actors,plans,source,actor,binding,live,task,ticket,doc,submit,replicaLaunch,launchInput,accept,count,privateLeads};
 }
 describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
   it('B030/A006: accepted Work group supplement goes to the same frozen M14 lead and exact user input without changing the confirmation or issuing paused work',async()=>{
@@ -387,7 +387,8 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
       refused:{thread:'6'.repeat(64),turn:'7'.repeat(64),before:'3'.repeat(64),after:'3'.repeat(64),workerDrained:true,denied:true},
     }};
     const profiles={profileProof:()=>proof,status:()=>{throw Error('unused status');},capabilityForHostOnly:()=>null,verifyHostOnlyProjection:()=>false,currentHostOnlyRun:()=>null};
-    const authorProfiles:AuthorProfiles={authorFileProof,capabilityForGitAuthor:()=>null,currentGitAuthorRun:()=>null,verifyGitAuthorProjection:()=>false};
+    const canRenewAuthorFileProof=vi.fn<AuthorProfiles['canRenewAuthorFileProof']>(()=>false);
+    const authorProfiles:AuthorProfiles={authorFileProof,canRenewAuthorFileProof,capabilityForGitAuthor:()=>null,currentGitAuthorRun:()=>null,verifyGitAuthorProjection:()=>false};
     const native=new NativeDocumentWorkRuntime({store:f.store,runs,works:f.works,teams:f.teams,actors:f.actors,plans:f.plans,attempts,methods,budget,profiles,
       privateLeads:f.privateLeads,privateWorkspaces:new BotPrivateWorkspaceService(join(f.root,'native-author-attempts'),f.db,attempts,f.plans),businessBusy:()=>false,
       documentEvidence:new DocumentEvidenceAuthority({attempts,plans:f.plans,actors:f.actors,artifacts}),
@@ -443,6 +444,21 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     const grant=JSON.parse(rows.find(row=>row.kind==='private-document-launch-authority')!.payload_json).grant;
     expect(grant.profiles.find((p:{memberId:string})=>p.memberId===f.author.id).author).toEqual({id:authorId,digest:fakeWriter.digest});
     expect(grant.originalGit).toMatchObject({root:f.dir,head:originalHead,common:{path:join(f.dir,'.git')}});
+    const runId=accepted.run!.id;
+    const inspectContinuation=()=>native.control.canContinue(runId);
+    const originalReady=inspectContinuation();
+    expect(originalReady).toMatchObject({ready:true});
+    const newAuthor={...fakeWriter,id:randomUUID(),digest:'a'.repeat(64)};
+    authorFileProof.mockReturnValue(newAuthor);
+    expect(inspectContinuation()).toEqual({ready:false,reason:'冻结原作者的文件资格已变化'});
+    expect(canRenewAuthorFileProof).toHaveBeenLastCalledWith(expect.objectContaining({profileId:binding.profileId}),proof,{id:authorId,digest:fakeWriter.digest});
+    canRenewAuthorFileProof.mockReturnValue(true);
+    const continued=inspectContinuation();
+    expect(continued).toMatchObject({ready:true});
+    expect(continued).not.toEqual(originalReady);
+    expect(f.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND kind='private-document-launch-authority'").pluck().get(runId))
+      .toBe(rows.find(row=>row.kind==='private-document-launch-authority')!.payload_json);
+    expect(f.db.prepare('SELECT count(*) FROM bot_execution_attempts').pluck().get()).toBe(0);
     const frozenTree=git('rev-parse',`${originalHead}^{tree}`);
     writeFileSync(join(f.dir,'note.txt'),'new committed code');
     git('add','note.txt');git('commit','-qm','advance after acceptance');
@@ -474,7 +490,7 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
       profiles:{profileProof:()=>null,status:()=>{throw Error('No native launch');},capabilityForHostOnly:()=>null,verifyHostOnlyProjection:()=>false,currentHostOnlyRun:()=>null},
       privateWorkspaces:new BotPrivateWorkspaceService(join(f.root,'qa-attempts'),f.db,attempts,f.plans),
       documentEvidence:new DocumentEvidenceAuthority({attempts,plans:f.plans,actors:f.actors,artifacts}),
-      nativeAuthor:{profiles:{authorFileProof:()=>null,capabilityForGitAuthor:()=>null,currentGitAuthorRun:()=>null,verifyGitAuthorProjection:()=>false},
+      nativeAuthor:{profiles:{authorFileProof:()=>null,canRenewAuthorFileProof:()=>false,capabilityForGitAuthor:()=>null,currentGitAuthorRun:()=>null,verifyGitAuthorProjection:()=>false},
         git:{projectLaunch:()=>{throw Error('No clone');}},inputs,approvals:new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,
           probeEnvironment:()=>{throw Error('Plan-only check must not launch a verifier');}})}});
     const rules=f.teams.configuredTeamSnapshot({projectId:f.scope.projectId,teamId:f.team.id}).team.ruleRevision.rules;
@@ -657,7 +673,7 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
       profiles:{profileProof:()=>null,status:()=>{throw Error('No native launch');},capabilityForHostOnly:()=>null,verifyHostOnlyProjection:()=>false,currentHostOnlyRun:()=>null},
       privateWorkspaces:new BotPrivateWorkspaceService(join(f.root,'baseline-native-attempts'),f.db,attempts,f.plans),
       documentEvidence:new DocumentEvidenceAuthority({attempts,plans:f.plans,actors:f.actors,artifacts}),
-      nativeAuthor:{profiles:{authorFileProof:()=>null,capabilityForGitAuthor:()=>null,verifyGitAuthorProjection:()=>false,currentGitAuthorRun:()=>null},
+      nativeAuthor:{profiles:{authorFileProof:()=>null,canRenewAuthorFileProof:()=>false,capabilityForGitAuthor:()=>null,verifyGitAuthorProjection:()=>false,currentGitAuthorRun:()=>null},
         git:{projectLaunch:()=>{throw Error('No clone');}},inputs,approvals}});
     const inspect=(context:Parameters<SoftwareVerificationManifest['bind']>[0])=>{
       const recipes=manifest.bind(context,document)?.approvals;
@@ -716,7 +732,8 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     {lateDrift:false,fullEvidence:false,manifest:true,bug:'none'},
     {lateDrift:false,fullEvidence:false,manifest:true,bug:'approved'},
     {lateDrift:false,fullEvidence:false,manifest:true,bug:'missing-criterion'},
-  ])('A011/A041/A107/R28: freezes the original software environment and author evidence ($lateDrift drift, $fullEvidence full access list, $manifest manifest, $bug)',({lateDrift,fullEvidence,manifest,bug})=>{
+    ...(['type-only','expanded','different-recipe','changed-plan'] as const).map(revision=>({lateDrift:false,fullEvidence:false,manifest:true,bug:'none',revision})),
+  ])('A011/A041/A102/A107/R28: freezes the original software environment and author evidence ($lateDrift drift, $fullEvidence full access list, $manifest manifest, $bug, $revision)',({lateDrift,fullEvidence,manifest,bug,...variant})=>{
     const ordinaryBug=bug!=='none'?{ordinaryBugSelfTest:true as const}:{};
     const caseIds=bug==='approved'?['AC1','AC2']:bug==='missing-criterion'?['AC1']:['case'];
     const cases=caseIds.map(id=>({id,stdin:'',args:[],expectedStdout:'ok',expectedExitCode:0}));
@@ -808,7 +825,8 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
       expect(f.plans.getCurrentPlan(f.scope).candidate?.id).toBe(plan.id);
       expect(launch.getLaunchReceipt({...f.originScope,clientRequestId:prepared.clientRequestId})).toEqual(prepared);
     }else{
-      expect(accept()).toMatchObject({state:'accepted',run:{state:'awaiting-continue'}});
+      const accepted=accept();
+      expect(accepted).toMatchObject({state:'accepted',run:{state:'awaiting-continue'}});
       expect(registerAdmission).toHaveBeenCalledTimes(1);
       expect(f.count('bot_work_runs')).toBe(1);
       expect(f.count('bot_plan_nodes')).toBe(1);
@@ -823,6 +841,33 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
       const registration=JSON.parse(raw);
       expect(registration.environment).toEqual(sealed);
       expect(registration.approval.ordinaryBugSelfTest).toBe(bug==='approved'?true:undefined);
+      if('revision' in variant){
+        const runId=accepted.run!.id,old=f.works.getWork(f.originScope),clientRequestId=randomUUID();
+        const workTypeId=f.bots.createWorkType({name:'New classification'}).id;
+        const attachments=old.requirement.attachments.map(attachment=>({kind:'retained',attachment}));
+        const proposal=f.works.proposeAcceptedRequirementChange({...f.originScope,clientRequestId,expectedRevisionId:old.requirement.id,expectedRunVersion:old.run!.version,
+          requirement:{title:old.requirement.title,markdown:old.requirement.markdown+(variant.revision==='expanded'?'\nExpanded scope':''),workTypeId,
+            acceptanceCriteria:old.requirement.acceptanceCriteria,attachments:variant.revision==='different-recipe'?
+              [{kind:'upload',name:'verification.json',mime:'application/json',access:'verification-recipe',base64:Buffer.from('{}').toString('base64')}]:attachments}});
+        f.works.decideAcceptedRequirementChange({...f.originScope,clientRequestId,candidateRevisionId:proposal.candidateRevisionId,candidateDigest:proposal.candidateDigest,decision:'confirm'});
+        const updated=f.works.getWork(f.originScope),requirement={revisionId:updated.requirement.id,digest:updated.requirement.digest};
+        const revised=f.submit(f.doc([{...implementation,inputs:[{kind:'requirement',...requirement}],
+          ...(variant.revision==='changed-plan'?{access:{...implementation.access,paths:[...implementation.access.paths,{path:'unapproved.mjs',operation:'write' as const}]}}:{})}],
+          {requirement,baseRevisionId:plan.id,revisionReason:'Confirmed workflow classification'}));
+        expect(revised.state).toBe('validated');
+        f.plans.applyRevision(f.source,{id:revised.id,digest:revised.digest});
+        const node=f.plans.hostNode(runId,'one').node;
+        const current={work_id:f.work.id,work_run_id:runId,node_key:'one',plan_revision_id:revised.id,member_id:f.author.id,
+          member_revision_id:f.author.revision.id,contract_digest:node.row.contract_digest} as ExecutionAttemptRow;
+        if(variant.revision==='type-only'){
+          const [grant]=approvals.forAttempt(current);
+          expect(grant).toMatchObject({approval:registration.approval,digest:registration.digest,environment:sealed});
+          expect(grant.approval.planId).toBe(plan.id);
+          expect(()=>approvals.forAttempt({...current,plan_revision_id:plan.id})).toThrow('封存范围');
+          expect(()=>approvals.forAttempt({...current,member_revision_id:f.reviewer.revision.id})).toThrow('实际尝试');
+        }else expect(()=>approvals.forAttempt(current)).toThrow('封存范围');
+        expect(f.db.prepare("SELECT payload_json FROM bot_work_events WHERE kind='software-verification-approved'").pluck().get()).toBe(raw);
+      }
       expect(approvals.probeApprovedEnvironment(registration.approval.recipe,sealed!.digest)).toMatchObject({version:'v24.24.0'});
       driftAfterAcceptance=true;
       expect(()=>approvals.probeApprovedEnvironment(registration.approval.recipe,sealed!.digest)).toThrow('启动检查未能证实');
@@ -943,6 +988,42 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
       ...task,access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-access',paths:[{path:'repair/http_api.py',operation:'write'}]},
     }],{baseRevisionId:rejected.id,revisionReason:'Request the registered worktree for the actual implementation.'}));
     expect(corrected.state).toBe('validated');
+    expect(f.count('bot_work_runs')).toBe(0);
+  });
+  it('B077: an ordinary Bug plan rejects a concrete reviewer who owns the implementation',()=>{
+    const f=fixture();
+    const teamScope={projectId:f.scope.projectId,teamId:f.scope.teamId};
+    const configureReviewer=(reviewerInstanceId:typeof f.author.id)=>{
+      const team=f.teams.getTeam(teamScope);
+      return f.teams.saveRules({...teamScope,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+        rules:{ordinaryBugReview:{kind:'required',reviewerInstanceId},rules:[]}});
+    };
+    const author=f.task('one',f.author,{
+      access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-access',paths:[{path:'local.txt',operation:'write'}]},
+      outputs:[output('out','implementation',{kind:'implementation',version:1})],
+    });
+    const target={node:{itemId:'one'},outputKey:'out'};
+    const review=(member:typeof f.author)=>f.task('review',member,{
+      dependsOn:[target.node],acceptanceCriteriaIds:[],
+      inputs:[{kind:'output',source:target,artifactType:'implementation',versionPolicy:'current'}],
+      outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],
+      validation:[{key:'report',criterionIds:[],expected:'Actual independent report'}],
+    });
+    const check=(reviewerInstanceId:typeof f.author.id)=>({
+      binding:{kind:'ordinary-bug-review' as const,reviewerInstanceId},target,reviewer:{itemId:'review'},dimensions:['技术/工程','业务/规格'],
+    });
+
+    configureReviewer(f.author.id);
+    const rejected=f.submit(f.doc([author,review(f.author)],{checks:[check(f.author.id)]}));
+    expect(rejected.state).toBe('rejected');
+    expect(rejected.diagnostics).toContainEqual(expect.objectContaining({code:'bug-review-binding'}));
+    expect(f.count('bot_work_runs')).toBe(0);
+    expect(f.db.prepare('SELECT count(*) FROM bot_execution_attempts').pluck().get()).toBe(0);
+
+    configureReviewer(f.reviewer.id);
+    const independent=f.submit(f.doc([author,review(f.reviewer)],{checks:[check(f.reviewer.id)],
+      baseRevisionId:rejected.id,revisionReason:'Bind the configured independent reviewer to the same implementation.'}));
+    expect(independent.state).toBe('validated');
     expect(f.count('bot_work_runs')).toBe(0);
   });
   it('R07/R08: frozen typed rule, exact dimensions and concrete independent member; overlapping review does not dispatch twice',async()=>{
@@ -1339,6 +1420,82 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(()=>f.reserve('after')).toThrow('前置');
     candidates.mockRestore();
   });
+  it('allows the same issued rework author to self-test V2 while coverage on V1 is stale',()=>{
+    const f=executionFixture({bugImpactFlow:'with-baseline',gitFlow:true,withReview:false});
+    const baseline=f.reserve('cases'),tester=f.childFor(baseline.id,f.tester),baselineRow=f.attempts.row(baseline.id);
+    const {plan}=f.plans.hostRun(f.runId),snapshotId=f.db.prepare('SELECT snapshot_id FROM bot_work_runs WHERE id=?').pluck().get(f.runId);
+    const target={node:{itemId:'one'},outputKey:'out'};
+    const approve=(nodeKey:string,member:Member,kind:'ordinary-bug-baseline'|'author-self-test')=>{
+      const approval={workId:baselineRow.work_id,projectId:f.scope.projectId,teamId:f.scope.teamId,confirmationId:f.work.confirmation!.id,
+        planId:plan.id,planDigest:plan.digest,target,nodeKey,memberId:member.id,memberRevisionId:member.revision.id,
+        ...(kind==='author-self-test'?{ordinaryBugSelfTest:true}:{}),check:{kind,key:'check'},
+        recipe:{node:'/fixture/node',executableDigest:'a'.repeat(64),entry:'verify.mjs',cases:[{id:'AC1',stdin:'',args:[],expectedExitCode:0,expectedStdout:'matched'}]}};
+      const {id,digest}=softwareVerificationApprovalEvidence(approval);
+      f.db.transaction(()=>workEvent(f.db,baselineRow.work_id,baselineRow.work_run_id,'software-verification-approved','host',id,{approval,digest,snapshotId},timestamp)).immediate();
+    };
+    approve('cases',f.tester,'ordinary-bug-baseline');
+    approve('one',f.author,'author-self-test');
+    f.artifacts.submit(f.source(tester),{attemptId:baseline.id,clientRequestId:'reproduced-defect',outputKey:'defect',sections:f.sections('defect'),gitCandidate:null});
+    const cases=f.artifacts.submit(f.source(tester),{attemptId:baseline.id,clientRequestId:'unchanged-cases',outputKey:'out',sections:f.sections('test-cases'),gitCandidate:null});
+    f.record(baseline.id,tester,[{kind:'ordinary-bug-baseline',key:'check',target:null,status:'pass',changeFact:null,detail:'Original verified failure'}]);
+    f.finish(baseline.id,tester);
+
+    const workspaceId=randomUUID(),baseCommit='b'.repeat(40),first=f.reserve('one'),author=f.childFor(first.id,f.author);
+    f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+      .run(workspaceId,f.actor.taskId,author.taskId,f.dir,join(f.root,'repair'),'repair',baseCommit,'2026-12-13','2026-12-13');
+    // Controlled Git verification with the real version and dependency ledgers.
+    const submission=new BotArtifactService(f.attempts,f.repo,{verifyGit:(_actor,_row,value)=>({workspaceId,commitSha:value.commitSha,baseCommit,
+      receiptDigest:botCanonicalDigest(value),actualReceiptId:'verified-fixture-'+value.commitSha})});
+    submission.attachGitInputs(()=>{});
+    const publish=(attemptId:string,child:typeof author,commitSha:string)=>submission.submit(f.source(child),{attemptId,clientRequestId:'repair-candidate',outputKey:'out',
+      sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha}});
+    const v1=publish(first.id,author,'a'.repeat(40));
+    f.record(first.id,author,[{kind:'author-self-test',key:'check',target:v1.ref,status:'pass',changeFact:null,detail:'The first candidate self-test passed'}]);
+    f.finish(first.id,author);
+    const impact=f.reserve('impact'),product=f.childFor(impact.id,f.reviewer),report=f.publish(impact.id,product,'report','review');
+    f.validation(impact.id,product,report.ref);
+    const coverage=f.record(impact.id,product,[{kind:'review-observation',key:'业务覆盖',target:cases.ref,status:'pass',changeFact:null,detail:'Original coverage of cases on V1'}]);
+    const original=f.quality.submitReview(f.source(product),{attemptId:impact.id,clientRequestId:'original-coverage',target:cases.ref,report:report.ref,binding:f.coverageBinding,
+      dimensions:[{name:'业务覆盖',verdict:'PASS',findings:[],evidenceIds:[coverage.id]}]});
+    f.finish(impact.id,product);
+    expect(f.quality.refreshNode(f.runId,'cases').status).toBe('PASS');
+
+    const originalNodeGate=f.quality.nodeGate.bind(f.quality);
+    // Supply the author review failure for this coverage lifecycle fixture.
+    const firstFailure=vi.spyOn(f.quality,'nodeGate').mockImplementation((run,node)=>{
+      const value=originalNodeGate(run,node);
+      return node==='one'?{...value,status:'FAIL'}:value;
+    });
+    const {taskId,runId,turnId}=f.actor;
+    const second=f.attempts.reserveReattempt({taskId,runId,turnId},f.input('one'),first.id,'business-rework');
+    firstFailure.mockRestore();
+    const rework=f.childFor(second.id,f.author,author),v2=publish(second.id,rework,'c'.repeat(40));
+    const active=f.attempts.row(second.id);
+    expect(v2.ref.ordinal).toBe(2);
+    expect(f.quality.nodeGate(f.runId,'cases')).toMatchObject({status:'BLOCKED',gates:[{status:'BLOCKED',receiptId:original.id}]});
+    expect(f.quality.dependencyReady(f.runId,'one','cases',active)).toBe(true);
+    expect(f.quality.dependencyReady(f.runId,'one','cases')).toBe(false);
+    expect(f.quality.dependencyReady(f.runId,'one','cases',{...active,member_revision_id:f.reviewer.revision.id})).toBe(false);
+    expect(f.quality.dependencyReady(f.runId,'one','cases',{...active,state:'completed'})).toBe(false);
+    expect(f.quality.dependencyReady(f.runId,'after','cases',active)).toBe(false);
+    expect(f.quality.nodeGate(f.runId,'cases').status).toBe('BLOCKED');
+
+    expect(()=>f.attempts.reserveReattempt({taskId,runId,turnId},f.input('impact'),impact.id,'business-rework')).toThrow();
+    f.record(second.id,rework,[{kind:'author-self-test',key:'check',target:v2.ref,status:'pass',changeFact:null,detail:'The second candidate self-test passed'}]);
+    f.finish(second.id,rework);
+    const refreshed=f.attempts.reserveReattempt({taskId,runId,turnId},f.input('impact'),impact.id,'business-rework');
+    const sameProduct=f.childFor(refreshed.id,f.reviewer,product),newReport=f.publish(refreshed.id,sameProduct,'report','review');
+    f.validation(refreshed.id,sameProduct,newReport.ref);
+    const newEvidence=f.record(refreshed.id,sameProduct,[{kind:'review-observation',key:'业务覆盖',target:cases.ref,status:'pass',changeFact:null,detail:'Fresh coverage on the second candidate'}]);
+    const reviewed=f.quality.submitReview(f.source(sameProduct),{attemptId:refreshed.id,clientRequestId:'new-coverage',target:cases.ref,report:newReport.ref,binding:f.coverageBinding,
+      dimensions:[{name:'业务覆盖',verdict:'PASS',findings:[],evidenceIds:[newEvidence.id]}]});
+    expect(reviewed.id).not.toBe(original.id);
+    expect(f.quality.artifactGates(f.runId,cases.ref)).toMatchObject([{status:'WAITING',receiptId:reviewed.id}]);
+    f.finish(refreshed.id,sameProduct);
+    expect(f.quality.artifactGates(f.runId,cases.ref)).toMatchObject([{status:'PASS',receiptId:reviewed.id}]);
+    expect(f.quality.recordedReviewsForArtifact(f.runId,cases.ref).map(x=>x.id)).toEqual([original.id,reviewed.id]);
+    expect(()=>f.attempts.reserveReattempt({taskId,runId,turnId},f.input('impact'),refreshed.id,'business-rework')).toThrow();
+  });
   it.each(['pass','fail','unknown'] as const)('R28 releases a bug baseline dependency only from its own reproduction receipt (%s)',outcome=>{
     const f=executionFixture({withReview:false,afterWithoutReview:true}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
     const row=f.attempts.row(attempt.id),plan=f.plans.hostRun(f.runId).plan;
@@ -1431,7 +1588,7 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(f.db.prepare("SELECT causation_id FROM bot_work_events WHERE work_run_id=? AND kind='member-handoff-linked'").pluck().all(f.runId)).toEqual([p2.id]);
     expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='member-handoff-proposed'").pluck().get(f.runId)).toBe(2);
   });
-  it('A031/A085: direct review rework delivers the exact failed version and original report to the same author',async()=>{
+  it('A031/A085/A101: direct review rework delivers the original failure to the same author and reviewer',async()=>{
     const f=executionFixture();
     const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
     const first=f.reserve('one'),author=f.childFor(first.id,f.author),original=f.publish(first.id,author);
@@ -1453,6 +1610,11 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'fixture-host');
     const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts:f.attempts,artifacts:f.repo,admissions,quality:f.quality});
     const identity=runtime.identity(f.source(writer));
+    const output=()=>{
+      const document=runtime.current(identity).markdown;
+      return JSON.parse(document.slice(document.indexOf('{'))).metadata.outputs.find((item:{key:string})=>item.key==='out');
+    };
+    expect(output().current).toBeNull();
     const originalRef='artifact:'+original.ref.versionId,reportRef='artifact:'+report.ref.versionId,failureRef='review-rework:'+receipt.id;
     expect(runtime.current(identity).inputs).toEqual(expect.arrayContaining([originalRef,reportRef,failureRef].map(ref=>
       expect.objectContaining({ref,fullReadRequired:true}))));
@@ -1465,8 +1627,29 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(()=>runtime.readInput(runtime.identity(lead),failureRef)).toThrow('不存在');
     const revised=f.publish(next.id,writer);
     expect(revised.ref.ordinal).toBe(2);
+    expect(output().current).toEqual(revised.ref);
     expect(runtime.readInput(identity,reportRef).bytes.toString()).toBe(report.markdown);
     expect(f.quality.artifactGates(f.runId,revised.ref).some(gate=>gate.status==='PASS')).toBe(false);
+    f.validation(next.id,writer,revised.ref);f.finish(next.id,writer);
+    const recheck=f.attempts.reserveReattempt(lead,f.input('review','Recheck the original reported failure'),review.id,'business-rework');
+    const sameReviewer=f.childFor(recheck.id,f.reviewer,reviewer),reviewIdentity=runtime.identity(f.source(sameReviewer));
+    const current=runtime.current(reviewIdentity);
+    expect(current.inputs).toEqual(expect.arrayContaining([reportRef,failureRef].map(ref=>expect.objectContaining({ref,fullReadRequired:true}))));
+    expect(current.inputs).not.toEqual(expect.arrayContaining([expect.objectContaining({ref:originalRef})]));
+    expect(runtime.readInput(reviewIdentity,reportRef).bytes.toString()).toBe(report.markdown);
+    expect(JSON.parse(runtime.readInput(reviewIdentity,failureRef).bytes.toString())).toMatchObject({receiptId:receipt.id,target:original.ref});
+    expect(f.quality.artifactGates(f.runId,revised.ref).some(gate=>gate.status==='PASS')).toBe(false);
+    const blockedReport=f.publish(recheck.id,sameReviewer,'report','review');
+    f.validation(recheck.id,sameReviewer,blockedReport.ref);
+    f.reviewOutcome(recheck.id,sameReviewer,revised.ref,blockedReport.ref,'BLOCKED');
+    f.finish(recheck.id,sameReviewer);
+    const retry=f.attempts.reserveReattempt(lead,f.input('review','Restore the original review materials'),recheck.id,'verification-retry');
+    const retryIdentity=runtime.identity(f.source(f.childFor(retry.id,f.reviewer,sameReviewer)));
+    expect(runtime.readInput(retryIdentity,reportRef).bytes.toString()).toBe(report.markdown);
+    expect(JSON.parse(runtime.readInput(retryIdentity,failureRef).bytes.toString())).toMatchObject({receiptId:receipt.id,target:original.ref});
+    const blockedReportRef='artifact:'+blockedReport.ref.versionId;
+    expect(runtime.current(retryIdentity).inputs).not.toEqual(expect.arrayContaining([expect.objectContaining({ref:blockedReportRef})]));
+    expect(()=>runtime.readInput(retryIdentity,blockedReportRef)).toThrow('不存在');
   });
   it('A026: a legitimate same-input verification retry inherits the one original data proposal',()=>{
     const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),art=f.publish(a.id,author);
@@ -1508,8 +1691,17 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(()=>f.attempts.timelineForUser(randomUUID(),reserved.id)).toThrow('作用域');
     expect(f.attempts.row(reserved.id).agent_turn_id).toBeNull(); // read-only view derives from original M14 receipt
   });
-  it('A006: confirmed running scope change preserves original receipt and versions, retires stale prior plan, and requires safe same-author rework (synthetic native proof only)',()=>{
+  it.each(['rework','block'] as const)('A006/A102: confirmed scope change with %s policy requires safe same-author rework (synthetic native proof only)',async(onBusinessFailure)=>{
     const f=executionFixture({withReview:false}),prior=f.reserve('one'),originalChild=f.childFor(prior.id,f.author);
+    const {BotContextRuntime}=await import('./context-runtime');
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:'fixture-host',pid:process.pid,startedAt:null}});
+    const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'fixture-host');
+    const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts:f.attempts,artifacts:f.repo,admissions,quality:f.quality});
+    const leadSource={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
+    const alignPlan=()=>{
+      const context=runtime.current(runtime.identity(leadSource)).markdown;
+      return JSON.parse(context.slice(context.indexOf('{'))).metadata.confirmedPlanRevision;
+    };
     f.store.upsertItem({taskId:originalChild.taskId,turnId:originalChild.turnId,runId:originalChild.runId,nativeKey:'old-exact-reply',type:'assistant_message',payload:{text:'原尝试独立结果'},terminalState:'completed'});
     const original=f.publish(prior.id,originalChild);f.validation(prior.id,originalChild,original.ref);expect(f.finish(prior.id,originalChild).status).toBe('PASS');
     const launchBefore=f.db.prepare('SELECT id,confirmation_id,snapshot_id,launch_receipt_id FROM bot_work_runs WHERE id=?').get(f.runId);
@@ -1517,6 +1709,7 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
       requirement:{title:'新确认范围',markdown:'明确更新原业务验收边界。',workTypeId:null,acceptanceCriteria:old.requirement.acceptanceCriteria,attachments:[]}});
     expect(proposal.state).toBe('pending');expect(f.works.getWork(f.originScope).requirement).toEqual(old.requirement);
     expect(f.works.getWork(f.originScope).run?.state).toBe('paused');
+    expect(alignPlan()).toBeUndefined();
     const rejected=f.submit(f.doc([f.task('one')],{baseRevisionId:f.checked.id,revisionReason:'not yet approved'}));
     expect(rejected.diagnostics.map(d=>d.code)).toContain('requirement-change-pending');
     const settled=f.works.decideAcceptedRequirementChange({...f.originScope,clientRequestId:key,candidateRevisionId:proposal.candidateRevisionId,candidateDigest:proposal.candidateDigest,decision:'confirm'});
@@ -1524,18 +1717,26 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(updated.run?.id).toBe(old.run?.id);expect(updated.run?.state).toBe('awaiting-continue');expect(updated.requirement.id).toBe(proposal.candidateRevisionId);
     expect(updated.confirmation?.id).not.toBe(old.confirmation?.id);expect(f.db.prepare('SELECT id,confirmation_id,snapshot_id,launch_receipt_id FROM bot_work_runs WHERE id=?').get(f.runId)).toEqual(launchBefore);
     expect(f.works.getRequirement({...f.originScope,revisionId:old.requirement.id})).toEqual(old.requirement);
+    expect(alignPlan()).toMatchObject({baseRevisionId:f.checked.id,requirement:{revisionId:updated.requirement.id,digest:updated.requirement.digest},
+      submitTool:'wy_work_submit_plan',applyTool:'wy_work_apply_plan',candidate:null});
     expect(()=>f.repo.assertInputsCurrent(f.runId,original.inputs)).toThrow('需求版本已变化');
     expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
-    const doc=f.doc([f.task('one',f.author,{inputs:[{kind:'requirement',revisionId:updated.requirement.id,digest:updated.requirement.digest}]})],{
+    const doc=f.doc([f.task('one',f.author,{inputs:[{kind:'requirement',revisionId:updated.requirement.id,digest:updated.requirement.digest}],
+      failurePolicy:{automaticTransientRetry:1,onBusinessFailure}})],{
       requirement:{revisionId:updated.requirement.id,digest:updated.requirement.digest},baseRevisionId:f.checked.id,revisionReason:'原用户已确认新范围'});
-    const leadSource={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
-    const next=f.submit(doc);expect(next.state).toBe('validated');expect(f.plans.applyRevision(leadSource,{id:next.id,digest:next.digest}).state).toBe('sealed');
+    const next=f.submit(doc);expect(next.state).toBe('validated');
+    expect(alignPlan()).toMatchObject({candidate:{id:next.id,digest:next.digest}});
+    expect(f.plans.applyRevision(leadSource,{id:next.id,digest:next.digest}).state).toBe('sealed');
+    expect(alignPlan()).toBeUndefined();
     expect(f.plans.hostRun(f.runId).nodes[0].row.state).toBe('pending');
     expect(f.repo.exact(f.runId,original.ref).markdown).toBe(original.markdown);
     // Only a controlled local fixture resumes the already sealed plan here.
     // No real native, external model or current ACL is asserted.
     f.db.prepare("UPDATE bot_work_runs SET state='running' WHERE id=?").run(f.runId);
     expect(()=>f.reserve('one')).toThrow('安全返工合同');
+    f.authority.reattempt=false;
+    expect(()=>f.attempts.reserveReattempt(leadSource,f.input('one'),prior.id,'business-rework')).toThrow('安全终态');
+    f.authority.reattempt=true;
     const redo=f.attempts.reserveReattempt(leadSource,f.input('one'),prior.id,'business-rework');
     const newChild=f.childFor(redo.id,f.author,originalChild);expect(newChild.taskId).toBe(originalChild.taskId);expect(newChild.turnId).not.toBe(originalChild.turnId);
     f.store.upsertItem({taskId:newChild.taskId,turnId:newChild.turnId,runId:newChild.runId,nativeKey:'new-exact-reply',type:'assistant_message',payload:{text:'新版尝试独立结果'},terminalState:'completed'});
@@ -1852,7 +2053,14 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     const rework=f.attempts.reserveReattempt(lead,f.input('one'),first.id,'business-rework');
     const v2=publish(rework.id,f.childFor(rework.id,f.author,author),'GOOD\n');
     const currentGate=()=>f.quality.artifactGates(f.runId,v2).find(gate=>gate.key===reviewBindingKey(f.binding));
-    expect(currentGate()).toMatchObject({status:'NOT_EXECUTED',receiptId:null});
+    const oldFacts=f.evidence.forAttempt(f.runId,first.id)[0];
+    const currentFacts=f.evidence.forAttempt(f.runId,rework.id)[0];
+    const revalidate=vi.spyOn(f.evidence,'currentEvidence');
+    try{
+      expect(currentGate()).toMatchObject({status:'NOT_EXECUTED',receiptId:null});
+      expect(revalidate).toHaveBeenCalledWith(f.runId,currentFacts.id);
+      expect(revalidate).not.toHaveBeenCalledWith(f.runId,oldFacts.id);
+    }finally{revalidate.mockRestore();}
     expect(()=>f.reserve('after')).toThrow('前置');
     const secondReview=f.attempts.reserveReattempt(lead,f.input('review'),review.id,'business-rework');
     const sameReviewer=f.childFor(secondReview.id,f.reviewer,reviewer),report=f.publish(secondReview.id,sameReviewer,'report','review');
@@ -3230,6 +3438,8 @@ exec git "$@"
     const gate=runtime.context,delta='git-review:'+target.ref.versionId;
     const current=await runtime.readCurrent(identity,new AbortController().signal);
     expect(current.inputs).toEqual(expect.arrayContaining([expect.objectContaining({ref:delta,fullReadRequired:true})]));
+    expect(JSON.parse(current.markdown.split('\n\n')[1]).metadata.ordinaryBugImpact.instruction)
+      .toContain('单个变更段正文内的连续原文');
     const authorityEvidence=new CodeReviewEvidence({attempts:f.attempts,artifacts:f.repo,quality:f.quality,context:gate},()=>timestamp);
     f.additional.codeReview=authorityEvidence;
     const observation={kind:'ordinary-bug-impact',attemptId:impact.id,clientRequestId:'bound-change-scope',target:target.ref,report:report.ref,
@@ -3409,6 +3619,8 @@ exec git "$@"
     expect(()=>runtime.current(identity)).toThrow('完整 Git 差异');
     const current=await runtime.readCurrent(identity,signal);
     expect(current.inputs.find(i=>i.ref===gitRef)).toMatchObject({ref:gitRef,fullReadRequired:true,mime:'application/json'});
+    expect(JSON.parse(current.markdown.split('\n\n')[1]).metadata.reviewEvidence)
+      .toContain('单个变更段正文内的连续原文');
     const leadIdentity=runtime.identity({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId});
     expect((await runtime.readCurrent(leadIdentity,signal)).inputs.some(i=>i.ref===gitRef)).toBe(false);
     expect(()=>gate.readInput(leadIdentity,gitRef)).toThrow('不属于当前合同');
@@ -3742,7 +3954,11 @@ exec git "$@"
       const {markdown}=runtime.current(author);
       return JSON.parse(markdown.slice(markdown.indexOf('{'))).metadata.authorGit;
     };
-    expect(authorMaterial()).not.toHaveProperty('selfTestEvidence');
+    const authorGuide=authorMaterial();
+    expect(authorGuide).not.toHaveProperty('selfTestEvidence');
+    expect(authorGuide.instruction).toContain('终端命令即使只读，也消耗当前读取回执');
+    expect(authorGuide.instruction).toContain('每条命令或直接文件写入前');
+    expect(authorGuide.instruction).toContain('wy_work_reuse_input');
     nativeGit.authorInput.mockReturnValue({...gitInput,softwareRuntime:{command:'node',digest:'3'.repeat(64)}});
     expect(authorMaterial().selfTestEvidence).toMatchObject({
       list:'wy_work_operation_receipts',section:'selftest',register:'wy_work_register_evidence',
@@ -5397,6 +5613,77 @@ describe('M17 A036 original committed delegation result wake',()=>{
 });
 
 describe('M17 A056 original cancellation drain wake',()=>{
+  it('finalizes an original cancellation after an unissued child carrier and all descendants stop',async()=>{
+    const f=executionFixture({withReview:false}),attempt=f.reserve('one'),owner='original-carrier-host';
+    const {taskId:leadTaskId,runId:leadRunId,turnId:leadTurnId}=f.actor;
+    expect(f.attempts.beginDispatch({taskId:leadTaskId,runId:leadRunId,turnId:leadTurnId},attempt.id).mayIssueNative).toBe(true);
+    const privateRoot=new BotPrivateWorkspaceService(join(realpathSync(f.root),'cancelled-private-attempts'),f.db,f.attempts,f.plans);
+    const workspace=privateRoot.prepare(f.attempts.row(attempt.id));
+    const taskId=f.store.createTask({projectId:'project',dirId:null,cwd:workspace.path,parentTaskId:f.actor.taskId,title:'Original unissued child',
+      selection:{driverId:'codex-app-server',profileId:'profile',model:'sample',effort:'high',tier:'ask'}});
+    const delegationId=randomUUID(),agentAttemptId=randomUUID();
+    const {turn}=f.store.acceptTurn({taskId,clientInputId:'delegate-'+agentAttemptId,text:'One original managed input',sourceKind:'delegation'});
+    f.db.prepare("INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,parent_run_id,target_json,access,request_key,delivery_state,created_at,updated_at) VALUES(?,?,?,?,?,'write',?,'queued',?,?)")
+      .run(delegationId,f.actor.taskId,taskId,f.actor.runId,JSON.stringify({managed:true,strategy:'private',privateWorkspace:workspace}),attempt.requestKey,'2026-12-08','2026-12-08');
+    f.db.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,child_turn_id,created_at) VALUES(?,?,1,'initial',?,?,?)")
+      .run(agentAttemptId,delegationId,'{}',turn.turn_id,'2026-12-08');
+    expect(f.attempts.reconcileDelegation(attempt.id).actual.taskId).toBe(taskId);
+    const root={pid:12345,startedAt:'darwin-proc-v1:12345:1'},bridge={pid:12346,startedAt:'darwin-proc-v1:12346:2'};
+    let bridgeState:'stopped'|'unknown'='stopped';
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:p=>p.pid===bridge.pid?bridgeState:'stopped',
+      ownedGroup:()=>({state:'stopped',processes:[]})},host:{instanceId:'reopened-host',pid:process.pid,startedAt:null}});
+    const queue=new DirectoryQueue(f.store),budget=new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store));
+    const resources=new M14BotResourceAuthority(f.store,queue,{
+      inspect:(_input,observed)=>({ready:true,proof:{id:'controlled-carrier-policy',digest:botCanonicalDigest(observed.cwd),kind:'private-documents',
+        allowedIdentity:directoryIdentity(observed.cwd,[observed.cwd]).identity,immutableInputs:true}}),
+      drain:(_input,_proof,_runId,receiptId)=>({originalReceiptId:receiptId,originalDigest:botCanonicalDigest(receiptId),
+        nativeSafe:true,descendantsSafe:true,businessSafe:true,admissionFrozen:true,actualQueueReleased:true}),
+    });
+    const admissions=new BotAdmissionService(f.store,queue,f.actors,f.plans,f.attempts,f.quality,budget,owner,resources);
+    f.authority.lifecycle=new M14AttemptLifecycleAuthority(f.store,queue,admissions);
+    const claimed=admissions.tryClaim(taskId,turn.turn_id);expect(claimed.granted).toBe(true);
+    const bindingId=f.store.createBinding({task_id:taskId,driver_id:'codex-app-server',profile_id:'profile',continuation_hash:botCanonicalDigest(taskId),
+      state_root:join(f.root,'carrier-state'),cwd_identity:workspace.path});
+    const nativeRunId=randomUUID();
+    f.store.insertRun({runId:nativeRunId,taskId,projectId:'project',driverId:'codex-app-server',bindingId,generation:1,
+      owner:{instanceId:owner,pid:1,startedAt:null},launchPlanHash:botCanonicalDigest(nativeRunId)});
+    // Controlled process-ledger observations. This test never starts a provider or sends a native turn.
+    f.store.attachRunProcess(nativeRunId,taskId,root.pid,root.startedAt);
+    f.store.endTurn(turn.turn_id,'failed','OPEN_FAILED');
+    f.store.finishRun(nativeRunId,taskId,'stopped',null);
+    for(const [kind,identity] of [['cli',root],['bridge',bridge]] as const){
+      f.db.prepare("INSERT INTO capability_run_processes(process_id,run_id,kind,launch_key,state,pid,process_started_at,attached_at,ended_at) VALUES(?,?,?,?,?,?,?,?,?)")
+        .run(randomUUID(),nativeRunId,kind,randomUUID(),'exited',identity.pid,identity.startedAt,'2026-12-08','2026-12-08');
+    }
+    const terminal=originalM14TurnTerminal(f.store,taskId,turn.turn_id)!;
+    expect(budget.settle(claimed.admission!.budgetOperationId!,terminal.receiptId)).toMatchObject({state:'cancelled',issuedAt:null});
+    expect(admissions.release(taskId,turn.turn_id,terminal.receiptId)).toMatchObject({state:'released',runId:null});
+    expect(f.attempts.settleTerminal(attempt.id).state).toBe('failed');
+    expect(f.attempts.verifySettledNeverIssued(attempt.id,taskId,turn.turn_id)).toBe(true);
+    expect(runs.observeStoppedUnissuedNativeCarrier(nativeRunId,taskId)).toMatchObject({ownerInstanceId:owner,root});
+    f.store.endTurn(f.actor.turnId,'completed');f.store.finishRun(f.actor.runId,f.actor.taskId,'stopped',null);
+    // The synthetic planning actor supplied by executionFixture has no physical launcher.
+    f.db.prepare('UPDATE capability_runs SET pid=NULL WHERE run_id=?').run(f.actor.runId);
+    const runtime=new BotHostWorkRuntime({store:f.store,runs,plans:f.plans,admissions,attempts:f.attempts,budget,quality:f.quality,results:f.results,
+      tasks:{isDispatching:()=>false},delegations:{blocked:()=>false,businessBusy:()=>false,queue},
+    } as unknown as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+    try{
+      const control=new BotWorkControl(f.works,f.plans,admissions,f.quality,runtime);
+      const decision=control.decide({projectId:'project',teamId:f.team.id,workId:f.work.id,workRunId:f.runId,clientRequestId:'cancel-drained-unissued-carrier',
+        expectedVersion:f.plans.hostRun(f.runId).run.version,action:'cancel',reason:'Close the original Work'});
+      bridgeState='unknown';
+      expect(()=>control.finalizeCancellation(f.runId,decision.id)).toThrow('真实取消收尾证明缺失');
+      bridgeState='stopped';
+      f.db.prepare('UPDATE capability_runs SET owner_instance_id=? WHERE run_id=?').run('unrelated-carrier-host',nativeRunId);
+      expect(()=>control.finalizeCancellation(f.runId,decision.id)).toThrow('真实取消收尾证明缺失');
+      f.db.prepare('UPDATE capability_runs SET owner_instance_id=? WHERE run_id=?').run(owner,nativeRunId);
+      expect(control.finalizeCancellation(f.runId,decision.id).state).toBe('cancelled');
+      expect(f.store.inputForTurn(turn.turn_id)).toMatchObject({status:'failed',run_id:null,started_at:null,native_turn_id:null});
+      expect(admissions.listForWork(f.work.id).find(a=>a.id===claimed.admission!.id)).toMatchObject({state:'released',runId:null});
+      expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='work-cancelled-after-drain'").pluck().get(f.runId)).toBe(1);
+      expect(control.finalizeCancellation(f.runId,decision.id).state).toBe('cancelled');
+    }finally{await runtime.close();}
+  });
   it('routes the exact terminal wake only to a still-pending original Work cancellation and restores that wake after reopening',async()=>{
     const f=admissionFixture(),original=f.store.run(f.actor.runId)!;
     expect(original.state).toBe('stopped');expect(original.ended_at).toBeTruthy();

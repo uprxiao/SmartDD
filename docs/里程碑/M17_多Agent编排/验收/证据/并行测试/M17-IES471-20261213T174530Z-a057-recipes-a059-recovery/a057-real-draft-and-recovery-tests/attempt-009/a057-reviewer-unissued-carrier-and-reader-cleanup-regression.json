@@ -1,0 +1,102 @@
+{
+  "caseId": "M17-A057",
+  "observedAt": "2026-12-14T01:24:03+00:00",
+  "observedOriginalBuild": "e49c5ff12962b01b7da0e018a0750d02a97af23404dc569111b2c52587c25d3c",
+  "gReviewBeforeIssue": [
+    {
+      "task_id": "0085de9d-8e96-455b-a89d-e48157f47e32",
+      "turn_id": "6b1859eb-23da-4bd8-9c14-0a51bc2559be",
+      "run_id": null,
+      "status": "failed",
+      "started_at": null,
+      "native_turn_id": null,
+      "ended_at": "2026-12-14T01:15:18.888Z",
+      "error_code": "REJECTED"
+    },
+    {
+      "task_id": "5e881365-c54e-49c4-9bc4-58b77e6c1952",
+      "turn_id": "820880a0-44af-4610-8c21-b6ecdabad36a",
+      "run_id": null,
+      "status": "failed",
+      "started_at": null,
+      "native_turn_id": null,
+      "ended_at": "2026-12-14T01:16:18.109Z",
+      "error_code": "REJECTED"
+    }
+  ],
+  "originalCarrierStates": [
+    {
+      "task_id": "0085de9d-8e96-455b-a89d-e48157f47e32",
+      "run_id": "ae953cb0-2aa9-43d8-9b18-d820f890ac19",
+      "state": "failed",
+      "started_at": "2026-12-14T01:14:50.850Z",
+      "ended_at": "2026-12-14T01:15:18.831Z",
+      "error_code": "REJECTED"
+    },
+    {
+      "task_id": "5e881365-c54e-49c4-9bc4-58b77e6c1952",
+      "run_id": "21b96557-a0a1-4b18-a042-6a46395c1b89",
+      "state": "active",
+      "started_at": "2026-12-14T01:15:24.557Z",
+      "ended_at": null,
+      "error_code": null
+    }
+  ],
+  "originalBusinessAdmissions": [
+    {
+      "task_id": "0085de9d-8e96-455b-a89d-e48157f47e32",
+      "id": "01657a07-5e5c-414f-b7b5-dc03b49173c1",
+      "state": "released"
+    },
+    {
+      "task_id": "5e881365-c54e-49c4-9bc4-58b77e6c1952",
+      "id": "0ec6815a-92bb-4330-b4f6-cadfa8a6f40e",
+      "state": "claimed"
+    }
+  ],
+  "actualErrors": [
+    {
+      "task_id": "0085de9d-8e96-455b-a89d-e48157f47e32",
+      "code": "REJECTED",
+      "message": "thread/start: {\"code\":-32603,\"message\":\"error creating thread: Fatal error: Failed to initialize session: required MCP servers failed to initialize: wy_27c9e6e8dd884bdd: handshaking with MCP server failed: connection closed: initialize response: connection closed: initialize response\"}"
+    },
+    {
+      "task_id": "5e881365-c54e-49c4-9bc4-58b77e6c1952",
+      "code": "REJECTED",
+      "message": "Codex 受管专用工具目录不可核：原专用本机服务器来源、能力或认证不符"
+    }
+  ],
+  "verifiedCodeDefect": "受管 Codex 只读评审在发行前拒绝后，原任务没有真实模型回合，但原空闲载体继续在线，成员准入迟迟未释放。",
+  "change": "复用原空闲载体关闭路径处理受管 Codex 只读会话。保留状态变化停止保护，原发行回调及真实模型回合均不触发；原拒绝原因保持。",
+  "regression": {
+    "before": "受控原测试命中实际发行前拒绝，原空闲载体未关闭，断言失败。",
+    "after": {
+      "passed": 93,
+      "failed": 0,
+      "reportSha256": "36950c8158b68e44b14d2c258d97a55ee2a70778bce77e4cb240c157648a7dcb"
+    },
+    "transientStateStillIdle": true,
+    "typecheckPassed": true
+  },
+  "signedPatchPackage": {
+    "asarSha256": "de8417facf2bfe8971abacb40c6b6aab7c68e2fbdaab1daae144fb61f915c4e7",
+    "mainSha256": "f2af14c233d76d85c193250e30e7c3407f585c13a9dc7e76f337c30a557114a0",
+    "parentAsar": "829cc7cd8a0987c25e946e9ea59eb96c725128c0f1ed71062f0fb229b5b6aaac",
+    "nativeSmokeExitCode": 0,
+    "checks": {
+      "version": "0.1.7",
+      "platform": "darwin",
+      "arch": "arm64",
+      "sqlite": "passed",
+      "pty": "passed",
+      "voiceBridge": "passed",
+      "fileBroker": "passed",
+      "officeRenderer": "passed",
+      "fileWatcher": "passed"
+    },
+    "codeSignatureVerified": true
+  },
+  "patchPackageManifestSha256": "c981dab4b18f708050e70777b4c3b9d1b785afc9873e0f7cb42b555963527b2a",
+  "remaining": "原八档继续收尾。新签包需要实际回归该运行场景；查明两次专用通道启动拒绝的条件，保留真实的 Git 集成争用待验。",
+  "formalWholePassDelta": 0
+}

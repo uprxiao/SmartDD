@@ -23,6 +23,8 @@ export interface NativeGitAuthorPermit {
 export interface NativeGitAuthorExecutor {
   readonly url: string;
   readonly token: string;
+  /** Resolves after the authenticated native peer finishes initialization, or false on revocation. */
+  readonly ready: Promise<boolean>;
   assertCurrent(): void;
   activate(native: { threadId: string; turnId: string }): void;
   revoke(): void;

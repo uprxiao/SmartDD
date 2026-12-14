@@ -171,6 +171,27 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       return this.native?.canContinue(runId)??{ready:false as const,reason:'实际冻结角色、方法、权限及原收尾证明未核证'};
     }catch{return {ready:false as const,reason:'原负责人、正式计划或权限不可核'};}
   }
+  private unissuedCancellationCarrier(runId:string,taskId:string,memberId:string,boundAt:number,
+    admissions:ReturnType<BotAdmissionService['listForWork']>,carrierId:string){
+    const carrier=this.d.store.run(carrierId);
+    if(!carrier||carrier.task_id!==taskId||typeof carrier.owner_instance_id!=='string')return null;
+    const started=Date.parse(carrier.started_at),ended=Date.parse(carrier.ended_at);
+    const claims=admissions.filter(a=>a.input.taskId===taskId&&a.input.memberId===memberId&&a.input.workRunId===runId&&
+      a.input.attemptId!==null&&a.runId===null&&a.state==='released'&&a.ownerEpoch===carrier.owner_instance_id&&
+      a.claimedAt!==null&&a.claimedAt>=boundAt&&a.claimedAt<=started&&started<=ended&&a.releasedAt!==null&&ended<=a.releasedAt);
+    if(claims.length!==1)return null;
+    const claim=claims[0],turn=this.d.store.inputForTurn(claim.input.turnId);
+    if(!turn?.ended_at||turn.source_kind!=='delegation'||Date.parse(turn.ended_at)<started||Date.parse(turn.ended_at)>claim.releasedAt!||
+      !this.d.attempts.verifySettledNeverIssued(claim.input.attemptId!,taskId,turn.turn_id))return null;
+    // The issuer leaves the admission Run null when startup fails. Associate
+    // only the unique physical carrier within that exact owner's claim.
+    const candidates=z.array(z.object({run_id:z.string(),started_at:z.string()})).parse(this.db.prepare(
+      'SELECT run_id,started_at FROM capability_runs WHERE task_id=? AND owner_instance_id=? AND pid IS NOT NULL').all(taskId,claim.ownerEpoch))
+      .filter(r=>claim.claimedAt!<=Date.parse(r.started_at)&&Date.parse(r.started_at)<=claim.releasedAt!);
+    if(candidates.length!==1||candidates[0].run_id!==carrierId)return null;
+    const stopped=this.d.runs.observeStoppedUnissuedNativeCarrier(carrierId,taskId);
+    return stopped&&{admissionId:claim.id,terminalReceiptId:claim.drain!.originalReceiptId,stopped};
+  }
   verifyCancellation(runId:string,decisionId:string){
     try{
       const {run}=this.d.plans.hostRun(runId),bindings=this.bindings(runId),admissions=this.d.admissions.listForWork(run.work_id);
@@ -182,13 +203,18 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
         if(this.d.runs.runForTask(id)||this.d.runs.closingForTask(id)||this.d.tasks.isDispatching(id)||this.d.delegations.blocked(id)||this.d.delegations.businessBusy(id)||
           this.d.store.pendingRequests(id).length||this.d.delegations.queue.forTask(id)?.state==='active')return null;
         const actual=z.array(z.object({run_id:z.string(),state:z.string(),pid:z.number().nullable(),ended_at:z.string().nullable()})).parse(this.db.prepare('SELECT run_id,state,pid,ended_at FROM capability_runs WHERE task_id=?').all(id));
+        const unissuedCarriers=[];
         for(const r of actual){
           if(!r.ended_at||!['stopped','failed'].includes(r.state))return null;
           const admitted=admissions.filter(a=>a.input.taskId===id&&a.runId===r.run_id);
           if(admitted.length&&admitted.some(a=>a.state!=='released'||!a.drain?.nativeSafe||!a.drain?.descendantsSafe||!a.drain?.businessSafe||!a.drain?.admissionFrozen))return null;
-          if(r.pid!==null&&!admitted.length&&Date.parse(r.ended_at)>=b.created_at)return null;
+          if(r.pid!==null&&!admitted.length&&Date.parse(r.ended_at)>=b.created_at){
+            const proof=b.node_key===null?null:this.unissuedCancellationCarrier(runId,id,b.instance_id,b.created_at,admissions,r.run_id);
+            if(!proof)return null;
+            unissuedCarriers.push(proof);
+          }
         }
-        facts.push({id,actual});
+        facts.push({id,actual,...(unissuedCarriers.length?{unissuedCarriers}:{})});
       }
       // A known never-issued work may be cancelled without any provider.
       // For actual live history the prior per-owner drain proofs above stay

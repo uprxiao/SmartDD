@@ -1,0 +1,76 @@
+{
+  "trackedPrimaryCounts": {
+    "passed": 1309,
+    "failed": 1,
+    "skipped": 7
+  },
+  "transport": [
+    {
+      "name": "real Claude CLI retry after upstream silence B: HTTP 529 after 31 s → host-timed wait ≥ 31 s and HTTP status are kept after recovery",
+      "status": "passed",
+      "cliVersion": "2.1.334 (Claude Code)",
+      "elapsedMs": 31932,
+      "requests": [
+        {
+          "stream": true,
+          "offsetMs": 272
+        },
+        {
+          "stream": true,
+          "offsetMs": 31895
+        }
+      ],
+      "turnStatus": "completed",
+      "nativeRetryFrames": 1,
+      "visibleRetryItems": 1,
+      "recordedWaitMs": 31030,
+      "failedAssertion": null,
+      "rawSha256": "dae2698ae0f4ebf7b38c4f67307969f9945b446073eb92de7a95d1e5b4c417d8"
+    },
+    {
+      "name": "real Claude CLI retry after upstream silence C: stream started then stalled → default idle watchdog retries after ≥ 5 min and the host keeps that wait",
+      "status": "failed",
+      "cliVersion": "2.1.334 (Claude Code)",
+      "elapsedMs": 300207,
+      "requests": [
+        {
+          "stream": true,
+          "offsetMs": 156
+        },
+        {
+          "stream": false,
+          "offsetMs": 300188
+        }
+      ],
+      "turnStatus": "completed",
+      "nativeRetryFrames": 0,
+      "visibleRetryItems": 0,
+      "recordedWaitMs": null,
+      "failedAssertion": "AssertionError: expected 0 to be greater than 0",
+      "rawSha256": "d1af9ae522a9e026bd57a970092b352fc43613961486f8b32fc74a26066f6fa2"
+    }
+  ],
+  "transportBoundary": "实际 Claude CLI 仅连接隔离环回模拟服务，使用合成凭据，零外部模型请求。流停顿场景在同一轮恢复，实际切到非流式请求。起止及回复事件进入宿主，未观察到原生重试帧或重试状态条。既有断言保留。",
+  "adjacentTrackedCounts": {
+    "passed": 103,
+    "failed": 0,
+    "skipped": 0,
+    "byTestFile": {
+      "src/renderer/lib/launch-profile.test.ts": 3,
+      "src/shared/agent-permissions.test.ts": 3,
+      "src/shared/ai-profiles.test.ts": 4,
+      "src/renderer/views/settings/ai-profiles-save.test.tsx": 7,
+      "src/main/core/ai/ai-profile-service.test.ts": 16,
+      "src/main/core/ai/legacy-permission-overlay.test.ts": 16,
+      "src/main/core/ai/profile-health.test.ts": 11,
+      "src/main/core/ai/profile-tester.test.ts": 10,
+      "src/main/core/capabilities/managed-skill-links-security.test.ts": 2,
+      "src/main/core/capabilities/managed-skill-links.test.ts": 31
+    }
+  },
+  "rawReportSha256": {
+    "optional-claude-loopback.json": "c31c4e3704807ac0795076abb99f59392455ba2a55596f6d6e0dccbf0edf73dd",
+    "adjacent-profiles-and-skills.json": "f64930faeaf495dd78fa27812f46f2712ff0f48ac30517e7c3779a3e04f59939"
+  },
+  "newFormalPasses": 0
+}

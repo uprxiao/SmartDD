@@ -28,6 +28,34 @@ const selector=(rule:PathFilter)=>'('+(rule.directory?'subpath ':'literal ')+JSO
 const missing=()=>Error('未能确认独立 Codex 作者进程的原授权或身份');
 const forbidOutside=(operation:string,rules:readonly PathFilter[])=>
   '(deny '+operation+' (require-all '+rules.map(rule=>'(require-not '+selector(rule)+')').join(' ')+'))';
+type WorkerExit={code:number|null;signal:NodeJS.Signals|null};
+type WorkerCustody=Pick<ReturnType<BotNativeGitRegistration['armWorker']>,'recordDrainFailure'|'close'>;
+const unverified=(custody:WorkerCustody,failure:Parameters<WorkerCustody['recordDrainFailure']>[0]):false=>{
+  try{custody.recordDrainFailure(failure);}catch{/* Retain the existing unclosed record if storage fails. */}
+  return false;
+};
+
+export function observeMacCodexWriterDrain(exited:Promise<WorkerExit>,root:ProcessIdentity,
+  descendants:readonly ProcessIdentity[],processes:ProcessIdentityReader,custody:WorkerCustody):Promise<boolean>{
+  // The caller has a bounded wait, but the same child may still exit later.
+  // Keep its original exit observation and require the same physical proof.
+  const observed=exited.then(async outcome=>{
+    if(outcome.code!==0||outcome.signal!==null)
+      return unverified(custody,{reason:'worker-exit-unverified',exitCode:outcome.code,signal:outcome.signal});
+    const until=Date.now()+3000;
+    do{
+      const states=processes.states?.(descendants)??descendants.map(process=>processes.state(process));
+      if(states.length===descendants.length&&states.every(state=>state==='stopped')&&processes.ownedGroup?.(root)?.state==='stopped'){
+        custody.close({kind:'drained',root,descendants});
+        return true;
+      }
+      await delay(50);
+    }while(Date.now()<until);
+    return unverified(custody,{reason:'descendants-unverified'});
+  }).catch(()=>unverified(custody,{reason:'drain-observation-failed'}));
+  return Promise.race([exited.then(()=>true),delay(3000,false,{ref:false})])
+    .then(reachedExit=>reachedExit?observed:unverified(custody,{reason:'worker-exit-timeout'}));
+}
 
 function ruleFor(path:string,access:Rule['access']):Rule{
   if(!exactCodexWriterPath(path))throw missing();
@@ -108,7 +136,7 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
   });
   child.stdin.on('error',()=>{});
   const attached=new Promise<void>((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject);});
-  const exited=new Promise<{code:number|null;signal:NodeJS.Signals|null}>(resolve=>{
+  const exited=new Promise<WorkerExit>(resolve=>{
     child.once('exit',(code,signal)=>resolve({code,signal}));child.once('error',()=>resolve({code:null,signal:null}));
   });
   let identity:ProcessIdentity|undefined,revoked=false,poll:ReturnType<typeof setInterval>|undefined;
@@ -120,33 +148,16 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
     for(const process of tree??[])descendants.set(process.pid+':'+process.startedAt,process);
     return tree!==null&&descendants.size<=limit;
   };
-  const unverified=(failure:Parameters<typeof custody.recordDrainFailure>[0]):false=>{
-    try{custody.recordDrainFailure(failure);}catch{/* The original worker remains unclosed if storage fails. */}
-    return false;
-  };
   const revoke=()=>{
     if(revoked)return;
     revoked=true;clearInterval(poll);
     const original=identity,observed=inspect();
     child.stdin.end();
     if(!original){
-      finishDrain(child.pid===undefined?false:unverified({reason:'worker-identity-unverified'}));return;
+      finishDrain(child.pid===undefined?false:unverified(custody,{reason:'worker-identity-unverified'}));return;
     }
-    if(!observed){finishDrain(unverified({reason:'process-tree-unverified'}));return;}
-    void Promise.race([exited,delay(3000,undefined,{ref:false})]).then(async outcome=>{
-      if(!outcome)return unverified({reason:'worker-exit-timeout'});
-      if(outcome.code!==0||outcome.signal!==null)
-        return unverified({reason:'worker-exit-unverified',exitCode:outcome.code,signal:outcome.signal});
-      const watched=[...descendants.values()],until=Date.now()+3000;
-      do{
-        const states=processes.states?.(watched)??watched.map(process=>processes.state(process));
-        if(states.length===watched.length&&states.every(state=>state==='stopped')&&processes.ownedGroup!(original)?.state==='stopped'){
-          custody.close({kind:'drained',root:original,descendants:watched});return true;
-        }
-        await delay(50);
-      }while(Date.now()<until);
-      return unverified({reason:'descendants-unverified'});
-    }).then(finishDrain,()=>finishDrain(unverified({reason:'drain-observation-failed'})));
+    if(!observed){finishDrain(unverified(custody,{reason:'process-tree-unverified'}));return;}
+    void observeMacCodexWriterDrain(exited,original,[...descendants.values()],processes,custody).then(finishDrain);
   };
   try{
     await attached;

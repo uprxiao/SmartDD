@@ -64,6 +64,12 @@ export class BotAttemptService {
     if(requestKey(row.work_run_id,row.plan_revision_id,row.node_key,row.ordinal)!==row.request_key||attemptIntent(row)!==row.intent_digest)throw new Error('尝试原键或意图摘要不符');
     return row;
   }
+  verifySettledNeverIssued(attemptId:string,taskId:string,turnId:string){
+    const attempt=this.row(attemptId);
+    if(attempt.settled_at===null||attempt.agent_task_id!==taskId||attempt.agent_turn_id!==turnId||attempt.agent_run_id!==null)return false;
+    const status=attempt.state==='failed'?'failed':attempt.state==='cancelled'?'canceled':null;
+    return status!==null&&this.authority?.verifyNeverIssuedTerminal?.(attempt,{task_id:taskId,turn_id:turnId,run_id:null,status})===true;
+  }
   inputs(row:ExecutionAttemptRow){
     const inputs=z.array(botInputVersionSchema).parse(JSON.parse(row.inputs_json));
     if(botCanonicalDigest(inputs)!==row.input_digest)throw new Error('交接原输入摘要不符');return inputs;

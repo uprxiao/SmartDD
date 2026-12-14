@@ -989,7 +989,16 @@ export class AgentRunService {
         await this.verifyCurrentNativeSkillDiscovery(run,'turn',turnId);
         if(run.turnId||this.held.has(run.taskId)||store.turn(turnId)?.status!=='accepted')throw new DriverError('STATE','原生 Skill 核对期间输入或回合状态变化');
       }
-    }catch(error){nativePreparation?.discard();throw error;}
+    }catch(error){
+      nativePreparation?.discard();
+      if((writer||run.boundCodexSubscription)&&!(error instanceof DriverError&&error.code==='STATE')&&this.runs.get(runId)===run&&
+        !run.closing&&!run.turnId&&store.turn(turnId)?.status==='accepted'){
+        // A managed Codex carrier can be open before its turn is issued.
+        // Close that idle carrier on a definitive preparation failure.
+        await this.close(runId).catch(()=>{});
+      }
+      throw error;
+    }
     const tier = input.tier ? this.resolveTier(run.driverId, input.tier) : { ok: true as const, tier: run.tier,downgraded:false as const };
     if (!tier.ok||run.managedContext&&(tier.downgraded||tier.tier!==run.tier)) { nativePreparation?.discard();store.endTurn(turnId, 'canceled', 'TIER'); throw new DriverError('REJECTED', '不支持的权限档位'); }
     const nativePromptUuid=run.driverId==='claude-sdk'?randomUUID():undefined;
@@ -1356,9 +1365,23 @@ export class AgentRunService {
   /** Positive, read-only observation of a previously recovered launch. A
    * stopped process group is not a statement about its original turn result. */
   observeStoppedPreviousNativeOwner(runId:string,taskId:string){
-    const {store,host,processes}=this.deps,row=store.run(runId);
-    if(!row||row.task_id!==taskId||!row.binding_id||row.state!=='stopped'||row.error_code!=='HOST_INTERRUPTED'||!row.ended_at||
-      typeof row.owner_instance_id!=='string'||!row.owner_instance_id||row.owner_instance_id===host.instanceId||
+    const row=this.deps.store.run(runId);
+    if(row?.error_code!=='HOST_INTERRUPTED'||row.owner_instance_id===this.deps.host.instanceId)return null;
+    return this.observeStoppedRunOwner(runId,taskId);
+  }
+  observeStoppedUnissuedNativeCarrier(runId:string,taskId:string){
+    const {store}=this.deps;
+    if(this.nativeBusy(runId)||store.sqlite.prepare('SELECT 1 FROM agent_turns WHERE run_id=?').get(runId)||
+      store.sqlite.prepare("SELECT 1 FROM capability_run_activities WHERE run_id=? AND state='active'").get(runId)||
+      store.sqlite.prepare('SELECT 1 FROM application_invocations WHERE run_id=? AND ended_at IS NULL').get(runId)||
+      !store.sqlite.prepare(`SELECT 1 FROM agent_events WHERE task_id=? AND event_type='run.ended'
+        AND json_extract(payload,'$.runId')=? AND json_extract(payload,'$.state')='stopped'`).get(taskId,runId))return null;
+    return this.observeStoppedRunOwner(runId,taskId);
+  }
+  private observeStoppedRunOwner(runId:string,taskId:string){
+    const {store,processes}=this.deps,row=store.run(runId);
+    if(!row||row.task_id!==taskId||!row.binding_id||row.state!=='stopped'||!row.ended_at||
+      typeof row.owner_instance_id!=='string'||!row.owner_instance_id||
       !Number.isSafeInteger(row.pid)||row.pid<1||typeof row.process_started_at!=='string'||!row.process_started_at||
       this.runForTask(taskId)||this.closingForTask(taskId)||!processes.ownedGroup)return null;
     const root={pid:row.pid as number,startedAt:row.process_started_at as string};

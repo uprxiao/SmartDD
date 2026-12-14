@@ -29,6 +29,7 @@ const hash=z.string().regex(/^[a-f0-9]{64}$/);
 const rowSchema=z.object({request_id:z.string().uuid(),profile_id:z.string(),model:z.string(),effort:z.string(),profile_digest:hash,host_contract:hash,
   state:z.enum(['running','verified','failed','unknown']),stage:z.string(),evidence_json:z.string().nullable(),evidence_digest:hash.nullable(),created_at:z.number(),updated_at:z.number(),invalidated_at:z.number().nullable(),invalidation_reason:z.string().nullable()});
 type Row=z.infer<typeof rowSchema>;
+type QualificationReceipt={id:string;digest:string};
 export type NativeHostOnlyScope={model:BotNativeProfileTarget;root:string;device:string;inode:string};
 const physicalScope=(target:NativeHostOnlyScope,privateDirectory=true)=>{
   try{const root=realpathSync(target.root),st=lstatSync(root,{bigint:true});return root===target.root&&st.isDirectory()&&!st.isSymbolicLink()&&String(st.dev)===target.device&&String(st.ino)===target.inode&&(!privateDirectory||!(Number(st.mode)&0o077));}catch{return false;}
@@ -89,10 +90,10 @@ export class NativeProfileQualificationService{
   private unresolved(profileId:string){return rowSchema.optional().parse(this.db.prepare("SELECT * FROM bot_native_profile_probes WHERE profile_id=? AND state='unknown' ORDER BY created_at DESC,rowid DESC LIMIT 1").get(profileId));}
   private running(profileId:string){return rowSchema.optional().parse(this.db.prepare("SELECT * FROM bot_native_profile_probes WHERE profile_id=? AND state='running' LIMIT 1").get(profileId));}
   private latest(target:BotNativeProfileTarget,profileDigest:string,contract=this.d.hostContract){return rowSchema.optional().parse(this.db.prepare('SELECT * FROM bot_native_profile_probes WHERE profile_id=? AND model=? AND effort=? AND profile_digest=? AND host_contract=? ORDER BY created_at DESC,rowid DESC LIMIT 1').get(target.profileId,target.model,profileKey(target),profileDigest,contract));}
-  private readProof(row:Row,target:BotNativeProfileTarget){
+  private readProof(row:Row,target:BotNativeProfileTarget,hostContract=this.d.hostContract){
     if(row.state!=='verified'||!row.evidence_json||!row.evidence_digest)return null;
     try{const raw=JSON.parse(row.evidence_json),e=raw.driverId==='codex-app-server'?codexNativeProbeEvidenceSchema.parse(raw):nativeProbeEvidenceSchema.parse(raw);
-      if(botCanonicalDigest(e)!==row.evidence_digest||e.profileId!==target.profileId||e.model!==target.model||e.effort!==target.effort||row.host_contract!==this.d.hostContract)return null;
+      if(botCanonicalDigest(e)!==row.evidence_digest||e.profileId!==target.profileId||e.model!==target.model||e.effort!==target.effort||row.host_contract!==hostContract)return null;
       if(e.driverId==='codex-app-server'&&(e.profileDigest!==row.profile_digest||e.version!==codexSubscriptionBindingVersion))return null;
       return e;
     }catch{return null;}
@@ -104,8 +105,8 @@ export class NativeProfileQualificationService{
     return evidence?.driverId===p.driverId?{row,evidence}:null;
   }
   private get authorContract(){return sha('native-author-files-v1:'+this.d.hostContract);}
-  private readAuthorProof(row:Row,target:BotNativeProfileTarget){
-    if(row.host_contract!==this.authorContract||row.state!=='verified'||row.invalidated_at!==null||!row.evidence_json)return null;
+  private readAuthorProof(row:Row,target:BotNativeProfileTarget,authorContract=this.authorContract){
+    if(row.host_contract!==authorContract||row.state!=='verified'||row.invalidated_at!==null||!row.evidence_json)return null;
     let raw:unknown;
     try{raw=JSON.parse(row.evidence_json);}catch{return null;}
     const parsed=nativeAuthorFileEvidenceSchema.safeParse(raw);
@@ -147,6 +148,27 @@ export class NativeProfileQualificationService{
     if(reader?.evidence.driverId!=='codex-app-server')return null;
     const row=this.latest(target,reader.row.profile_digest,this.authorContract),evidence=row&&this.readAuthorProof(row,target);
     return row&&evidence?.executableDigest===reader.evidence.executableDigest?{id:row.request_id,digest:row.evidence_digest!,evidence}:null;
+  }
+  canRenewAuthorFileProof(target:BotNativeProfileTarget,frozenReader:QualificationReceipt,frozenAuthor:QualificationReceipt){
+    const reader=this.verified(target),author=this.authorFileProof(target);
+    if(reader?.evidence.driverId!=='codex-app-server'||!author)return false;
+    const originalReader=this.find(frozenReader.id),originalAuthor=this.find(frozenAuthor.id);
+    if(!originalReader||!originalAuthor||originalReader.host_contract===this.d.hostContract||
+      originalReader.invalidated_at!==null||originalReader.evidence_digest!==frozenReader.digest||originalAuthor.evidence_digest!==frozenAuthor.digest||
+      originalReader.profile_id!==target.profileId||originalAuthor.profile_id!==target.profileId||
+      originalReader.model!==target.model||originalAuthor.model!==target.model||
+      originalReader.effort!==profileKey(target)||originalAuthor.effort!==profileKey(target)||
+      originalReader.profile_digest!==reader.row.profile_digest||originalAuthor.profile_digest!==reader.row.profile_digest)return false;
+
+    // Build-specific receipts can change when the same subscription and
+    // native runtime requalify. The frozen pair must still prove the original
+    // identity. The historical receipt alone can never authorize issuance.
+    const priorReader=this.readProof(originalReader,target,originalReader.host_contract);
+    const priorAuthor=this.readAuthorProof(originalAuthor,target,sha('native-author-files-v1:'+originalReader.host_contract));
+    return priorReader?.driverId==='codex-app-server'&&!!priorAuthor&&
+      priorReader.profileRuntimeFingerprint===reader.evidence.profileRuntimeFingerprint&&
+      priorReader.executableDigest===reader.evidence.executableDigest&&priorReader.version===reader.evidence.version&&
+      priorAuthor.executableDigest===author.evidence.executableDigest&&priorAuthor.version===author.evidence.version;
   }
   startAuthor(raw:unknown):NativeProfileProbeStatus{
     const {target,requestId}=botNativeProfileProbeSchema.parse(raw),old=this.authorReceipt(raw);

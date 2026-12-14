@@ -13,7 +13,7 @@ import type { RunContext } from '../applications/run-registry';
 import type { AgentRunService } from '../agent/agent-run-service';
 import type { DelegationService } from '../agent/delegation-service';
 import type { ActualBotActor,BotActorService } from './actor-service';
-import { botActorContextIdentity,type BotContextRuntime } from './context-runtime';
+import { botActorContextIdentity,gitReviewExcerptInstruction,type BotContextRuntime } from './context-runtime';
 import type { BotPlanService } from './plan-service';
 import type { BotAttemptService } from './attempt-service';
 import type { BotArtifactService } from './artifact-service';
@@ -97,7 +97,7 @@ const managedTools=[
   tool('wy_work_software_receipt','按原请求键查询本实际尝试的软件验证收据。查询不启动测试。',documentReceipt,true),
   tool('wy_work_software_report','查看本人及当前获准复核范围内的实际软件报告。原版复现按 baselineTarget 和原 operationRef 读取。按候选目标查看报告列表，使用原 operationRef 与 reportKind=restoration 读取同候选的修复验证原件。',botReadSoftwareCheckReportSchema,true),
   tool('wy_work_register_evidence','以本次 attemptId 和宿主操作返回的 operationRef 登记实际证据。提交审核判决时使用登记响应的 id。',botRegisterEvidenceSchema,false),
-  tool('wy_work_observe_code_review','记录本轮已全文读取的 Git 差异及独立专业判断。实现审提交原 binding。普通 Bug 的业务覆盖成员使用 kind=ordinary-bug-impact 核验范围与影响。每维引用差异原文、提交本轮报告，问题填 FAIL，材料不足填 BLOCKED。返回原操作引用供登记。',botObserveCodeChangeSchema,false),
+  tool('wy_work_observe_code_review','记录本轮已全文读取的 Git 差异及独立专业判断。实现审提交原 binding。普通 Bug 的业务覆盖成员使用 kind=ordinary-bug-impact 核验范围与影响。提交本轮报告后给出各维判决，问题填 FAIL，材料不足填 BLOCKED。'+gitReviewExcerptInstruction+'返回原操作引用供登记。',botObserveCodeChangeSchema,false),
   tool('wy_work_submit_review','用已绑定独立质量规则和本人本轮报告，对当前精确目标提交逐维度专业判决。各维 evidenceIds 填对应登记返回的证据 ID。',botSubmitReviewSchema,false),
   tool('wy_work_request_delivery','原负责人提交当前真实成果及独立验收汇总；宿主重新核必要门与原实际收尾后才交付。',deliveryRequest,false),
 ];

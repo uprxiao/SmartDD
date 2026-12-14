@@ -1,0 +1,76 @@
+{
+  "id": "611827f7-4949-4ea4-aac4-42d9e8e2eccb",
+  "state": "validated",
+  "ordinal": 2,
+  "source": {
+    "actorBindingId": "e3046ded-7929-419c-8d1a-f40f4cb06a78",
+    "taskId": "1c07344a-42e0-4b80-9eeb-00c4cfb915d1",
+    "runId": "40ece056-401f-4b24-8a3e-4d0955ff8ecb",
+    "turnId": "f687f2a4-37a7-4130-92f7-826de33cced8",
+    "clientRequestId": "candidate-plan-00938ec0-v2"
+  },
+  "requirements": "00938ec0-f709-4edf-9128-487afe5af3f1",
+  "planDigest": "4e59a581f7bfbf774fc59a943cbc73884cbedccd3069944d441f3423262c9eca",
+  "artifacts": [
+    {
+      "node": "reproduce",
+      "declaredArtifactTypes": [
+        {
+          "output": "defect",
+          "type": "document",
+          "template": "defect"
+        },
+        {
+          "output": "cases",
+          "type": "document",
+          "template": "test-cases"
+        }
+      ]
+    },
+    {
+      "node": "repair",
+      "declaredArtifactTypes": [
+        {
+          "output": "out",
+          "type": "document",
+          "template": "implementation"
+        }
+      ]
+    },
+    {
+      "node": "impact",
+      "declaredArtifactTypes": [
+        {
+          "output": "out",
+          "type": "document",
+          "template": "review"
+        }
+      ]
+    },
+    {
+      "node": "code-review",
+      "declaredArtifactTypes": [
+        {
+          "output": "out",
+          "type": "document",
+          "template": "review"
+        }
+      ]
+    },
+    {
+      "node": "qa",
+      "declaredArtifactTypes": [
+        {
+          "output": "out",
+          "type": "document",
+          "template": "test-report"
+        }
+      ]
+    }
+  ],
+  "actualRefusalLayer": "独立实包验收断言，原宿主候选结构验证通过。未点击正式启动预检。",
+  "retainedOriginalFailure": {
+    "stage": "verification-fixture-on-real-draft-form",
+    "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   artifactType: 'document',\n-   artifactType: 'fixture-defect',\n    kind: 'output',\n    source: {\n      node: {\n        itemId: 'reproduce'\n      },\n"
+  }
+}

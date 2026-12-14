@@ -1,0 +1,130 @@
+{
+  "manifestSha256": "b15699d912910ec04ead34b50caddcc006ae96f8b82d788203039ba03d055b89",
+  "asarSha256": "4c418f2fcb5eee6da605d9ceba7dbefbf97167e37979a189a2877d891835dcf9",
+  "frozenInputManifestSha256": "40f778068a6d4a55df8d049972c3eb48fdc3f055b9385b0730ec759722ee6429",
+  "verifiedInputFiles": 2527,
+  "overlays": {
+    "team-service.test.ts": {
+      "prior": "1ffb2504c9d9245f697437ec596f1652360c428e6de0b62fe065a1cf09d5027e",
+      "testOnly": "5619a075edcee5fc97d8164238e5c5d6c7a21ecce83ab08f9d86ce183447bb80"
+    },
+    "plan-service.test.ts": {
+      "prior": "34bd2e7331578708aa73afb74ee1693d7a7667e71e251aa8786023f4fecacbf6",
+      "testOnly": "6b3a368b3b46e697002203be07cc49a7889fd037addd98425fd037ce5be6de26"
+    }
+  },
+  "productionInputs": {
+    "src/main/core/bots/team-service.ts": "93290469cf7db77792073e14d684ac8da03c75d3fb3eac66d6e9775bbb9b3f6d",
+    "src/main/core/bots/team-controller.ts": "9ccf45742b33efb91f6888f0146d2e3506a188e0b25fe11867e4bd1dd5548419",
+    "src/main/core/bots/native-qualification.ts": "854de2b44792e098fb80bfce66e831897f49eea03df383b98a94c11fad366acf",
+    "src/main/core/bots/plan-validation.ts": "771f68ce8266af280e589831a023758e18094d9742c26346aab3870f10796751",
+    "src/shared/ipc/rpc.ts": "09935acdc39de546d283bb540999e47b7d696a62a361ed4a1d504e266dd711ac",
+    "src/renderer/features/bots/rules.tsx": "c9764fbc39d8b1e74f2fd94f4b702d70d910a183db83142073914769596df8cb"
+  },
+  "caseId": "M18-B077",
+  "scope": "two focused integration tests on frozen R482 and original E evidence applicability",
+  "testResults": {
+    "passed": 2,
+    "failed": 0,
+    "filtered": 199,
+    "exitCode": 0,
+    "tests": [
+      "B077 R482 preflight: the exact active ON reviewer with a recommendation cannot start a Work",
+      "B077 R482 configuration: the real registered route protects rule history and validates reviewer identity"
+    ],
+    "reportSha256": "2e6cb8bde58983143ecd53ce5f2d9533e552b29d187653040fd7e0541eaff113",
+    "testPatchSha256": "6ac6ab417e6d8a8f70409e6fee50f9d10275e9be3a40ffafe75484668e64cf4e"
+  },
+  "buildInputDeltas": {
+    "R478ToR482": [
+      "src/main/core/agent/agent-run-service.ts",
+      "src/main/core/agent/driver.ts",
+      "src/main/core/agent/drivers/codex-app-server.ts",
+      "src/main/core/bots/codex-author-executor.ts",
+      "src/main/core/bots/context-runtime.ts",
+      "src/main/core/bots/host-tools.ts",
+      "src/main/core/bots/mac-codex-author-worker.ts",
+      "src/main/core/bots/plan-service.test.ts",
+      "src/main/core/bots/quality-engine.ts",
+      "src/main/core/bots/quality-service.ts"
+    ],
+    "R480ToR482": [
+      "src/main/core/bots/context-runtime.ts",
+      "src/main/core/bots/host-tools.ts",
+      "src/main/core/bots/plan-service.test.ts",
+      "src/main/core/bots/quality-engine.ts",
+      "src/main/core/bots/quality-service.ts"
+    ]
+  },
+  "evidence": {
+    "olderSameTeamOffAndOn": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E470-20261213T162904Z-r468-a101-b077-real-on/a101-b077-same-team/attempt-001/on-rule-revision.json",
+      "sha256": "7983dbb8bffcf602218a06aa165c9be0f7cdee2e87d8072002500d68b4e924ea"
+    },
+    "actualUnboundAndForeignList": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E470-20261213T162904Z-r468-a101-b077-real-on/a101-b077-same-team/attempt-009/actual-rule-config.json",
+      "sha256": "9d5ba7ad45f68ff38a16ea9ec49d470a03a5efba76a74c17fd8d7114709d0663"
+    },
+    "earlierForeignListAndFutureRules": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-UIE468-20261213T152900Z-original-lead-and-future-off/a101-continuation-b077/attempt-001/result.json",
+      "sha256": "04f34c62abef0077676776f3bfdf87c2ee8a53c6e0e7b36b658a4ee50572a8ff"
+    },
+    "pairedFutureOffWithActiveOn": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-015/r478-current-on-paired-future-off-accepted.json",
+      "sha256": "4fbcb8b4c7b7061d5e7680fdbe7ba68dcaa37b53553fd280a418b2065797d72e"
+    },
+    "sameActiveOnRequiredReview": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-017/r478-same-work-v1-fail-review-drain-and-original-lead-native.json",
+      "sha256": "23a21b050e3ccee1736fd1cf7b401790169934e43b5ac10b75ecf58e5cbb846b"
+    },
+    "actualWrongAndOldUnderR480": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-024/r480-negative-review-contract-reexecution.json",
+      "sha256": "ee741e7b39d3d84533a6e3fb67009de143231fc4ac18659bcd2af99d1a6c9870"
+    },
+    "r480ActualAcceptance": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-026/r480-same-work-corrected-native-plan-accepted.json",
+      "sha256": "49322de78ebca9429b1bc4ac94bdeae07690f2b49158de6556f91d092c957064"
+    },
+    "r480ActualCoverage": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-033/r480-v1-independent-product-coverage-passed-and-drained.json",
+      "sha256": "a930715bad901b268d3a74ece06365aba90a46c7453f662289dc6a500c4365b2"
+    },
+    "r480ActualFailedReviewNoQa": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-036/r480-first-designated-fail-safely-drained-and-qa-held.json",
+      "sha256": "416b518391af020bd5b1bb786e326c3ea47a30e1c8af74b93140528ab20c0b8e"
+    },
+    "r482RetainedV1ReadOnlyGateComparison": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-039/r480-real-work-readonly-gate-before-after.json",
+      "sha256": "56c8fa06784379338ca9caee2f0e63de2ce54122fce63cdef822bb26830fbd74"
+    },
+    "r482CurrentRuleAcceptanceAndEmptyBindingRejection": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-040/r482-new-isolated-on-qualifications-and-planning.json",
+      "sha256": "030dd5cac357b2c370ad3b89b68b75aed4f29c4c3140d11cb33adc7a95f9c299"
+    },
+    "r482CurrentActualQaReproduction": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-041/r482-accepted-on-and-original-qa-reproduction-drained.json",
+      "sha256": "42947fa3724c126453ddd20a579485dbdbed7db78a3dd246d2381fd76857dada"
+    }
+  },
+  "steps": {
+    "step1": {
+      "realApp": "R482 actual UI rejects empty binding and accepts selected same-team reviewer. R468/R471 actual lists exclude other projects; R471 same-team unbound reviewer shows pending profile after real save and reopening. No real App launch of that reviewer claimed.",
+      "integration": "R482 isolated registered IPC controls and exact configured-ON preflight for unbound reviewer. Wrong author belongs at candidate plan binding once actual owner is known; reuse the separately executed exact self-author comparator."
+    },
+    "step2": {
+      "realApp": "R468 same-team accepted old OFF rule R2 remains frozen after new ON R3. R480 actual ON V1 and product cover are retained as previous-run scoped evidence. R482 current ON already accepted and reproduced against original baseline.",
+      "remaining": "Finish the one real current accepted candidate chain through current version product coverage and reuse only when exact current input identities hold."
+    },
+    "step3": {
+      "reuse": "R480 exact engineering FAIL / business PASS on real V1 with zero QA is negative E. R480 precise wrong/old/partial/current BLOCKED cases and the R482 targeted regression retain I scope. R482 real comparison after source change reproduced the same retained gate decision; that read-only result cannot substitute final native workflow.",
+      "remaining": "R482 same designated reviewer with both dimensions PASS on current implementation, original independent QA real defect/regression retest, manager verified delivery."
+    },
+    "step4": {
+      "realApp": "R478 same-team ON still running at toggle and same-designated review required when independent physically distinct future OFF was actually accepted. Same original ON retained reviewer and snapshot and truly sent V1 through independent FAIL with QA zero. R482 frozen rule policy, acceptance, reviewer, and immutable team revision path unchanged; the former pair remains valid for this isolated invariant.",
+      "remaining": "No duplicate active future-OFF pair required for step 4 on these exact inputs."
+    }
+  },
+  "appStarted": false,
+  "modelCalls": 0,
+  "formalWholePassDelta": 0
+}

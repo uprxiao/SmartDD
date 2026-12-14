@@ -1,0 +1,114 @@
+{
+  "actualCliVersion": "2.1.334 (Claude Code)",
+  "instrumentation": "Private test copy logs message type, subtype and stream event type just after SDK iterator yields and before WillYou driver handles the message. Original test and assertions unchanged.",
+  "onlyLoopback": true,
+  "productionChange": false,
+  "rawTraceSha256": "20326898d0476e58d7b530145ccc5bdfe014eacc99903a63415dc8b6929ce7fc",
+  "rawVitestSha256": "e846892c8aadc2dc2067879a6f82fa4a20dcda6a9c87535b7fbae3836a2a941e",
+  "runs": [
+    {
+      "fixture": "slow-529",
+      "nativeRetryEvents": 1,
+      "runElapsedMs": 31877,
+      "requests": [
+        {
+          "stream": true,
+          "offsetMs": 267
+        },
+        {
+          "stream": true,
+          "offsetMs": 31836
+        }
+      ],
+      "sdkEventsBeforeDriver": [
+        {
+          "type": "system",
+          "subtype": "init"
+        },
+        {
+          "type": "system",
+          "subtype": "status"
+        },
+        {
+          "type": "system",
+          "subtype": "api_retry"
+        },
+        {
+          "type": "stream_event",
+          "eventType": "message_start"
+        },
+        {
+          "type": "stream_event",
+          "eventType": "content_block_start"
+        },
+        {
+          "type": "stream_event",
+          "eventType": "content_block_delta"
+        },
+        {
+          "type": "assistant"
+        },
+        {
+          "type": "stream_event",
+          "eventType": "content_block_stop"
+        },
+        {
+          "type": "stream_event",
+          "eventType": "message_delta"
+        },
+        {
+          "type": "stream_event",
+          "eventType": "message_stop"
+        },
+        {
+          "type": "result",
+          "subtype": "success"
+        }
+      ],
+      "traceSha256": "c3bb802cb99ab6d24d88fa4461eab65168e5c07c85cd6eac84ec251589a08ec6"
+    },
+    {
+      "fixture": "stalled-stream",
+      "nativeRetryEvents": 0,
+      "runElapsedMs": 300331,
+      "requests": [
+        {
+          "stream": true,
+          "offsetMs": 161
+        },
+        {
+          "stream": false,
+          "offsetMs": 300311
+        }
+      ],
+      "sdkEventsBeforeDriver": [
+        {
+          "type": "system",
+          "subtype": "init"
+        },
+        {
+          "type": "system",
+          "subtype": "status"
+        },
+        {
+          "type": "stream_event",
+          "eventType": "message_start"
+        },
+        {
+          "type": "stream_event",
+          "eventType": "message_stop"
+        },
+        {
+          "type": "assistant"
+        },
+        {
+          "type": "result",
+          "subtype": "success"
+        }
+      ],
+      "traceSha256": "2ab23ddbad6de68b1dd681b0071321a0bae2897df4ec311a8094b192e985ec9e"
+    }
+  ],
+  "trackedPrimaryPassCountChanged": false,
+  "newFormalPasses": 0
+}

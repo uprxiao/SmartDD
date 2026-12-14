@@ -65,12 +65,14 @@ export async function openCodexAuthorExecutor(input:{worker:CodexAuthorWorker;th
   const pending=new Map<RequestId,Pending>(),processes=new Map<string,ProcessEffect>();
   const completed=new Set<string>();
   let revoked=false,accepted=false,initialized=false,initializing=false,nativeTurnId:string|undefined,peer:WebSocket|undefined;
-  let partial=Buffer.alloc(0),upgradeTimer:ReturnType<typeof setTimeout>|undefined;
+  let partial=Buffer.alloc(0),readinessTimer:ReturnType<typeof setTimeout>|undefined;
+  let settleReadiness!:(ready:boolean)=>void;
+  const ready=new Promise<boolean>(resolve=>{settleReadiness=resolve;});
   const uncertain=Buffer.from('native-executor-result-unverified');
   const observe=(effect:Effect,result:'native-terminal'|'unknown',bytes:Buffer)=>effect.observe({result,observationDigest:digest(bytes)});
   const revoke=()=>{
     if(revoked)return;
-    revoked=true;nativeTurnId=undefined;clearTimeout(upgradeTimer);
+    revoked=true;nativeTurnId=undefined;clearTimeout(readinessTimer);settleReadiness(false);
     peer?.terminate();http.close();ws.close();
     const uncertainEffects=new Set([...pending.values()].flatMap(call=>call.effect?[call.effect]:[]));
     for(const process of processes.values())uncertainEffects.add(process.effect);
@@ -106,7 +108,11 @@ export async function openCodexAuthorExecutor(input:{worker:CodexAuthorWorker;th
     const {params,method}=message;
     if(method==='initialized'&&!has(message,'id')){
       if(initialized||!initializing||pending.size)throw unreadable();
-      initialized=true;forward(data);return;
+      forward(data);
+      initialized=true;
+      clearTimeout(readinessTimer);
+      settleReadiness(true);
+      return;
     }
     if(!id(message.id)||pending.has(message.id)||pending.size>=maxPending)throw unreadable();
     const requestId=message.id;
@@ -228,7 +234,7 @@ export async function openCodexAuthorExecutor(input:{worker:CodexAuthorWorker;th
     }
     try{
       ws.handleUpgrade(request,socket,head,client=>{
-        accepted=true;clearTimeout(upgradeTimer);
+        accepted=true;
         peer=client;client.once('error',revoke).once('close',revoke);
         client.on('message',(payload,binary)=>{
           if(revoked)return;
@@ -249,12 +255,12 @@ export async function openCodexAuthorExecutor(input:{worker:CodexAuthorWorker;th
     if(revoked)throw unreadable();
     const address=http.address();if(!address||typeof address==='string')throw unreadable();port=address.port;
     input.worker.assertCurrent();
-    upgradeTimer=setTimeout(revoke,15_000);upgradeTimer.unref();
+    readinessTimer=setTimeout(revoke,15_000);readinessTimer.unref();
   }catch(error){http.close();revoke();throw error;}
-  return {url:'ws://127.0.0.1:'+port,token,revoke,drained:input.worker.drained,
+  return {url:'ws://127.0.0.1:'+port,token,ready,revoke,drained:input.worker.drained,
     assertCurrent:()=>{if(revoked)throw unreadable();input.worker.assertCurrent();},
     activate:native=>{
-      if(revoked||nativeTurnId||native.threadId!==input.threadId||!native.turnId)throw unreadable();
+      if(revoked||!initialized||nativeTurnId||native.threadId!==input.threadId||!native.turnId)throw unreadable();
       input.worker.assertCurrent();nativeTurnId=native.turnId;
     }};
 }

@@ -39,7 +39,7 @@ type Model=z.infer<typeof botModelBindingSchema.options[0]>;
 type ProfileProof=NonNullable<ReturnType<NativeProfileQualificationService['profileProof']>>;
 type Task=BotPlanTask|BotPlanTicket;
 type HostBinding=NonNullable<ReturnType<BotActorService['hostBindingForTask']>>;
-type NativeAuthorProfile=Pick<NativeProfileQualificationService,'authorFileProof'|'capabilityForGitAuthor'|'currentGitAuthorRun'|'verifyGitAuthorProjection'>;
+type NativeAuthorProfile=Pick<NativeProfileQualificationService,'authorFileProof'|'canRenewAuthorFileProof'|'capabilityForGitAuthor'|'currentGitAuthorRun'|'verifyGitAuthorProjection'>;
 const authorProofSchema=z.object({id:z.string().uuid(),digest:botDigestSchema}).strict();
 const profileSchema=z.object({memberId:botInstanceIdSchema,revisionId:botInstanceRevisionIdSchema,model:botModelBindingSchema.options[0],
   proof:z.object({id:z.string(),digest:botDigestSchema,driverId:z.enum(['claude-sdk','codex-app-server']),tier:z.literal('ask'),profileDigest:botDigestSchema,runtimeFingerprint:botDigestSchema,executableDigest:botDigestSchema,version:z.string()}).strict(),
@@ -387,8 +387,12 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     const original=grant.profiles.find(p=>p.memberId===memberId);
     const current=this.profile(model);
     if(!original||!same(original.model,model)||!same(proofIdentity(original.proof),proofIdentity(current)))throw Error('原已受理成员的冻结实际 Profile/运行配置未核或已变化');
-    if(requiresAuthor&&(!original.author||!same(original.author,this.authorProfile(model,current))))throw Error('冻结原作者的文件资格已变化');
-    return current;
+    if(!requiresAuthor)return {profile:current};
+    const author=this.authorProfile(model,current);
+    if(!original.author)throw Error('冻结原作者的文件资格已变化');
+    if(same(original.author,author))return {profile:current};
+    if(!this.d.nativeAuthor?.profiles.canRenewAuthorFileProof(model,original.proof,original.author))throw Error('冻结原作者的文件资格已变化');
+    return {profile:current,renewedAuthor:{memberId,original:original.author,current:author}};
   }
   private currentPlan(runId:string,workId:string,grant:Grant){
     const cur=this.d.plans.hostRun(runId),frozen=this.d.actors.snapshot(runId,workId);
@@ -404,13 +408,15 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     this.verifyProjectReads(cur.plan.document,grant);
     const tasks=planTasks(cur.plan.document),selected=new Set([frozen.team.leadInstanceId,...tasks.map(t=>t.task.ownerInstanceId)]);
     const authors=new Set(tasks.filter(({task})=>authorTask(task)).map(({task})=>task.ownerInstanceId));
+    const renewedAuthors=[];
     for(const memberId of selected){
       const m=frozen.team.allMemberBindings.find(m=>m.id===memberId);
       if(!m||m.state!=='active'||m.config.model.kind!=='profile')throw Error('当前计划成员不属于原冻结团队');
       if(grant.profiles.find(p=>p.memberId===m.id)?.revisionId!==m.revisionId)throw Error('原已受理成员版本不符');
-      this.permittedProfile(grant,m.id,m.config.model,authors.has(m.id));
+      const {renewedAuthor}=this.permittedProfile(grant,m.id,m.config.model,authors.has(m.id));
+      if(renewedAuthor)renewedAuthors.push(renewedAuthor);
     }
-    return {cur,frozen};
+    return {cur,frozen,renewedAuthors};
   }
   private target(taskId:string){
     const owner=this.d.actors.hostBindingForTask(taskId);if(!owner)throw Error('当前任务没有真实 Work 成员绑定');
@@ -427,7 +433,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     this.checkTaskSelection(taskId,model,profile.driverId,original);
     if(binding.work_run_id){
       grant=this.grant(binding.work_run_id,binding.work_id).grant;this.currentPlan(binding.work_run_id,binding.work_id,grant);
-      profile=this.permittedProfile(grant,binding.instance_id,model);
+      profile=this.permittedProfile(grant,binding.instance_id,model).profile;
     }else this.registered(scope.project_id,work.row.directory_id);
     if(binding.node_key!==null){
       if(!grant||!binding.work_run_id)throw Error('正式成员未绑定原 Work');
@@ -750,8 +756,9 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
   readonly control:NonNullable<QualifiedNativeRuntime['control']>={
     canContinue:runId=>{try{
       const workId=botWorkIdSchema.parse(this.db.prepare('SELECT work_id FROM bot_work_runs WHERE id=?').pluck().get(runId)),g=this.grant(runId,workId);
-      const {cur}=this.currentPlan(runId,workId,g.grant),target=this.target(g.grant.lead.taskId),budget=this.budget(workId);
-      return {ready:true,proof:{receiptId:g.receipt.id,digest:botCanonicalDigest({grant:g.receipt,plan:cur.plan.digest,profile:target.profile,root:target.root.identity,budget})}};
+      const {cur,renewedAuthors}=this.currentPlan(runId,workId,g.grant),target=this.target(g.grant.lead.taskId),budget=this.budget(workId);
+      return {ready:true,proof:{receiptId:g.receipt.id,digest:botCanonicalDigest({grant:g.receipt,plan:cur.plan.digest,profile:target.profile,root:target.root.identity,budget,
+        ...(renewedAuthors.length?{renewedAuthors}:{})})}};
     }catch(e){return {ready:false,reason:e instanceof Error?e.message:'冻结正式工作当前实际权限不可核'};}},
     // BotHostWorkRuntime verifies actual original terminal/delivery facts.
     verifyCancellation:()=>null,verifyDelivery:()=>null,

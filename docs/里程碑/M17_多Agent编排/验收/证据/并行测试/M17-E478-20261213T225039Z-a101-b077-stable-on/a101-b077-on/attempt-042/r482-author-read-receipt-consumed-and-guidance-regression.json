@@ -1,0 +1,100 @@
+{
+  "observedAt": "2026-12-14T03:36:15+00:00",
+  "caseIds": [
+    "M17-A101",
+    "M18-B077"
+  ],
+  "build": {
+    "verificationSha256": "b15699d912910ec04ead34b50caddcc006ae96f8b82d788203039ba03d055b89",
+    "asarSha256": "4c418f2fcb5eee6da605d9ceba7dbefbf97167e37979a189a2877d891835dcf9",
+    "mainSha256": "a543f60545bed8ff87a56fa2beecb856f3413f5bce2261f17574b3c1efdc0517"
+  },
+  "work": "1213270f-d5c6-4021-a11f-449689b7fb5d",
+  "run": "6dea62fe-79dc-4bc8-a0e7-da5facb79363",
+  "author": {
+    "id": "dba34c68-ff51-4de5-ace4-45cffff5b697",
+    "member_id": "baa2c1c5-cbc3-4b43-ac2b-6080dbb136d6",
+    "state": "completed",
+    "admission": "released",
+    "drain": "d58b965b198ca84376a4af49809e0dc8b914f54a819b76afc53bc54e67cfe1cc",
+    "task_id": "2c4c9069-197f-44df-b326-6302e39a5dd7",
+    "run_id": "7d4e3fe2-3f4c-47a4-be59-c93b582b3628",
+    "turn_id": "903ddd90-0251-4032-9ba8-1cb79fce450f",
+    "status": "completed",
+    "native_turn_id": "01a27299-fb65-75a1-b7d5-edcf402fee0f",
+    "ended_at": "2026-12-14T03:32:12.858Z"
+  },
+  "currentRead": {
+    "seq": 36,
+    "created_at": "2026-12-14T03:30:32.298Z",
+    "receipt": "211dbc8b-6a52-4b60-833c-ddb26a2dad84",
+    "source": "current-read",
+    "action": null
+  },
+  "nativeEffectReadReceipt": {
+    "seq": 111,
+    "created_at": "2026-12-14T03:31:42.624Z",
+    "receipt": "d205669b-227a-4a6f-8acd-ff689b5da8c4",
+    "source": "before-effect",
+    "action": "native-author-effect"
+  },
+  "requiredInputReceiptCount": 13,
+  "nativeRead": {
+    "effectIssuedSeq": 86,
+    "effectObservedSeq": 87,
+    "terminalExitCode": 0
+  },
+  "laterNativeRequestsRejected": [
+    {
+      "ordinal": 25,
+      "type": "file_change",
+      "state": "failed"
+    },
+    {
+      "ordinal": 27,
+      "type": "command_execution",
+      "state": "failed"
+    },
+    {
+      "ordinal": 32,
+      "type": "command_execution",
+      "state": "failed"
+    }
+  ],
+  "newReadCyclesAfterNativeRead": 0,
+  "terminalWorkerClosedSeq": 89,
+  "terminalVerifiedSeq": 91,
+  "blockedGate": {
+    "seq": 92,
+    "reason": "缺当前实际尝试的约定产物 out"
+  },
+  "structuredAuthorCandidateCount": 0,
+  "authorSoftwareVerificationStarted": false,
+  "formalQaAttempts": 0,
+  "formalWholePassDelta": 0,
+  "verification": {
+    "regressionBeforeInstruction": {
+      "reportSha256": "01757125c595fa53664e69f94412f747c0afd77110b2252f00b2b6a668a539f4",
+      "passed": 0,
+      "failed": 1,
+      "filteredOrSkipped": 184
+    },
+    "regressionAfterWithReceiptChecks": {
+      "reportSha256": "2c099745afc013dc9afab12ee16d27cb24bb20796675cc5f9fe91acd7c01e681",
+      "passed": 43,
+      "failed": 0,
+      "filteredOrSkipped": 161
+    },
+    "R482QualityAndHostTools": {
+      "reportSha256": "edcc2d8cee8c35c4077c5775510a66ba6e432e1cfa32d0078d1f2f53903edddd",
+      "passed": 181,
+      "failed": 0,
+      "filteredOrSkipped": 11
+    },
+    "sourceSha256": {
+      "src/main/core/bots/context-runtime.ts": "3953b81c8c1b592dc921de3bebf8a5c989b724af96b282bfa8a68ef1883da752",
+      "src/main/core/bots/plan-service.test.ts": "e5dd2802e4b9d58590b072f2acc1f551557e7c630074e67c32bd653350968f90"
+    },
+    "scope": "作者资料明确只读终端命令也消耗回执。每次实际动作前按宿主现有授权重开读取周期。角色权限、发起判据与强制校验无代码变动。当前 R482 失败隔离库和日志保留。修订提示待新实包。"
+  }
+}

@@ -151,6 +151,8 @@ describe('M18 DEV-01b project team configuration',()=>{
     const rule={id:ruleId,name:'独立文档审核',enabled:true,when:[{kind:'artifact-type',value:'document'}],
       checks:[{key:'document-review',kind:'review',memberId:b.id,dimensions:['事实','完整'],independentOf:['author'],predecessorKeys:[]}]};
     expect(()=>f.teams.saveRules({...request,rules:{ordinaryBugReview:{kind:'required',reviewerInstanceId:other.members[0].id},rules:[]}})).toThrow('归属不符');
+    expect(()=>f.teams.saveRules({...request,rules:{ordinaryBugReview:{kind:'required',reviewerInstanceId:randomUUID()},rules:[]}})).toThrow('归属不符');
+    expect(f.teams.listRuleHistory({projectId:team.projectId,teamId:team.id}).map(revision=>revision.id)).toEqual([team.ruleRevision.id]);
     expect(()=>f.teams.saveRules({...request,rules:{ordinaryBugReview:{kind:'default-skip'},rules:[{...rule,checks:[{...rule.checks[0],predecessorKeys:['document-review']}]}]}})).toThrow('循环');
     const next=f.teams.saveRules({...request,rules:{ordinaryBugReview:{kind:'required',reviewerInstanceId:b.id},rules:[rule]}});
     expect(next.ruleRevision.number).toBe(2);expect(next.ruleRevision.rules.rules[0]).toMatchObject({when:[{kind:'artifact-type',value:'document'}]});

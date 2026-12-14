@@ -53,12 +53,26 @@ type CatalogPage=z.infer<typeof page>;
 type CatalogRequest=(params:{threadId:string;detail:'full';limit:number;cursor?:string})=>Promise<unknown>;
 function reject(reason:string):never{throw new DriverError('REJECTED','Codex 受管专用工具目录不可核：'+reason);}
 
+function localServerMismatches(server:CatalogPage['data'][number]){
+  const mismatches:string[]=[];
+  for(const field of ['environmentId','httpOrigin','pluginId'] as const){
+    const value=server[field];
+    if(value!==null)mismatches.push(field+'='+(value===undefined?'missing':'present'));
+  }
+  if(server.authStatus!=='unsupported')mismatches.push('authStatus='+server.authStatus);
+  if(server.resources.length)mismatches.push('resources='+server.resources.length);
+  if(server.resourceTemplates.length)mismatches.push('resourceTemplates='+server.resourceTemplates.length);
+  if(server.toolsError!=null)mismatches.push('toolsError=present');
+  return mismatches;
+}
+
 /** Read the complete, unfiltered native thread catalogue. A per-server
  * lookup cannot prove absence of other servers. Treat an unknown envelope,
  * registration source, extra resource/server/tool, or pagination ambiguity
  * as a denial, without trying another endpoint or reconfiguring the native
  * process. Starting is a separate bounded wait state, not readiness. */
-export async function observeCodexManagedMcpCatalog(threadId:string,expected:CodexManagedMcpExpectation,request:CatalogRequest):Promise<
+export async function observeCodexManagedMcpCatalog(threadId:string,expected:CodexManagedMcpExpectation,request:CatalogRequest,
+  phase?:'open'|'before-turn'):Promise<
   {state:'waiting'}|{state:'ready';catalogDigest:string;toolCount:number}>{
   if(!threadId)reject('原生线程缺失');
   let cursor:string|undefined,found:CatalogPage['data'][number]|undefined;
@@ -72,8 +86,13 @@ export async function observeCodexManagedMcpCatalog(threadId:string,expected:Cod
       // The first candidate deliberately requires an explicitly reported
       // thread-wide local, non-plugin registration; null vs missing in a
       // future actual protocol must be independently qualified, not guessed.
-      if(s.environmentId!==null||s.httpOrigin!==null||s.pluginId!==null||s.authStatus!=='unsupported'||
-        s.resources.length||s.resourceTemplates.length||s.toolsError!==null&&s.toolsError!==undefined)reject('原专用本机服务器来源、能力或认证不符');
+      const mismatches=localServerMismatches(s);
+      if(mismatches.length){
+        // Log only structural differences. Native identifiers, origins,
+        // resource names and error bodies can carry private values.
+        const diagnostic=[...(phase?[phase]:[]),...mismatches].join(', ');
+        reject('原专用本机服务器来源、能力或认证不符（'+diagnostic+'）');
+      }
       const toolKeys=Object.keys(s.tools);
       if(toolKeys.length>128||toolKeys.some(key=>!expected.toolNames.includes(key)||s.tools[key].name!==key))reject('原生工具名称或声明不符');
       found=s;

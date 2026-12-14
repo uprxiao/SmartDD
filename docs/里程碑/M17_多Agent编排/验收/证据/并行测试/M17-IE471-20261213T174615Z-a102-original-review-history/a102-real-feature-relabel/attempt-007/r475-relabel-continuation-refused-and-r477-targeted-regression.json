@@ -1,0 +1,167 @@
+{
+  "recordedAt": "2026-12-13T21:52:01.793236+00:00",
+  "caseId": "M17-A102",
+  "formalComplete": false,
+  "scope": "M17-U/I, R475 actual App and R477 package readiness",
+  "actual": {
+    "runId": "d947c3fb-997a-426b-aedf-f9e49130141a",
+    "samePlanRevision": {
+      "seq": 231,
+      "kind": "plan-revised",
+      "authority": "host",
+      "causation_id": "0a8bd90d-4486-4037-a63b-4aef81b7b49c",
+      "payload": {
+        "previousRevisionId": "6e96055a-a231-4aba-8fa1-8bc8027413d6",
+        "planDigest": "57e69750eeb5786eaf5f210b3b035dd2913532a08696ca0d7e19abb23690fede",
+        "reason": "用户明确继续同一原 Work 后，核原四次派发及已归账结果，均已完成，不重发未知请求。当前已确认需求修订为 8fffd98f-b81a-4209-846b-c5200c92a9ca，正文 SHA256 68571c5e4fa63efb6b86cd0ddcd0b94fd71160cae9f3c0a91ed517dd72ffdb87 与原需求相同，AC1/AC2 语义未变。本候选仅对齐顶层 requirement 及各原节点 requirement 输入的修订/摘要，保留角色、原输入关系、权限、全部自测与独立质量绑定和报告静态检查，不增加范围或授权。原实现候选 8ddde76d915a48356b21e026a5d4de55c2d6c7ba 的独立评审两维 FAIL（判决 28c3de2f-445b-4aca-89d1-e63b8df79ba9）及原结果均保留；正式返工仍需宿主受理/准入，不把本候选当作开工。",
+        "affectedRequirementNodes": [
+          "code-review",
+          "feature-cases",
+          "feature-coverage",
+          "feature-write",
+          "qa"
+        ]
+      }
+    },
+    "nodeInventory": [
+      {
+        "node_key": "code-review",
+        "instance_id": "8f5e9943-e5af-4409-9911-613ca10c9d4f",
+        "state": "pending",
+        "onBusinessFailure": "block"
+      },
+      {
+        "node_key": "feature-cases",
+        "instance_id": "d72e17dd-13fd-43e8-b01d-978740f7781a",
+        "state": "pending",
+        "onBusinessFailure": "block"
+      },
+      {
+        "node_key": "feature-coverage",
+        "instance_id": "3d6fc58d-05b1-40ef-b3e7-9749fd958903",
+        "state": "pending",
+        "onBusinessFailure": "block"
+      },
+      {
+        "node_key": "feature-write",
+        "instance_id": "31a57c2d-afc7-4c80-b371-17d8143f0ffa",
+        "state": "pending",
+        "onBusinessFailure": "block"
+      },
+      {
+        "node_key": "qa",
+        "instance_id": "d72e17dd-13fd-43e8-b01d-978740f7781a",
+        "state": "pending",
+        "onBusinessFailure": "block"
+      }
+    ],
+    "originalLeadTurn": "f21c790a-1abf-4f30-be97-9ac78e4af5f1",
+    "toolRejections": [
+      {
+        "ordinal": 300,
+        "terminal_state": "failed",
+        "tool": "wy_work_prepare_attempt",
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "旧确认版本的原尝试必须经安全返工合同，禁止当作本次接受",
+          "layer": "auth",
+          "retryable": false,
+          "attemptCount": 0,
+          "retryExhausted": false,
+          "effectState": "not-started",
+          "nextAction": "核对收据及子任务状态后再操作"
+        },
+        "receipt": {
+          "version": 1,
+          "source": "codex-item",
+          "key": "exec-df18ed2c-cecd-4e1b-8a46-951592437106",
+          "status": "failed",
+          "complete": true
+        }
+      },
+      {
+        "ordinal": 311,
+        "terminal_state": "failed",
+        "tool": "wy_work_prepare_reattempt",
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "缺原尝试明确安全终态及受权续接凭据",
+          "layer": "auth",
+          "retryable": false,
+          "attemptCount": 0,
+          "retryExhausted": false,
+          "effectState": "not-started",
+          "nextAction": "核对收据及子任务状态后再操作"
+        },
+        "receipt": {
+          "version": 1,
+          "source": "codex-item",
+          "key": "exec-329a7476-6c63-4d97-8a8f-cf46e63d98ec",
+          "status": "failed",
+          "complete": true
+        }
+      }
+    ],
+    "counts": {
+      "originalAttempts": 4,
+      "newAttempts": 0,
+      "qaAttempts": 0
+    },
+    "unchangedRecipeAuditSha256": "ffb7ee74a568e1ea42973f54d0b2ac96d54856b8cc69171ec6e4275019107425"
+  },
+  "regression": {
+    "firstExactInvariantObservedFailure": "block variant rejected confirmed rework; rework variant passed",
+    "afterFix": {
+      "confirmedReworkAndRecipe": 12,
+      "suite": "plan-service.test.ts",
+      "cases": [
+        "both failure policies",
+        "original authority denied",
+        "pure classification",
+        "expanded scope",
+        "changed recipe",
+        "changed plan write paths",
+        "actual member mismatch",
+        "runtime drift"
+      ]
+    }
+  },
+  "package": {
+    "manifestSha256": "35a9d4dc6ee4e6c5aa2c6e480bdaecb6b3be5f2d0ba7f0e384a33a88f94dcd17",
+    "asarSha256": "89babc950a476f60d25f3bd425db0da0ada4e0a0a81ddbf76adf6832ad4b2c7d",
+    "mainSha256": "6e068404e91309d1c648f5b779da67a080f359dc1e1a5e8cafd7fede6cba85fa",
+    "parentAsarSha256": "608efc17930945f34a692ebe249c28f91c15cc8f13040aba19194fad8b55029c",
+    "productionInputHashes": {
+      "src/main/core/bots/quality-service.ts": "47031c6de8e4b4f3b7d78599c179d4ec7df6b411b3119c5e6d75b8b8e31587f8",
+      "src/main/core/bots/work-service.ts": "7cbb84bf9d03a3f99a3ee152695f86afc1e1bb7704ace2a9611dac5eca3ea243",
+      "src/main/core/bots/plan-service.ts": "06607cfe601a5fcd5dc6631a74ee5e97fb91238a04a270fc0b22cd2d105c5505",
+      "src/main/core/bots/software-verification-approvals.ts": "8b189d722a60689a22e189ad1f21101560bc8b95bfeb35d96ada2b4fd5bbb5bc"
+    },
+    "nativeChecks": {
+      "version": "0.1.7",
+      "platform": "darwin",
+      "arch": "arm64",
+      "sqlite": "passed",
+      "pty": "passed",
+      "voiceBridge": "passed",
+      "fileBroker": "passed",
+      "officeRenderer": "passed",
+      "fileWatcher": "passed"
+    },
+    "signed": true
+  },
+  "cleanup": {
+    "normalExitAcknowledged": true,
+    "observedExitedWithin45Seconds": false,
+    "readOnlyDrainProofSha256": "c360e43f714b954c3af881a21f0033d990b75c20ecc39e6ab7940f060a8c8d2e",
+    "samePhysicalDataPreserved": true
+  },
+  "missing": [
+    "cold resume current work",
+    "current author and self-test",
+    "same reviewer re-review",
+    "current coverage and actual QA",
+    "delivery",
+    "actual wrong and expanded-scope controls"
+  ]
+}

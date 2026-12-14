@@ -126,7 +126,7 @@ function writerInstance(ambient: {start?: unknown; read?: () => unknown; clear?:
     }
   });
   const first:ManagedSubscriptionTurnChoice={clientInputId:'input-one',model:options.model,tier:'ask'};
-  const freshLease=()=>({url:'ws://127.0.0.1:42317',token:randomBytes(32).toString('base64url'),assertCurrent:vi.fn(),activate:vi.fn(),revoke:vi.fn()});
+  const freshLease=()=>({url:'ws://127.0.0.1:42317',token:randomBytes(32).toString('base64url'),ready:Promise.resolve(true),assertCurrent:vi.fn(),activate:vi.fn(),revoke:vi.fn()});
   const prepare=(choice=first)=>driver.prepareNativeGitAuthorTurn(choice,async()=>freshLease());
   return {options,driver,server,events,first,prepare,freshLease};
 }
@@ -235,6 +235,28 @@ it('revokes the prepared writer executor when the host discards an unissued turn
     expect(server.calls('turn/start')).toHaveLength(0);
   }finally{await driver.close();}
   expect(lease.revoke).toHaveBeenCalledTimes(1);
+});
+
+it('does not prepare an author turn when native registration wins the race with executor readiness',async()=>{
+  const {driver,server,options,first,freshLease}=writerInstance();
+  let settleHandshake!:(ready:boolean)=>void;
+  const ready=new Promise<boolean>(resolve=>{settleHandshake=resolve;});
+  const lease={...freshLease(),ready};
+  let prepared=false;
+  try{
+    await driver.open(options);
+    const original=driver.prepareNativeGitAuthorTurn(first,async()=>lease);
+    void original.then(()=>{prepared=true;},()=>{});
+    await until(()=>server.calls('environment/add').length===1);
+    // Give the successful native registration reply a chance to settle.
+    await new Promise<void>(resolve=>setImmediate(resolve));
+    expect(prepared).toBe(false);
+    expect(server.calls('turn/start')).toHaveLength(0);
+    settleHandshake(false);
+    await expect(original).rejects.toMatchObject({code:'REJECTED',message:'原作者执行器未完成实际连接与初始化'});
+    expect(lease.revoke).toHaveBeenCalledOnce();
+    expect(lease.activate).not.toHaveBeenCalled();
+  }finally{settleHandshake(false);await driver.close();}
 });
 
 const writerAccount={requiresOpenaiAuth:true,userId:'fixture-user',account:{type:'chatgpt',email:null,planType:'fixture'},

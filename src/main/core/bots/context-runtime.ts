@@ -47,6 +47,7 @@ const textInput=(ref:string,text:string)=>bytesInput(ref,Buffer.from(text,'utf8'
 const jsonInput=(ref:string,value:unknown,fullReadRequired=false):ManagedContextInput=>({...bytesInput(ref,Buffer.from(JSON.stringify(value,null,2),'utf8'),'application/json'),...(fullReadRequired?{fullReadRequired:true}:{})});
 type CurrentAttempt=ReturnType<BotAttemptService['hostCurrentAttempt']>;
 export const reviewInputRef=(versionId:string)=>'git-review:'+versionId;
+export const gitReviewExcerptInstruction='每个 excerpt 引用单个变更段正文内的连续原文，正文位于 @@ 标题下方。文件模式变更可引用对应的一整行。';
 
 export interface VerifiedNativeManagedAuthority {
   // Only an actual host adapter can supply these, for the same native
@@ -391,6 +392,12 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
           return {target:target.ref,targetRef,report:report.ref,reportRef,failureRef};
         },
       );
+      const reviewerRework=this.host.quality?.reviewerReworkMaterials(actor,attempt.row).map(({target,report,failureRef,failure})=>{
+        const reportRef='artifact:'+report.ref.versionId;
+        add({...textInput(reportRef,report.markdown),fullReadRequired:true});
+        add(jsonInput(failureRef,failure,true));
+        return {target,reportRef,failureRef};
+      });
       const review=this.reviewScope(actor,attempt);
       if(review){
         const prepared=this.reviewInputs.get(actor.runId);
@@ -413,8 +420,11 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
       const projectSources=projectSnapshotReadAccess(task.access)?this.native?.projectInputs?.(actor,attempt.row):[];
       if(projectSnapshotReadAccess(task.access)&&!projectSources?.length)throw Error('原批准项目源码全文及实际权限不可核');
       for(const s of projectSources??[])add(bytesInput(s.ref,s.bytes,s.mime));
-      const outgoing=task.outputs.map(output=>({ ...output,sections:markdownTemplate(output.template.kind).sections,
-        current:this.host.artifacts.current(attempt.row.work_run_id,{node:attempt.current.node.contract.ref,outputKey:output.key})?.ref??null}));
+      const outgoing=task.outputs.map(output=>{
+        const published=this.host.artifacts.current(attempt.row.work_run_id,{node:attempt.current.node.contract.ref,outputKey:output.key});
+        return {...output,sections:markdownTemplate(output.template.kind).sections,
+          current:published?.attemptId===attempt.row.id?published.ref:null};
+      });
       const checks=attempt.current.node.contract.checks.filter(c=>botPlanNodeKey(c.reviewer)===attempt.row.node_key).map(c=>({...c,
         currentTarget:this.host.artifacts.current(attempt.row.work_run_id,c.target)?.ref??null}));
       const baselineChecks=softwareBaselineChecks(this.host.artifacts.db,attempt.row);
@@ -426,9 +436,9 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
         ...(checks.length?{reviewSubmissionInstruction:'按照 reviewChecks 的当前准确目标和绑定，分别取得各维判断所需的观察。软件实际复测用 wy_work_verify_software，使用冻结的 actual-test 绑定和维度。将验证或专业观察返回的 operationRef 原样登记。用登记响应的 id 填各维 evidenceIds，再以本人本轮报告、当前目标和冻结绑定显式调用 wy_work_submit_review。本人报告的文档核对另行登记。'}:{}),
         ...(baselineChecks.length?{softwareBaseline:{checks:baselineChecks,instruction:'用原 attemptId、baselineTarget 和 check 调用 wy_work_verify_software 复现受理时的缺陷。用 wy_work_software_report 按原 operationRef 读取真实输出，登记证据并提交缺陷报告。结果未知时只查询同一请求键。'}}:{}),
         ...(codeReviews.length?{gitReview:codeReviews.map(({ref})=>({target:ref,ref:reviewInputRef(ref.versionId)})),
-          reviewEvidence:'提交本回合独立报告后，用 wy_work_observe_code_review 记录各维度判断并引用准确差异片段，再用返回的原操作引用登记证据、提交判决。'}:{}),
+          reviewEvidence:'提交本回合独立报告后，用 wy_work_observe_code_review 记录各维度判断。'+gitReviewExcerptInstruction+'用返回的原操作引用登记证据，再提交判决。'}:{}),
         ...(bugImpact.length?{ordinaryBugImpact:{targets:bugImpact.map(({ref,impact})=>({target:ref,ref:reviewInputRef(ref.versionId),writePaths:impact})),
-          dimensions:ordinaryBugImpactDimensions,instruction:'全文读取当前候选差异，按各维度判断实际影响。在本轮覆盖报告记录结论，用 wy_work_observe_code_review 提交 kind=ordinary-bug-impact 和原差异摘录，再登记返回的原操作引用。'}}:{}),
+          dimensions:ordinaryBugImpactDimensions,instruction:'全文读取当前候选差异，按各维度判断实际影响。在本轮覆盖报告记录结论，用 wy_work_observe_code_review 提交 kind=ordinary-bug-impact。'+gitReviewExcerptInstruction+'登记返回的原操作引用。'}}:{}),
         ...(supplement?{missingOutputSupplement:{resultId:supplement.resultId,proofDigest:supplement.proofDigest,
           parts:supplement.parts.map(p=>({ref:p.ref,originalRef:p.originalRef,kind:p.kind,revision:p.revision,digest:p.digest,bytes:p.bytes.length})),
           scope:'只核同原完整结果，不另做实现或任务。每一原件必须本次全文读取。',
@@ -437,10 +447,13 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
         ...(rework?{upstreamRework:{originalFiles:originalReworkFiles,failureRef:rework.failureRef}}:{}),
         ...(directReviewRework?.length?{directReviewRework:{checks:directReviewRework,
           instruction:'全文读取原成果、原独立审核报告和明确失败判据，再修订并提交新版本。原审核收据保留为历史。'}}:{}),
+        ...(reviewerRework?.length?{reviewerRework:{checks:reviewerRework,
+          instruction:'全文读取自己在原审核中的失败报告及判据，对照当前准确版本重新审核。历史收据只提供复审背景，各维结论必须登记当前版本的独立证据。'}}:{}),
         ...(actor.nodeKey!==null?{handoffTargets:this.host.attempts.handoffTargets(actor)}:{}),
         ...(task.integration?{integration:{...task.integration,instruction:'全文读取本回合所需前置成果，再用 wy_work_integrate_git 请求集成。开启新读取周期，把返回的 gitCandidate 传给 wy_work_submit_artifact 提交集成成果。实际验证另行执行并登记。'}}:{}),
         ...(authorRef?{authorGit:{ref:authorRef,
-          instruction:'全文读取本轮 Git 作者资料。只编辑获准文件。以 privateGit 为 Git 命令的 workdir，在独立对象库中用绝对路径读取获准文件、按项目相对路径更新私有索引。保留所有未改动的基线条目，以 git write-tree --missing-ok 写树，让未授权读取的原对象保持原引用。再创建单父提交并把 SHA 写入 candidateFile。按 toolInput 原样执行固定命令，再把候选 SHA 和该命令的原生操作回执提交给 wy_work_submit_artifact。作者自测按本票原合同独立执行并保留原结果。',
+          instruction:'全文读取本轮 Git 作者资料。终端命令即使只读，也消耗当前读取回执。每条命令或直接文件写入前，开启一次新的 wy_work_context 读取周期，完成当前 required 输入。原绑定、版本和授权均相同且已有完整读取回执时，可逐项调用 wy_work_reuse_input；其余按当前清单完整读取。读齐后直接执行本次动作。'+
+            '只编辑获准文件。以 privateGit 为 Git 命令的 workdir，在独立对象库中用绝对路径读取获准文件、按项目相对路径更新私有索引。保留所有未改动的基线条目，以 git write-tree --missing-ok 写树，让未授权读取的原对象保持原引用。再创建单父提交并把 SHA 写入 candidateFile。按 toolInput 原样执行固定命令，再把候选 SHA 和该命令的原生操作回执提交给 wy_work_submit_artifact。用本次提交返回的版本执行本票作者自测。',
           ...(authorGit?.softwareRuntime?{selfTestEvidence:{
             attemptId:attempt.row.id,list:'wy_work_operation_receipts',section:'selftest',
             register:'wy_work_register_evidence',validation:'wy_work_verify_software',
@@ -518,6 +531,12 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
       const privateLead=this.host.privateLeads?.current({workId:actor.workId,taskId:actor.taskId,memberId:actor.memberId,revisionId:actor.memberRevisionId});
       const methods=privateLead?.methods.map(m=>methodRef({...m,reason:'已冻结负责人可选方法；按当前步骤需要使用'},false))??[];
       const confirmed=work.confirmation?.requirementDigest===requirement.digest;
+      const sealed=plan.sealed;
+      const planNeedsAlignment=actor.phase==='accepted'&&actor.workRunId&&confirmed&&sealed?.workRunId===actor.workRunId&&
+        sealed.requirementRevisionId!==requirement.id&&this.host.works.isCurrentAcceptedChange(scope,actor.workRunId);
+      const candidate=plan.candidate;
+      const alignedCandidate=candidate?.baseRevisionId===sealed?.id&&candidate?.requirementRevisionId===requirement.id&&
+        candidate.requirementDigest===requirement.digest?{id:candidate.id,digest:candidate.digest}:null;
       const preparationMaterials=drafts.map(job=>{
         const resultRef=job.result?'preparation-result:'+job.result.versionId:null;
         if(resultRef&&job.result)add({...textInput(resultRef,job.result.markdown),fullReadRequired:true});
@@ -533,6 +552,10 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
             instruction:'当前目标涉及产品需求、原型等准备时，从角色目录选择合适的成员交接。等待准备结果通知后完整阅读本版材料，汇总真实业务决策和待确认项。需要用户定稿时通过 summaryTool 提交当版可判验收条件、正文与 preparationMaterials 中全部非空 material 引用，未澄清时先向用户补问。不要代为确认或启动正式研发。'}}:{}),
         }:{}),
         teamDigest:frozen?.team.executionDigest??team.executionDigest,currentPlan:plan.candidate?.id??null,sealedPlan:plan.sealed?.id??null,
+        ...(planNeedsAlignment&&sealed?{confirmedPlanRevision:{baseRevisionId:sealed.id,
+          requirement:{revisionId:requirement.id,digest:requirement.digest},candidate:alignedCandidate,
+          submitTool:'wy_work_submit_plan',applyTool:'wy_work_apply_plan',
+          instruction:'本人已确认新版需求。按确认范围重新核对受影响节点，保持其余冻结合同。用 baseRevisionId 和当前 requirement 引用准备候选。有可用候选时用其原引用申请应用。依据宿主封存回执和原尝试状态继续。'}}:{}),
         ...(completionRef?{completedDocumentDelivery:{ref:completionRef,instruction:'读取本次资料中的当前封存成果及原核验收据。根据实际结果申请交付，原验证回合已结束。'}}:{}),
         ...(actor.phase==='preparation'?{candidatePlanning:confirmed?{
           tool:'wy_work_submit_plan',baseRevisionId:plan.latest?.id??null,
@@ -552,7 +575,8 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
           softwareImplementation:{
             access:{workspace:'isolated-worktree',mode:'write'},
             reviewAccess:{workspace:'private-work-documents',mode:'enforced-read-only',policyRef:documentWorkPolicyId,paths:[]},
-            reviewInstruction:'独立代码复核任务的 access 使用 reviewAccess 原值。输出用途填写 review-evidence，输入 source 包含 node 和 outputKey，指向当前代码成果。',
+            reviewInstruction:'独立代码复核任务的 access 使用 reviewAccess 原值。输出用途填写 review-evidence，输入 source 包含 node 和 outputKey，指向当前代码成果。复核任务的每项 validation 需要可执行证据。核对复核报告时填写 documentCheck，使用 kind=section-text、原报告 outputKey、reviewSections 中的实际 section、match=equals 或 contains，以及确认稿中可确定的 text。已绑定正式最终集成验证的项目沿用该验证键。独立技术和业务判决仍按实际证据分别提交。',
+            reviewSections:markdownTemplate('review').sections,
             outputTemplate:{kind:'implementation',version:1},
             outputSections:markdownTemplate('implementation').sections,
             instruction:'确认稿要求代码实现时，用 implementation 产物安排实际作者，将 outputTemplate 填入产出的 template。outputSections 是提交成果正文时使用的模板段落。在独立 Git 工作树申请确认范围内所需的明确相对路径，分别安排作者自测及适用的独立复核和实际验收。宿主在启动预检核对原权限、实际执行资格和验证环境。',

@@ -1,0 +1,105 @@
+{
+  "build": {
+    "verificationSha256": "f73570fcd12db347ac071c0e26329886370a6b3a95f7fc185ca312b174d9465b",
+    "asarSha256": "97961839f105a4a8ee82a45cfa693ef108ed600e51a0f975b3c71d2ec2cb7c33",
+    "mainSha256": "3adff86e04185a3c3aae98fee663749c189e48e351735f286b57bbdcbb4f6039"
+  },
+  "A057": {
+    "drafts": [
+      {
+        "label": "G1",
+        "scope": {
+          "projectId": "38c37ab4-b41e-4528-b788-c6f478006725",
+          "teamId": "2a4b9850-bbe0-4049-baa1-69588654848d",
+          "workId": "221b7d59-d16c-46cf-b189-652900185061"
+        },
+        "origin": {
+          "projectId": "38c37ab4-b41e-4528-b788-c6f478006725",
+          "teamId": "2a4b9850-bbe0-4049-baa1-69588654848d",
+          "workId": "221b7d59-d16c-46cf-b189-652900185061",
+          "origin": {
+            "kind": "group",
+            "groupId": "6262857a-bd17-4c8a-84be-7eba8ec02ece"
+          }
+        },
+        "workId": "221b7d59-d16c-46cf-b189-652900185061",
+        "revision": "29db298a-375d-488e-81f7-fdc4c34d0362",
+        "directoryId": "afe0a7a1-02b6-4013-9f40-057b400bddd8",
+        "recipe": {
+          "name": "G1-verification.json",
+          "access": "verification-recipe",
+          "digest": "f1e5009df726402864d1f939297082b9fa4e5243f4f84672ac45c6d88be4167e",
+          "bytes": 1633
+        },
+        "confirmations": 0,
+        "actualLaunchReceipts": 0
+      },
+      {
+        "label": "G2",
+        "scope": {
+          "projectId": "c92754e9-0825-4963-b09f-af70b1521c65",
+          "teamId": "a32543f8-e576-4cde-977d-0c4fede3ae79",
+          "workId": "82e798d9-7a2a-44fa-8844-a2f10668c3cc"
+        },
+        "origin": {
+          "projectId": "c92754e9-0825-4963-b09f-af70b1521c65",
+          "teamId": "a32543f8-e576-4cde-977d-0c4fede3ae79",
+          "workId": "82e798d9-7a2a-44fa-8844-a2f10668c3cc",
+          "origin": {
+            "kind": "group",
+            "groupId": "90632005-f07f-44d6-91f1-9040cc4dec70"
+          }
+        },
+        "workId": "82e798d9-7a2a-44fa-8844-a2f10668c3cc",
+        "revision": "fbf51f9d-6934-4ca7-ac40-f71f307a26a5",
+        "directoryId": "992759f0-0b29-413e-a2b7-674b31069cfe",
+        "recipe": {
+          "name": "G2-verification.json",
+          "access": "verification-recipe",
+          "digest": "b884eca0d5c6a14e900100ac83acdfbc0b8e9f0f35eb53d0fb1a2a0ada7f4a5c",
+          "bytes": 1633
+        },
+        "confirmations": 0,
+        "actualLaunchReceipts": 0
+      }
+    ],
+    "samePhysicalGitIndependentDirectoryIds": true,
+    "zeroBusinessDispatchAndModelState": {
+      "providerCount": 0,
+      "qualificationCount": 0,
+      "workRuns": 0,
+      "turns": 0,
+      "admissions": 0,
+      "nativeRuns": 0
+    },
+    "firstFailure": "Error: Error: Error invoking remote method 'botConfig.createTemplate': Error: 请选择实际 Agent 配置",
+    "firstExit": 0,
+    "secondExit": {
+      "pid": 60861,
+      "code": 0,
+      "signal": null
+    },
+    "closedPorts": 2,
+    "priorRawSha256": "99ef7ebbe37fb6823b595497d04cae8f46feba1b275dcce7322f7244d496a6c9",
+    "completeRawSha256": "bdde9d3bfbde28cbbd7d40c7b4c3af960f59e17a3815ec556a67430788104a93",
+    "actualOwnerReportSha256": "7a87ee79a5b313dd53e65567154223175f47149a4cfa5275d59219e64a7cf267"
+  },
+  "A059": {
+    "passed": 6,
+    "rawReportSha256": "221ef9512696979c1fb5bd521fc5c8cfa8874acdd9a6ab40f632c45223112c5d",
+    "tests": {
+      "src/main/core/agent/agent-task-service.test.ts": [
+        "宿主重启恢复 先恢复应用资源为 orphaned 后仍结算原 Agent 回合且不动排队输入",
+        "宿主重启恢复 先恢复应用资源为 stopped 后仍结算原 Agent 回合且不动排队输入",
+        "宿主重启恢复 上一实例的运行收口为 orphaned，进行中的回合记未知，排队输入保留但暂停"
+      ],
+      "src/main/core/bots/plan-service.test.ts": [
+        "DEV-04A real M14 queue + stable member admission, budget/control receipts R33/R09: unknown original owner retains stable member and actual M14 queue; only exact safe drain releases, original key cannot reissue",
+        "DEV-04A real M14 queue + stable member admission, budget/control receipts R33: startup owner epoch unknown is retained, not reissued or released by a clock/UI",
+        "DEV12 exact original group communication and M14 lifecycle boundaries R33/R09: a recovered private native slot can drain while the exact issued result and budget remain unknown"
+      ]
+    },
+    "formalSimultaneousFaultWindowExecuted": false
+  },
+  "newFormalPasses": 0
+}

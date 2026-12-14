@@ -299,6 +299,29 @@ export class BotPlanService {
     if(!node)throw new Error('节点不属于当前正式 Work 计划');
     return {...current,node};
   }
+  priorEquivalentVerificationPlan(current:ReturnType<BotPlanService['hostNode']>,previous:{id:string;digest:string;confirmationId:string}){
+    const {run,plan,work,node}=current;
+    if(plan.baseRevisionId!==previous.id||!plan.document)return null;
+    const old=this.view(this.row(run.work_id,previous.id));
+    if(old.state!=='superseded'||old.digest!==previous.digest||old.workRunId!==run.id||!old.document||old.configDigest!==plan.configDigest||
+      !this.db.prepare(`SELECT 1 FROM bot_work_events WHERE work_id=? AND work_run_id=? AND kind='plan-revised' AND authority='host'
+        AND causation_id=? AND json_extract(payload_json,'$.previousRevisionId')=? AND json_extract(payload_json,'$.planDigest')=?
+        AND EXISTS(SELECT 1 FROM json_each(json_extract(payload_json,'$.affectedRequirementNodes')) WHERE value=?)`)
+        .get(run.work_id,run.id,plan.id,old.id,plan.digest,node.row.node_key))return null;
+    const scope={projectId:run.project_id,teamId:run.team_id,workId:run.work_id};
+    if(plan.requirementRevisionId!==work.requirement.id||plan.requirementDigest!==work.requirement.digest||
+      !this.works.confirmedWorkTypeChange(scope,run.id,previous.confirmationId,old.requirementRevisionId))return null;
+    const normalize=(document:BotPlanDocument)=>{
+      const {baseRevisionId,revisionReason,requirement,...body}=document;
+      const inputs=(items:typeof node.contract.task.inputs)=>items.map(item=>item.kind==='requirement'&&
+        item.revisionId===requirement.revisionId&&item.digest===requirement.digest?{kind:'requirement'}:item);
+      return {...body,entries:body.entries.map(entry=>entry.kind==='task'?{...entry,inputs:inputs(entry.inputs)}:
+        {...entry,tickets:entry.tickets.map(ticket=>({...ticket,inputs:inputs(ticket.inputs)}))})};
+    };
+    if(botCanonicalDigest(normalize(old.document))!==botCanonicalDigest(normalize(plan.document)))return null;
+    const priorNode=this.nodes(old.id).find(n=>n.row.node_key===node.row.node_key);
+    return priorNode?.row.instance_id===node.row.instance_id?{plan:old,node:priorNode}:null;
+  }
   frozenDirectory(workRunId:string,workId:string){
     return this.actors.snapshot(workRunId,workId).directory;
   }

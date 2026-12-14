@@ -260,9 +260,15 @@ export class SoftwareVerificationApprovals{
     return {approvals,environment};
   }
 
-  private scope(runId:string,snapshotId:string,approval:Approval,accepting:boolean){
+  private scope(runId:string,snapshotId:string,approval:Approval,accepting:boolean,attempt?:ExecutionAttemptRow){
     this.d.validateRuntime?.(approval.recipe);
-    const {run,plan,work,node}=this.d.plans.hostNode(runId,approval.nodeKey),frozen=this.d.actors.snapshot(runId,approval.workId);
+    const current=this.d.plans.hostNode(runId,approval.nodeKey),{run,work}=current;
+    // The approval stays attached to its original launch. A later operation
+    // can use it only when the host proves the confirmed change was type-only.
+    const equivalent=attempt&&attempt.plan_revision_id===current.plan.id&&current.plan.id!==approval.planId&&
+      !approval.ordinaryBugSelfTest&&['author-self-test','actual-test'].includes(approval.check.kind)&&
+      this.d.plans.priorEquivalentVerificationPlan(current,{id:approval.planId,digest:approval.planDigest,confirmationId:approval.confirmationId});
+    const {plan,node}=equivalent||current,frozen=this.d.actors.snapshot(runId,approval.workId);
     const boundary=z.object({snapshot_id:z.string(),confirmation_id:botConfirmationIdSchema,launch_id:z.string(),launch_receipt_id:z.string()}).parse(
       this.d.db.prepare('SELECT snapshot_id,confirmation_id,launch_id,launch_receipt_id FROM bot_work_runs WHERE id=?').get(runId));
     const launch=z.object({state:z.string(),receipt_id:z.string().nullable(),work_run_id:z.string().nullable(),candidate_json:z.string(),candidate_digest:botDigestSchema}).parse(
@@ -270,7 +276,7 @@ export class SoftwareVerificationApprovals{
     const prepared=botExecutionCandidateSchema.parse(JSON.parse(launch.candidate_json));
     const member=frozen.team.allMemberBindings.find(m=>m.id===approval.memberId);
     if(run.work_id!==approval.workId||run.project_id!==approval.projectId||run.team_id!==approval.teamId||plan.id!==approval.planId||plan.digest!==approval.planDigest||
-      work.confirmation?.id!==approval.confirmationId||boundary.confirmation_id!==approval.confirmationId||boundary.snapshot_id!==snapshotId||
+      (!equivalent&&work.confirmation?.id!==approval.confirmationId)||boundary.confirmation_id!==approval.confirmationId||boundary.snapshot_id!==snapshotId||
       !same(frozen.plan,{id:approval.planId,digest:approval.planDigest})||!same(prepared.plan,frozen.plan)||!frozen.directory.actual||
       !same(frozen.directory.actual,frozen.directory.registered)||!same(prepared.directory,frozen.directory)||prepared.requirement.confirmationId!==approval.confirmationId||
       botCanonicalDigest(prepared)!==launch.candidate_digest||!hasSoftwareProof(frozen.proof,approval)||!hasSoftwareProof(prepared.proof,approval)||
@@ -318,7 +324,7 @@ export class SoftwareVerificationApprovals{
     if(frozen.proof.executionFactsDigest!==prepared.proof.executionFactsDigest||
       before&&(!environment||!same(environment,before)))
       throw Error('原软件验证运行环境与受理前封存收据不符');
-    return {node,repository:frozen.directory.actual,environment};
+    return {node:current.node,planId:current.plan.id,repository:frozen.directory.actual,environment};
   }
   registerAccepted(runId:string,snapshotId:string,raw:unknown,environmentReceipt:unknown){
     if(!this.d.db.inTransaction)throw Error('软件验证配方须在原正式受理事务登记');
@@ -336,9 +342,9 @@ export class SoftwareVerificationApprovals{
     const rows=z.array(event).parse(this.d.db.prepare("SELECT id,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=? AND kind=? AND authority='host' AND json_extract(payload_json,'$.approval.nodeKey')=?")
       .all(row.work_id,row.work_run_id,kind,row.node_key));
     return rows.map(original=>{
-      const {node,...grant}=this.retainedGrant(row.work_run_id,original),{approval}=grant;
+      const {node,planId,...grant}=this.retainedGrant(row.work_run_id,original,row),{approval}=grant;
       if(row.reason==='missing-output-supplement'&&(approval.check.kind!=='author-self-test'||!this.d.retainedAuthor?.(row))||
-        row.plan_revision_id!==approval.planId||row.member_id!==approval.memberId||
+        row.plan_revision_id!==planId||row.member_id!==approval.memberId||
         row.member_revision_id!==approval.memberRevisionId||node.row.contract_digest!==row.contract_digest)
         throw Error('该实际尝试不属于原软件验证配方');
       return grant;
@@ -351,12 +357,12 @@ export class SoftwareVerificationApprovals{
     const matches=rows.filter(({payload_json})=>matchesRepairDetector(baseline,retained.parse(JSON.parse(payload_json)).approval));
     return matches.length===1?this.retainedGrant(row.work_run_id,matches[0]):undefined;
   }
-  private retainedGrant(runId:string,original:z.infer<typeof event>){
+  private retainedGrant(runId:string,original:z.infer<typeof event>,attempt?:ExecutionAttemptRow){
     const {approval,digest,snapshotId,environment}=retained.parse(JSON.parse(original.payload_json));
-    const {node,repository,environment:frozen}=this.scope(runId,snapshotId,approval,false);
+    const {node,planId,repository,environment:frozen}=this.scope(runId,snapshotId,approval,false,attempt);
     if(softwareVerificationApprovalEvidence(approval).digest!==digest||
       environment&&(environment.id!==softwareVerificationRuntimeId(approval.recipe)||frozen&&!same(environment,frozen)))
       throw Error('软件验证配方或运行环境不属于原受理收据');
-    return {id:original.id,digest,approval,node,repository,environment:environment??frozen};
+    return {id:original.id,digest,approval,node,planId,repository,environment:environment??frozen};
   }
 }

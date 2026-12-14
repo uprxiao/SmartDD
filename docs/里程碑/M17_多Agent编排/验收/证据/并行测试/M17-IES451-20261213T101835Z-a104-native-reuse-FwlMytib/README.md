@@ -8,3 +8,5 @@
 将此前 39 条原生拒绝与当时最新的 current-read 按运行、回合、绑定、时序逐条关联。全部引用了该时点最近一次相同资料的真实全文回执，但实际运行合同已变化，旧合同下的正文资格未被承接。覆盖 12 个原回合。此追加只收窄具体拒绝条件，保留首次复核结论和原始记录。
 
 [实际结果](a104-closed-r446-actual-native-receipts/attempt-002/result.json) · [清理回执](a104-closed-r446-actual-native-receipts/attempt-002/cleanup.json) · [校验清单](a104-closed-r446-actual-native-receipts/attempt-002/manifest.json)
+
+R484 实际宿主集成补验。当前 Work 更换同名附件后，拒绝旧引用、旧摘要和跨合同复用；完整读取当前输入后，计划仅生成并验证一次。原回合仍活动时，实际持久撤权，读取、复用和提交均被阻止，已存原回执没有变化。采用受控执行器载体，其他真实驱动与正式 E/S 仍待。 [附件换版和撤权 I 结果](a104-closed-r446-actual-native-receipts/attempt-003/r484-a104-attachment-revision-and-revocation-i.json)

@@ -1,0 +1,82 @@
+{
+  "recordedAt": "2026-12-13T22:47:02.746133+00:00",
+  "caseId": "M17-A102",
+  "formalComplete": false,
+  "build": {
+    "verificationSha256": "35a9d4dc6ee4e6c5aa2c6e480bdaecb6b3be5f2d0ba7f0e384a33a88f94dcd17",
+    "asarSha256": "89babc950a476f60d25f3bd425db0da0ada4e0a0a81ddbf76adf6832ad4b2c7d",
+    "mainSha256": "6e068404e91309d1c648f5b779da67a080f359dc1e1a5e8cafd7fede6cba85fa"
+  },
+  "actual": {
+    "run": {
+      "id": "4344f89a-3458-4522-b760-b4434a7a5add",
+      "state": "running",
+      "version": 6,
+      "current_plan_revision_id": "fd4b4c9e-b0eb-4b5c-8e18-c851c1c7d956"
+    },
+    "originalAndReworkAuthor": [
+      {
+        "id": "667c57dd-f39d-482a-b168-5e1a99da64d5",
+        "node_key": "feature-write",
+        "ordinal": 1,
+        "state": "completed",
+        "member_id": "0cbb1b8a-b6db-4f35-891b-f6d2509beb6f",
+        "delegation_id": "0c3d750b-61a2-47c0-9fe4-d3133a3924de",
+        "agent_task_id": "944f7e6b-b570-4f72-8445-2454b8f6ada5",
+        "previous_attempt_id": null,
+        "turn_id": "edd8851b-be24-45d4-8ef3-17ee8a08b64d",
+        "status": "completed",
+        "native_turn_id": "01a2717d-6f4d-7d21-a413-d6c3771d188e"
+      },
+      {
+        "id": "e6a43e69-4ced-405f-8567-a82ffd3c3c19",
+        "node_key": "feature-write",
+        "ordinal": 2,
+        "state": "completed",
+        "member_id": "0cbb1b8a-b6db-4f35-891b-f6d2509beb6f",
+        "delegation_id": "0c3d750b-61a2-47c0-9fe4-d3133a3924de",
+        "agent_task_id": "944f7e6b-b570-4f72-8445-2454b8f6ada5",
+        "previous_attempt_id": "667c57dd-f39d-482a-b168-5e1a99da64d5",
+        "turn_id": "6e38e761-5d0c-4acb-8cb4-4218b53ca9f8",
+        "status": "completed",
+        "native_turn_id": "01a27191-bdef-7a52-8b9d-80eb5c9bea57"
+      }
+    ],
+    "originalReview": {
+      "id": "1060beae-81d3-4f3b-aed5-0638af9c98c5",
+      "verdict": "FAIL",
+      "target_version_id": "bf6e279c-9880-49c8-9182-eb44bedd17d6"
+    },
+    "actualOldTargetAttempt": {
+      "ordinal": 182,
+      "targetVersionId": "bf6e279c-9880-49c8-9182-eb44bedd17d6",
+      "rejection": {
+        "code": "INVALID_INPUT",
+        "message": "输入需求版本已变化",
+        "layer": "auth",
+        "retryable": false,
+        "attemptCount": 0,
+        "retryExhausted": false,
+        "effectState": "not-started",
+        "nextAction": "核对收据及子任务状态后再操作"
+      }
+    },
+    "currentGate": {
+      "status": "BLOCKED",
+      "reason": "缺当前实际尝试的约定产物 out"
+    },
+    "newGitCandidates": 0,
+    "formalQaAttempts": 0
+  },
+  "sourceRegression": {
+    "originalOutputProjection": "A031/A085 fixture showed the failed predecessor under current outputs for the next attempt",
+    "originalPlannerProjection": "A006/A102 fixture lacked current-confirmation plan alignment metadata in both failure policies",
+    "fixedResults": "3 focused tests passed, previous result attribute filtered by exact attempt and current accepted requirement alignment exposed without granting authority"
+  },
+  "missing": [
+    "current V2 Git candidate and exact software self-test",
+    "same reviewer current verdict",
+    "independent QA and delivery",
+    "actual ON positive control"
+  ]
+}

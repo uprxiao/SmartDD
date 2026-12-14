@@ -1,0 +1,133 @@
+{
+  "cases": [
+    "M17-A101",
+    "M18-B077"
+  ],
+  "formalPassAdded": 0,
+  "originalR478": {
+    "nativeRows": [
+      {
+        "row": 903758,
+        "observedAtUtc": "2026-12-14T01:24:12.538990000Z",
+        "event": "environment/add"
+      },
+      {
+        "row": 903771,
+        "observedAtUtc": "2026-12-14T01:24:13.216751000Z",
+        "event": "turn/start"
+      },
+      {
+        "row": 903812,
+        "observedAtUtc": "2026-12-14T01:24:32.906282000Z",
+        "event": "handshake-not-finished"
+      },
+      {
+        "row": 903813,
+        "observedAtUtc": "2026-12-14T01:24:32.906310000Z",
+        "event": "selected environment failed"
+      },
+      {
+        "row": 903814,
+        "observedAtUtc": "2026-12-14T01:24:32.906350000Z",
+        "event": "failed environment skipped"
+      },
+      {
+        "row": 903819,
+        "observedAtUtc": "2026-12-14T01:24:33.048016000Z",
+        "event": "outgoing turn/started"
+      },
+      {
+        "row": 904206,
+        "observedAtUtc": "2026-12-14T01:25:37.487158000Z",
+        "event": "turn/interrupt"
+      },
+      {
+        "row": 904215,
+        "observedAtUtc": "2026-12-14T01:25:37.490416000Z",
+        "event": "turn/completed"
+      }
+    ],
+    "appObservedTurn": {
+      "state": "unknown",
+      "error": "PROTOCOL",
+      "observedStart": "2026-12-14T01:25:37.484Z",
+      "endedAt": "2026-12-14T01:25:37.487Z"
+    },
+    "admission48": {
+      "state": "unknown",
+      "reason": "原实际回合终态待核"
+    },
+    "admission50": {
+      "state": "queued",
+      "reason": "stable-member-busy-or-unknown"
+    }
+  },
+  "actualNativeLocalProbe": {
+    "scope": "Local native environment registration and read-only initialization only",
+    "sentModelTurns": 0,
+    "effectsIssued": 0,
+    "environmentAddAcknowledged": true,
+    "initializedBeforeAnyTurn": true,
+    "termination": {
+      "worker": {
+        "code": 0,
+        "signal": null
+      },
+      "app-server": {
+        "code": 0,
+        "signal": null
+      }
+    },
+    "events": [
+      {
+        "kind": "app-server-initialize-confirmed",
+        "ms": 187
+      },
+      {
+        "kind": "environment-add-issued",
+        "ms": 187
+      },
+      {
+        "kind": "environment-add-response",
+        "ms": 187,
+        "acknowledged": true,
+        "nativeErrorCode": null
+      },
+      {
+        "kind": "authenticated-executor-websocket",
+        "ms": 188
+      },
+      {
+        "kind": "executor-initialize-request",
+        "ms": 189
+      },
+      {
+        "kind": "worker-initialize-confirmed",
+        "ms": 189
+      },
+      {
+        "kind": "executor-initialized",
+        "ms": 189
+      }
+    ]
+  },
+  "preFixControlledFailure": "Registration reply resolved preparation ahead of the authenticated executor readiness gate.",
+  "regression": {
+    "passed": 120,
+    "failed": 0,
+    "rawSha256": "fc50d1a2ff1634a4f1cc95beb94136abd6df6520675892420ab417cc5b5ab4e6",
+    "scope": [
+      "agent-run-service",
+      "codex-managed-writer-policy",
+      "codex-author-executor",
+      "mac-codex-author-worker",
+      "native-profile-qualification"
+    ]
+  },
+  "actualR479SequencedOn": {
+    "stage": "on-original-lead-planning-requested",
+    "signedManifest": "c981dab4b18f708050e70777b4c3b9d1b785afc9873e0f7cb42b555963527b2a",
+    "workspace": "/private/tmp/willyou-a101-r479-sequenced.mhLzgDbN"
+  },
+  "next": "Finish this independent real ON run and verify a new package with the two additional native executor fixes."
+}

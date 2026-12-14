@@ -1,0 +1,64 @@
+{
+  "caseIds": [
+    "M17-A101",
+    "M18-B077"
+  ],
+  "observedAt": "2026-12-14T02:57:55+00:00",
+  "layer": "I / 精确实际资料提示与现有宿主门禁",
+  "work": "ec5ec0f5-b472-4dbe-8f9f-0157dd4aa90c",
+  "run": "e07d5635-1d92-486b-9b68-2ec1b95e685f",
+  "signedAppTestBase": "R480 仅提示修改前实际运行",
+  "observedSameReviewerToolCalls": [
+    {
+      "seq": 143,
+      "status": "failed",
+      "observedError": {
+        "code": "INVALID_INPUT",
+        "message": "审阅引用不在已读准确差异原文，请在每维引用单个变更段正文内的连续片段或一行文件模式变更",
+        "effectState": "not-started"
+      }
+    },
+    {
+      "seq": 194,
+      "status": "completed",
+      "operationRef": "code-review:3e755822-5ab0-4298-9559-15f93fee9de7"
+    }
+  ],
+  "observedProblem": "原产品成员与原指定评审者在同一实包分别提交整份补丁，当次角色提示及工具说明没有明确单个变更段的摘录规则。两人按宿主错误提示订正后继续。",
+  "implementation": "在工具说明与产品影响、独立评审加载的上下文中共用准确摘录提示。审阅素材、资格、原文件读取及独立判决校验器未改。",
+  "red": {
+    "exit": 1,
+    "failed": 5,
+    "reportSha256": "6b4f817b0d22ba398d15ebe1304ee88e25eb00c11bc3dcb0c306f04e329c5602",
+    "inputs": {
+      "src/main/core/bots/context-runtime.ts": "5cadda165d77b3b7dfe21af614bd0285cfdf6df47b773d053b63132a7efeed31",
+      "src/main/core/bots/host-tools.ts": "92ef357ba1d35819a149c7bfd16b9e0636c1e2eb0cb6ab472c5ac85fb021e46c",
+      "src/main/core/bots/code-review-evidence.ts": "c0cca10369480b8e4e170221085f8d436fced2da2364aa37a381b54f26d48461",
+      "src/main/core/bots/plan-service.test.ts": "12b95a23f9e67c32d43e0fb5f04921928153dc582fb0321a5ce4e1d44b2254e5"
+    }
+  },
+  "green": {
+    "exit": 0,
+    "passed": 5,
+    "reportSha256": "d1268af6674d05fe203026bb8b9d9983951f1bdff3978fc9c7e7ee6436ce9571",
+    "inputs": {
+      "src/main/core/bots/context-runtime.ts": "866d4351e135bd141a79fdefd74202d44050b65e7aa23893f0bc8509556df836",
+      "src/main/core/bots/host-tools.ts": "1e5dca9a25bc064babdbd5cc9ee6cd70be2563a28ab067f30910aedaad7f8db3",
+      "src/main/core/bots/code-review-evidence.ts": "c0cca10369480b8e4e170221085f8d436fced2da2364aa37a381b54f26d48461",
+      "src/main/core/bots/plan-service.test.ts": "12b95a23f9e67c32d43e0fb5f04921928153dc582fb0321a5ce4e1d44b2254e5"
+    }
+  },
+  "selectedTests": [
+    "R28 qualifies ordinary Bug scope only from the bound coverage member and real Git delta (bounded)",
+    "R28 qualifies ordinary Bug scope only from the bound coverage member and real Git delta (outside)",
+    "R28 qualifies ordinary Bug scope only from the bound coverage member and real Git delta (impact)",
+    "R28 qualifies ordinary Bug scope only from the bound coverage member and real Git delta (unknown)",
+    "B034: exact real Git V1/V2 artifacts use the original immutable diff, bounded body and live scope after worktree HEAD advances"
+  ],
+  "typecheck": {
+    "command": "pnpm -s typecheck",
+    "exit": 0
+  },
+  "packageRetest": "当前在途 R480 保留原包。提示修改已做定向集成及类型验证，下一轮签名包实证仍待。",
+  "formalWholePassDelta": 0
+}

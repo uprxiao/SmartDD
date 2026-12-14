@@ -820,6 +820,40 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
       turnId:null,phase:'open',matched:false,reason:'account-read-timeout'}]);
     expect(f.db.prepare('SELECT count(*) FROM agent_turns').pluck().get()).toBe(0);
   });
+  it.each([
+    {refusal:new DriverError('REJECTED','原专用本机服务器来源、能力或认证不符'),closes:true},
+    {refusal:new DriverError('STATE','接续确认后原运行状态已变化'),closes:false},
+  ])('settles the idle managed Codex reader after pre-turn preparation fails (closes=$closes)',async({refusal,closes})=>{
+    const f=setup();
+    const account:CodexSubscriptionBinding={schema:1,version:'0.173.0',profileId:f.base.profileId,
+      scopeDigest:sha256('scope'),accountDigest:sha256('account'),model:'fixture-model',requestedEffort:'high',
+      effectiveEffort:'high',offeringDigest:sha256('offering')};
+    const x=exact(f,{executable:{...f.base.executable,version:account.version},readOnly:true,codexSubscriptionBinding:account,
+      compatibility:{source:'login',codexSubscriptionBinding:codexSubscriptionContinuationBinding(account)}});
+    const prepareManagedSubscriptionTurn=vi.fn(async()=>{throw refusal;});
+    const drivers=(f.service as unknown as {deps:{drivers:Map<DriverId,AgentDriver>}}).deps.drivers;
+    drivers.set('codex-app-server',{id:'codex-app-server',command:'fixture-only',create:()=>{
+      const instance=new ScriptedInstance('codex-app-server');
+      const open=instance.open.bind(instance);
+      instance.open=async options=>({...await open(options),nativeSelection:{model:account.model,effort:account.effectiveEffort}});
+      Object.assign(instance,{prepareManagedSubscriptionTurn});
+      f.instances.push(instance);
+      return instance;
+    }});
+    const run=await f.service.open(x.input),instance=f.instances[0];
+    const input={clientInputId:'managed-reader-catalogue-refusal',text:'read current contract',...x.choice};
+    const {turn}=f.store.acceptTurn({taskId:f.taskId,...input,sourceKind:'system'});
+    const issue=vi.fn(async()=>true);
+    try{
+      await expect(f.service.dispatch(run.runId,turn.turn_id,input,issue)).rejects.toBe(refusal);
+      expect(prepareManagedSubscriptionTurn).toHaveBeenCalledOnce();
+      expect(issue).not.toHaveBeenCalled();
+      expect(instance.turns).toHaveLength(0);
+      expect(f.store.turn(turn.turn_id)).toMatchObject({status:'accepted',run_id:null,native_turn_id:null,started_at:null});
+      expect(instance.closed).toBe(closes);
+      expect(f.store.run(run.runId)?.state).toBe(closes?'stopped':'active');
+    }finally{await f.service.close(run.runId);}
+  });
   it('rejects unverified native version and incompatible actual role channel',async()=>{
     const f=setup(),x=exact(f);
     await expect(f.service.open({...x.input,managedContext:{...x.input.managedContext!,capability:{...x.capability,version:'other-version'}}})).rejects.toThrow('能力凭据');
@@ -923,7 +957,7 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
   it('A027 prepares the author executor with the host-owned accepted turn and original native session before issuance',async()=>{
     const f=setup(),x=exact(f),nativeGitAuthor={receiptDigest:sha256('prepared'),commandDigest:sha256('fixed-command'),
       codex:{profile:'wy_author_fixture',configSha256:sha256('local-profile'),filesystem:{[x.root]:'write' as const}}};
-    const lease={url:'ws://127.0.0.1:42317',token:'controlled_lease_fixture_only_0123456',
+    const lease={url:'ws://127.0.0.1:42317',token:'controlled_lease_fixture_only_0123456',ready:Promise.resolve(true),
       assertCurrent:vi.fn(),activate:vi.fn(),revoke:vi.fn()};
     const acquire=vi.fn<NonNullable<ManagedRunLaunchContext['prepareNativeGitExecutor']>>(async()=>lease);
     const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,nativeGitAuthor,prepareNativeGitExecutor:acquire}});
@@ -947,6 +981,34 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
       await expect(f.service.dispatch(run.runId,turn.turn_id,input,issue)).resolves.toBeNull();
       expect(f.store.turn(turn.turn_id)?.status).toBe('accepted');
       expect(lease.revoke).toHaveBeenCalledOnce();
+    }finally{await f.service.close(run.runId);}
+  });
+  it.each([
+    {error:Object.assign(new Error('missing pinned writer package manifest'),{code:'ENOENT'}),closes:true},
+    {error:new DriverError('STATE','native session is temporarily busy'),closes:false},
+  ])('settles the idle author session after an executor preparation error (closes=$closes)',async({error,closes})=>{
+    const f=setup(),x=exact(f);
+    const nativeGitAuthor={receiptDigest:sha256('prepared'),commandDigest:sha256('fixed-command'),
+      codex:{profile:'wy_author_fixture',configSha256:sha256('local-profile'),filesystem:{[x.root]:'write' as const}}};
+    const prepareNativeGitExecutor=vi.fn(async()=>{throw error;});
+    const run=await f.service.open({...x.input,managedContext:{...x.input.managedContext!,nativeGitAuthor,prepareNativeGitExecutor}});
+    const instance=f.instances.at(-1)!;
+    const prepareNativeGitAuthorTurn:NonNullable<DriverInstance['prepareNativeGitAuthorTurn']>=async(_choice,prepare)=>{
+      await prepare();
+      throw new Error('Expected executor acquisition to reject');
+    };
+    Object.assign(instance,{prepareNativeGitAuthorTurn});
+    const input={clientInputId:'author-setup-failure',text:'read fixed current context',...x.choice};
+    const {turn}=f.store.acceptTurn({taskId:f.taskId,...input,sourceKind:'system'});
+    const issue=vi.fn(async()=>true);
+    try{
+      await expect(f.service.dispatch(run.runId,turn.turn_id,input,issue)).rejects.toBe(error);
+      expect(prepareNativeGitExecutor).toHaveBeenCalledOnce();
+      expect(issue).not.toHaveBeenCalled();
+      expect(instance.turns).toHaveLength(0);
+      expect(f.store.turn(turn.turn_id)).toMatchObject({status:'accepted',run_id:null,native_turn_id:null,started_at:null});
+      expect(instance.closed).toBe(closes);
+      expect(f.store.run(run.runId)?.state).toBe(closes?'stopped':'active');
     }finally{await f.service.close(run.runId);}
   });
   it('A088 same-version executable replacement between qualification and open cannot start a different physical file',async()=>{

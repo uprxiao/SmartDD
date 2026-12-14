@@ -422,6 +422,27 @@ export class BotWorkService {
       AND json_extract(payload_json,'$.decision')='confirm' AND json_extract(payload_json,'$.candidateRevisionId')=? AND json_extract(payload_json,'$.confirmationId')=?`)
       .get(row.id,runId,row.current_revision_id,row.confirmation_id);
   }
+  confirmedWorkTypeChange(scope:BotWorkScope,runId:string,previousConfirmationId:string,previousRevisionId:BotRequirementRevisionId){
+    const row=this.row(scope),confirmation=this.confirmation(row);
+    if(row.state!=='accepted'||!confirmation||confirmation.id===previousConfirmationId)return false;
+    const proof=this.sqlite.prepare(`SELECT prior.requirement_digest FROM bot_work_events settled JOIN bot_work_events proposed
+      ON proposed.work_id=settled.work_id AND proposed.work_run_id=settled.work_run_id AND proposed.causation_id=settled.causation_id
+      JOIN bot_work_confirmations prior ON prior.work_id=settled.work_id AND prior.id=? AND prior.requirement_revision_id=? AND prior.actor_ref='local-user'
+      WHERE settled.work_id=? AND settled.work_run_id=? AND settled.kind='requirement-change-settled' AND settled.authority='local-user'
+      AND proposed.kind='requirement-change-proposed' AND proposed.authority='local-user' AND proposed.seq<settled.seq
+      AND json_extract(proposed.payload_json,'$.baseRevisionId')=prior.requirement_revision_id
+      AND json_extract(proposed.payload_json,'$.baseConfirmationId')=prior.id
+      AND json_extract(proposed.payload_json,'$.candidateRevisionId')=? AND json_extract(proposed.payload_json,'$.candidateDigest')=?
+      AND json_extract(settled.payload_json,'$.candidateRevisionId')=? AND json_extract(settled.payload_json,'$.candidateDigest')=?
+      AND json_extract(settled.payload_json,'$.decision')='confirm' AND json_extract(settled.payload_json,'$.confirmationId')=?`)
+      .pluck().get(previousConfirmationId,previousRevisionId,row.id,runId,confirmation.revisionId,confirmation.requirementDigest,
+        confirmation.revisionId,confirmation.requirementDigest,confirmation.id);
+    if(!proof)return false;
+    const previous=this.revision(row,previousRevisionId),current=this.current(row);
+    const material=(r:typeof current)=>({title:r.title,markdown:r.markdown,acceptanceCriteria:r.acceptanceCriteria,attachments:r.attachments});
+    return previous.digest===proof&&current.digest===confirmation.requirementDigest&&current.workTypeId!==previous.workTypeId&&
+      botCanonicalDigest(material(current))===botCanonicalDigest(material(previous))&&current.attachments.some(a=>a.access==='verification-recipe');
+  }
   confirmRequirement(input:unknown){
     const d=checked(botConfirmRequirementSchema,input);
     return this.draftTransaction(()=>{

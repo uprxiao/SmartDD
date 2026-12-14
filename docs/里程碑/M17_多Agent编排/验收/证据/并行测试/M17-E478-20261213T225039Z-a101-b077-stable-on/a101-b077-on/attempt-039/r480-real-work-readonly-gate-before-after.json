@@ -1,0 +1,81 @@
+{
+  "observedAt": "2026-12-14T03:23:05+00:00",
+  "caseIds": [
+    "M17-A101",
+    "M18-B077"
+  ],
+  "workRunId": "e07d5635-1d92-486b-9b68-2ec1b95e685f",
+  "method": "同一 R480 实际 Work 库、原 8 条证据与真实 Git，SQLite 以只读快照打开。使用同一签包 Electron Node 独立运行同一生产交付门读取方法，分别用 R480 和仅改两个质量门文件的 R482 源。每版 3 次，首次测量前核真实原版复现与 V1 自测原件，未发行模型、未发送界面输入、未写原库。",
+  "threePerBuild": [
+    {
+      "source": "R480 原质量门",
+      "reportSha256": "3c0b8f0d339f01636c0f4311e79da019688fdddb375df139cd93dbc79c37de77",
+      "samplesMs": [
+        3534.61,
+        3269.71,
+        3387.52
+      ],
+      "medianMs": 3387.52,
+      "rechecks": [
+        46,
+        46,
+        46
+      ]
+    },
+    {
+      "source": "R482 当前版本证据优化",
+      "reportSha256": "a5fa3dfff2a6e64ffdf2561af03f6663ec0bb24367aabec4bd6da22178e76b7f",
+      "samplesMs": [
+        141.33,
+        137.31,
+        137.79
+      ],
+      "medianMs": 137.79,
+      "rechecks": [
+        6,
+        6,
+        6
+      ]
+    }
+  ],
+  "sameDecision": {
+    "nodes": [
+      {
+        "key": "code-review",
+        "status": "PASS",
+        "gates": []
+      },
+      {
+        "key": "impact",
+        "status": "PASS",
+        "gates": []
+      },
+      {
+        "key": "qa",
+        "status": "NOT_EXECUTED",
+        "gates": []
+      },
+      {
+        "key": "repair",
+        "status": "FAIL",
+        "gates": []
+      },
+      {
+        "key": "reproduce",
+        "status": "PASS",
+        "gates": [
+          {
+            "key": "rule:219a8648-f7b2-41c1-b6b0-8b2bf315e431:coverage",
+            "status": "PASS",
+            "receipt": "c504126f-f2da-4d46-8425-9ecfe96c66b0"
+          }
+        ]
+      }
+    ],
+    "ready": false
+  },
+  "allEightOriginalReceiptsVerifiedInBoth": true,
+  "driverSha256": "d1d0f447d1c63c8db340bf1e938933bffa4b01af07d509a9650e50f325fe8be7",
+  "scope": "技术诊断确认已减少同一真实证据上的同步重验。测量针对交付门读取，不包含一次完整负责人收尾或真实工具桥握手。正式整条通过数不增加。",
+  "formalWholePassDelta": 0
+}

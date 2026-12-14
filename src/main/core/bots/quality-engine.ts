@@ -4,16 +4,16 @@ import type { BotArtifactRef,BotEvidenceProof,BotGateStatus,BotReviewDimension }
 export type VerifiedChange={kind:'unknown'}|{kind:'new'|'update'|'read-only'|'ordinary-bug';evidenceIds:readonly string[]};
 export type QualityFact={id:string;proof:BotEvidenceProof};
 const sameArtifact=(a:BotArtifactRef|null,b:BotArtifactRef)=>!!a&&a.artifactId===b.artifactId&&a.versionId===b.versionId&&a.ordinal===b.ordinal&&a.digest===b.digest;
-const complete=(proof:BotEvidenceProof)=>proof.fullOutput?.complete===true;
+export function changeFactsForTarget(target:BotArtifactRef,proof:BotEvidenceProof){
+  return proof.fullOutput?.complete===true?proof.observations.filter(o=>sameArtifact(o.target,target)&&o.kind==='change-fact'&&o.changeFact!==null):[];
+}
 /**
  * Change classification only consumes host-verified, current-version factual
  * evidence. A caller's label, old checks or one successful author test cannot
  * supply the four independent ordinary-Bug considerations.
  */
 export function verifyChangeKind(target:BotArtifactRef,facts:readonly QualityFact[]):VerifiedChange{
-  const current=facts.flatMap(({id,proof})=>complete(proof)?proof.observations
-    .filter(o=>sameArtifact(o.target,target)&&o.kind==='change-fact'&&o.changeFact!==null)
-    .map(({changeFact,status})=>({id,changeFact,status})):[]);
+  const current=facts.flatMap(({id,proof})=>changeFactsForTarget(target,proof).map(({changeFact,status})=>({id,changeFact,status})));
   const positive=new Map(current.filter(f=>f.status==='pass').map(f=>[f.changeFact,f.id]));
   // A retained failure for the same fact and candidate must prevent a review exemption.
   if(current.some(f=>f.status==='fail'&&positive.has(f.changeFact)))return {kind:'unknown'};

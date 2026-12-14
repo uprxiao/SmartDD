@@ -193,8 +193,12 @@ function codexFixture(verifyCodexBridge?:()=>boolean){
     profileScopeDigest:sha('subscription scope'),accountDigest:sha('logged in account'),model:model.model,
     requestedEffort:'high',effectiveEffort:'high',offeringDigest:sha('exact offering')};
   let current:CodexSubscriptionBinding|null=null;
-  const service=new NativeProfileQualificationService({...f.deps,subscriptionBinding:()=>current,verifyCodexBridge,authorProcesses:{read:()=>null,state:()=> 'unknown'}});
-  cleaners.unshift(()=>service.close());
+  const startHost=(hostContract=f.deps.hostContract)=>{
+    const service=new NativeProfileQualificationService({...f.deps,hostContract,subscriptionBinding:()=>current,verifyCodexBridge,authorProcesses:{read:()=>null,state:()=> 'unknown'}});
+    cleaners.unshift(()=>service.close());
+    return service;
+  };
+  const service=startHost();
   const {nativeSessionId}=f.evidence;
   const turns=[
     {generation:1,nativeTurnId:'inventory',turnId:'first'},
@@ -207,8 +211,52 @@ function codexFixture(verifyCodexBridge?:()=>boolean){
     manual:{nativeSessionId,nativeTurnId:'manual',nativeCompactionId:'manual-item'},
     submissions:turns.map((t,i)=>({...f.evidence.submissions[0],generation:t.generation,nativeTurnId:t.nativeTurnId,ref:'ref'+i,
       receiptId:'receipt'+i,delta:i===1?0:1,verdict:i===1?'match':'mismatch'}))});
-  return {...f,service,binding,evidence,observe:(v:CodexSubscriptionBinding|null=binding)=>{current=v;}};
+  return {...f,service,binding,evidence,startHost,observe:(v:CodexSubscriptionBinding|null=binding)=>{current=v;}};
 }
+
+it('R09: renews a frozen writer proof across host contracts with both original and fresh qualifications for the same runtime',async()=>{
+  const f=codexFixture(),originalReader=request(),originalWriter=request();
+  f.observe();
+  const before=sha('original qualification fixture\n');
+  const writerEvidence=(build:string)=>({schema:1,driverId:'codex-app-server',version:'0.173.0',
+    profileDigest:f.evidence.profileDigest,executableDigest:f.evidence.executableDigest,profileId:model.profileId,model:model.model,effort:model.effort,
+    allowed:{thread:sha(build+' allowed thread'),turn:sha(build+' allowed turn'),before,after:sha('updated by the native author\n'),workerDrained:true,observation:sha(build+' response')},
+    refused:{thread:sha(build+' refused thread'),turn:sha(build+' refused turn'),before,after:before,workerDrained:true,denied:true}});
+  codex.mockResolvedValue(f.evidence);
+  author.mockResolvedValueOnce(writerEvidence('original')).mockResolvedValueOnce(writerEvidence('reopened'));
+  f.service.start(originalReader);
+  await vi.waitFor(()=>expect(f.service.profileProof(model)?.id).toBe(originalReader.requestId));
+  f.service.startAuthor(originalWriter);
+  await vi.waitFor(()=>expect(f.service.authorFileProof(model)?.id).toBe(originalWriter.requestId));
+  const original={reader:f.service.profileProof(model)!,author:f.service.authorFileProof(model)!};
+  await f.service.close();
+
+  const reopened=f.startHost(sha('different signed build')),reader=request(),writer=request();
+  const renew=()=>reopened.canRenewAuthorFileProof(model,original.reader,original.author);
+  expect(renew()).toBe(false);
+  reopened.start(reader);
+  await vi.waitFor(()=>expect(reopened.profileProof(model)?.id).toBe(reader.requestId));
+  expect(renew()).toBe(false);
+  reopened.startAuthor(writer);
+  await vi.waitFor(()=>expect(reopened.authorFileProof(model)?.id).toBe(writer.requestId));
+  expect(reopened.authorFileProof(model)?.digest).not.toBe(original.author.digest);
+  expect(renew()).toBe(true);
+  expect(reopened.canRenewAuthorFileProof(model,original.reader,{...original.author,digest:sha('wrong frozen digest')})).toBe(false);
+  expect(reopened.canRenewAuthorFileProof(model,original.reader,reopened.authorFileProof(model)!)).toBe(false);
+  expect(reopened.canRenewAuthorFileProof({...model,effort:'low'},original.reader,original.author)).toBe(false);
+  f.observe({...f.binding,accountDigest:sha('a different account')});
+  expect(renew()).toBe(false);
+  f.observe();
+  const invalidate=f.db.prepare('UPDATE bot_native_profile_probes SET invalidated_at=? WHERE request_id=?');
+  invalidate.run(1,originalReader.requestId);
+  expect(renew()).toBe(false);
+  invalidate.run(null,originalReader.requestId);
+  invalidate.run(1,originalWriter.requestId);
+  expect(renew()).toBe(false);
+  invalidate.run(null,originalWriter.requestId);
+  expect(renew()).toBe(true);
+  expect(f.db.prepare('SELECT evidence_digest FROM bot_native_profile_probes WHERE request_id=?').pluck().get(originalWriter.requestId)).toBe(original.author.digest);
+});
 
 it('keeps the explicit writer receipt independent and verifies only its exact live profile',async()=>{
   const f=codexFixture(()=>true),reader=request(),writer=request();

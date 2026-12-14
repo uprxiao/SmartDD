@@ -33,6 +33,7 @@ async function fixture(outerSandbox?:true){
     await vi.waitFor(()=>expect(writes).toHaveLength(1));fromWorker(reply);
     expect(await waiting).toEqual(reply);
     socket.send(JSON.stringify({method:'initialized',params:{}}));
+    await expect(lease.ready).resolves.toBe(true);
     const incoming:Frame[]=[];socket.on('message',data=>incoming.push(JSON.parse(data.toString())));
     return {socket,send,incoming};
   };
@@ -42,6 +43,21 @@ const file={id:2,method:'fs/writeFile',params:{path:'file:///private/fixture/che
 const fileBytes={digest:createHash('sha256').update('x').digest('hex'),bytes:1};
 const start={id:3,method:'process/start',params:{cwd:'file:///private/fixture/checkout',processId:'original-process',
   argv:['/bin/sh','-c','printf test'],metadata:{threadId,toolCallId:'original-tool'},env:{},envPolicy:{set:{}},tty:false,pipeStdin:false}};
+
+it('keeps an authenticated but unfinished executor unavailable for an author turn',async()=>{
+  const f=await fixture();
+  const peer=await f.connect();
+  expect(()=>f.lease.activate({threadId,turnId})).toThrow();
+  let readiness: boolean | undefined;
+  void f.lease.ready.then(value=>{readiness=value;});
+  await new Promise<void>(resolve=>setImmediate(resolve));
+  expect(readiness).toBeUndefined();
+  f.lease.revoke();
+  await expect(f.lease.ready).resolves.toBe(false);
+  expect(f.worker.revoke).toHaveBeenCalledOnce();
+  expect(f.beginEffect).not.toHaveBeenCalled();
+  peer.terminate();
+});
 
 it('requires one authenticated active turn and records the exact original file request before forwarding',async()=>{
   const f=await fixture();
