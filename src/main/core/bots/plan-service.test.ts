@@ -2760,7 +2760,7 @@ describe('DEV10 real local original document, admission and authority boundaries
     expect(()=>authority.historicalSource({...artifact,gitProof:{...artifact.gitProof!,nativeCommand:{...witness,bodyDigest:'f'.repeat(64)}}},f.scope.projectId,f.scope.teamId)).toThrow('收据摘要不符');
     expect(f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get()).toBe(1);
   });
-  it.each(['issued','never-issued'] as const)('A041/A049 keeps the lead private while its managed author owns a separate checkout (%s)',async terminalKind=>{
+  it.each(['issued','never-issued','queued'] as const)('A041/A049 keeps the lead private while its managed author owns a separate checkout (%s)',async terminalKind=>{
     const f=executionFixture({withReview:false,gitFlow:true}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author,undefined,true);
     const git=(cwd:string,...args:string[])=>execFileSync('git',['-C',cwd,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe'],
       env:{...process.env,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0'}}).trim();
@@ -2789,6 +2789,32 @@ describe('DEV10 real local original document, admission and authority boundaries
     });
     const authorRunId=f.attempts.row(attempt.id).work_run_id;
     const event=(kind:string,payload:Record<string,unknown>)=>f.db.transaction(()=>workEvent(f.db,f.work.id,authorRunId,kind,'host',attempt.id,payload,Date.now()))();
+    if(terminalKind==='queued'){
+      f.store.finishRun(child.runId,child.taskId,'stopped',null);
+      expect(f.store.turn(child.turnId)).toMatchObject({status:'accepted',run_id:null,native_turn_id:null,started_at:null});
+      expect(resource.inspect(leadRequest).ready).toBe(false);
+      const admissionId=randomUUID();
+      f.db.prepare(`INSERT INTO bot_admissions(id,work_id,work_run_id,attempt_id,member_id,task_id,turn_id,request_json,intent_digest,state,reason,created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,'queued','stable-member-busy-or-unknown',?)`)
+        .run(admissionId,f.work.id,f.runId,attempt.id,f.author.id,child.taskId,child.turnId,JSON.stringify(childRequest),botCanonicalDigest(childRequest),Date.now());
+      expect(resource.inspect(leadRequest)).toMatchObject({ready:true,proof:{kind:'private-documents'}});
+      expect(resource.inspect(childRequest)).toMatchObject({ready:true,proof:{kind:'isolated-worktree'}});
+      const intent=f.db.prepare("SELECT intent_id,result_json FROM agent_intents WHERE action='worktree_add' AND target_ref=?").get(cwd) as {intent_id:string;result_json:string};
+      const changeReceipt=f.db.prepare('UPDATE agent_intents SET result_json=? WHERE intent_id=?');
+      const originalReceipt=JSON.parse(intent.result_json);
+      changeReceipt.run(JSON.stringify({...originalReceipt,childTaskId:f.actor.taskId}),intent.intent_id);
+      expect(resource.inspect(leadRequest).ready).toBe(false);
+      changeReceipt.run(intent.result_json,intent.intent_id);
+      const changeDigest=f.db.prepare('UPDATE bot_admissions SET intent_digest=? WHERE id=?');
+      changeDigest.run('f'.repeat(64),admissionId);
+      expect(resource.inspect(leadRequest).ready).toBe(false);
+      changeDigest.run(botCanonicalDigest(childRequest),admissionId);
+      expect(resource.inspect(leadRequest).ready).toBe(true);
+      f.db.transaction(()=>workEvent(f.db,f.work.id,authorRunId,'native-turn-issue-authorized','host',admissionId,
+        {actualTurnId:child.turnId,actualRunId:child.runId},Date.now()))();
+      expect(resource.inspect(leadRequest).ready).toBe(false);
+      return;
+    }
     event('native-git-registration-prepared',{workspaceId:workspace.workspace_id,checkout:exactWorkspaceDirectory(cwd),turnId:child.turnId});
     const lifecycle={workerId:randomUUID(),taskId:child.taskId,runId:child.runId};
     event('native-git-author-worker-armed',lifecycle);
