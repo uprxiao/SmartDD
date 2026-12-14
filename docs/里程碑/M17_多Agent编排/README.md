@@ -1,5 +1,7 @@
 # M17 多 Agent 编排
 
+**2026-12-14 A102 原实包正式受理。** 同一原需求、计划和物理库已通过实际启动预检并唯一受理。继续首版独立评审和原任务改类。 [实包受理](验收/证据/并行测试/M17-IE471-20261213T174615Z-a102-original-review-history/a102-real-feature-relabel/attempt-022/r484-original-approved-transitive-plan-driver-fix-and-actual-acceptance.json)
+
 **2026-12-14 A101 正式通过。** 指定成员完成同版独立复审，原 QA 实测通过，原负责人正式交付。 [完整实包验收](验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-072/r484-a101-b077-formal-delivery-and-closed-verification.json)
 
 **2026-12-14 A101 R480 原版复现。** 同一正式 ON 工作已核原 QA 的缺陷复现、正常对照和安全收尾。错评审人、旧版 PASS、缺维度和当前版 `BLOCKED` 的集成对照已复验。继续原作者修订、指定成员复审、独立 QA 和负责人交付。 [当前验收记录](验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/README.md)

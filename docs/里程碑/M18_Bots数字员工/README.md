@@ -1,5 +1,7 @@
 # M18 Bots 数字员工
 
+**2026-12-14 B027 正式通过。** 同一真实交付的计划、任务、成员和成果已与原回执核对，工作信息实际打开并返回原四页签。 [完整实包验收](../M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/b027-r484-four-tabs/attempt-007/r484-b027-formal-four-tabs-frozen-software-and-work-info.json)
+
 **2026-12-14 B077 正式通过。** 指定成员完成同版独立复审，原 QA 实测通过，原负责人正式交付。 [完整实包验收](../M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-072/r484-a101-b077-formal-delivery-and-closed-verification.json)
 
 **2026-12-14 B077 配对工作接续。** 同一在途 ON 与独立 OFF 的冻结规则已核。原 ON 仍缺作者软件报告的正式登记，配对 OFF 已复现原缺陷并封存真实首版。 [运行原回执](../M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-011/r478-author-gate-and-concurrent-channel-interruption.json)

@@ -45,3 +45,9 @@ R482 续验入口离线预检和 4 项重标及原评审身份回归通过。启
 R483 签包的 A102 独立载体已复核。原 Git 基线和两项配方未改，当前包、上一包拒绝、项目隔离与页面动作坐标约束已核。只读等待改为直接校验原包启动进程和物理库身份，真正界面动作仍独立核对原渲染目标。原关闭历史通过 immutable 核对，未启动 App 或模型。 [R483 接续预检](a102-real-feature-relabel/attempt-019/r483-a102-signed-package-and-cold-driver.json)
 
 A102 接续载体已重新绑定当前 R484，拒绝旧 R483 路径、签包和异目标。保持同一原 Git 样本与现行验收判据，独立读取的阶段时限按已实测的有效业务进度调整。本轮为离线复核。 [R484 接续签包及原样本](a102-real-feature-relabel/attempt-020/r484-rebound-original-isolated-fixture.json)
+
+R484 已在新隔离实包核实际原生读写资格，并经真实界面确认原功能需求。现提交、包冻结源码和完整既有回归的五份关联源码逐字节一致，可复用关联十四项绿色结果。继续原负责人规划和实际首版评审。 [实包前置及当前回归](a102-real-feature-relabel/attempt-021/r484-actual-native-qualification-feature-confirmation-and-current-regressions.json)
+
+R484 负责人原第二版计划经宿主验证。旧测试驱动把原用例的有效传递依赖误判为缺少直接边，导致预检前退出。独立物理副本可完整读取原已确认需求和原已校计划，零正式 Run。用原失败计划确认调整仅接受真实可达依赖，缺用例／评审、环和未知引用仍拒。原 App 正常退出，冷恢复同一物理库、同一确认和计划，真实预检与正式启动只建立一个 Run，两份真实软件批准身份和运行器均已核。 [原计划驱动修复与实际受理](a102-real-feature-relabel/attempt-022/r484-original-approved-transitive-plan-driver-fix-and-actual-acceptance.json)
+
+R484 原 QA 的 AC1/AC2 实际用例原件已按字节、冻结内容与正确原生来源校验。独立产品成员对相同原件完成业务覆盖和验收预期两维正式通过，并安全收尾。正式 QA 零派发，原作者接续首版。 [实际用例及两维覆盖](a102-real-feature-relabel/attempt-023/r484-actual-original-cases-and-independent-coverage-drain.json)

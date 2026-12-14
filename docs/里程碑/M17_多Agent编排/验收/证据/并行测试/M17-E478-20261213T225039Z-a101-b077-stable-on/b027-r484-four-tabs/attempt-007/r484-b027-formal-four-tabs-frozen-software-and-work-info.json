@@ -1,0 +1,1296 @@
+{
+  "caseId": "M18-B027",
+  "layers": "U/I/E",
+  "formalResult": "通过（原基线）",
+  "formalWholePassDelta": 1,
+  "packageManifestSha256": "cd402e1b640fc7573d50ac4be39cf9110cb2e7736e90d2d51d43bc6650aca185",
+  "sameRealWork": {
+    "projectId": "aec32b8c-f241-4baf-a29b-ac2ec541f401",
+    "teamId": "35c2fce6-2477-46c5-a1f4-b8d1fef228f4",
+    "origin": {
+      "kind": "group",
+      "groupId": "bceb4096-d284-4ede-962d-2ca1acd919a7"
+    },
+    "workId": "843553ef-cdde-4583-8eae-6bbc19e68d3a"
+  },
+  "run": "a59771d0-d2bd-4d93-a062-db40459b7c5e",
+  "actualAssertions": {
+    "plan": {
+      "stages": [
+        {
+          "id": "baseline",
+          "title": "原版复现与用例"
+        },
+        {
+          "id": "repair",
+          "title": "修复与作者自验"
+        },
+        {
+          "id": "impact",
+          "title": "产品影响与用例覆盖"
+        },
+        {
+          "id": "review",
+          "title": "指定实现独审"
+        },
+        {
+          "id": "qa",
+          "title": "原 QA 实测"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "reproduce",
+          "dependencies": []
+        },
+        {
+          "id": "repair",
+          "dependencies": [
+            "reproduce"
+          ]
+        },
+        {
+          "id": "impact",
+          "dependencies": [
+            "repair",
+            "reproduce"
+          ]
+        },
+        {
+          "id": "code-review",
+          "dependencies": [
+            "impact",
+            "repair"
+          ]
+        },
+        {
+          "id": "qa",
+          "dependencies": [
+            "code-review",
+            "impact",
+            "repair",
+            "reproduce"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "77dce446-450d-4cfd-ae2d-ff0a2e4189bf",
+            "checkKey": "coverage"
+          },
+          "target": {
+            "node": {
+              "itemId": "reproduce"
+            },
+            "outputKey": "cases"
+          },
+          "reviewer": {
+            "itemId": "impact"
+          },
+          "dimensions": [
+            "业务覆盖",
+            "验收预期"
+          ]
+        },
+        {
+          "binding": {
+            "kind": "ordinary-bug-review",
+            "reviewerInstanceId": "da483327-9e8a-4fb1-987b-7560996f1f33"
+          },
+          "target": {
+            "node": {
+              "itemId": "repair"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "code-review"
+          },
+          "dimensions": [
+            "技术/工程",
+            "业务/规格"
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "055325d0-0954-4e5a-9773-a14fe0457fbe",
+            "checkKey": "actual-test"
+          },
+          "target": {
+            "node": {
+              "itemId": "repair"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "qa"
+          },
+          "dimensions": [
+            "实际验收"
+          ]
+        }
+      ],
+      "uiCheckCount": 3,
+      "rejected": [
+        {
+          "id": "8126a726-53cb-4242-9a10-44eef31c8944",
+          "ordinal": 1,
+          "diagnosticCodes": [
+            "schema-invalid"
+          ]
+        }
+      ],
+      "digest": "6cf7292b02304e1fa63bf6e00ec80ce95802a581baf8c5130f29a7273ef9f138"
+    },
+    "tasks": {
+      "nodes": [
+        "code-review",
+        "impact",
+        "qa",
+        "repair",
+        "reproduce"
+      ],
+      "actualAttempts": 8,
+      "seen": [
+        {
+          "node": "code-review",
+          "ordinal": 2,
+          "task": "5dfe4aba-ff70-41ce-abd6-837ca5ae646a",
+          "run": "97d6f7ee-b228-4982-983e-cde62741ed31",
+          "turn": "df3bd46d-afbe-4e37-aed8-b39eafa9f8a8",
+          "nativeTurn": "01a27309-088d-7c62-b359-509d56b4c51a"
+        },
+        {
+          "node": "impact",
+          "ordinal": 2,
+          "task": "3b4363a7-2643-4d35-a98a-1c01b8a02103",
+          "run": "94900262-5701-468b-bc32-14d10316069b",
+          "turn": "26726ab4-7f35-458e-b203-ece912c4e228",
+          "nativeTurn": "01a27300-b45a-7ae1-a8e0-372df60c2f52"
+        },
+        {
+          "node": "qa",
+          "ordinal": 1,
+          "task": "13e0c63a-7ae8-407a-b819-58af72b2a527",
+          "run": "0b4463ac-b001-43fb-ad47-a30f80c5bad9",
+          "turn": "d24e47c1-dccd-4468-a16e-6f7cd942494d",
+          "nativeTurn": "01a27311-bb15-77f3-90d0-8e6987f8f0f2"
+        },
+        {
+          "node": "repair",
+          "ordinal": 2,
+          "task": "61619114-247c-4e4b-808e-07bf7a25dab8",
+          "run": "1e2dd18c-ee8b-40f2-9280-1206880c4477",
+          "turn": "6535d528-bf0e-4a7e-974e-b1d5ff1d406f",
+          "nativeTurn": "01a272fb-a1d5-7c10-823b-fc87cc405431"
+        },
+        {
+          "node": "reproduce",
+          "ordinal": 1,
+          "task": "19f8d820-01f2-4778-a056-9d4a6ff758ba",
+          "run": "3ce6733d-448d-4ad6-9749-35beaac11691",
+          "turn": "483360e9-3f9e-4c2e-af47-488ef6b13029",
+          "nativeTurn": "01a272e2-9e24-7662-8ff2-d6b8104ed86c"
+        }
+      ]
+    },
+    "members": {
+      "snapshotDigest": "dffbb57535a802f562a3ec283617e7e96721868083a4fc357238957502c9dca0",
+      "configRevision": 3,
+      "ids": [
+        "e26c0075-eed2-4f2f-ae62-7bb8424c2662",
+        "d7bca4f9-c644-4652-bb67-6a44c0fb049f",
+        "9fe499c6-6b85-4295-aa70-63ec84d8e652",
+        "88b4b6c5-9c90-4360-98be-73dd2acefc62",
+        "da483327-9e8a-4fb1-987b-7560996f1f33",
+        "e828544c-7f1d-4926-a2a4-d7ca01d3d4ab"
+      ]
+    },
+    "artifacts": {
+      "current": {
+        "artifactId": "247d80cc-71d6-43d3-90dd-1df679ddd96d",
+        "versionId": "2a1c53f3-9d43-419c-b18a-7881d9454f07",
+        "ordinal": 2,
+        "digest": "1ea2abb323c955f7398aa5dfa10513611ff0f64124609a5becf506a4fee6fdf7"
+      },
+      "history": [
+        {
+          "ref": {
+            "artifactId": "247d80cc-71d6-43d3-90dd-1df679ddd96d",
+            "versionId": "2a1c53f3-9d43-419c-b18a-7881d9454f07",
+            "ordinal": 2,
+            "digest": "1ea2abb323c955f7398aa5dfa10513611ff0f64124609a5becf506a4fee6fdf7"
+          },
+          "current": true
+        },
+        {
+          "ref": {
+            "artifactId": "247d80cc-71d6-43d3-90dd-1df679ddd96d",
+            "versionId": "6fb4294c-7da7-4892-87f9-3422c59841f3",
+            "ordinal": 1,
+            "digest": "ddf91d015812c1323e023c77d7fb7f514d70a190cef8716c7fa47846a58c8657"
+          },
+          "current": false
+        }
+      ],
+      "cases": {
+        "artifactId": "5f63659a-7c51-48e0-8a34-c71d41739966",
+        "versionId": "0bd03ad6-0100-434d-8bae-8ff211015f46",
+        "ordinal": 1,
+        "digest": "c31e733dab76a278f413f07885451421a26007c248edb98fcf63f0f10205edf3"
+      },
+      "gates": [
+        {
+          "key": "rule:77dce446-450d-4cfd-ae2d-ff0a2e4189bf:coverage",
+          "receiptId": "06968058-9fb5-4e6a-9492-25eb757cd043",
+          "targetVersion": "0bd03ad6-0100-434d-8bae-8ff211015f46",
+          "reportVersion": "f567134b-0499-4a91-a53c-c0d539cec2cb",
+          "dimensions": [
+            {
+              "name": "业务覆盖",
+              "verdict": "PASS",
+              "evidenceIds": [
+                "4ac07a4d-336c-4d21-8fe4-73b90f77a96d"
+              ],
+              "findings": []
+            },
+            {
+              "name": "验收预期",
+              "verdict": "PASS",
+              "evidenceIds": [
+                "b514ed02-1b76-448e-b754-beebf37c0e56"
+              ],
+              "findings": []
+            }
+          ]
+        },
+        {
+          "key": "bug:da483327-9e8a-4fb1-987b-7560996f1f33",
+          "receiptId": "5e6d58f5-3bd8-48b1-9930-9529361da83c",
+          "targetVersion": "2a1c53f3-9d43-419c-b18a-7881d9454f07",
+          "reportVersion": "f5189dfc-e25c-4556-94b2-65191c97c652",
+          "dimensions": [
+            {
+              "name": "技术/工程",
+              "verdict": "PASS",
+              "evidenceIds": [
+                "56b32554-6bff-4b0f-9d34-16c3abdc1f1b"
+              ],
+              "findings": []
+            },
+            {
+              "name": "业务/规格",
+              "verdict": "PASS",
+              "evidenceIds": [
+                "56b32554-6bff-4b0f-9d34-16c3abdc1f1b"
+              ],
+              "findings": []
+            }
+          ]
+        },
+        {
+          "key": "rule:055325d0-0954-4e5a-9773-a14fe0457fbe:actual-test",
+          "receiptId": "dfe0c907-7cf7-4867-836b-1d4f7c010a90",
+          "targetVersion": "2a1c53f3-9d43-419c-b18a-7881d9454f07",
+          "reportVersion": "e2d6f661-b927-41a6-9629-d5ba1b3ddce3",
+          "dimensions": [
+            {
+              "name": "实际验收",
+              "verdict": "PASS",
+              "evidenceIds": [
+                "5e5ae411-d2d4-4fa4-8acf-bafc4ce6b082"
+              ],
+              "findings": []
+            }
+          ]
+        }
+      ],
+      "selfTest": [
+        {
+          "key": "author-self-test:out",
+          "status": "PASS",
+          "evidenceIds": [
+            "d0c9fdba-b659-40b2-941b-6e9e62e36c5e"
+          ]
+        }
+      ],
+      "stalePrior": {
+        "ref": {
+          "artifactId": "247d80cc-71d6-43d3-90dd-1df679ddd96d",
+          "versionId": "6fb4294c-7da7-4892-87f9-3422c59841f3",
+          "ordinal": 1,
+          "digest": "ddf91d015812c1323e023c77d7fb7f514d70a190cef8716c7fa47846a58c8657"
+        },
+        "state": "STALE",
+        "historicalVerdicts": [
+          "FAIL"
+        ]
+      },
+      "currentVisibleStates": [
+        {
+          "key": "check",
+          "status": "PASS"
+        },
+        {
+          "key": "author-self-test:out",
+          "status": "PASS"
+        },
+        {
+          "key": "bug:da483327-9e8a-4fb1-987b-7560996f1f33",
+          "status": "PASS"
+        },
+        {
+          "key": "rule:055325d0-0954-4e5a-9773-a14fe0457fbe:actual-test",
+          "status": "PASS"
+        }
+      ],
+      "deliveryReceipt": "ec8ce6b9-0b13-49d6-a251-5a5534f541e4"
+    },
+    "info": {
+      "tabs": [
+        "计划",
+        "任务",
+        "成员",
+        "成果"
+      ],
+      "returned": true
+    }
+  },
+  "workInfoAppointedScroll": [
+    {
+      "kind": "initial",
+      "sample": {
+        "top": 1306,
+        "maxTop": 2652,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "className": "wy-bot-detail-head",
+            "overflow": "visible",
+            "top": 0,
+            "height": 47,
+            "clientHeight": 47,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-work-detail",
+            "overflow": "visible",
+            "top": 0,
+            "height": 3089,
+            "clientHeight": 3089,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-group-content",
+            "overflow": "auto",
+            "top": 1306,
+            "height": 3381,
+            "clientHeight": 729,
+            "host": true
+          }
+        ],
+        "box": [
+          570,
+          148,
+          1356,
+          877
+        ],
+        "button": {
+          "left": 1304,
+          "top": -876.21875,
+          "right": 1336,
+          "bottom": -844.21875
+        },
+        "points": [
+          {
+            "x": 1349,
+            "y": 330.25,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 1349,
+            "y": 614.56,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 1349,
+            "y": 257.35,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 1349,
+            "y": 760.36,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 577,
+            "y": 330.25,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 577,
+            "y": 614.56,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "wheel",
+      "point": {
+        "x": 1349,
+        "y": 330.25,
+        "distance": 0,
+        "direct": true,
+        "tag": "DIV",
+        "className": "wy-bot-group-content"
+      },
+      "deltaY": -460,
+      "before": {
+        "top": 1306,
+        "maxTop": 2652,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "className": "wy-bot-detail-head",
+            "overflow": "visible",
+            "top": 0,
+            "height": 47,
+            "clientHeight": 47,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-work-detail",
+            "overflow": "visible",
+            "top": 0,
+            "height": 3089,
+            "clientHeight": 3089,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-group-content",
+            "overflow": "auto",
+            "top": 1306,
+            "height": 3381,
+            "clientHeight": 729,
+            "host": true
+          }
+        ],
+        "box": [
+          570,
+          148,
+          1356,
+          877
+        ],
+        "button": {
+          "left": 1304,
+          "top": -876.21875,
+          "right": 1336,
+          "bottom": -844.21875
+        },
+        "aim": {
+          "x": 1349,
+          "y": 330.25,
+          "distance": 0,
+          "direct": true,
+          "tag": "DIV",
+          "className": "wy-bot-group-content"
+        }
+      },
+      "after": {
+        "top": 846,
+        "maxTop": 2652,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "className": "wy-bot-detail-head",
+            "overflow": "visible",
+            "top": 0,
+            "height": 47,
+            "clientHeight": 47,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-work-detail",
+            "overflow": "visible",
+            "top": 0,
+            "height": 3089,
+            "clientHeight": 3089,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-group-content",
+            "overflow": "auto",
+            "top": 846,
+            "height": 3381,
+            "clientHeight": 729,
+            "host": true
+          }
+        ],
+        "box": [
+          570,
+          148,
+          1356,
+          877
+        ],
+        "button": {
+          "left": 1304,
+          "top": -416.21875,
+          "right": 1336,
+          "bottom": -384.21875
+        },
+        "aim": {
+          "x": 1349,
+          "y": 330.25,
+          "distance": 0,
+          "direct": true,
+          "tag": "DIV",
+          "className": "wy-bot-group-content"
+        }
+      },
+      "observedDelta": -460
+    },
+    {
+      "kind": "wheel",
+      "point": {
+        "x": 1349,
+        "y": 330.25,
+        "distance": 0,
+        "direct": true,
+        "tag": "DIV",
+        "className": "wy-bot-group-content"
+      },
+      "deltaY": -460,
+      "before": {
+        "top": 846,
+        "maxTop": 2652,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "className": "wy-bot-detail-head",
+            "overflow": "visible",
+            "top": 0,
+            "height": 47,
+            "clientHeight": 47,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-work-detail",
+            "overflow": "visible",
+            "top": 0,
+            "height": 3089,
+            "clientHeight": 3089,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-group-content",
+            "overflow": "auto",
+            "top": 846,
+            "height": 3381,
+            "clientHeight": 729,
+            "host": true
+          }
+        ],
+        "box": [
+          570,
+          148,
+          1356,
+          877
+        ],
+        "button": {
+          "left": 1304,
+          "top": -416.21875,
+          "right": 1336,
+          "bottom": -384.21875
+        },
+        "aim": {
+          "x": 1349,
+          "y": 330.25,
+          "distance": 0,
+          "direct": true,
+          "tag": "DIV",
+          "className": "wy-bot-group-content"
+        }
+      },
+      "after": {
+        "top": 386,
+        "maxTop": 2652,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "className": "wy-bot-detail-head",
+            "overflow": "visible",
+            "top": 0,
+            "height": 47,
+            "clientHeight": 47,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-work-detail",
+            "overflow": "visible",
+            "top": 0,
+            "height": 3089,
+            "clientHeight": 3089,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-group-content",
+            "overflow": "auto",
+            "top": 386,
+            "height": 3381,
+            "clientHeight": 729,
+            "host": true
+          }
+        ],
+        "box": [
+          570,
+          148,
+          1356,
+          877
+        ],
+        "button": {
+          "left": 1304,
+          "top": 43.78125,
+          "right": 1336,
+          "bottom": 75.78125
+        },
+        "aim": {
+          "x": 1349,
+          "y": 330.25,
+          "distance": 0,
+          "direct": true,
+          "tag": "DIV",
+          "className": "wy-bot-group-content"
+        }
+      },
+      "observedDelta": -460
+    },
+    {
+      "kind": "wheel",
+      "point": {
+        "x": 1349,
+        "y": 330.25,
+        "distance": 0,
+        "direct": true,
+        "tag": "DIV",
+        "className": "wy-bot-group-content"
+      },
+      "deltaY": -408,
+      "before": {
+        "top": 386,
+        "maxTop": 2652,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "className": "wy-bot-detail-head",
+            "overflow": "visible",
+            "top": 0,
+            "height": 47,
+            "clientHeight": 47,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-work-detail",
+            "overflow": "visible",
+            "top": 0,
+            "height": 3089,
+            "clientHeight": 3089,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-group-content",
+            "overflow": "auto",
+            "top": 386,
+            "height": 3381,
+            "clientHeight": 729,
+            "host": true
+          }
+        ],
+        "box": [
+          570,
+          148,
+          1356,
+          877
+        ],
+        "button": {
+          "left": 1304,
+          "top": 43.78125,
+          "right": 1336,
+          "bottom": 75.78125
+        },
+        "aim": {
+          "x": 1349,
+          "y": 330.25,
+          "distance": 0,
+          "direct": true,
+          "tag": "DIV",
+          "className": "wy-bot-group-content"
+        }
+      },
+      "after": {
+        "top": 0,
+        "maxTop": 2652,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "className": "wy-bot-detail-head",
+            "overflow": "visible",
+            "top": 0,
+            "height": 47,
+            "clientHeight": 47,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-work-detail",
+            "overflow": "visible",
+            "top": 0,
+            "height": 3089,
+            "clientHeight": 3089,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-group-content",
+            "overflow": "auto",
+            "top": 0,
+            "height": 3381,
+            "clientHeight": 729,
+            "host": true
+          }
+        ],
+        "box": [
+          570,
+          148,
+          1356,
+          877
+        ],
+        "button": {
+          "left": 1304,
+          "top": 429.78125,
+          "right": 1336,
+          "bottom": 461.78125
+        },
+        "aim": {
+          "x": 1349,
+          "y": 330.25,
+          "distance": 0,
+          "direct": true,
+          "tag": "DIV",
+          "className": "wy-bot-group-content"
+        }
+      },
+      "observedDelta": -386
+    },
+    {
+      "kind": "top-reached",
+      "sample": {
+        "top": 0,
+        "maxTop": 2652,
+        "ancestors": [
+          {
+            "tag": "DIV",
+            "className": "wy-bot-detail-head",
+            "overflow": "visible",
+            "top": 0,
+            "height": 47,
+            "clientHeight": 47,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-work-detail",
+            "overflow": "visible",
+            "top": 0,
+            "height": 3089,
+            "clientHeight": 3089,
+            "host": false
+          },
+          {
+            "tag": "DIV",
+            "className": "wy-bot-group-content",
+            "overflow": "auto",
+            "top": 0,
+            "height": 3381,
+            "clientHeight": 729,
+            "host": true
+          }
+        ],
+        "box": [
+          570,
+          148,
+          1356,
+          877
+        ],
+        "button": {
+          "left": 1304,
+          "top": 429.78125,
+          "right": 1336,
+          "bottom": 461.78125
+        },
+        "points": [
+          {
+            "x": 1349,
+            "y": 330.25,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 1349,
+            "y": 614.56,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 1349,
+            "y": 257.35,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 1349,
+            "y": 760.36,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 577,
+            "y": 330.25,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          },
+          {
+            "x": 577,
+            "y": 614.56,
+            "distance": 0,
+            "direct": true,
+            "tag": "DIV",
+            "className": "wy-bot-group-content"
+          }
+        ]
+      }
+    }
+  ],
+  "workInfoExactHit": {
+    "count": 1,
+    "found": true,
+    "clickable": true,
+    "x": 1320,
+    "y": 445.78125,
+    "pointerInside": false,
+    "hover": false,
+    "disabled": false,
+    "tag": "BUTTON",
+    "text": "",
+    "title": "工作信息",
+    "ariaLabel": "工作信息",
+    "expanded": "false",
+    "dataAction": null
+  },
+  "confirmedTestInputs": [
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"nav-home\"]"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 105,
+        "y": 21
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"sidebar-project\"][data-project-id=\"aec32b8c-f241-4baf-a29b-ac2ec541f401\"] [data-testid=\"sidebar-project-more\"]"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 236.5,
+        "y": 241
+      },
+      "revealHover": 1
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"project-detail-popup\"] [data-testid=\"sidebar-project-bots\"]",
+        "text": "数字员工团队"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 417,
+        "y": 372.5
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"project-bots\"] .wy-bot-detail-head button",
+        "text": "打开团队群"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 1280,
+        "y": 320.1875
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-list .wy-bot-row-link",
+        "childSelector": "strong",
+        "childText": "A101 ON · 金级订单摘要独立实现复核（R484 逐动作读取样本）"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 437.5,
+        "y": 294
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [role=\"tablist\"][aria-label=\"团队工作四页签\"] [role=\"tab\"]",
+        "text": "计划"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 616,
+        "y": 811.375
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button",
+        "text": "计划历史"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 818.625
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [aria-label=\"原计划修订历史\"] [aria-label=\"查看计划 V1（只读）\"]"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 801.5
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [aria-label=\"原计划修订历史\"] [aria-label=\"查看计划 V2（只读）\"]"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 727.25
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button",
+        "text": "计划历史"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 571.625
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [role=\"tablist\"][aria-label=\"团队工作四页签\"] [role=\"tab\"]",
+        "text": "任务"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 673,
+        "y": 485.375
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane .wy-bot-row-link",
+        "childSelector": "strong",
+        "childText": "code-review"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 810.125
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane .wy-bot-row-link",
+        "childSelector": "strong",
+        "childText": "impact"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 737.125
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane .wy-bot-row-link",
+        "childSelector": "strong",
+        "childText": "qa"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 867.785
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane .wy-bot-row-link",
+        "childSelector": "strong",
+        "childText": "repair"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 664.125
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane .wy-bot-row-link",
+        "childSelector": "strong",
+        "childText": "reproduce"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 591.125
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [role=\"tablist\"][aria-label=\"团队工作四页签\"] [role=\"tab\"]",
+        "text": "成员"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 730,
+        "y": 485.375
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [role=\"tablist\"][aria-label=\"团队工作四页签\"] [role=\"tab\"]",
+        "text": "成果"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 787,
+        "y": 485.375
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane .wy-bot-row-link",
+        "childSelector": "small",
+        "childText": "V1 · c31e733dab76a27"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 802.5625
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail .wy-bot-work-pane .wy-bot-row-link",
+        "childSelector": "small",
+        "childText": "V2 · 1ea2abb323c955f"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 963,
+        "y": 875.5625
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [aria-label=\"工作信息\"]"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 1320,
+        "y": 445.78125
+      },
+      "revealHover": 0
+    },
+    {
+      "kind": "click",
+      "spec": {
+        "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [aria-label=\"工作信息\"]"
+      },
+      "pid": 84758,
+      "point": {
+        "x": 1320,
+        "y": 445.78125
+      },
+      "revealHover": 0
+    }
+  ],
+  "photos": [
+    {
+      "file": "01a-原拒绝诊断.png",
+      "sha256": "f0065bafb58df6c950a478bb9b9a0fafecdacf7ccc6030889f8d9834999c71db"
+    },
+    {
+      "file": "01b-原封存计划.png",
+      "sha256": "fe0ea593b51ab00af042902bb6f6c71e90b123f089e53a4bf56d04bfc08e3c1a"
+    },
+    {
+      "file": "02-实际任务.png",
+      "sha256": "2a3a85afee9df52deacb4ff6e94bcb7638d5adc0c0fd87c6a349545b9a298b28"
+    },
+    {
+      "file": "03-成员.png",
+      "sha256": "e3528c83690cac9cae6b69f3e0185447d62b726006d607445d18453f8cd4c1ca"
+    },
+    {
+      "file": "04-当前覆盖.png",
+      "sha256": "07d18464045b03c72fb3085a5c74e88fca2b7390f1a3d353ed750db1d5d46cfe"
+    },
+    {
+      "file": "05-当前作者独审和QA.png",
+      "sha256": "63a5911a56128e9a39e3a2ac4ecb6a11545839ca8c3a16896c2e64313538a5e0"
+    },
+    {
+      "file": "06-独立工作信息.png",
+      "sha256": "806b5d66ca73fcc156f7aa277310ab24fa6fbfa9a3d96f35413a82fb148740cc"
+    }
+  ],
+  "closedAndUnchanged": {
+    "exit": {
+      "pid": 84758,
+      "code": 0,
+      "signal": null
+    },
+    "after": {
+      "phase": "after",
+      "storedBusinessDigest": "41c988b5389298599651c6460896df811e7cb00680bbe451070bca41cc407dd1",
+      "originalSha256": "9c0b2153d4279f5b82746297f755ba6f3454e46569d94022251d50e5b9fb6afe",
+      "copySha256": "2918d75c1d2cd9b96b67fc556e092eed07841cdfc87cd53880ea1d6f1a8a3ddd",
+      "sameImmutableBusinessAndFiles": true
+    }
+  },
+  "currentUAndI": {
+    "rendererPassed": 5,
+    "integrationPassed": 1,
+    "sha256": "f4f85a16fa8a04a0acd9d70aae3c04a38e781c9719d5176b4e03c8a625ecb715"
+  },
+  "caseStatusCounterexamples": {
+    "packedRendererParity": {
+      "matchedPackagedRendererFiles": 731,
+      "rendererManifestDigest": "b817230347e3c1d3da9580a907817db75f508bbbe2736b1b4503c329cadb4d65",
+      "sameActualPackedRenderer": true
+    },
+    "actualNotRequiredProjection": {
+      "title": "ordinary-bug-policy",
+      "display": [
+        "不适用",
+        "ordinary-bug-policy",
+        "四项实际事实与冻结默认 OFF；独立实现审不适用（非 PASS） · 尚无独立判决 · 0e12e6e7-be12-46e6-a8c2-4909f65be501、4744023a-37c5-45bb-b79c-fdd6d0a127c9"
+      ],
+      "state": "不适用"
+    },
+    "actualNotRequiredProofSha256": "6ce50eaf4977bff4ae80bcf6bc20e9f4d4eb238bba94108217958e871b7b3b9d",
+    "actualWaitingProofSha256": "69f36bb31a2ee5c541a7ac1081ab9a82727e0de1e64d6eb2fe9523c717432b15",
+    "currentHistoricalState": "STALE",
+    "scope": "旧实际 OFF 成果页用于核不适用呈现；真实历史缺当前证据核未执行门状态；当前同签包 ON 成果页用于核真实软件评审、QA 和相同版本。"
+  },
+  "rawSha256": {
+    "actualDriverResult": "570a1067662aa196b3a077503c58f3a9401c9937833dab8c14739d90d124519b",
+    "physicalSnapshot": "199719dfd1431cb254c76e2169345ccfa4ea5ca03e98b732daf7d93125730be0"
+  }
+}
