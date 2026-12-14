@@ -63,8 +63,15 @@ function changedDistribution(appId:string,version:string,change?:(files:Record<s
 }
 function previousMailDistribution():CapabilityBundleSource{
   const definition=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',"import {mailV103Definition} from './resources/applications/definitions.mjs';process.stdout.write(JSON.stringify(mailV103Definition));"],{encoding:'utf8',env:{...process.env,ELECTRON_RUN_AS_NODE:'1'},timeout:10000}));
-  // This digest was captured before adding the optional single-operation window.
-  expect(digest(canonicalJson(definition))).toBe('f26a74a4474adaf957e9945cbe5073ddc3b30e2e1602daeb7b6e9f562d56b8af');
+  // The historical contract digest includes the runtime identity before the
+  // single-operation window was added. The executable fixture uses today's runtime.
+  const historicalRuntime={
+    id:'applications',
+    hash:'adc15d5422904ec27ee9216e702e8a05139f7a49085aca2774b29d6249ad7625',
+    protocolMajor:1,
+  };
+  const historicalDefinition={...definition,runtime:historicalRuntime};
+  expect(digest(canonicalJson(historicalDefinition))).toBe('f26a74a4474adaf957e9945cbe5073ddc3b30e2e1602daeb7b6e9f562d56b8af');
   return changedDistribution('mail','1.0.3',files=>{
     for(const tool of definition.tools){
       files[`schemas/tools/${tool.name}.input.json`]=Buffer.from(canonicalJson({...tool.input,description:tool.description})+'\n');
@@ -87,6 +94,7 @@ describe('complete trusted built-in mail and ZenTao packages',()=>{
  it('keeps the frozen mail 1.0.3 window contract executable beside the new default',async()=>{
    expect(entry('mail').version).toBe('1.0.4');expect(source.index.apps).toHaveLength(2);
    const previous=previousMailDistribution(),{f,owned,selected}=await realRun('mail',previous);expect(selected.manifest.version).toBe('1.0.3');
+   expect(selected.manifest.runtime).toEqual(bundle('mail').manifest.runtime);
    const result={items:[],nextCursor:null,complete:true,matched:0,range:{days:30,timeZone:'UTC',startDate:'2026-09-21',endDate:'2026-10-20',start:'2026-09-21T00:00:00Z',endExclusive:'2026-10-21T00:00:00Z'},checkedAt:'2026-10-20T12:00:00Z',problems:[]};
    let count=0;const tools=new ApplicationToolService(f.store,f.runs,new ApplicationAdapterRegistry(f.store,dataHost(async()=>{count++;return result;})));
    const call=(args:Record<string,unknown>)=>tools.call(owned.runId,randomUUID(),{operation:'smartdd_mail_query_v1',contractMajor:1,connectionId:null,arguments:args});

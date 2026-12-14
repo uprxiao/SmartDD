@@ -1,0 +1,41 @@
+{
+  "caseId": "M17-A085",
+  "contract": "M17 A2.0 step 5, U/I controlled peer regression of the managed Codex native admission gate",
+  "branch": "feature/0.1.8",
+  "commit": "1a33693edbd2699bcb86e2bb34e449809fc113ca",
+  "packageVerificationSha256": "3292fe0c3eafb5b6f6e8eada8f04c36ca8a3e00ebcfd7b5a92094e5bb4154981",
+  "frozenProductionSource": {
+    "path": "src/main/core/agent/drivers/codex-app-server.ts",
+    "sha256": "d521685fa483e7816b083c508f20c1451b33e8644661e0132d1717ea1311a0f4"
+  },
+  "frozenExistingTest": {
+    "path": "src/main/core/agent/drivers/codex-app-server.test.ts",
+    "sha256": "a6c8457305efe39c2c1cf8a47ff0948cf9cccc3e3bf82a3c9760e457141401bb"
+  },
+  "observedAt": "2026-12-14T13:12:52.745662+00:00",
+  "passed": 8,
+  "skippedOutsideTarget": 97,
+  "assertions": [
+    "keeps host-only Codex out of native execution environments (new)",
+    "keeps host-only Codex out of native execution environments (resume)",
+    "keeps host-only Codex out of native execution environments (native-retained)",
+    "rejects unconfirmed host-only native protection before loading tools on thread/start ({})",
+    "rejects unconfirmed host-only native protection before loading tools on thread/start ({ cwd: '/another-scope', approvalPolicy: 'never', sandbox: { type: 'readOnly', networkAccess: false } })",
+    "rejects unconfirmed host-only native protection before loading tools on thread/resume ({ cwd: '/w', approvalPolicy: 'on-request', sandbox: { type: 'readOnly', networkAccess: false } })",
+    "rejects unconfirmed host-only native protection before loading tools on thread/resume ({ cwd: '/w', approvalPolicy: 'never', sandbox: { type: 'readOnly', networkAccess: true } })",
+    "rejects unconfirmed host-only native protection before loading tools on thread/resume ({ cwd: '/w', approvalPolicy: 'never', sandbox: { type: 'workspaceWrite', networkAccess: false } })"
+  ],
+  "setupCorrection": "First import stopped before collecting tests because the private copy lacked tsconfig.web.json. Copied original frozen config and reran the same eight checks.",
+  "evidenceBoundary": {
+    "confirmed": "Fresh and resumed reader turn requests have zero native execution environments. Six retained/incorrect native projection cases issue no turn. The actual historical logical reader and the physical verification actor remain distinct.",
+    "actualLivingOriginalReader": false,
+    "sameBindingPhysicalRefusalOrRedirect": false,
+    "originalCasePassDelta": 0,
+    "reason": "The current managed reviewer has no normal endpoint for writing a sealed artifact or changing the resolver. The exact original reader run is stopped. A new signed App alone would reproduce a no-capability gate, with no same-binding physical file operation to observe."
+  },
+  "originalSources": [
+    "M17-IS489-20261214T102000Z-a085-current-original-native-reader",
+    "M17-IS489-20261214T092640Z-a085-sealed-physical-snapshot",
+    "M17-I494-20261214T124236Z-same-reviewer-boundary"
+  ]
+}

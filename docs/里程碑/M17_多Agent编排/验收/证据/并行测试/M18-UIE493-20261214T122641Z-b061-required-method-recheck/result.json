@@ -1,0 +1,295 @@
+{
+  "baseline": "R493",
+  "branch": "feature/0.1.8",
+  "sourceParent": "1a33693edbd2699bcb86e2bb34e449809fc113ca",
+  "formalWholePassDelta": 0,
+  "sourceFiles": {
+    "src/main/core/bots/admission-service.ts": "1b3e6defe927c98003f8ab149b1ccee8c97b8dc47f0dc7a2d7b42365656e08ba",
+    "src/main/core/bots/missing-output-supplement-regression.test.ts": "808ef1b932718b4b5d9bdd23f4e4ec16c115d2adaa59e81af95061febd967208",
+    "src/main/core/bots/native-document-work.ts": "64e859a07892547e4bcf5302b2a364275c9e8727af688130d883fafcecc71a29",
+    "src/main/core/bots/work-control.ts": "aecdb620790d17a1faa76b4f75c743d71413942562bb9e9b4b778cf8380c8418",
+    "src/main/core/bots/work-ledger.ts": "96901bd84e7b47408ea86845bada53db68c5cd2d5683a185f852d34a1b22f9bb",
+    "src/main/core/bots/work-runtime.ts": "eb9744b4acaa084ec1514be79671309dcd4b5416fc75f6605f87be7be70794fb",
+    "src/main/core/bots/work-service.ts": "e44bd68a37d3dc1c3641f19e8608f3c2e3985d3c052dcb25c56b9632e5d499a4",
+    "src/renderer/features/bots/bots-workspace.test.tsx": "cc329c78f8ede73086b3cb5b29377e6a4aaf959e779750ee84dd1a74397535e1",
+    "src/renderer/features/bots/work-group.tsx": "67fbd7584dd106d41228d825d6fdfda4985863cfb9ccda56d7cb7d52dc9b80b3"
+  },
+  "testCounts": {
+    "redFailure": 1,
+    "adjacentPassed": 174,
+    "finalFocusedRetestPassed": 2,
+    "mainAndWebTypecheckExit": [
+      0,
+      0
+    ]
+  },
+  "tests": {
+    "red.json": "b09a6ce7c5073074621a759a77fa03926ae1c04c8a8b07e14fbdf5b15d8b19c9",
+    "regression.json": "1b003ed11abd4df85372ce697a16430c9d14e697faecf374253fba1060af9235",
+    "final.json": "ccf27fc4fbbb9d6452b7aa2faa07e6805e6ad9bc5995b6da655c7a89ec69c34a",
+    "types-node.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "types-web.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "hostBehavior": "one durable failure for original Work, no new native effect until explicit same-version validated continuation and safe original drain; unaffected second Work remains readable",
+  "build": {
+    "verificationSha256": "7e000db3ed799949b1811655fb0d09b580275b1ffa3fe5beef8c53ef1c60e917",
+    "asarSha256": "a9805b1521f50053b7d87253a10bf392aacee7de64ee68e5fd475375a818474a",
+    "mainSha256": "b514a37bebe17665b39b94675ad0f6c1c1ffe4aee6f6c4941756b5a06d2b52c3"
+  },
+  "smoke": {
+    "version": "0.1.7",
+    "platform": "darwin",
+    "arch": "arm64",
+    "sqlite": "passed",
+    "pty": "passed",
+    "voiceBridge": "passed",
+    "fileBroker": "passed",
+    "officeRenderer": "passed",
+    "fileWatcher": "passed"
+  },
+  "packagedApp": {
+    "caseId": "M18-B061",
+    "formalComplete": false,
+    "build": {
+      "verificationSha256": "7e000db3ed799949b1811655fb0d09b580275b1ffa3fe5beef8c53ef1c60e917",
+      "asarSha256": "a9805b1521f50053b7d87253a10bf392aacee7de64ee68e5fd475375a818474a",
+      "mainSha256": "b514a37bebe17665b39b94675ad0f6c1c1ffe4aee6f6c4941756b5a06d2b52c3"
+    },
+    "steps": [
+      {
+        "name": "preflight-ok",
+        "utc": "2026-12-14T12:26:34.605Z"
+      },
+      {
+        "name": "exact-owner-bound",
+        "utc": "2026-12-14T12:26:38.567Z"
+      },
+      {
+        "name": "original-work-real-cold-stop",
+        "utc": "2026-12-14T12:26:38.719Z"
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:39.029Z",
+        "spec": {
+          "selector": "[data-testid=\"nav-home\"]"
+        }
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:39.209Z",
+        "spec": {
+          "selector": "[data-testid=\"sidebar-bot-group\"]",
+          "text": "Synthetic team"
+        }
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:39.535Z",
+        "spec": {
+          "selector": "[data-testid=\"bot-group\"] [role=\"tab\"]",
+          "text": "需要你"
+        }
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:39.714Z",
+        "spec": {
+          "selector": "[data-testid=\"bot-group\"] .wy-bot-work-list button.wy-bot-row-link",
+          "childSelector": "strong",
+          "childText": "A028 synthetic Count 17"
+        }
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:40.076Z",
+        "spec": {
+          "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail [role=\"tab\"]",
+          "text": "任务"
+        }
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:40.438Z",
+        "spec": {
+          "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button.wy-bot-row-link",
+          "childSelector": "strong",
+          "childText": "one"
+        }
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:40.643Z",
+        "spec": {
+          "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button",
+          "text": "打开重新核验入口"
+        }
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:41.073Z",
+        "spec": {
+          "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail label.wy-bot-field input",
+          "label": "控制原因（真实宿主决策）"
+        }
+      },
+      {
+        "name": "control-input",
+        "utc": "2026-12-14T12:26:41.085Z",
+        "label": "控制原因（真实宿主决策）"
+      },
+      {
+        "name": "pointer",
+        "utc": "2026-12-14T12:26:41.270Z",
+        "spec": {
+          "selector": "[data-testid=\"bot-group\"] .wy-bot-work-detail button",
+          "text": "重新核验并继续"
+        }
+      },
+      {
+        "name": "actual-required-method-card-and-scoped-recheck-rejection",
+        "utc": "2026-12-14T12:26:41.324Z",
+        "businessStateUnchanged": true
+      },
+      {
+        "name": "normal-owner-exit-and-closed-audit",
+        "utc": "2026-12-14T12:26:41.635Z"
+      }
+    ],
+    "owner": {
+      "schema": 1,
+      "state": "running",
+      "pid": 16470,
+      "startedAt": "darwin-proc-v1:1797251194:609620"
+    },
+    "targetId": "3D59F59EA86749324034C3D3B9C3AC83",
+    "recheckRejection": "当前官方方法登记不可用，需完整包校验后重新登记",
+    "actualGui": true,
+    "screens": [
+      {
+        "name": "b061-cold-recheck.png",
+        "sha256": "43a352ddd9e2422d9fbb8543208cd8bdc67d914942cca8b8df3a749ef81462c7"
+      }
+    ],
+    "seed": {
+      "controlled": true,
+      "originalRunId": "627cdec8-8429-4db8-9960-f4aaecbfa1bf",
+      "blockId": "eafc4d79-a7f9-4118-8476-41e29881a7db"
+    },
+    "exit": {
+      "pid": 16470,
+      "code": 0,
+      "signal": null
+    },
+    "cleanup": {
+      "exactPid": 16470,
+      "exitCode": 0,
+      "focusRestored": true,
+      "closedAudit": true
+    }
+  },
+  "coldBefore": {
+    "run": {
+      "id": "627cdec8-8429-4db8-9960-f4aaecbfa1bf",
+      "work_id": "f10fccee-dd92-4356-b863-3f5713339513",
+      "state": "needs-user",
+      "version": 3,
+      "current_plan_revision_id": "66494cee-8348-49bf-9ede-de5b8531cba3",
+      "ended_at": null
+    },
+    "restartMarkers": 0,
+    "businessTables": {
+      "agent_turns": {
+        "count": 5,
+        "sha256": "d600a711cc7308a54084f9e1f9f86cef613fe1ec972b3d9ba6edba771e7b6127"
+      },
+      "capability_runs": {
+        "count": 3,
+        "sha256": "58b2a076a643d0a045c0a83475c2564581fa8285e68c169adfbe48b53ae187cd"
+      },
+      "bot_admissions": {
+        "count": 5,
+        "sha256": "7fe5a55440f74f9e001b1531a800b0e45dcf1e50f40e7da567b6612f5e1269c0"
+      },
+      "bot_work_decisions": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "bot_plan_revisions": {
+        "count": 1,
+        "sha256": "a0dc3a11f569ae54997a73aae4d822739b3a3b28a7518e63c1b83fd6470c0d8c"
+      },
+      "bot_execution_attempts": {
+        "count": 1,
+        "sha256": "30d949dd3cb3903cada3ccad0971f5f9b6a6be9abcc7cd9eb38b0c25a06116cc"
+      },
+      "bot_artifact_versions": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "blockId": "eafc4d79-a7f9-4118-8476-41e29881a7db",
+    "originalAttempt": "0a08e893-d582-423e-89c4-d152b771f623",
+    "dbIdentity": [
+      "16777234",
+      "129389943"
+    ],
+    "missingOriginalStillHeld": true
+  },
+  "coldAfter": {
+    "run": {
+      "id": "627cdec8-8429-4db8-9960-f4aaecbfa1bf",
+      "work_id": "f10fccee-dd92-4356-b863-3f5713339513",
+      "state": "awaiting-continue",
+      "version": 4,
+      "current_plan_revision_id": "66494cee-8348-49bf-9ede-de5b8531cba3",
+      "ended_at": null
+    },
+    "restartMarkers": 1,
+    "businessTables": {
+      "agent_turns": {
+        "count": 5,
+        "sha256": "d600a711cc7308a54084f9e1f9f86cef613fe1ec972b3d9ba6edba771e7b6127"
+      },
+      "capability_runs": {
+        "count": 3,
+        "sha256": "58b2a076a643d0a045c0a83475c2564581fa8285e68c169adfbe48b53ae187cd"
+      },
+      "bot_admissions": {
+        "count": 5,
+        "sha256": "7fe5a55440f74f9e001b1531a800b0e45dcf1e50f40e7da567b6612f5e1269c0"
+      },
+      "bot_work_decisions": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "bot_plan_revisions": {
+        "count": 1,
+        "sha256": "a0dc3a11f569ae54997a73aae4d822739b3a3b28a7518e63c1b83fd6470c0d8c"
+      },
+      "bot_execution_attempts": {
+        "count": 1,
+        "sha256": "30d949dd3cb3903cada3ccad0971f5f9b6a6be9abcc7cd9eb38b0c25a06116cc"
+      },
+      "bot_artifact_versions": {
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "blockId": "eafc4d79-a7f9-4118-8476-41e29881a7db",
+    "originalAttempt": "0a08e893-d582-423e-89c4-d152b771f623",
+    "dbIdentity": [
+      "16777234",
+      "129389943"
+    ],
+    "missingOriginalStillHeld": true
+  },
+  "remaining": [
+    "online qualified managed role with actual service and exact recovery",
+    "App startup can mark a damaged current registry package invalid; explicit UI recheck needs a way to revalidate the restored exact registered object without granting permissions"
+  ],
+  "fixtureFirstClosureFailure": {
+    "sha256": "e9cbdcfb7c7ab3e5f8a2c5a1f9e1a1a67e3562677367d37cddda42ae56515f92",
+    "reason": "the fixture asserted full persisted metadata against its lightweight queued-turn view; corrected using the original turn row before any App launch"
+  }
+}

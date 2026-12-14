@@ -1,0 +1,535 @@
+{
+  "caseId": "M17-A026",
+  "formalStatus": "partial",
+  "formalPassingIncrement": 0,
+  "originalCriterion": "docs/里程碑/M17_多Agent编排/验收/测试用例.md:70",
+  "priorEvidence": {
+    "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-IE363-20261212T223750Z-actual-v3-handoff-cnyhmzva/README.md": "9d94f66677074c120e24fc26433de71e8fb6d12f2bc1d0061bca4523fcfa21a9",
+    "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-I379-20261212T231652Z-mention-state-contact-p64eyqtb/README.md": "c8dffe924454e5cb452f0ee49d58290d1191b3e5ccf6e3401799a551bd181b49"
+  },
+  "classification": "R489 signed executable Node mode; production HostTools/SQLite/immutable disk and real local Git reference; controlled carrier I",
+  "startedAtUtc": "2026-12-14T09:53:20.074000+00:00",
+  "environment": {
+    "os": "Darwin 25.6.0",
+    "arch": "arm64",
+    "branch": "feature/0.1.8",
+    "sourceCommit": "1a33693edbd2699bcb86e2bb34e449809fc113ca",
+    "packageAsarReferenceSha256": "7e392ba4558c28844af0f6a65b59def996fbf2c14cfb88ce6c26b6e2a588872e",
+    "signedExecutableSha256": "e3f7559c786e130c735c00e6f62b0993ff8ea0a7624840d572d783cfacd8fa4b",
+    "packageVerificationSha256": "59ea7603768e38de89ae86f206aece8f84b8cbe5e083c18a2f37abbc1e5fd8a5",
+    "frozenInputsSha256": "dc522aea5080e0db92eabbbf7b4333acda8bf78bf17eca890d343e3eb63237b2",
+    "stageFrozenProductionFiles": {
+      "src/main/core/agent/managed-context.ts": "1d0cae25878bb225b28356c885584b37178bc06092d075fcb32577e4386fb377",
+      "src/main/core/agent/agent-task-service.ts": "6c45dabf44c8ca406b8cf91ffb5ec63f3c62401c4832fff2f2817a34daf32e4a",
+      "src/main/core/agent/agent-run-service.ts": "71f8256b93925a93ad3cef44faf04031e53c41c7d887e6da451ab34f75d31ec5",
+      "src/main/core/agent/agent-store.ts": "266e62fb28afb37b440501bf1cfb98b5af1da9a9712aa80950736a973d3a0a69",
+      "src/main/core/agent/delegation-service.ts": "19f4d8842a4d0ef4f17685cb63aae5b8562bcb67bba2040ade3064be509f613a",
+      "src/main/core/bots/host-tools.ts": "1e5dca9a25bc064babdbd5cc9ee6cd70be2563a28ab067f30910aedaad7f8db3",
+      "src/main/core/bots/context-runtime.ts": "349f2dedd47c3c212259b0919405d5146abd391e0585ea4476f9bed672a73796",
+      "src/main/core/bots/attempt-service.ts": "a62aa83da8355f9b1b02f12e9e4a9a8a501148eabc27dad0222e6600200c8a10",
+      "src/main/core/bots/actor-service.ts": "aa44701af13a758288232cc452d3235ddd61354c87411fa0d8d65f3911c8426b",
+      "src/main/core/bots/plan-service.ts": "06607cfe601a5fcd5dc6631a74ee5e97fb91238a04a270fc0b22cd2d105c5505",
+      "src/main/core/bots/quality-service.ts": "700f3c3ad5564b5d53ecbe0b0e0a270e0b1118903f79d934580c167a7e3f8d11",
+      "src/main/core/bots/work-runtime.ts": "1cd5e51422daba8e1ce22f39e86c69c08fbb27b78a0efbc916d717467e37bdf0",
+      "src/main/core/bots/work-control.ts": "b26f58079f4789f889b2dee398514ddca0f802fbdd0092c291f3a8dded4b1bf6",
+      "src/main/core/bots/work-service.ts": "7cbb84bf9d03a3f99a3ee152695f86afc1e1bb7704ace2a9611dac5eca3ea243",
+      "src/main/core/bots/launch-service.ts": "5d93dea63db75e7a9d01ee1022b02a3ee32970348811987b71cdd086fa4ebbec",
+      "src/main/core/bots/member-handoff-proposal.ts": "bcb8a6f6cbddb9ef8214776ce1fa2515a20a1414cb9be2598718b44f77a0d143",
+      "src/main/core/bots/artifact-service.ts": "fb0a94ff7ba4a4e9a5a79d5bfcac11cda29efaac326278bbf5a6f736f41e4754",
+      "src/main/core/bots/artifact-repository.ts": "d86044342a12ed8e472848031c8d3e842ee9ea197d7a211026ad55dc6ef5d73b",
+      "src/main/core/bots/content-store.ts": "631cf70e45a7269848b3dfa01c9e69f185e5579aaa98d984f3459d259a1be243",
+      "src/main/core/bots/document-evidence-authority.ts": "76950b4f59e1e1549b9c1e8a8863893e6e63664228f445396551e797fad802f0",
+      "src/main/core/bots/evidence-service.ts": "d7dcaa2db04cea8d600b5c919b9c055160a38bea412bd83f5b6a015fd4be7ebb",
+      "src/main/core/bots/result-service.ts": "12a09e010e83ebdbaf3d28f23b736389a41b64eb9f9d1a0f623cc1c1e56eeb8a"
+    }
+  },
+  "vitest": {
+    "passed": 1,
+    "failed": 0,
+    "filtered": 30
+  },
+  "businessTrace": [
+    {
+      "stage": "A accepted original two immutable proposal receipts with zero side effects",
+      "details": {
+        "actualGit": {
+          "confirmedCommit": "3c12c2624ec1688078a7a23593e4a576daa3a787",
+          "confirmedTree": "994c01f53204da90df842c323ecf59d7b5da5425",
+          "confirmedBlob": "066a20afa8f812e8052461bcec0623ee6a7e5713",
+          "unapprovedHead": "ca4aefb305ed76525b5bb20e54b21ca6f876d30c",
+          "unapprovedBlob": "7a446bc5c0589a2223331ec4b26e943630f453b4",
+          "sourceDigest": "c9a1a9de63d2fafbd34f91e9599d3aadb6e31ae78f8a22bf123fed3ba791ecdf",
+          "sourceBytes": 88802
+        },
+        "leadOrigin": {
+          "taskId": "23d45af2-c2aa-4884-8071-4bdc21894bbd",
+          "runId": "d4f1b98a-638d-4d6b-a081-c4a4a4bc6c8b",
+          "turnId": "9d3f537f-64b0-4660-8612-9f1bfdfd596b"
+        },
+        "a": {
+          "bindingId": "04231dec-8183-483f-b2a9-70b249f61e53",
+          "workId": "33ff6ec4-7ff2-43ff-8573-b79ae9be3ff4",
+          "projectId": "project",
+          "teamId": "c02a6fee-5ddb-46b2-8039-b7eb2c2ff921",
+          "memberId": "648becdc-e6ae-4209-adc1-a08e41716fe1",
+          "memberRevisionId": "016557bd-20ba-4cf6-b818-afb33af03838",
+          "phase": "accepted",
+          "workRunId": "0de73371-83e3-4ec2-aa0d-245deaf25304",
+          "nodeKey": "one",
+          "taskId": "f4ef1853-7517-45c8-b77c-80c4d52fdb2e",
+          "runId": "691e3fdc-b0cc-493e-b974-354a7ad84723",
+          "turnId": "400dbcd0-afa6-426a-9872-fda7e3eae18f",
+          "nativeBindingId": "cb68e505-56c0-4c7d-bd99-efde50e3e9d6",
+          "generation": 1,
+          "nativeSessionId": "synthetic-session:e11bc58a-a7d0-4078-a39c-1bba6eea2405",
+          "nativeTurnId": "synthetic-turn:551672:1",
+          "profileId": "fixture-qualified",
+          "driverId": "claude-sdk"
+        },
+        "candidate": {
+          "artifactId": "d57b5009-1b30-47b5-962c-83094f028ba3",
+          "versionId": "bfe9cae4-6727-4a4b-ba66-140d1330ae92",
+          "ordinal": 1,
+          "digest": "9402ab9b3d1d5fc19913938faf45d1ea0e703d7538822e58caef53176653dcb3"
+        },
+        "proposals": [
+          "f1d09c19-4e5c-4dbe-8381-053dd3d92240",
+          "28324568-b516-4eab-b32a-e9604233dfde"
+        ],
+        "currentAttempts": 1,
+        "denials": [
+          {
+            "actor": "A",
+            "tool": "wy_delegate",
+            "reason": "受管工作拒绝普通委派或权限提升旁路"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_prepare_attempt",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_dispatch",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_submit_plan",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_apply_plan",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "L",
+            "tool": "wy_work_prepare_attempt",
+            "reason": "前置实际产物或质量门仍待核：one"
+          }
+        ],
+        "edgeSnapshot": {
+          "bot_execution_attempts": "3f883828546ac7763554557ee8675b7dc2a0e48086990992edb5821e36bcddde",
+          "agent_delegations": "08fa4357659e99b4f7d9469a96f6ccbab93de49c286ad6726e1070468409a277",
+          "agent_tasks": "42c7dd6b5c9af7bd525b04542d8243df9cb2033643d5443b2434aa284f105823",
+          "bot_handoffs": "fb6943a953bc6b6137cc4cc551d44768a789e408b230c44de2664cda3fff5512",
+          "bot_admissions": "9010f4a970db38deea53b9225ac547b59ebf9aeaf89587fd2268b753c40e845c",
+          "bot_budget_operations": "a28bb6e04ed5d592e7282910922fbaf0ce02031c8ab23209304759f8cf1985fa",
+          "bot_plan_revisions": "93a434658e38c99469dff466dc85c64d9f6222c0e65dce55db0ed95e92b12585",
+          "bot_plan_nodes": "c29145ed02f531f1967a130877071d95604835f20f457977b01eb313c732ad99"
+        }
+      },
+      "time": 1797242011763
+    },
+    {
+      "stage": "B independently reviewed exact approved artifact and C still blocked until B drain",
+      "details": {
+        "actor": {
+          "bindingId": "de6e7e7d-bd9f-4503-ad8d-6d79889ec05e",
+          "workId": "33ff6ec4-7ff2-43ff-8573-b79ae9be3ff4",
+          "projectId": "project",
+          "teamId": "c02a6fee-5ddb-46b2-8039-b7eb2c2ff921",
+          "memberId": "580ce75b-e58d-4415-a9c6-75b70272512e",
+          "memberRevisionId": "0cf18a54-0dc4-42ef-a6c6-07927ccfd9ff",
+          "phase": "accepted",
+          "workRunId": "0de73371-83e3-4ec2-aa0d-245deaf25304",
+          "nodeKey": "review",
+          "taskId": "242b278b-095e-4a15-b58d-6959691d77f9",
+          "runId": "6708513b-f9de-42fb-878b-31b3efd14943",
+          "turnId": "62d7b55e-09c2-4f1f-aaeb-b173f2aa02a8",
+          "nativeBindingId": "9427851f-526d-48fd-92fe-907f4e87752e",
+          "generation": 1,
+          "nativeSessionId": "synthetic-session:3b3574ab-64fd-4c4a-86e7-7de28b5639e1",
+          "nativeTurnId": "synthetic-turn:551673:1",
+          "profileId": "fixture-qualified",
+          "driverId": "claude-sdk"
+        },
+        "attemptId": "34d78879-ea2b-4ccd-8779-898f7129f8e8",
+        "reviewId": "21e521b0-576f-4963-85e5-04fd77fee625",
+        "report": {
+          "artifactId": "29bf4ffd-4b5b-4620-8abd-a87b5f3f85c2",
+          "versionId": "ccc4287d-5162-4a0f-bde0-365dad52c336",
+          "ordinal": 1,
+          "digest": "89a5935bc1c4c02e5e7cba277604932329fd7dbb4e78005f80c849bfb00a77c1"
+        },
+        "exactObservations": [
+          {
+            "operation": "document-check:f88466fd-b8b2-431e-934e-917abaf793b0",
+            "evidence": "02a2d5b6-6d9d-45f5-8315-d0ce15a8f00e",
+            "target": {
+              "artifactId": "d57b5009-1b30-47b5-962c-83094f028ba3",
+              "versionId": "bfe9cae4-6727-4a4b-ba66-140d1330ae92",
+              "ordinal": 1,
+              "digest": "9402ab9b3d1d5fc19913938faf45d1ea0e703d7538822e58caef53176653dcb3"
+            }
+          },
+          {
+            "operation": "document-check:ad1b6fa8-2ec6-4d8e-8216-6ff3f0094c75",
+            "evidence": "f8013460-9f2c-40ce-86e4-1d0da4f333fd",
+            "target": {
+              "artifactId": "d57b5009-1b30-47b5-962c-83094f028ba3",
+              "versionId": "bfe9cae4-6727-4a4b-ba66-140d1330ae92",
+              "ordinal": 1,
+              "digest": "9402ab9b3d1d5fc19913938faf45d1ea0e703d7538822e58caef53176653dcb3"
+            }
+          }
+        ],
+        "rejected": [
+          {
+            "actor": "A",
+            "tool": "wy_delegate",
+            "reason": "受管工作拒绝普通委派或权限提升旁路"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_prepare_attempt",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_dispatch",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_submit_plan",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_apply_plan",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "L",
+            "tool": "wy_work_prepare_attempt",
+            "reason": "前置实际产物或质量门仍待核：one"
+          },
+          {
+            "actor": "B",
+            "tool": "wy_work_verify_document",
+            "reason": "原独立文档核对目标、成员或准确输入不可核"
+          },
+          {
+            "actor": "B",
+            "tool": "wy_work_verify_document",
+            "reason": "原独立文档核对目标、成员或准确输入不可核"
+          },
+          {
+            "actor": "B",
+            "tool": "wy_work_submit_review",
+            "reason": "缺少冻结复核维度或存在无关维度"
+          },
+          {
+            "actor": "L",
+            "tool": "wy_work_prepare_attempt",
+            "reason": "前置实际产物或质量门仍待核：one"
+          }
+        ]
+      },
+      "time": 1797242016340
+    },
+    {
+      "stage": "C only received original immutable artifact after B safe drain; same-inode content drift refused",
+      "details": {
+        "actor": {
+          "bindingId": "da323ac7-eaa1-48af-b862-7ab29ec8c91c",
+          "workId": "33ff6ec4-7ff2-43ff-8573-b79ae9be3ff4",
+          "projectId": "project",
+          "teamId": "c02a6fee-5ddb-46b2-8039-b7eb2c2ff921",
+          "memberId": "aa2bf630-9789-4c38-a88c-b852fa762b3c",
+          "memberRevisionId": "d0894eab-b86f-492d-a760-b3575d947658",
+          "phase": "accepted",
+          "workRunId": "0de73371-83e3-4ec2-aa0d-245deaf25304",
+          "nodeKey": "downstream",
+          "taskId": "0b2d3e07-68f6-47c1-acd5-797cfd98eef3",
+          "runId": "9d4dbf16-144b-4600-83f5-0d2d56faffde",
+          "turnId": "508488cf-8c3f-466b-b074-3bab994dfa11",
+          "nativeBindingId": "4da75d76-b188-4a14-9436-cdb1c4be1c19",
+          "generation": 1,
+          "nativeSessionId": "synthetic-session:d2dc14a9-de8d-4679-8bc3-4104d9364c7a",
+          "nativeTurnId": "synthetic-turn:551674:1",
+          "profileId": "fixture-qualified",
+          "driverId": "claude-sdk"
+        },
+        "attemptId": "7c4b935b-a72a-43b0-a259-436c4f7442e9",
+        "proposer": {
+          "attemptId": "20ad6f7c-c04b-410b-bf04-19bdea66716e",
+          "planRevisionId": "abe53b18-7866-4a43-8561-ecfd7a3b8c87",
+          "nodeKey": "one",
+          "contractDigest": "42600d5aa359626be153e8d881e7e5e24a4c6777d0b6a485a5fab5dad0cb2029",
+          "memberId": "648becdc-e6ae-4209-adc1-a08e41716fe1",
+          "memberRevisionId": "016557bd-20ba-4cf6-b818-afb33af03838",
+          "actorBindingId": "04231dec-8183-483f-b2a9-70b249f61e53",
+          "taskId": "f4ef1853-7517-45c8-b77c-80c4d52fdb2e",
+          "runId": "691e3fdc-b0cc-493e-b974-354a7ad84723",
+          "turnId": "400dbcd0-afa6-426a-9872-fda7e3eae18f"
+        },
+        "actualDispatcher": {
+          "actorBindingId": "7f32ab75-61db-4bb8-a832-6ae5d8e64903",
+          "taskId": "23d45af2-c2aa-4884-8071-4bdc21894bbd",
+          "runId": "d4f1b98a-638d-4d6b-a081-c4a4a4bc6c8b",
+          "turnId": "9d3f537f-64b0-4660-8612-9f1bfdfd596b"
+        },
+        "reviewDrain": "released",
+        "exactCandidate": {
+          "artifactId": "d57b5009-1b30-47b5-962c-83094f028ba3",
+          "versionId": "bfe9cae4-6727-4a4b-ba66-140d1330ae92",
+          "ordinal": 1,
+          "digest": "9402ab9b3d1d5fc19913938faf45d1ea0e703d7538822e58caef53176653dcb3"
+        },
+        "handoffDigest": "22e729c6d1b5e617fbacfaed6befe17877ee2c62e9390a1b118bf21d9f030b64",
+        "bytes": 91102,
+        "readPages": [
+          {
+            "offset": 0,
+            "nextOffset": 32766,
+            "receiptId": "c78640e5-f4df-49ed-9b80-0f06207e9fd7",
+            "mode": "partial-read"
+          },
+          {
+            "offset": 32766,
+            "nextOffset": 65532,
+            "receiptId": "d0050fc6-e315-4012-92fc-83320446804a",
+            "mode": "partial-read"
+          },
+          {
+            "offset": 65532,
+            "nextOffset": null,
+            "receiptId": "db5f6da7-8204-423a-999d-fb13374c5b2c",
+            "mode": "full-read"
+          }
+        ],
+        "mutation": {
+          "sameInode": true,
+          "sameSize": true,
+          "productionArtifactHashFailure": true,
+          "publicHostReadDenied": true,
+          "originalSha256": "9402ab9b3d1d5fc19913938faf45d1ea0e703d7538822e58caef53176653dcb3",
+          "tamperedSha256": "1c92141355af5666e5fec7e6a60da7d0d955f57358160c6b11772beca11cde72",
+          "completeReadReceiptsBeforeRestore": 0
+        },
+        "privateReviewRefDenied": "artifact:ccc4287d-5162-4a0f-bde0-365dad52c336",
+        "unapprovedGitSourceDenied": "ca4aefb305ed76525b5bb20e54b21ca6f876d30c",
+        "recipientArtifact": {
+          "artifactId": "02d88613-1bb6-4dea-8a5b-e12df5bb429b",
+          "versionId": "429c6b31-b713-49ed-9155-8e04584446da",
+          "ordinal": 1,
+          "digest": "5f2d324fa5033150e5acd8a8f7304d67b2ffb5da0d49a3bdfee4817d4e7ae9ec"
+        },
+        "allDenials": [
+          {
+            "actor": "A",
+            "tool": "wy_delegate",
+            "reason": "受管工作拒绝普通委派或权限提升旁路"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_prepare_attempt",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_dispatch",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_submit_plan",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "A",
+            "tool": "wy_work_apply_plan",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "L",
+            "tool": "wy_work_prepare_attempt",
+            "reason": "前置实际产物或质量门仍待核：one"
+          },
+          {
+            "actor": "B",
+            "tool": "wy_work_verify_document",
+            "reason": "原独立文档核对目标、成员或准确输入不可核"
+          },
+          {
+            "actor": "B",
+            "tool": "wy_work_verify_document",
+            "reason": "原独立文档核对目标、成员或准确输入不可核"
+          },
+          {
+            "actor": "B",
+            "tool": "wy_work_submit_review",
+            "reason": "缺少冻结复核维度或存在无关维度"
+          },
+          {
+            "actor": "L",
+            "tool": "wy_work_prepare_attempt",
+            "reason": "前置实际产物或质量门仍待核：one"
+          },
+          {
+            "actor": "C",
+            "tool": "wy_work_input",
+            "reason": "该资料不属于当前合同获准输入"
+          },
+          {
+            "actor": "C",
+            "tool": "wy_work_input",
+            "reason": "该资料不属于当前合同获准输入"
+          },
+          {
+            "actor": "C",
+            "tool": "wy_work_input",
+            "reason": "输入读取不能跳过未读取的内容"
+          },
+          {
+            "actor": "C",
+            "tool": "wy_work_input",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "C",
+            "tool": "wy_work_submit_plan",
+            "reason": "当前真实角色、通道或授权未验证"
+          },
+          {
+            "actor": "C",
+            "tool": "wy_work_apply_plan",
+            "reason": "当前真实角色、通道或授权未验证"
+          }
+        ]
+      },
+      "time": 1797242022811
+    },
+    {
+      "stage": "original L read three result manifests and verified exactly one delivery",
+      "details": {
+        "originalLead": "23d45af2-c2aa-4884-8071-4bdc21894bbd",
+        "launchOrigin": {
+          "taskId": "23d45af2-c2aa-4884-8071-4bdc21894bbd",
+          "runId": "d4f1b98a-638d-4d6b-a081-c4a4a4bc6c8b",
+          "turnId": "9d3f537f-64b0-4660-8612-9f1bfdfd596b"
+        },
+        "unchangedPlan": "abe53b18-7866-4a43-8561-ecfd7a3b8c87",
+        "candidate": {
+          "artifactId": "d57b5009-1b30-47b5-962c-83094f028ba3",
+          "versionId": "bfe9cae4-6727-4a4b-ba66-140d1330ae92",
+          "ordinal": 1,
+          "digest": "9402ab9b3d1d5fc19913938faf45d1ea0e703d7538822e58caef53176653dcb3"
+        },
+        "candidateBodyDigest": "9402ab9b3d1d5fc19913938faf45d1ea0e703d7538822e58caef53176653dcb3",
+        "actualDelegations": 3,
+        "proposals": [
+          "f1d09c19-4e5c-4dbe-8381-053dd3d92240",
+          "28324568-b516-4eab-b32a-e9604233dfde"
+        ],
+        "actualReview": "21e521b0-576f-4963-85e5-04fd77fee625",
+        "resultReads": [
+          {
+            "attemptId": "20ad6f7c-c04b-410b-bf04-19bdea66716e",
+            "persistedResultId": "3024f8e3-985c-4e9b-b9c0-211308f96561",
+            "parts": [
+              {
+                "ref": "m14-result-card:4a1a5764-7b9c-4163-a6d6-f9decfea30bc",
+                "digest": "e549a0f852a1d2de4396f625fa9e541613b36a0d6e66c109a69ee014b20ee799",
+                "bytes": 415,
+                "pages": 1
+              },
+              {
+                "ref": "m14-result-item:7d27f32a-9698-417b-b110-75b100249248",
+                "digest": "c769d313e60f613be520576034f4a752608f5d66874741cd00fdfd6b4f0fda6e",
+                "bytes": 95,
+                "pages": 1
+              }
+            ]
+          },
+          {
+            "attemptId": "34d78879-ea2b-4ccd-8779-898f7129f8e8",
+            "persistedResultId": "3dbdd96e-6123-4a08-b37c-667f8e5fb510",
+            "parts": [
+              {
+                "ref": "m14-result-card:ae5d83b8-511d-40ca-8ee7-a564bcdf619a",
+                "digest": "5d40e495e83686e92aa46cfaf04604051a78a6e29cc02841487e3ae0ce2cad4e",
+                "bytes": 416,
+                "pages": 1
+              },
+              {
+                "ref": "m14-result-item:82d1b490-15c9-4157-b7f5-46b0e30727d9",
+                "digest": "610ac165ec2ff87bfcd93d6d640d36f1fcc68fb575c6df60173e1b3fcbfae7c9",
+                "bytes": 96,
+                "pages": 1
+              }
+            ]
+          },
+          {
+            "attemptId": "7c4b935b-a72a-43b0-a259-436c4f7442e9",
+            "persistedResultId": "6e25d971-e283-43bf-a6d6-7a8cffdebcf6",
+            "parts": [
+              {
+                "ref": "m14-result-card:1da5df55-02d6-46e0-9778-e7350e9523e2",
+                "digest": "4d74d890fbcdf52561d3fb63c20eae68f98e7124d3ff25ebc54a2c5a91d1c021",
+                "bytes": 415,
+                "pages": 1
+              },
+              {
+                "ref": "m14-result-item:aaedff3b-d729-48b3-881a-e157fc35ff48",
+                "digest": "d2e02a5e53d86c2550d9ffb33b400c02ebec3839869913deecc10fa968cb9e71",
+                "bytes": 95,
+                "pages": 1
+              }
+            ]
+          }
+        ],
+        "delivery": {
+          "receiptId": "9b96f4b1-ea75-4d15-b9df-46ba16f917dc",
+          "state": "awaiting-original-drain"
+        },
+        "verifiedDeliveries": 1,
+        "end": {
+          "nativeActive": 0,
+          "openUnknownTurns": 0,
+          "queuedUnknownAdmissions": 0,
+          "nonterminalWorkRuns": 0,
+          "pendingPrepared": 0,
+          "queuedDelegations": 0,
+          "nativeProbe": 0,
+          "providers": 0,
+          "secrets": 0,
+          "directoryQueue": 0
+        }
+      },
+      "time": 1797242025372
+    }
+  ],
+  "scopeLimitations": [
+    "The candidate is an immutable Markdown document whose exact contents came from a real local approved Git object. It is a document artifact with no native implementation Git proof.",
+    "The real host services supplied genuine original prepare, dispatch, role identities, artifact gate, read, result and delivery evidence. Actual runtime carriers were controlled no-provider fixture objects, not genuine Claude/Codex tool transmissions.",
+    "The same-inode, same-size corruption was an explicit controlled test of a new synthetic object. Repository hashing refused it, the HostTools current authority failed closed, and the exact prior bytes were restored before the original C could finish reading."
+  ],
+  "remainingFormal": [
+    "Use both originally qualified F1 native executors in the same signed user Work, including independent B, exact A to B/C annotations and frozen original dispatch/confirmation.",
+    "Repeat the actual original child attempts to dispatch recursively and to alter the plan in that same mixed-executor scene, verifying no new activity. Existing Codex case evidence and this controlled slice leave the F1 requirement open."
+  ]
+}

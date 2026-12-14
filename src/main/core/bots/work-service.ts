@@ -14,7 +14,7 @@ import {
 } from '@shared/bot-work';
 import { BotContentStore,botCanonicalDigest,type BotContentOwner,type PreparedBotContent } from './content-store';
 import { BotLaunchClock } from './launch-clock';
-import { rejectPendingWork,workEvent } from './work-ledger';
+import { rejectPendingWork,requiredMethodBlock,workEvent } from './work-ledger';
 
 const checked=<S extends z.ZodTypeAny>(schema:S,input:unknown):z.output<S>=>schema.parse(input);
 const workRow=z.object({
@@ -144,10 +144,12 @@ export class BotWorkService {
     const requirement=this.current(row),confirmation=this.confirmation(row);
     if((row.state==='confirmed'||row.state==='accepted')&&(!confirmation||confirmation.requirementDigest!==requirement.digest))
       throw new Error('Work 确认收据与需求版本不符');
-    const run=z.object({id:z.string().uuid(),state:z.string(),version:z.number().int()}).optional().parse(this.sqlite.prepare('SELECT id,state,version FROM bot_work_runs WHERE work_id=?').get(row.id));
+    const run=z.object({id:botWorkRunIdSchema,state:z.string(),version:z.number().int(),ended_at:z.number().nullable()}).optional()
+      .parse(this.sqlite.prepare('SELECT id,state,version,ended_at FROM bot_work_runs WHERE work_id=?').get(row.id));
     if((row.state==='accepted')!==Boolean(run))throw new Error('Work 受理账不一致');
     return {id:row.id,projectId:row.project_id,teamId:row.team_id,origin:source(row),directoryId:row.directory_id,
-      state:row.state,createdAt:row.created_at,requirement,confirmation,run:run??null};
+      state:row.state,createdAt:row.created_at,requirement,confirmation,run:run?{id:run.id,state:run.state,version:run.version,
+        requiredMethodBlock:run.ended_at===null?requiredMethodBlock(this.sqlite,row.id,run.id):null}:null};
   }
   getWork(input:unknown){return this.view(this.authorized(checked(botWorkOriginScopeSchema,input)));}
   authorizeGroup(scope:{projectId:string;teamId:BotWorkScope['teamId'];groupId:string},writable=false){

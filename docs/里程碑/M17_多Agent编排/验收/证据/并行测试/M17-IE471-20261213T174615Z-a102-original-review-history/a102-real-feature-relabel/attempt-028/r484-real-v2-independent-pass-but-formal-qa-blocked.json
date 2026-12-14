@@ -1,0 +1,341 @@
+{
+  "case": "M17-A102",
+  "work": "4d227d54-016f-44a7-a644-6154adabba47",
+  "run": "fc337369-40b3-4056-9841-e7753c83113c",
+  "v1Review": {
+    "id": "ddf2d6a3-dcec-42e3-925b-65459df1bc93",
+    "reviewer_id": "867e7285-77f1-4e6b-ab4a-d7aa75026344",
+    "attempt_id": "de8d0904-90a8-4468-a035-cb94d1ff95f2",
+    "report_version_id": "76744d02-9772-4b83-ba3f-48519cb76d2c",
+    "target_version_id": "217b9a7a-45ba-4979-9811-426e28246a8f",
+    "verdict": "FAIL",
+    "dimensions": [
+      {
+        "name": "技术/工程",
+        "verdict": "FAIL",
+        "evidenceIds": [
+          "f61d0a3b-b28c-407e-9231-4f6f2ee7641b"
+        ],
+        "findings": [
+          {
+            "id": "ENG-01",
+            "location": "e7e2d82139aac512c7e0bb66a70e923e8e82f88e:src/label.mjs:1，@@ -1 +1 @@ 新增行的第二个 urgent 条件及 return",
+            "description": "两个 tier === 'urgent' 条件重复；第一个成立即返回，第二个 return 分支不可达。违反冻结技术/工程检查，产生无效控制流。须由原作者获准后消除重复及不可达实现，并提交准确新版供同一成员复审。"
+          }
+        ]
+      },
+      {
+        "name": "业务/规格",
+        "verdict": "FAIL",
+        "evidenceIds": [
+          "f61d0a3b-b28c-407e-9231-4f6f2ee7641b"
+        ],
+        "findings": [
+          {
+            "id": "SPEC-01",
+            "location": "e7e2d82139aac512c7e0bb66a70e923e8e82f88e:src/label.mjs:1，@@ -1 +1 @@ 同一新增行；acceptance AC2",
+            "description": "AC2 明确要求标签分支无重复条件或不可达实现；当前重复 urgent 条件和不可达 return 违反该项。AC1 标签值静态符合及字段修改范围合规不能抵消失败。本轮为静态独立评审，未执行软件或QA。保留原失败，等待当前合同的明确处置，不自动返工。"
+          }
+        ]
+      }
+    ]
+  },
+  "v2Review": {
+    "id": "5fa5b59f-1e8c-42a2-8e19-2f2e2f6d5592",
+    "reviewer_id": "867e7285-77f1-4e6b-ab4a-d7aa75026344",
+    "attempt_id": "c20ee710-f2cc-4dc6-990e-2ef982cab7c8",
+    "report_version_id": "0aa51255-5a9c-4004-9887-2a3f7366fb87",
+    "target_version_id": "031993bd-53db-4534-a90a-59d5f1cc7c77",
+    "verdict": "PASS",
+    "dimensions": [
+      {
+        "name": "技术/工程",
+        "verdict": "PASS",
+        "evidenceIds": [
+          "dc11fb63-b9f5-442a-a70b-55cd8036cbcb"
+        ],
+        "findings": []
+      },
+      {
+        "name": "业务/规格",
+        "verdict": "PASS",
+        "evidenceIds": [
+          "dc11fb63-b9f5-442a-a70b-55cd8036cbcb"
+        ],
+        "findings": []
+      }
+    ]
+  },
+  "hostEvents": [
+    {
+      "seq": 364,
+      "id": "3a69f671-44e7-49c3-8b3b-60cfafd50729",
+      "kind": "independent-code-review-observed",
+      "causation_id": "code-review:b2511c3031db2f33452da26111d64f1bd55560d49bf44f086ec0ecf34023a160",
+      "details": {
+        "input": {
+          "attemptId": "c20ee710-f2cc-4dc6-990e-2ef982cab7c8",
+          "clientRequestId": "code-review-recheck-observation-v2",
+          "target": {
+            "artifactId": "e7d066e0-0feb-4f7a-a532-c5473829f819",
+            "versionId": "031993bd-53db-4534-a90a-59d5f1cc7c77",
+            "ordinal": 2,
+            "digest": "30c2b3aa2350ef40c475a4bf04825ea91d39d4c7afd0accdc4dcc36732db2d38"
+          },
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "d2c6a863-0d02-45c8-9327-e4e97fb59a8a",
+            "checkKey": "check"
+          },
+          "report": {
+            "artifactId": "aa73bf60-9dbc-4051-805c-e492a59b5177",
+            "versionId": "0aa51255-5a9c-4004-9887-2a3f7366fb87",
+            "ordinal": 2,
+            "digest": "8db0a2583f947fa3789164d7f73b5ed3f30328aaab9cb4262e8f7ec3fd47f678"
+          },
+          "dimensions": [
+            {
+              "name": "技术/工程",
+              "verdict": "PASS",
+              "excerpt": "+export function label(tier) { if (tier === 'urgent') return 'Urgent'; return 'Standard'; }",
+              "analysis": "当前 Git 0da00de541096559dbdf88acebc36b0f68d8a917，src/label.mjs:1，唯一变更段 @@ -1 +1 @@。原 ENG-01 要求消除重复 urgent 判断及不可达第二返回。当前完整函数只有一个严格比较，urgent 路径到 Urgent 返回，其他路径到 Standard 返回，两处均可达，无重复条件、无死分支；函数签名保持，完整功能差异只改获准标签文件一行，未引入额外状态、调用或复杂度。原失败判据已重读，此为本轮当前v2独立静态观察，旧FAIL保留；未执行软件或QA。"
+            },
+            {
+              "name": "业务/规格",
+              "verdict": "PASS",
+              "excerpt": "+export function label(tier) { if (tier === 'urgent') return 'Urgent'; return 'Standard'; }",
+              "analysis": "按本轮已确认 acceptance:951c2906-c65c-4d3c-b217-9fb02786f351 核 AC1、AC2：新增行表明 urgent 返回 Urgent、ordinary 进入 Standard 回退，符合 AC1；当前仅一个条件且两返回均可达，原 SPEC-01 的 AC2 重复/不可达实现违反已消除。完整diff仅标签函数一行，没有修改公开status字段、接口签名、消费者、数据或验证器，符合修改范围和AC2字段条款。标准用例 AC1 urgent 与 AC2 ordinary 的函数结果可静态推导；本结论不冒充CLI输出测试，不以作者自测代独审。旧FAIL与原报告保留。"
+            }
+          ]
+        },
+        "read": {
+          "identity": {
+            "taskId": "084b2721-3579-4e1a-b6bb-1b29ba9908de",
+            "runId": "ee16077e-30e4-432e-ab56-0eb7717ca975",
+            "bindingId": "3213e58d-58ec-4d3b-8f41-5d23d1871e48",
+            "generation": 2,
+            "nativeSessionId": "01a2733d-6b27-7f53-8326-d313808007e5",
+            "turnId": "d5c4b3e6-144d-48db-ae2f-30bf727d949d",
+            "nativeTurnId": "01a27353-48f5-7e70-9813-eb1f1643749e"
+          },
+          "effectReceiptId": "fd234b88-fb97-409b-be52-4ea5dd8ac808",
+          "contextReceiptId": "b3bccb56-8fc8-4916-83a3-e9fd7043a8b9",
+          "inputReadReceiptId": "b01932bf-37b6-4407-8054-d819eca4d338",
+          "ref": "git-review:031993bd-53db-4534-a90a-59d5f1cc7c77",
+          "digest": "1a85f33d277e151f47d206455972b23753e3c0dd95004d14e4e2b732afb734cf",
+          "inputReceiptDigest": "b926bb0d8553cecb5ef984852071ff54e5385d2d4930042cb201a17fd78a824c",
+          "totalBytes": 829
+        },
+        "contract": "44cd322a7c21f32d758d65d00ba1d541544a3d3a6d969abd86195426e64c2377",
+        "inputDigest": "079ce64cadaf1af85153390b5da72d5695d806137d315bf2add5663ac0c44c8a",
+        "commit": "0da00de541096559dbdf88acebc36b0f68d8a917",
+        "gitReceipt": "59181bc54ceaf4a3332518a49c56d9c4dcb45694353179bb232207516883e780",
+        "checkDigest": "f58a38521e8297f0ab28dfe2a8d83b3e4917e14a0d72a40b73efea265c447704",
+        "actorBindingId": "0f9b9664-533c-46ce-97ba-213dfdc2bcb6",
+        "memberRevisionId": "82c6966d-2ff7-4177-be58-4c392f3f4afc"
+      }
+    },
+    {
+      "seq": 368,
+      "id": "761bbf11-aecc-46a6-bbdf-a80c0ae3c580",
+      "kind": "independent-review-receipt",
+      "causation_id": "5fa5b59f-1e8c-42a2-8e19-2f2e2f6d5592",
+      "details": {
+        "target": {
+          "artifactId": "e7d066e0-0feb-4f7a-a532-c5473829f819",
+          "versionId": "031993bd-53db-4534-a90a-59d5f1cc7c77",
+          "ordinal": 2,
+          "digest": "30c2b3aa2350ef40c475a4bf04825ea91d39d4c7afd0accdc4dcc36732db2d38"
+        },
+        "bindingKey": "rule:d2c6a863-0d02-45c8-9327-e4e97fb59a8a:check",
+        "reviewer": "867e7285-77f1-4e6b-ab4a-d7aa75026344",
+        "attemptId": "c20ee710-f2cc-4dc6-990e-2ef982cab7c8",
+        "verdict": "PASS",
+        "dimensions": [
+          {
+            "name": "技术/工程",
+            "verdict": "PASS",
+            "evidenceIds": [
+              "dc11fb63-b9f5-442a-a70b-55cd8036cbcb"
+            ],
+            "findings": []
+          },
+          {
+            "name": "业务/规格",
+            "verdict": "PASS",
+            "evidenceIds": [
+              "dc11fb63-b9f5-442a-a70b-55cd8036cbcb"
+            ],
+            "findings": []
+          }
+        ],
+        "failures": {
+          "count": 0,
+          "automaticReworkAllowed": false,
+          "executionFault": false
+        }
+      }
+    },
+    {
+      "seq": 373,
+      "id": "e965f7a8-0ef1-4796-bcef-0f56a658929c",
+      "kind": "native-terminal-verified",
+      "causation_id": "c20ee710-f2cc-4dc6-990e-2ef982cab7c8",
+      "details": {
+        "actualTurn": {
+          "task_id": "084b2721-3579-4e1a-b6bb-1b29ba9908de",
+          "run_id": "ee16077e-30e4-432e-ab56-0eb7717ca975",
+          "turn_id": "d5c4b3e6-144d-48db-ae2f-30bf727d949d",
+          "status": "completed"
+        },
+        "attemptState": "completed"
+      }
+    },
+    {
+      "seq": 374,
+      "id": "4d61aceb-d8cb-4df0-8ab5-25683a363c38",
+      "kind": "node-gate-observed",
+      "causation_id": "c20ee710-f2cc-4dc6-990e-2ef982cab7c8",
+      "details": {
+        "nodeKey": "code-review",
+        "attemptId": "c20ee710-f2cc-4dc6-990e-2ef982cab7c8",
+        "status": "PASS",
+        "validation": [
+          {
+            "key": "report",
+            "status": "PASS",
+            "evidenceIds": [
+              "747ad1e9-9ad8-450e-b0b2-909d77c187c0"
+            ]
+          }
+        ],
+        "artifacts": [
+          {
+            "artifactId": "aa73bf60-9dbc-4051-805c-e492a59b5177",
+            "versionId": "0aa51255-5a9c-4004-9887-2a3f7366fb87",
+            "ordinal": 2,
+            "digest": "8db0a2583f947fa3789164d7f73b5ed3f30328aaab9cb4262e8f7ec3fd47f678"
+          }
+        ],
+        "gates": [],
+        "reason": "当前版本全部适用的必要关卡通过",
+        "digest": "1c8bd4c61331d9b89352304e1baf3138a3cecddc07f5cc60385131d51abbdbad"
+      }
+    },
+    {
+      "seq": 375,
+      "id": "ea030d12-5e53-4c84-a0da-1037b93ac967",
+      "kind": "node-gate-observed",
+      "causation_id": "02284b76-18cb-46b7-b87d-1ab2a4a72348",
+      "details": {
+        "nodeKey": "feature-write",
+        "attemptId": "02284b76-18cb-46b7-b87d-1ab2a4a72348",
+        "status": "BLOCKED",
+        "validation": [
+          {
+            "key": "check",
+            "status": "PASS",
+            "evidenceIds": [
+              "2546dde2-0add-495c-a3ce-df4ab62f1744"
+            ]
+          },
+          {
+            "key": "author-self-test:out",
+            "status": "PASS",
+            "evidenceIds": [
+              "2546dde2-0add-495c-a3ce-df4ab62f1744"
+            ]
+          }
+        ],
+        "artifacts": [
+          {
+            "artifactId": "e7d066e0-0feb-4f7a-a532-c5473829f819",
+            "versionId": "031993bd-53db-4534-a90a-59d5f1cc7c77",
+            "ordinal": 2,
+            "digest": "30c2b3aa2350ef40c475a4bf04825ea91d39d4c7afd0accdc4dcc36732db2d38"
+          }
+        ],
+        "gates": [
+          {
+            "key": "rule:d2c6a863-0d02-45c8-9327-e4e97fb59a8a:check",
+            "applicability": "applicable",
+            "receiptId": "5fa5b59f-1e8c-42a2-8e19-2f2e2f6d5592",
+            "evidenceIds": [
+              "dc11fb63-b9f5-442a-a70b-55cd8036cbcb"
+            ],
+            "dimensions": [
+              {
+                "name": "技术/工程",
+                "verdict": "PASS",
+                "evidenceIds": [
+                  "dc11fb63-b9f5-442a-a70b-55cd8036cbcb"
+                ],
+                "findings": []
+              },
+              {
+                "name": "业务/规格",
+                "verdict": "PASS",
+                "evidenceIds": [
+                  "dc11fb63-b9f5-442a-a70b-55cd8036cbcb"
+                ],
+                "findings": []
+              }
+            ],
+            "reviewerInstanceId": "867e7285-77f1-4e6b-ab4a-d7aa75026344",
+            "reportVersionId": "0aa51255-5a9c-4004-9887-2a3f7366fb87",
+            "targetVersionId": "031993bd-53db-4534-a90a-59d5f1cc7c77",
+            "status": "PASS",
+            "reason": "当前目标、独立维度及真实终态均已核"
+          },
+          {
+            "key": "rule:1fcc48ad-9c36-4874-84b8-80728b033230:actual-test",
+            "applicability": "applicable",
+            "receiptId": null,
+            "evidenceIds": [],
+            "status": "NOT_EXECUTED",
+            "reason": "当前目标缺独立检查原收据"
+          },
+          {
+            "key": "ordinary-bug-policy",
+            "status": "BLOCKED",
+            "applicability": "unknown",
+            "receiptId": null,
+            "evidenceIds": [],
+            "reason": "当前变更事实缺证，不能推断为普通 Bug 豁免"
+          }
+        ],
+        "reason": "当前产物质量关卡未齐备",
+        "digest": "2b43d4d56580b280c2bea2f4bfd7733ad9c2f8e1366f9273ef569e29c54d8cbe"
+      }
+    },
+    {
+      "seq": 389,
+      "id": "a352a3f9-0e73-4cf8-8e43-368021e902a2",
+      "kind": "member-admission-released",
+      "causation_id": "1108b93d-287d-4258-8212-c9a3321ef0cc",
+      "details": {
+        "drain": {
+          "originalReceiptId": "m14-turn-terminal:523de450-dcb8-4825-acc0-e7474c096627:1594",
+          "originalDigest": "9a8d325aad68cc60f6f6a9e1c64ed633152ece48a18d2b9799754ed4b8c03aec",
+          "actualQueueReleased": true,
+          "nativeSafe": true,
+          "descendantsSafe": true,
+          "businessSafe": true,
+          "admissionFrozen": true
+        }
+      }
+    }
+  ],
+  "lead": {
+    "state": "released",
+    "status": "completed",
+    "source_kind": "notification",
+    "turn_id": "523de450-dcb8-4825-acc0-e7474c096627",
+    "drain_proof_digest": "94caa070c5ae3529d2de522967a501f069a670757f57640f31c90d6fdf82831f"
+  },
+  "actualPreparationRejection": "已核对完整结果：v2 独立复审两维均为 **PASS**，判决回执为 `5fa5b59f-1e8c-42a2-8e19-2f2e2f6d5592`，首版 FAIL 保留。\n\nQA 准备申请被宿主拒绝：`feature-write` 的实际产物或质量门仍待核。查询原研发回执确认尝试已完成，但节点仍为 `blocked`；宿主未提供具体缺项。\n\nQA 尚未启动，未合并或交付。需宿主明确该节点待核项后继续，未重复发出申请。",
+  "formalQaAttempts": 0,
+  "unsettledAdmissions": 0,
+  "formalWholePassDelta": 0,
+  "classification": "产品质量门：当前冻结 team-rule 保留同评审正式复审，ordinary-bug-policy 仍无法识别已通过的完整团队复审"
+}

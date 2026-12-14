@@ -1,0 +1,193 @@
+{
+  "baseline": "R491",
+  "packageManifestSha256": "9e93de30475d487dc6b80f4d398b123659fc23f9952e74060fbab173e87c2ec1",
+  "sources": {
+    "src/main/core/agent/git-workspaces.ts": "5eb660812af3c70396f8c1b5c34077425251e095eeeb7ade2d4ff4226e5d446f",
+    "src/main/core/agent/registered-workspace-cleanup.ts": "5f9a36e2ea57344352ca12a6e6a097920e87d1df823ffd6f35f7bce12c95d273",
+    "src/main/core/agent/agent-store.ts": "266e62fb28afb37b440501bf1cfb98b5af1da9a9712aa80950736a973d3a0a69"
+  },
+  "nativeReferenceTransaction": {
+    "pid": 66347,
+    "transcript": [
+      "start: ok",
+      "prepare: ok",
+      "abort: ok"
+    ],
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "controlledActionPoint": "Private external Git reference transaction holds the same concrete ref lock as A. Product Git effect remains the original strict command. Command observation pauses A just before original real invocation to make B/C gate admission and independent author commit observable."
+  },
+  "exactFirstProductionGitConflict": {
+    "task": "a",
+    "code": 128,
+    "refLockAtReturn": true,
+    "conflict": true
+  },
+  "trace": [
+    {
+      "stage": "external-git-prepare-ack",
+      "relativeMs": 2463.35,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "a-requested-physical-repo-slot",
+      "relativeMs": 2472.77,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "a-acquired-physical-repo-slot",
+      "relativeMs": 2472.8,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "a-original-authority",
+      "relativeMs": 2762.05,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "a-original-authority",
+      "relativeMs": 3080.19,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "a-production-cas-reached",
+      "relativeMs": 3080.28,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "b-requested-physical-repo-slot",
+      "relativeMs": 3089.59,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "c-requested-physical-repo-slot",
+      "relativeMs": 3098.73,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "independent-same-repository-commit-completed",
+      "relativeMs": 3136.59,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "a-production-cas-returned",
+      "relativeMs": 3316.49,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "a-released-physical-repo-slot",
+      "relativeMs": 3316.57,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "b-acquired-physical-repo-slot",
+      "relativeMs": 3316.58,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "b-original-authority",
+      "relativeMs": 3605.85,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "b-original-authority",
+      "relativeMs": 3920.98,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "b-actual-cas-command",
+      "relativeMs": 3921.02,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "b-released-physical-repo-slot",
+      "relativeMs": 4206.03,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "c-acquired-physical-repo-slot",
+      "relativeMs": 4206.11,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "c-actual-worktree-remove-command",
+      "relativeMs": 4262.94,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "c-released-physical-repo-slot",
+      "relativeMs": 4277.59,
+      "refPhysicallyLocked": true
+    },
+    {
+      "stage": "external-git-exit",
+      "relativeMs": 4278.91,
+      "refPhysicallyLocked": false
+    },
+    {
+      "stage": "later-requested-physical-repo-slot",
+      "relativeMs": 4393.21,
+      "refPhysicallyLocked": false
+    },
+    {
+      "stage": "later-acquired-physical-repo-slot",
+      "relativeMs": 4393.23,
+      "refPhysicallyLocked": false
+    },
+    {
+      "stage": "later-released-physical-repo-slot",
+      "relativeMs": 4461.42,
+      "refPhysicallyLocked": false
+    },
+    {
+      "stage": "later-requested-physical-repo-slot",
+      "relativeMs": 4801.7,
+      "refPhysicallyLocked": false
+    },
+    {
+      "stage": "later-acquired-physical-repo-slot",
+      "relativeMs": 4801.72,
+      "refPhysicallyLocked": false
+    },
+    {
+      "stage": "later-released-physical-repo-slot",
+      "relativeMs": 4885.1,
+      "refPhysicallyLocked": false
+    }
+  ],
+  "firstCandidate": {
+    "commitA": "633911ab0c5fb8a615aaad965c398299dfe1c118",
+    "originalBranchStillAtBase": true,
+    "sameCandidateTreeStillInIndex": true,
+    "originalCandidateCommitRetained": true,
+    "ordinaryDirtyRemovalDenied": true,
+    "normalFastForwardReturned": false
+  },
+  "secondCandidate": {
+    "commitB": "f9c445731fb49043d6c6c0cb88aa3e1688e8dc2f",
+    "ordinaryRegisteredRemoval": true,
+    "treeAndReflogRetained": true
+  },
+  "thirdCleanCheckoutArchivedThroughProduction": true,
+  "separateRegisteredRootsSamePhysicalCommonDirectory": true,
+  "independentCommit": "f69bbe623052a415edc91d41e240d6146cc2787c",
+  "originalDirtyProjectUnchanged": true,
+  "originalMainIsSynthetic": true,
+  "databaseQuickCheck": "ok",
+  "modelsCalled": false,
+  "formalCaseComplete": false,
+  "fixtureCleanupCompleted": true,
+  "caseIds": [
+    "M17-A053"
+  ],
+  "sharedOriginalBoundary": "A037 original A2.0 protects dirty source during isolated candidate and dedicated integration operations; this run used a separate controlled fixture and does not add an original A037 closure.",
+  "layer": "I with actual physical Git effects and one deliberate fault; no formal E or formal business S.",
+  "originalAuthority": "docs/里程碑/M17_多Agent编排/验收/测试用例.md:112",
+  "formalRemaining": [
+    "Actual native work authorities and same two concurrent approved model authors in the original F2/F5 setups.",
+    "Formal product Work dispatch, Git integration authority, admission and actual Work-level cleanup receipts. Here the managed delegation row was prepared and production Git APIs were operated directly inside a private fixture.",
+    "F2 Docker and 28 original checks, plus A037 second integrated tree and exact original native-carrier drain."
+  ]
+}

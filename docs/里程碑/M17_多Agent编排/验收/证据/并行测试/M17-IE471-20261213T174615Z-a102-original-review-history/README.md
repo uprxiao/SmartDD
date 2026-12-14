@@ -51,3 +51,21 @@ R484 已在新隔离实包核实际原生读写资格，并经真实界面确认
 R484 负责人原第二版计划经宿主验证。旧测试驱动把原用例的有效传递依赖误判为缺少直接边，导致预检前退出。独立物理副本可完整读取原已确认需求和原已校计划，零正式 Run。用原失败计划确认调整仅接受真实可达依赖，缺用例／评审、环和未知引用仍拒。原 App 正常退出，冷恢复同一物理库、同一确认和计划，真实预检与正式启动只建立一个 Run，两份真实软件批准身份和运行器均已核。 [原计划驱动修复与实际受理](a102-real-feature-relabel/attempt-022/r484-original-approved-transitive-plan-driver-fix-and-actual-acceptance.json)
 
 R484 原 QA 的 AC1/AC2 实际用例原件已按字节、冻结内容与正确原生来源校验。独立产品成员对相同原件完成业务覆盖和验收预期两维正式通过，并安全收尾。正式 QA 零派发，原作者接续首版。 [实际用例及两维覆盖](a102-real-feature-relabel/attempt-023/r484-actual-original-cases-and-independent-coverage-drain.json)
+
+R484 首版真实 Git 产物只改了获准的合成标签文件，首版重复分支与样本逐字核对一致。两项原作者自测实际输出通过，原报告原字节、同一版本与作者回合及安全释放均已核验。正式 QA 零派发，先实行首版独立评审。 [首版实际 Git、自测和排空](a102-real-feature-relabel/attempt-024/r484-actual-v1-git-author-self-test-and-drain.json)
+
+原 A102 扩展公共接口的实际申请仍为待确认，同一原需求、原批准和正式派发未改变。当前包与旧包的六份扩范围路径源码一致。缺事实受阻、合格 OFF 与 R484 现行 ON 正向实包按各自范围复用，不替代当前 A102 独审失败、重标及同版复验。 [旧对照适用性与当前 ON](a102-real-feature-relabel/attempt-025/r484-original-scope-and-on-off-evidence-reuse-audit.json)
+
+R484 的原独立评审人已对真实 V1 判工程、业务两项 FAIL 并安全收尾，正式 QA 零派发。真实界面在同一 Work 依次提议重标、确认普通 Bug 与继续。原 Run 保留启动确认，当前 Work 与新版封存计划指向同一新版需求，原用例设计人已获准进第二次原生尝试。观察器误读原 Run 启动确认，已用实际新旧指针修正只读复核。 [首版正式评审、真实重标及同 Run 新版计划](a102-real-feature-relabel/attempt-026/r484-actual-original-v1-review-relabel-and-revised-plan.json)
+
+新版两项用例原件及新确认已按字节复核，原独立产品成员的业务覆盖和验收预期双维通过并安全释放。随后已收到原作者在同一任务和委派下真实写入的原生回执。 [V2 用例、独立覆盖与原作者写入](a102-real-feature-relabel/attempt-027/r484-current-v2-cases-coverage-and-same-author-write.json)
+
+原作者已登记 V2 的实际 Git 提交，只在原授权文件删除一条重复分支，校验脚本逐字节未变。两项自测的实际原件、确切提交和批准均已核对。 [原作者 V2 Git 与两项实际自测](a102-real-feature-relabel/attempt-027/r484-current-v2-git-and-physical-author-selftest.json)
+
+R484 的同一评审人已对原作者 V2 给出两维 PASS 并安全收尾。宿主在正式 QA 申请时仍因普通 Bug 事实未分类而阻塞，原拒绝已保留。R485 增加同一冻结团队评审的终态判定。定向回归复现后，六项通过，类型检查与签包原生检查通过。在同一物理库、同一 WorkRun 的真实修复包中，质量门已经识别这份复审，分类仍显示未知。继续新包执行资格、正式 QA 和交付。 [真实拒绝](a102-real-feature-relabel/attempt-028/r484-real-v2-independent-pass-but-formal-qa-blocked.json) · [定向回归与修复包实际质量门](a102-real-feature-relabel/attempt-028/r485-team-review-policy-regression-and-live-gate.json)
+
+R485 的计划服务回归执行 186 项，175 项通过，11 项按原配置跳过。 [完整文件回归](a102-real-feature-relabel/attempt-028/r485-plan-service-full-regression.json)
+
+R485 在同一 Work 的原订阅资格复验完成手动压缩，压缩后的实际回合未取得终态。宿主保留原请求为待核。原 Run 停在冷恢复等待继续，零正式 QA 和零在途业务派发。 [原请求边界](a102-real-feature-relabel/attempt-029/r485-same-work-qualification-original-end-unknown.json)
+
+原 R485 资格从同一私有线程日志核实。手动压缩已完成。下一回合遇到最新 HTTP 429，原生记录拟在约 366 秒后重试。宿主的约 245 秒观察到期后，原线程记录中断，该回合没有工具调用或结果。原资格仍待核，原正式 QA 尝试为零。 [原回合、限流等待及中断对账](a102-real-feature-relabel/attempt-030/result.json)

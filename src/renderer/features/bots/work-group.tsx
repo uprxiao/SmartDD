@@ -392,6 +392,7 @@ function TaskAttemptDetail({work,attempt,isLatest}:{work:BotWork;attempt:Attempt
   const contextItems=[...new Map([...olderContext,...(contextReceipts.data?.entries??[])].map(v=>[v.seq,v])).values()].sort((a,b)=>a.seq-b.seq),contextCursor=contextBefore!==undefined?contextBefore:contextReceipts.data?.before;
   const changeSearch=(value:string)=>{searchEpoch.current++;setSearch(value);setEarlier([]);setBefore(undefined);setIncomplete(false);};
   return <div className="wy-bot-card"><div className="wy-bot-inline"><h3>{attempt.nodeKey} · 尝试 {attempt.ordinal}</h3><Status value={attempt.state}/></div>
+    {isLatest&&work.run?.requiredMethodBlock?.nodeKey===attempt.nodeKey&&<Notice error>原必需方法包暂不可用。修复原版本后，可在工作信息中重新核验。</Notice>}
     {!isLatest&&<Notice>这是原历史尝试，不显示当前新版的质量结论作为本次判决。</Notice>}
     <p><b>{member?.name??'原冻结成员待核'}</b> · 原合同 {attempt.contractDigest.slice(0,12)} · 输入 {attempt.inputDigest.slice(0,12)}</p>
     <small className="wy-bot-muted">原实际成员 {attempt.memberId} · 冻结实例修订 {attempt.memberRevisionId}{member?' · V'+member.revisionNumber+' / 模板 V'+member.templateVersion+' · '+botModelLabel(member.model):'（模板/模型具体信息待核）'}</small>
@@ -443,7 +444,10 @@ function TaskAttemptDetail({work,attempt,isLatest}:{work:BotWork;attempt:Attempt
         {r.state==='unknown'?<Notice error>原结果待核实（UNKNOWN）；保持原请求键，不重发、不按已消费或通过处理。</Notice>:
           <><p><Status value={r.state}/>{r.retainedVerified&&r.proof.fullOutput?.complete?' 已登记完整原件收据':' 原结果已接收，完整原件仍待核'}</p><small>{r.proof.receiptRef} · {r.proof.fullOutput?.digest??'原件摘要未核'}</small></>}
         {r.consumer?<small>{r.consumer.kind==='attempt-terminal'?'宿主按原终态归账（非专业或业务通过）':r.consumer.verified?'实际消费收据':'历史消费收据'}{!r.retainedVerified?'（当前原件仍待核）':!r.consumer.verified?'（当前消费依据仍待核）':''} {r.consumer.receiptId} · {r.consumer.key}</small>:<small>未取得实际归账或消费核证，不以通知送达替代。</small>}</div>)}
-      {outcomes.data?.artifacts.map(a=><details key={a.ref.versionId}><summary>{a.outputKey} · V{a.ref.ordinal} · {a.current?'当前版本':'历史版本'} · {a.ref.digest.slice(0,12)}</summary><DocumentMarkdown markdown={a.markdown} document={{kind:'artifact',scope,ref:a.ref}}/></details>)}
+      {outcomes.isSuccess&&outcomes.isFetchedAfterMount&&outcomes.data.artifacts.map(a=><details key={a.ref.versionId}>
+        <summary>{a.outputKey} · V{a.ref.ordinal} · {a.current?'当前版本':'历史版本'} · {a.ref.digest.slice(0,12)}</summary>
+        {a.markdown===null?<Notice error>原成果授权已失效，正文不可读。</Notice>:<DocumentMarkdown markdown={a.markdown} document={{kind:'artifact',scope,ref:a.ref}}/>}
+      </details>)}
       {outcomes.data?.recordedReviews.map(r=><RecordedReview key={r.id} receipt={r}/>)}
       {outcomes.isSuccess&&!outcomes.data.artifacts.length&&!outcomes.data.recordedReviews.length&&<small className="wy-bot-muted">本次尚无已登记成果或独立复核收据。</small>}
       {isLatest&&gates.data&&<div className="wy-bot-checklist"><div><Status value={gates.data.status}/><span>当前节点质量判决：{gates.data.reason}</span></div>
@@ -466,6 +470,7 @@ function TaskPane({work}:{work:BotWork}){
     {active&&<TaskAttemptDetail key={active.id} work={work} attempt={active} isLatest={active.id===latest?.id}/>}<ErrorLine error={list.error?.message||frozen.error?.message}/></section>;
 }
 function WaitingAdmissionNotice({reason}:{reason:string|null}){
+  if(reason==='required-method-recheck-needed')return <Notice>原必需方法包待重新核验。</Notice>;
   const terminal=reason==='user-terminal-current-directory-unverified'?'同项目手动终端的当前目录尚未核实，原请求继续等待。':
     reason==='user-terminal-resource-conflict'?'手动终端正在占用该工作目录，原请求继续等待。':
     reason==='user-terminal-resource-unverified'?'手动终端的实际目录资源尚未核实，原请求继续等待。':null;
@@ -509,11 +514,12 @@ function GateDetails({gate:g}:{gate:CurrentGate}){
   </span></div>;
 }
 function ArtifactDetail({work,artifact}:{work:BotWork;artifact:Artifact}){
-  const query=useQuery({queryKey:['bots','artifact-history',artifact.artifactId],queryFn:()=>rpc.botExecution.artifactHistory({scope:runScope(work),artifactId:artifact.artifactId}),retry:false}),[version,setVersion]=useState<string>(artifact.ref.versionId);
-  const selected=version===artifact.ref.versionId?artifact:query.data?.find(v=>v.ref.versionId===version);
+  const query=useQuery({queryKey:['bots','artifact-history',artifact.artifactId],queryFn:()=>rpc.botExecution.artifactHistory({scope:runScope(work),artifactId:artifact.artifactId}),refetchInterval:2000,retry:false}),[version,setVersion]=useState<string>(artifact.ref.versionId);
+  const selected=query.isSuccess&&query.isFetchedAfterMount?query.data.find(v=>v.ref.versionId===version):undefined;
   const quality=useQuery({queryKey:['bots','artifact-quality',work.run?.id,version],queryFn:()=>rpc.botExecution.artifactQuality({scope:runScope(work),ref:selected!.ref}),enabled:!!selected&&typeof rpc.botExecution?.artifactQuality==='function',refetchInterval:2000,retry:false});
-  return <div className="wy-bot-card"><h3>{selected?.relativePath??'原成果暂不可读'}</h3><Field label="精确成果版本"><select value={version} onChange={e=>setVersion(e.target.value)}>{(query.data??[artifact]).map(v=><option key={v.ref.versionId} value={v.ref.versionId}>V{v.ref.ordinal} · {v.ref.digest.slice(0,12)} {v.current?'当前':'历史'}</option>)}</select></Field>
-    {selected?<><DocumentMarkdown markdown={selected.markdown} document={{kind:'artifact',scope:runScope(work),ref:selected.ref}}/><small className="wy-bot-muted">原 Task {selected.source.taskId} · 摘要 {selected.ref.digest}</small>
+  return <div className="wy-bot-card"><h3>{selected?.relativePath??artifact.relativePath}</h3><Field label="精确成果版本"><select value={version} onChange={e=>setVersion(e.target.value)}>{(query.data??[artifact]).map(v=><option key={v.ref.versionId} value={v.ref.versionId}>V{v.ref.ordinal} · {v.ref.digest.slice(0,12)} {v.current?'当前':'历史'}</option>)}</select></Field>
+    {selected&&<small className="wy-bot-muted">原 Task {selected.source.taskId} · 摘要 {selected.ref.digest}</small>}
+    {selected?.markdown===null?<Notice error>原成果授权已失效，正文不可读。</Notice>:selected?<><DocumentMarkdown markdown={selected.markdown} document={{kind:'artifact',scope:runScope(work),ref:selected.ref}}/>
       <div className="wy-bot-inline"><Button variant="outline" size="sm" onClick={()=>{
         const taskId=work.origin.kind==='task'?work.origin.taskId:null,ref=selected.ref;
         navigation.setBotWorkspace(work.directoryId,taskId,work.id);
@@ -531,7 +537,7 @@ function ArtifactDetail({work,artifact}:{work:BotWork;artifact:Artifact}){
           sourceTaskId:selected.source.taskId,baseCommit:proof.baseCommit,commitSha:proof.commitSha,selectionKey:newId(),
         });
       }}>查看成果 V{selected.ref.ordinal} 原版本差异（只读）</Button>}
-      </div></>:<Notice error>原成果版本暂不可读，不以其他版本代替。</Notice>}
+      </div></>:query.isFetching?<Notice>正在核对原成果授权。</Notice>:<Notice error>原成果版本暂不可读，不以其他版本代替。</Notice>}
     {quality.data&&<div className="wy-bot-checklist"><div><Status value={quality.data.state}/><span>{quality.data.reason}</span></div>
       {quality.data.validation.map(v=><div key={v.key}><Status value={v.status}/><span>{v.key}<small>真实验证证据：{v.evidenceIds.join('、')||'未执行'}</small></span></div>)}
       {quality.data.gates.map(g=><GateDetails key={g.key} gate={g}/>)}</div>}
@@ -616,7 +622,14 @@ function WorkOverview({work,project,team,readOnly,onUpdate}:{work:BotWork;projec
   const [supplementing,setSupplementing]=useState<string|null>(null),[supplementReason,setSupplementReason]=useState('');
   const supplements=useQuery({queryKey:['bots','missing-output-supplements',work.run?.id],queryFn:()=>rpc.botExecution.missingOutputSupplements(runScope(work)),
     enabled:!!work.run&&typeof rpc.botExecution?.missingOutputSupplements==='function',refetchInterval:2000,retry:false});
+  const methodBlock=work.run?.requiredMethodBlock;
   return <div className="wy-bot-work-detail"><div className="wy-bot-detail-head"><div><h2>{work.requirement.title}</h2><p>Work {work.id.slice(0,12)} · 原需求 V{work.requirement.number}</p></div><Status value={workStatus(work)}/><Button variant="ghost" size="icon-sm" aria-label="工作信息" title="工作信息" aria-expanded={info} onClick={()=>setInfo(v=>!v)}><Ellipsis aria-hidden="true"/></Button></div>
+    {methodBlock&&<div className="wy-bot-card">
+      <Notice error>{methodBlock.nodeKey} 的必需方法包暂不可用。修复原版本后重新核验，当前工作暂停发行新动作。</Notice>
+      <small>方法 {methodBlock.capabilityId} · 冻结包摘要 {methodBlock.packageDigest}</small>
+      {!readOnly&&<div className="wy-bot-inline"><Button size="sm" variant="outline" onClick={()=>navigation.openApplications('skills')}>打开技能</Button>
+        <Button size="sm" variant="outline" onClick={()=>setInfo(true)}>打开重新核验入口</Button></div>}
+    </div>}
     {faults.data?.filter(f=>f.active).map(f=><div className="wy-bot-card" key={f.id}><Notice error>执行故障：{f.affectedNode} · {f.bindingKey} 已连续 {f.failures} 轮明确 FAIL（首次及三次返工后停止自动重试），{f.recoveryState==='authorized'?'本人已授权一次有界返工。':f.recoveryState==='in-progress'?'有界返工已登记，仍须原独立复核。':f.recoveryState==='awaiting-current-review'?'新版须接受当前必要独立复核。':'需要你决定。'}原复核收据 {f.receiptId}</Notice>
       {f.decisionId&&<small>原本人处置 {f.decisionId}；保留历史失败计数。</small>}
       {!readOnly&&work.run&&!['delivered','cancelled','failed'].includes(work.run.state)&&f.recoveryState==='awaiting-user'&&(recovering!==f.id?<Button size="sm" variant="outline" onClick={()=>{setRecoveryReason('');setRecovering(f.id);}}>授权一次有界返工</Button>:<div className="wy-bot-fields"><Notice>只授权原作者针对该具体失败重新提交一次，仍由原独立评审复核新版，不重置计数、改变需求或跳过质量门。</Notice><Field label="明确处置原因"><Input value={recoveryReason} onChange={e=>setRecoveryReason(e.target.value)}/></Field><div className="wy-bot-inline"><Button size="sm" variant="outline" onClick={()=>{setRecovering(null);setRecoveryReason('');}}>返回</Button><SaveButton busy={action.busy} disabled={!recoveryReason.trim()} label="确认本次有界授权" onClick={()=>void action.run(()=>rpc.botControls.decide({...runScope(work),clientRequestId:newId(),expectedVersion:work.run!.version,action:'review-recovery',reviewFaultId:f.id,reason:recoveryReason}),()=>{setRecovering(null);setRecoveryReason('');void faults.refetch();onUpdate();})}/></div><ErrorLine error={action.error}/></div>)}
@@ -637,7 +650,7 @@ function WorkOverview({work,project,team,readOnly,onUpdate}:{work:BotWork;projec
     </div>)}
     <ErrorLine error={supplements.error?.message}/>
     <RequirementCard work={work} project={project} team={team} readOnly={readOnly} onUpdate={onUpdate}/>
-    {info&&<><BudgetEditor work={work} readOnly={readOnly||work.state==='cancelled'}/><WorkspaceRetention key={work.id} work={work} readOnly={readOnly}/>{work.run&&!readOnly&&!['delivered','cancelled','failed'].includes(work.run.state)&&<div className="wy-bot-card"><Field label="控制原因（真实宿主决策）"><Input value={reason} onChange={e=>setReason(e.target.value)}/></Field><div className="wy-bot-inline">{(['pause','continue','cancel'] as const).map((op,i)=><Button key={op} variant="outline" disabled={action.busy||!reason.trim()||(op==='continue'&&!!faults.data?.some(f=>f.recoveryState==='awaiting-user'))} onClick={()=>void action.run(()=>rpc.botControls.decide({...runScope(work),clientRequestId:newId(),expectedVersion:work.run!.version,action:op,reason}),()=>{setReason('');onUpdate();})}>{['暂停','继续','取消并等待原收尾'][i]}</Button>)}</div><ErrorLine error={action.error}/></div>}</>}
+    {info&&<><BudgetEditor work={work} readOnly={readOnly||work.state==='cancelled'}/><WorkspaceRetention key={work.id} work={work} readOnly={readOnly}/>{work.run&&!readOnly&&!['delivered','cancelled','failed'].includes(work.run.state)&&<div className="wy-bot-card"><Field label="控制原因（真实宿主决策）"><Input value={reason} onChange={e=>setReason(e.target.value)}/></Field><div className="wy-bot-inline">{(['pause','continue','cancel'] as const).map((op,i)=><Button key={op} variant="outline" disabled={action.busy||!reason.trim()||(op==='continue'&&!!faults.data?.some(f=>f.recoveryState==='awaiting-user'))} onClick={()=>void action.run(()=>rpc.botControls.decide({...runScope(work),clientRequestId:newId(),expectedVersion:work.run!.version,action:op,reason}),()=>{setReason('');onUpdate();})}>{['暂停',methodBlock?'重新核验并继续':'继续','取消并等待原收尾'][i]}</Button>)}</div><ErrorLine error={action.error}/></div>}</>}
     <NavTabs items={workTabs} current={tab} select={setTab} label="团队工作四页签"/>
     {tab==='plan'&&<PlanningView work={work} team={team} readOnly={readOnly} onUpdate={onUpdate}/>}
     {tab==='tasks'&&<TaskPane work={work}/>}
@@ -675,7 +688,7 @@ export const BotGroupWorkspace=observer(function BotGroupWorkspace({projectId,te
   const onSaved=(work:BotWork)=>focus(work.id);
   if(!team.data||!project.data)return <section className="wy-bot-group"><Loading/><ErrorLine error={team.error?.message||project.error?.message}/></section>;
   const t=team.data,p=project.data;
-  const visible=(works.data??[]).filter(w=>filter==='all'||filter==='needs'?(filter==='all'||w.state==='draft'||w.run?.state==='needs-user'):!['cancelled','delivered','failed'].includes(workStatus(w)));
+  const visible=(works.data??[]).filter(w=>filter==='all'||filter==='needs'?(filter==='all'||w.state==='draft'||w.run?.state==='needs-user'||!!w.run?.requiredMethodBlock):!['cancelled','delivered','failed'].includes(workStatus(w)));
   return <section className="wy-bot-group" data-testid="bot-group"><header className="wy-bot-page-head"><div><h1><MessageCircle size={23}/> {t.name}</h1><p>{p.name} · 长期团队群</p></div>
     <Button size="sm" variant="outline" onClick={()=>navigation.openProject(projectId,'bots')}><Settings2 size={15}/>管理团队</Button>{!readonly&&<Button size="sm" onClick={()=>{closeOtherAttachment(null);setCreate(true);}}><Plus size={15}/>新建 Work</Button>}</header>
     <div className="wy-bot-group-split"><aside className="wy-bot-work-list"><h3>团队工作</h3>{typeof rpc.botGroup?.list==='function'&&<Button size="sm" variant={allMessages?'default':'outline'} onClick={showAll}>全部消息</Button>}<NavTabs items={[{id:'all',label:'全部'},{id:'active',label:'进行中'},{id:'needs',label:'需要你'}]} current={filter} select={setFilter} label="工作状态筛选"/>

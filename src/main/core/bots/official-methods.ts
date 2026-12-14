@@ -23,6 +23,7 @@ export interface PreparedOfficialMethodInstallation {
   publish(requireComplete:boolean):OfficialMethodInstallationResult[];
 }
 type RegistryRow=Record<string,unknown>&{source_scope:string;kind:string;runner:string;source_path:string;version:string|null;project_root:string|null;auto_approve:number};
+const unverifiedPackageIssues=JSON.stringify(['bot_package_unverified']);
 const ordered=(files:Record<string,string>)=>Object.fromEntries(Object.entries(files).sort(([a],[b])=>a<b?-1:a>b?1:0));
 const packageDigest=(files:Record<string,string>)=>sha(JSON.stringify(ordered(files)));
 export const officialMethodId=(key:string)=>botSeedId('official-method',key);
@@ -138,7 +139,7 @@ export class OfficialBotMethods{
         validity=excluded.validity,issues=excluded.issues,present=excluded.present,scanned_at=excluded.scanned_at WHERE capability_registry.source_scope='bot-method'`);
       const now=Date.now();
       for(const x of verified)if(put.run(x.id,x.e.key,join(x.path,'SKILL.md'),'WillYou 官方方法 · '+x.e.source,x.e.version,x.present?'valid':'invalid',
-        JSON.stringify(x.reason?['bot_package_unverified']:[]),x.present?1:0,now,now).changes!==1)throw new Error('官方方法 Registry 写入竞争');
+        x.reason?unverifiedPackageIssues:'[]',x.present?1:0,now,now).changes!==1)throw new Error('官方方法 Registry 写入竞争');
       return verified.map(x=>({id:x.id,key:x.e.key,packageDigest:x.e.packageDigest,available:x.present,reason:x.reason}));
     }};
   }
@@ -158,6 +159,15 @@ export class OfficialBotMethods{
    * immutable store; callers must supply the actual accepted plan identity.
    * No native placement or execution is performed by this method. */
   read(id:string,expectedDigest:string,allowFrozen:boolean){
+    return this.readRegisteredPackage(id,expectedDigest,allowFrozen);
+  }
+  /** Repair only the verified registration of a package restored to its
+   * exact frozen bytes. The caller commits this with the original Work decision. */
+  recheckFrozenRegistration(id:string,expectedDigest:string){
+    if(!this.db.inTransaction)throw Error('必需方法重新登记须与原 Work 处置同事务');
+    return this.readRegisteredPackage(id,expectedDigest,true,true);
+  }
+  private readRegisteredPackage(id:string,expectedDigest:string,allowFrozen:boolean,recheck=false){
     const e=methods.get(id);if(!e)throw new Error('当前方法不是受准官方来源');
     digest.parse(expectedDigest);
     if(!allowFrozen&&expectedDigest!==e.packageDigest)throw new Error('当前 Registry 完整包版本不符');
@@ -167,10 +177,18 @@ export class OfficialBotMethods{
     const path=this.locate(e.key,expectedDigest);
     if(expectedDigest===e.packageDigest&&(current.source_path!==join(path,'SKILL.md')||current.version!==e.version))
       throw new Error('当前官方方法版本或登记路径尚未提交');
-    if(expectedDigest===e.packageDigest&&(current.present!==1||current.validity!=='valid'))throw Error('当前官方方法登记不可用，需完整包校验后重新登记');
+    const registrationUnavailable=expectedDigest===e.packageDigest&&(current.present!==1||current.validity!=='valid');
+    if(registrationUnavailable&&(!recheck||current.present!==0||current.validity!=='invalid'||current.issues!==unverifiedPackageIssues))
+      throw Error('当前官方方法登记不可用，需完整包校验后重新登记');
     const files=exactTree(path,expectedDigest);
     const notice=z.object({methodKey:z.string(),version:z.string(),runtimeDependencies:z.array(z.never()),executableFiles:z.array(z.never())}).passthrough().parse(JSON.parse(files.find(f=>f.name==='NOTICE.json')!.bytes.toString('utf8')));
     if(notice.methodKey!==e.key||expectedDigest===e.packageDigest&&notice.version!==e.version)throw new Error('官方方法身份与实际包版本不符');
+    if(registrationUnavailable){
+      const updated=this.db.prepare(`UPDATE capability_registry SET validity='valid',issues='[]',present=1,scanned_at=?
+        WHERE id=? AND source_scope='bot-method' AND source_path=? AND version=? AND managed=1 AND enabled=1 AND auto_approve=0
+        AND present=0 AND validity='invalid' AND issues=?`).run(Date.now(),id,current.source_path,current.version,unverifiedPackageIssues);
+      if(updated.changes!==1)throw Error('官方方法原登记已变化');
+    }
     return {id,key:e.key,version:notice.version,packageDigest:expectedDigest,root:path,files};
   }
 }

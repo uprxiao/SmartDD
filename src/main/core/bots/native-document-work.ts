@@ -30,7 +30,7 @@ import {nativeCommandExecutableDigest} from './native-git-author-command';
 import {BotPrivateLeadWorkspace,documentWorkPolicyId} from './private-lead-workspace';
 import {managedHostToolNames} from './host-tools';
 import {botCanonicalDigest} from './content-store';
-import {workEvent} from './work-ledger';
+import {recordRequiredMethodBlock,requiredMethodBlock,workEvent} from './work-ledger';
 import {originalM14NeverIssued,originalM14TurnTerminal} from './m14-budget-authority';
 import {projectSnapshotReadAccess,projectSnapshotReadGrantSchema,projectTextWorktreeAccess,type BotProjectSnapshotInputs} from './project-snapshot-inputs';
 import {markdownTemplate} from './work-markdown';
@@ -66,6 +66,11 @@ const registeredPhysical=(p:string)=>{
 const readyCheck=(key:BotLaunchCheck['key'],actual:string,id:string,value:unknown):BotLaunchCheck=>({key,state:'verified',expected:'原真实宿主合同与具体权限事实',actual,evidence:[{id,digest:botCanonicalDigest(value)}]});
 const budgetFact='仅可证宿主管理回合预算；未承诺供应商计量/金额硬限';
 const blockedProof=(reason:string,budget:BotLaunchCheck):BotPreflightProof=>({executionFactsDigest:botCanonicalDigest({policy:documentWorkPolicyId,reason,budget}),checks:botLaunchCheckKeys.map(key=>key==='budget'?budget:({key,state:'blocked',expected:'当前实际宿主专用文档权限与合同',actual:reason.slice(0,4000),evidence:[]}))});
+class RequiredMethodUnavailable extends Error{
+  constructor(readonly capabilityId:string,readonly packageDigest:string,cause:unknown){
+    super(cause instanceof Error?cause.message:'必需方法包无法核验',{cause});
+  }
+}
 
 /** Native qualification for private Work, committed project reads and
  * separately approved authors in exact M14 Git worktrees. */
@@ -146,10 +151,14 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     if(!git&&!softwareReview&&task.validation.some(v=>v.defer||!v.documentCheck&&
       !(documents&&task.access.mode==='enforced-read-only'&&baselineKeys.includes(v.key))))
       throw Error('任务 '+task.id+' 的实际必要验证器未核；宿主专用文档需要冻结的文本核对或原版复现批准');
-    return task.methods.map(m=>this.method(m.capabilityId,m.packageDigest,frozen));
+    return task.methods.map(m=>{
+      try{return this.method(m.capabilityId,m.packageDigest,frozen);}
+      catch(error){throw new RequiredMethodUnavailable(m.capabilityId,m.packageDigest,error);}
+    });
   }
   private supportedPlan(document:BotPlanDocument,rules:BotPreflightContext['configuration']['team']['ruleRevision']['rules'],frozen:boolean,
-    baselineKeys?:(nodeKey:string,task:Task)=>readonly string[]){
+    baselineKeys?:(nodeKey:string,task:Task)=>readonly string[],
+    onUnavailable?:(nodeKey:string,error:RequiredMethodUnavailable)=>void){
     const tasks=planTasks(document),softwareReviewers=new Set<string>();
     for(const c of document.checks){
       const producer=tasks.find(t=>t.key===botPlanNodeKey(c.target.node)),reviewer=tasks.find(t=>t.key===botPlanNodeKey(c.reviewer));
@@ -191,7 +200,13 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
         throw Error('最终集成验证须使用独立只读成员及已绑定的软件验证键');
       softwareReviewers.add(key);
     }
-    return tasks.flatMap(t=>this.taskContract(t.task,frozen,softwareReviewers.has(t.key),baselineKeys?.(t.key,t.task)));
+    return tasks.flatMap(t=>{
+      try{return this.taskContract(t.task,frozen,softwareReviewers.has(t.key),baselineKeys?.(t.key,t.task));}
+      catch(error){
+        if(error instanceof RequiredMethodUnavailable)onUnavailable?.(t.key,error);
+        throw error;
+      }
+    });
   }
   private frozenBaselineKeys(grant:Grant,planId:ExecutionAttemptRow['plan_revision_id'],nodeKey:string,task:Task){
     const member=grant.profiles.find(p=>p.memberId===task.ownerInstanceId);
@@ -394,7 +409,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     if(!this.d.nativeAuthor?.profiles.canRenewAuthorFileProof(model,original.proof,original.author))throw Error('冻结原作者的文件资格已变化');
     return {profile:current,renewedAuthor:{memberId,original:original.author,current:author}};
   }
-  private currentPlan(runId:string,workId:string,grant:Grant){
+  private currentPlan(runId:string,workId:string,grant:Grant,recheckRequiredMethod=false){
     const cur=this.d.plans.hostRun(runId),frozen=this.d.actors.snapshot(runId,workId);
     if(cur.run.work_id!==workId||cur.run.ended_at!==null||!cur.plan.document||
       !same(frozen.plan,{id:grant.planId,digest:grant.planDigest})||!same(frozen.directory.actual,grant.registered)||
@@ -404,9 +419,17 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
         cur.work.origin,cur.run.project_id,cur.work.row.directory_id);
       if(!same(lead.receipt,grant.lead.receipt))throw Error('原正式工作负责人目录凭据已变化');
     }
-    this.supportedPlan(cur.plan.document,frozen.team.ruleRevision.rules,true,(nodeKey,task)=>this.frozenBaselineKeys(grant,cur.plan.id,nodeKey,task));
+    const tasks=planTasks(cur.plan.document);
+    if(recheckRequiredMethod){
+      if(!requiredMethodBlock(this.db,cur.run.work_id,cur.run.id))throw Error('原 Work 缺必需方法中断回执');
+      for(const {task} of tasks)for(const method of task.methods)
+        this.d.methods.recheckFrozenRegistration(method.capabilityId,method.packageDigest);
+    }
+    this.supportedPlan(cur.plan.document,frozen.team.ruleRevision.rules,true,(nodeKey,task)=>this.frozenBaselineKeys(grant,cur.plan.id,nodeKey,task),
+      (nodeKey,error)=>recordRequiredMethodBlock(this.db,cur.run.work_id,cur.run.id,cur.plan.id,
+        {nodeKey,capabilityId:error.capabilityId,packageDigest:error.packageDigest},Date.now()));
     this.verifyProjectReads(cur.plan.document,grant);
-    const tasks=planTasks(cur.plan.document),selected=new Set([frozen.team.leadInstanceId,...tasks.map(t=>t.task.ownerInstanceId)]);
+    const selected=new Set([frozen.team.leadInstanceId,...tasks.map(t=>t.task.ownerInstanceId)]);
     const authors=new Set(tasks.filter(({task})=>authorTask(task)).map(({task})=>task.ownerInstanceId));
     const renewedAuthors=[];
     for(const memberId of selected){
@@ -754,9 +777,9 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     drain:(...args)=>this.drained(...args),
   };
   readonly control:NonNullable<QualifiedNativeRuntime['control']>={
-    canContinue:runId=>{try{
+    canContinue:(runId,recheckRequiredMethod)=>{try{
       const workId=botWorkIdSchema.parse(this.db.prepare('SELECT work_id FROM bot_work_runs WHERE id=?').pluck().get(runId)),g=this.grant(runId,workId);
-      const {cur,renewedAuthors}=this.currentPlan(runId,workId,g.grant),target=this.target(g.grant.lead.taskId),budget=this.budget(workId);
+      const {cur,renewedAuthors}=this.currentPlan(runId,workId,g.grant,recheckRequiredMethod),target=this.target(g.grant.lead.taskId),budget=this.budget(workId);
       return {ready:true,proof:{receiptId:g.receipt.id,digest:botCanonicalDigest({grant:g.receipt,plan:cur.plan.digest,profile:target.profile,root:target.root.identity,budget,
         ...(renewedAuthors.length?{renewedAuthors}:{})})}};
     }catch(e){return {ready:false,reason:e instanceof Error?e.message:'冻结正式工作当前实际权限不可核'};}},

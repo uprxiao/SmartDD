@@ -260,7 +260,10 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
   }
   async readCurrent(identity:ManagedContextIdentity,signal:AbortSignal){
     signal.throwIfAborted();
-    if(!this.authorize(identity,'read-current'))throw Error('当前真实角色、通道或授权未验证');
+    if(!this.authorize(identity,'read-current')){
+      this.context.invalidate(identity,'authority-unavailable');
+      throw Error('当前真实角色、通道或授权未验证');
+    }
     const actor=this.actor(identity),review=this.reviewScope(actor,this.host.attempts.hostCurrentAttempt(actor));
     if(!review)this.reviewInputs.delete(actor.runId);
     if(review&&this.reviewInputs.get(actor.runId)?.digest!==review.digest){

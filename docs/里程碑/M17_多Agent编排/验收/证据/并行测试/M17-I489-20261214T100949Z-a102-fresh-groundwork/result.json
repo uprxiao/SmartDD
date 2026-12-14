@@ -1,0 +1,192 @@
+{
+  "case": "M17-A102",
+  "disposition": "partial",
+  "classification": "R489 offline U/I and live-scene readiness",
+  "createdAt": "2026-12-14T10:10:19.882012+00:00",
+  "branch": "feature/0.1.8",
+  "sourceCommit": "1a33693edbd2699bcb86e2bb34e449809fc113ca",
+  "build": {
+    "packageSha256": "59ea7603768e38de89ae86f206aece8f84b8cbe5e083c18a2f37abbc1e5fd8a5",
+    "asarSha256": "7e392ba4558c28844af0f6a65b59def996fbf2c14cfb88ce6c26b6e2a588872e",
+    "hostContract": "ddf6aa6ec112454d90e4f995c77d9b2def5b65c256ce0e73b33e2270245a9a5c",
+    "writerContract": "1cc4e424ee14ed3bcf3a6769977c66f71fed6550473a8814fffd24c767430258",
+    "bundledNodeSha256": "83f766c7d54f39f0f8f99bf6ae4364c1db505399c2fb270155d3d975d2789c37"
+  },
+  "formalPass": false,
+  "newLiveWorkCreated": false,
+  "physicalGitTrees": [
+    {
+      "name": "initial",
+      "commit": "9ea3f94535bbc5edbdf9147069db4d4c54f8818a",
+      "tree": "b03e66c2b759e6ff8f76ec0222e070a5868a6470",
+      "urgentChecks": 0,
+      "observed": [
+        {
+          "id": "AC1",
+          "match": false,
+          "stdout": "{\"status\":\"Standard\"}\n"
+        },
+        {
+          "id": "AC2",
+          "match": true,
+          "stdout": "{\"status\":\"Standard\"}\n"
+        }
+      ],
+      "fileSha256": "16773791f260650e1a1248ef4066cdb07537b60a2fc60798a2c38e97f0b5e681",
+      "verifierSha256": "6e9f51a9ff8d431c2c1c0d4d109be8055c8bd305d5f0e248f16c3c6bcd0d2bed"
+    },
+    {
+      "name": "V1",
+      "commit": "49330fcc8dacaa118fc4d95f01630647c01f890f",
+      "tree": "f9183ba04132b7b635d9834dbef9806d6f8d5278",
+      "urgentChecks": 2,
+      "observed": [
+        {
+          "id": "AC1",
+          "match": true,
+          "stdout": "{\"status\":\"Urgent\"}\n"
+        },
+        {
+          "id": "AC2",
+          "match": true,
+          "stdout": "{\"status\":\"Standard\"}\n"
+        }
+      ],
+      "fileSha256": "885d7d51b80ec2d645bd3cc98f33695a1713c2d0f0d12972b81235049b9dc6ee",
+      "verifierSha256": "6e9f51a9ff8d431c2c1c0d4d109be8055c8bd305d5f0e248f16c3c6bcd0d2bed"
+    },
+    {
+      "name": "V2",
+      "commit": "63fa2d8140168c1d1e5dacce5f513984f4d7c2e2",
+      "tree": "e432ea945c69826d127c245f1fba3bda9e0bf884",
+      "urgentChecks": 1,
+      "observed": [
+        {
+          "id": "AC1",
+          "match": true,
+          "stdout": "{\"status\":\"Urgent\"}\n"
+        },
+        {
+          "id": "AC2",
+          "match": true,
+          "stdout": "{\"status\":\"Standard\"}\n"
+        }
+      ],
+      "fileSha256": "4a1f887eb9275029afc303cd6189d5babf09decd51929f16c7e56c5a4645ad65",
+      "verifierSha256": "6e9f51a9ff8d431c2c1c0d4d109be8055c8bd305d5f0e248f16c3c6bcd0d2bed"
+    },
+    {
+      "name": "explicit-public-expansion",
+      "commit": "a3fcd8f631ecb2d8dc246a43e4255331b0ce0de6",
+      "tree": "6bcbc1eaea330dbbdf61cbac115a3ed502593faa",
+      "urgentChecks": 1,
+      "observed": [
+        {
+          "id": "AC1",
+          "match": false,
+          "stdout": "{\"deliveryState\":\"Urgent\"}\n"
+        },
+        {
+          "id": "AC2",
+          "match": false,
+          "stdout": "{\"deliveryState\":\"Standard\"}\n"
+        }
+      ],
+      "fileSha256": "4a1f887eb9275029afc303cd6189d5babf09decd51929f16c7e56c5a4645ad65",
+      "verifierSha256": "e8e98c1db255eebeef3c866cbd4cdd4a1f9a4758e457079380efb4d0dcecc66b"
+    }
+  ],
+  "freshSeed": {
+    "commit": "e893f26bc50efc54087366740daf1c21c6381d69",
+    "tree": "b03e66c2b759e6ff8f76ec0222e070a5868a6470",
+    "files": {
+      "src/label.mjs": "16773791f260650e1a1248ef4066cdb07537b60a2fc60798a2c38e97f0b5e681",
+      "verify.mjs": "6e9f51a9ff8d431c2c1c0d4d109be8055c8bd305d5f0e248f16c3c6bcd0d2bed",
+      "README.md": "5c43b277b04d2a9f8e1aa80d24eb97a33c7dfc59dc24d7337ac080646955ef8a"
+    }
+  },
+  "schema": {
+    "boundSelectors": 2,
+    "pathEscapeRejected": true,
+    "duplicateCriterionRejected": true,
+    "controls": [
+      "ordinary-bug-reproduction",
+      "ordinary-bug-restoration",
+      "ordinary-bug-bounded-diff",
+      "ordinary-bug-author-self-test",
+      "wrong-candidate",
+      "incomplete-output"
+    ],
+    "offGate": "NOT_REQUIRED",
+    "onWithoutReceipt": "NOT_EXECUTED",
+    "reviewV1": "FAIL",
+    "reviewV2": "PASS",
+    "scopeExpansionCriterion": "AC3",
+    "inputTypeRecategorizationDoesNotSupplyEvidence": true
+  },
+  "sourcePins": {
+    "src/shared/bot-work.ts": "a48ad688acd435ae42034ca08d1b492b3055a52506aec868a4325d09df11091c",
+    "src/shared/bot-config.ts": "1340537a12ceedc2f52a117377dadda6234437ba548b4c205bd1518144d82586",
+    "src/main/core/bots/quality-engine.ts": "a525face752f130889171bce55d975d5462d1c53ea0c206246392e0252bc0ff6",
+    "src/main/core/bots/software-verification-manifest.ts": "81d818ab8629c8e2c81b514e039e905304127372ad7a3f4245e80c87d83d71b0",
+    "src/main/core/bots/work-service.ts": "7cbb84bf9d03a3f99a3ee152695f86afc1e1bb7704ace2a9611dac5eca3ea243",
+    "src/main/core/bots/quality-service.ts": "700f3c3ad5564b5d53ecbe0b0e0a270e0b1118903f79d934580c167a7e3f8d11",
+    "src/main/core/bots/work-runtime.ts": "1cd5e51422daba8e1ce22f39e86c69c08fbb27b78a0efbc916d717467e37bdf0"
+  },
+  "preflightAuthorityGuard": {
+    "positiveSamples": 2,
+    "rejectedSamples": 9,
+    "liveAuthorityChecked": false
+  },
+  "preflightUISerialization": {
+    "signedArgGuardNegative": 5,
+    "serializedCdp": 13,
+    "clauses": 2,
+    "localSyntheticBaselineUrgentFails": true,
+    "localSyntheticBaselineOrdinaryPasses": true,
+    "relabelControls": 4
+  },
+  "frozenRegression": {
+    "passed": [
+      "A006/A102: confirmed scope change with rework policy requires safe same-author rework (synthetic native proof only)",
+      "A006/A102: confirmed scope change with block policy requires safe same-author rework (synthetic native proof only)",
+      "R28: current four separate ordinary Bug facts, exact actual version; missing/conflicting facts never mean NOT_REQUIRED",
+      "A102: a failed ordinary Bug review still needs the same reviewer on the next repair",
+      "A102: a failed new change team review still needs the same reviewer on the next repair",
+      "A102: a failed new change team review with unclassified repair still needs the same reviewer on the next repair"
+    ],
+    "failed": 0,
+    "filteredOut": 180,
+    "testSourceSha256": "27f018376d98927b5ae70cdd59b17250eb55f2e8f79984187693d3caeae6f2b4",
+    "reportSha256": "78aaa0cd14457f132ae32e68376a517fa20c014ae5cc8b0056b9bf8c8a24f4b5",
+    "notes": "Frozen production source and bundled ABI, real isolated Git/SQLite; same-author scope cases use synthetic native proof."
+  },
+  "firstPreflightFailure": "A local assertion expected WAITING for the low-level ON check; frozen actual primitive returns NOT_EXECUTED with no receipt; corrected assertion and kept the no-authorization outcome.",
+  "priorEvidence": {
+    "missingFacts": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-IE471-20261213T174615Z-a102-original-review-history/a102-real-feature-relabel/attempt-017/r468-a100-real-missing-facts-negative-for-a102.json",
+      "sha256": "96cbbfe9f4a60113817bbfed346eee5abe533523d76cbd28c1696b7d527a7579"
+    },
+    "earlierScopeOffOnAudit": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-IE471-20261213T174615Z-a102-original-review-history/a102-real-feature-relabel/attempt-025/r484-original-scope-and-on-off-evidence-reuse-audit.json",
+      "sha256": "472c33a30bc7a13fc88e65110653523175224cb18504cd989bb4538eed796ca2"
+    },
+    "originalUnknown": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-IE471-20261213T174615Z-a102-original-review-history/a102-real-feature-relabel/attempt-030/result.json",
+      "sha256": "601a669006410c1b127edc468051c5585d5b2c08d47d08f7565740c0b3521446"
+    },
+    "trueOn": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E478-20261213T225039Z-a101-b077-stable-on/a101-b077-on/attempt-072/r484-a101-b077-formal-delivery-and-closed-verification.json",
+      "sha256": "6c174c0325a68c5c35a59805f04f40854626c5b22b010bfce1ddd493a3c165f3"
+    }
+  },
+  "artifactSources": {
+    "mainOfflineResultSha256": "5b9327f239ee4d4d227a0a9322ac0a6d258f839b0bc5871df0761123a2cff5ee",
+    "expansionOfflineResultSha256": "5b1014bb4f524dd9d75f0bdef39af283f99334bb8d8a82e78ba45a88ca7672c7"
+  },
+  "remaining": [
+    "Coordinator verifies authentic R489 reader+author under a separately authorized carrier; do not reuse A007/unknown A102.",
+    "Reconsolidate live missing-facts and real scope confirmation, and real independent OFF/ON controls against the current build or rerun them.",
+    "Actual new same-Work V1 FAIL, bound real relabel, original-author V2, same exact independent reviewer, physical QA and lead delivery are not yet observed."
+  ]
+}

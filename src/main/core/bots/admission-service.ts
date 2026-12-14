@@ -15,7 +15,7 @@ import { BotQualityService } from './quality-service';
 import { BotBudgetService } from './budget-service';
 import { botCanonicalDigest } from './content-store';
 import {managedMemberQueueOrderComplete,managedMemberQueueSequence} from './member-queue-order';
-import { workEvent } from './work-ledger';
+import { requiredMethodBlock,workEvent } from './work-ledger';
 import type {NativeGitPreparationRequest} from './native-git-registration';
 
 const rowSchema=z.object({
@@ -119,6 +119,7 @@ export class BotAdmissionService {
       if(input.workRunId){
         const runId=input.workRunId,current=this.plans.hostRun(runId);
         if(!['running','waiting','needs-user'].includes(current.run.state)||current.run.ended_at!==null)return {ready:false,reason:'work-paused-or-terminal'};
+        if(requiredMethodBlock(this.db,current.run.work_id,runId))return {ready:false,reason:'required-method-recheck-needed'};
         if(input.attemptId){
           const attempt=this.attempts.row(input.attemptId),node=this.plans.hostNode(input.workRunId,attempt.node_key);
           if(node.node.row.contract_digest!==attempt.contract_digest||attempt.agent_task_id!==input.taskId||!['dispatched','active'].includes(attempt.state))
@@ -269,6 +270,7 @@ export class BotAdmissionService {
       if(!input.workRunId)return true;
       const runId=input.workRunId,current=this.plans.hostRun(runId);
       if(!['running','waiting','needs-user'].includes(current.run.state)||current.run.ended_at!==null)return false;
+      if(requiredMethodBlock(this.db,current.run.work_id,runId))return false;
       if(input.attemptId){
         if(current.plan.requirementRevisionId!==current.work.requirement.id)return false;
         const attempt=this.attempts.row(input.attemptId),node=this.plans.hostNode(runId,attempt.node_key);

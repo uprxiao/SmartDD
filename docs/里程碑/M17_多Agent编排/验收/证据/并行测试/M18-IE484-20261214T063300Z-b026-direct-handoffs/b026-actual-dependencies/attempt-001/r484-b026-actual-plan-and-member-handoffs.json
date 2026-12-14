@@ -1,0 +1,1289 @@
+{
+  "case": "M18-B026",
+  "signedPackageSha256": "cd402e1b640fc7573d50ac4be39cf9110cb2e7736e90d2d51d43bc6650aca185",
+  "evidence": {
+    "A101": {
+      "work": "843553ef-cdde-4583-8eae-6bbc19e68d3a",
+      "run": "a59771d0-d2bd-4d93-a062-db40459b7c5e",
+      "state": "delivered",
+      "sourceReadMode": "immutable-closed",
+      "confirmedInput": {
+        "revision": "f61e4859-8dc8-40dc-b7cb-4c35c356f4a4",
+        "sealedBodySha256": "fd1748f236a0b7e6b1e33d07b0f7fe15d7bf299fc0970a6a5a2e98875b13753c",
+        "preassignedNodeNamesInActualBody": [
+          "reproduce",
+          "repair",
+          "impact",
+          "code-review",
+          "qa"
+        ],
+        "canProveUnpromptedTechnicalAssignment": false
+      },
+      "realPlanningSource": {
+        "task": "c293c3c5-c3c7-44fb-b1ec-0bb2c2319130",
+        "run": "53c27933-af7b-4d89-b191-7fd9149b3b18",
+        "turn": "0f479bc7-b452-4911-9f23-c8ac573aae90",
+        "status": "completed",
+        "native_turn_id": "01a272df-867a-7bf1-b60b-1620b58d09d9",
+        "driver_id": "codex-app-server",
+        "binding_id": "0df18c67-e2ad-4bc6-9330-8a29bb49f222"
+      },
+      "sealedPlan": {
+        "id": "f535be86-6ec3-4c2a-b500-67c0dcb0ac61",
+        "digest": "6cf7292b02304e1fa63bf6e00ec80ce95802a581baf8c5130f29a7273ef9f138",
+        "stages": 5,
+        "graph": {
+          "reproduce": {
+            "teamInstance": "9fe499c6-6b85-4295-aa70-63ec84d8e652",
+            "role": "tester",
+            "depends": [],
+            "inputs": [],
+            "outputs": [
+              "defect",
+              "cases"
+            ],
+            "exclusiveIntegration": false
+          },
+          "repair": {
+            "teamInstance": "d7bca4f9-c644-4652-bb67-6a44c0fb049f",
+            "role": "developer",
+            "depends": [
+              {
+                "itemId": "reproduce"
+              }
+            ],
+            "inputs": [
+              {
+                "node": {
+                  "itemId": "reproduce"
+                },
+                "outputKey": "defect"
+              }
+            ],
+            "outputs": [
+              "out"
+            ],
+            "exclusiveIntegration": false
+          },
+          "impact": {
+            "teamInstance": "88b4b6c5-9c90-4360-98be-73dd2acefc62",
+            "role": "product",
+            "depends": [
+              {
+                "itemId": "reproduce"
+              },
+              {
+                "itemId": "repair"
+              }
+            ],
+            "inputs": [
+              {
+                "node": {
+                  "itemId": "repair"
+                },
+                "outputKey": "out"
+              },
+              {
+                "node": {
+                  "itemId": "reproduce"
+                },
+                "outputKey": "cases"
+              }
+            ],
+            "outputs": [
+              "out"
+            ],
+            "exclusiveIntegration": false
+          },
+          "code-review": {
+            "teamInstance": "da483327-9e8a-4fb1-987b-7560996f1f33",
+            "role": "spec",
+            "depends": [
+              {
+                "itemId": "repair"
+              },
+              {
+                "itemId": "impact"
+              }
+            ],
+            "inputs": [
+              {
+                "node": {
+                  "itemId": "repair"
+                },
+                "outputKey": "out"
+              },
+              {
+                "node": {
+                  "itemId": "impact"
+                },
+                "outputKey": "out"
+              }
+            ],
+            "outputs": [
+              "out"
+            ],
+            "exclusiveIntegration": false
+          },
+          "qa": {
+            "teamInstance": "9fe499c6-6b85-4295-aa70-63ec84d8e652",
+            "role": "tester",
+            "depends": [
+              {
+                "itemId": "reproduce"
+              },
+              {
+                "itemId": "repair"
+              },
+              {
+                "itemId": "impact"
+              },
+              {
+                "itemId": "code-review"
+              }
+            ],
+            "inputs": [
+              {
+                "node": {
+                  "itemId": "repair"
+                },
+                "outputKey": "out"
+              },
+              {
+                "node": {
+                  "itemId": "reproduce"
+                },
+                "outputKey": "cases"
+              },
+              {
+                "node": {
+                  "itemId": "impact"
+                },
+                "outputKey": "out"
+              },
+              {
+                "node": {
+                  "itemId": "code-review"
+                },
+                "outputKey": "out"
+              }
+            ],
+            "outputs": [
+              "out"
+            ],
+            "exclusiveIntegration": false
+          }
+        }
+      },
+      "candidateHistory": [
+        {
+          "id": "8126a726-53cb-4242-9a10-44eef31c8944",
+          "ordinal": 1,
+          "state": "rejected",
+          "diagnosticCodes": [
+            "schema-invalid"
+          ]
+        },
+        {
+          "id": "f535be86-6ec3-4c2a-b500-67c0dcb0ac61",
+          "ordinal": 2,
+          "state": "sealed",
+          "diagnosticCodes": []
+        }
+      ],
+      "accepted": {
+        "seq": 21,
+        "snapshotId": "5d67ede7-fd1b-4a9f-9f03-ce218eac1f90",
+        "receiptId": "d4441316-ef4c-40d2-819b-3e2f094da802",
+        "sealedSeq": 16,
+        "totalNativeIntents": 8,
+        "totalNativeDelegationReceipts": 8
+      },
+      "directHandoffs": {
+        "proposedCount": 11,
+        "linkedCount": 12,
+        "recipientHandoffFullReadCount": 12,
+        "links": [
+          {
+            "sourceNode": "reproduce",
+            "targetNode": "repair",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "2605969d-b652-4a0c-a82f-4d7e4676455a",
+            "proposalDigest": "f02591218b1c0537f5b3495a1746e9897e5c4c74cee0ce58ac248569cb7878f9",
+            "proposedSeq": 50,
+            "linkedSeq": 69,
+            "handoffId": "5ba27f46-443d-4641-b6ed-6279e7fc2abf",
+            "handoffDigest": "b8f851dd94adf00031990fd9e15d3c5f3f2f0a4d5e9f2a6a8a9282d4876c5d33",
+            "handoffBytes": 7697,
+            "receiverFullRead": [
+              {
+                "seq": 51,
+                "receiptId": "0ff03415-0031-486b-af2e-2958de46d647"
+              },
+              {
+                "seq": 289,
+                "receiptId": "ed3acf56-7716-4ffa-9b7e-bf50325e44a6"
+              },
+              {
+                "seq": 329,
+                "receiptId": "9e8ba48d-765f-45c3-83d2-b57214bebe6f"
+              },
+              {
+                "seq": 390,
+                "receiptId": "79618599-6aeb-4617-87f9-07bc8dd48a44"
+              },
+              {
+                "seq": 431,
+                "receiptId": "d6310deb-1248-4cf8-93f5-c6644a6cf881"
+              }
+            ],
+            "receiverNativeTask": "61619114-247c-4e4b-808e-07bf7a25dab8",
+            "receiverNativeRun": "5e4b5b6c-e3b1-4a8d-b745-af28f9bcdaf5",
+            "receiverNativeTurn": "83c003f9-cc0d-4748-8283-aa1af032d1e3",
+            "targetPrepareSeq": 70,
+            "dispatchIntentSeq": 71,
+            "nativeDelegationReceiptSeq": 73,
+            "versions": [
+              {
+                "artifactId": "336ade28-6ce4-4e97-9ce6-f9f8cff61334",
+                "versionId": "beaca42d-d301-45b9-a2bb-ac8d72d678ea",
+                "ordinal": 1,
+                "digest": "bd9ce52131bd05f5493b4309ca7bdcf1a2f21be8408a0f0bd79c73c8264357f5"
+              }
+            ]
+          },
+          {
+            "sourceNode": "reproduce",
+            "targetNode": "impact",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "8a808daf-882e-4b79-bbea-8b9c6812a61b",
+            "proposalDigest": "1a992ec7b0e696f9b50ac95f897bedf3dca7ba028fca5a31a385a7ea3888727c",
+            "proposedSeq": 51,
+            "linkedSeq": 107,
+            "handoffId": "0b7c70ce-6ff3-437a-a01d-5b3dff8cd1b4",
+            "handoffDigest": "40d754cc3f2199ff751481a0b23fcff589b6e65a19eccf9074d8230e11fdddeb",
+            "handoffBytes": 10494,
+            "receiverFullRead": [
+              {
+                "seq": 37,
+                "receiptId": "c721345c-de36-4498-965d-9e116168b98e"
+              },
+              {
+                "seq": 279,
+                "receiptId": "0203a2b9-9725-4951-9556-85b0cf6965bc"
+              },
+              {
+                "seq": 316,
+                "receiptId": "fd6c7210-3546-4712-bdbf-ebbc79795147"
+              },
+              {
+                "seq": 355,
+                "receiptId": "05182d56-57ef-471f-b0e1-1d4f82860e4b"
+              },
+              {
+                "seq": 393,
+                "receiptId": "7ae81e65-b7aa-497f-8de5-c0335712a39f"
+              },
+              {
+                "seq": 448,
+                "receiptId": "11e747f7-cf34-47cf-b479-333557307851"
+              },
+              {
+                "seq": 486,
+                "receiptId": "5518c9a6-26e4-481b-a1e2-686937a39fbd"
+              },
+              {
+                "seq": 524,
+                "receiptId": "a09fd72c-960e-44ce-931d-eda67c5bbbd6"
+              }
+            ],
+            "receiverNativeTask": "3b4363a7-2643-4d35-a98a-1c01b8a02103",
+            "receiverNativeRun": "0c7c8390-64fb-4753-8627-cb25b499335d",
+            "receiverNativeTurn": "eda98831-3127-43cf-8cc4-2d5b7ebc5d2b",
+            "targetPrepareSeq": 109,
+            "dispatchIntentSeq": 111,
+            "nativeDelegationReceiptSeq": 114,
+            "versions": [
+              {
+                "artifactId": "5f63659a-7c51-48e0-8a34-c71d41739966",
+                "versionId": "0bd03ad6-0100-434d-8bae-8ff211015f46",
+                "ordinal": 1,
+                "digest": "c31e733dab76a278f413f07885451421a26007c248edb98fcf63f0f10205edf3"
+              }
+            ]
+          },
+          {
+            "sourceNode": "repair",
+            "targetNode": "impact",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "e6bac813-350c-4dd7-b604-e141fc223911",
+            "proposalDigest": "aa197a62ff0906a07e15e6f79b625a62827741841c40bd95d8debfdc83059b1a",
+            "proposedSeq": 100,
+            "linkedSeq": 108,
+            "handoffId": "0b7c70ce-6ff3-437a-a01d-5b3dff8cd1b4",
+            "handoffDigest": "40d754cc3f2199ff751481a0b23fcff589b6e65a19eccf9074d8230e11fdddeb",
+            "handoffBytes": 10494,
+            "receiverFullRead": [
+              {
+                "seq": 37,
+                "receiptId": "c721345c-de36-4498-965d-9e116168b98e"
+              },
+              {
+                "seq": 279,
+                "receiptId": "0203a2b9-9725-4951-9556-85b0cf6965bc"
+              },
+              {
+                "seq": 316,
+                "receiptId": "fd6c7210-3546-4712-bdbf-ebbc79795147"
+              },
+              {
+                "seq": 355,
+                "receiptId": "05182d56-57ef-471f-b0e1-1d4f82860e4b"
+              },
+              {
+                "seq": 393,
+                "receiptId": "7ae81e65-b7aa-497f-8de5-c0335712a39f"
+              },
+              {
+                "seq": 448,
+                "receiptId": "11e747f7-cf34-47cf-b479-333557307851"
+              },
+              {
+                "seq": 486,
+                "receiptId": "5518c9a6-26e4-481b-a1e2-686937a39fbd"
+              },
+              {
+                "seq": 524,
+                "receiptId": "a09fd72c-960e-44ce-931d-eda67c5bbbd6"
+              }
+            ],
+            "receiverNativeTask": "3b4363a7-2643-4d35-a98a-1c01b8a02103",
+            "receiverNativeRun": "0c7c8390-64fb-4753-8627-cb25b499335d",
+            "receiverNativeTurn": "eda98831-3127-43cf-8cc4-2d5b7ebc5d2b",
+            "targetPrepareSeq": 109,
+            "dispatchIntentSeq": 111,
+            "nativeDelegationReceiptSeq": 114,
+            "versions": [
+              {
+                "artifactId": "247d80cc-71d6-43d3-90dd-1df679ddd96d",
+                "versionId": "6fb4294c-7da7-4892-87f9-3422c59841f3",
+                "ordinal": 1,
+                "digest": "ddf91d015812c1323e023c77d7fb7f514d70a190cef8716c7fa47846a58c8657"
+              }
+            ]
+          },
+          {
+            "sourceNode": "repair",
+            "targetNode": "code-review",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "84dad20d-c5e1-4b38-910d-63cba8c0a6db",
+            "proposalDigest": "15a211a7d74377ea01ed1243e3971e1145a83127a94c99765d7257e4deed9a94",
+            "proposedSeq": 101,
+            "linkedSeq": 155,
+            "handoffId": "db74b0cd-a4d9-49c8-b129-2567b57dfff0",
+            "handoffDigest": "2cbf026672d10d23ba39d6f1b090b751e62d940431fc2a7f0d9530e41b0e828f",
+            "handoffBytes": 9875,
+            "receiverFullRead": [
+              {
+                "seq": 41,
+                "receiptId": "bfadc858-d5cd-437a-a12b-331fec52170f"
+              },
+              {
+                "seq": 127,
+                "receiptId": "fcfa8783-1516-4ed3-b957-29af3cfb9067"
+              },
+              {
+                "seq": 161,
+                "receiptId": "b1b112db-2a24-45f9-810c-95a603f2c352"
+              },
+              {
+                "seq": 209,
+                "receiptId": "8ffedee6-4cf0-4ac1-9961-c732a4fc7301"
+              },
+              {
+                "seq": 244,
+                "receiptId": "a8accfb6-c9cb-4255-8092-0ee5f9967c9b"
+              },
+              {
+                "seq": 279,
+                "receiptId": "ba6c0be1-9123-4ff6-91e8-f3803765c74c"
+              }
+            ],
+            "receiverNativeTask": "5dfe4aba-ff70-41ce-abd6-837ca5ae646a",
+            "receiverNativeRun": "eac88862-b957-43cf-8e5e-0024acc56eca",
+            "receiverNativeTurn": "71b6cb3f-b3b6-46b2-88fd-529fb46f3847",
+            "targetPrepareSeq": 157,
+            "dispatchIntentSeq": 159,
+            "nativeDelegationReceiptSeq": 162,
+            "versions": [
+              {
+                "artifactId": "247d80cc-71d6-43d3-90dd-1df679ddd96d",
+                "versionId": "6fb4294c-7da7-4892-87f9-3422c59841f3",
+                "ordinal": 1,
+                "digest": "ddf91d015812c1323e023c77d7fb7f514d70a190cef8716c7fa47846a58c8657"
+              }
+            ]
+          },
+          {
+            "sourceNode": "impact",
+            "targetNode": "code-review",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "354ee562-d56d-4f7a-80be-e715a0eefb47",
+            "proposalDigest": "4d2ae00e6f44898391e142fff9bd4164394f2e48d351060b30c68be2f1300495",
+            "proposedSeq": 146,
+            "linkedSeq": 156,
+            "handoffId": "db74b0cd-a4d9-49c8-b129-2567b57dfff0",
+            "handoffDigest": "2cbf026672d10d23ba39d6f1b090b751e62d940431fc2a7f0d9530e41b0e828f",
+            "handoffBytes": 9875,
+            "receiverFullRead": [
+              {
+                "seq": 41,
+                "receiptId": "bfadc858-d5cd-437a-a12b-331fec52170f"
+              },
+              {
+                "seq": 127,
+                "receiptId": "fcfa8783-1516-4ed3-b957-29af3cfb9067"
+              },
+              {
+                "seq": 161,
+                "receiptId": "b1b112db-2a24-45f9-810c-95a603f2c352"
+              },
+              {
+                "seq": 209,
+                "receiptId": "8ffedee6-4cf0-4ac1-9961-c732a4fc7301"
+              },
+              {
+                "seq": 244,
+                "receiptId": "a8accfb6-c9cb-4255-8092-0ee5f9967c9b"
+              },
+              {
+                "seq": 279,
+                "receiptId": "ba6c0be1-9123-4ff6-91e8-f3803765c74c"
+              }
+            ],
+            "receiverNativeTask": "5dfe4aba-ff70-41ce-abd6-837ca5ae646a",
+            "receiverNativeRun": "eac88862-b957-43cf-8e5e-0024acc56eca",
+            "receiverNativeTurn": "71b6cb3f-b3b6-46b2-88fd-529fb46f3847",
+            "targetPrepareSeq": 157,
+            "dispatchIntentSeq": 159,
+            "nativeDelegationReceiptSeq": 162,
+            "versions": [
+              {
+                "artifactId": "a2d922c8-79ad-4fd1-bb95-f87b4af8a966",
+                "versionId": "3926e99f-069c-4046-b6fc-60c60e074bc4",
+                "ordinal": 1,
+                "digest": "9991dd2eb3a8603f0ea2fd53e9dc3ab7effa46ccae660049094cb61616386eb2"
+              }
+            ]
+          },
+          {
+            "sourceNode": "reproduce",
+            "targetNode": "repair",
+            "targetOrdinal": 2,
+            "targetState": "completed",
+            "proposalId": "2605969d-b652-4a0c-a82f-4d7e4676455a",
+            "proposalDigest": "f02591218b1c0537f5b3495a1746e9897e5c4c74cee0ce58ac248569cb7878f9",
+            "proposedSeq": 50,
+            "linkedSeq": 210,
+            "handoffId": "4dae3b05-8e66-4a96-8fa1-28f7c7027a06",
+            "handoffDigest": "f8038a58cc01f0db77bd07f86f2a4779268b79bd9389b1c69d3c7a09920e9b4d",
+            "handoffBytes": 7952,
+            "receiverFullRead": [
+              {
+                "seq": 548,
+                "receiptId": "50f97040-5b4e-4106-8e36-2073dce06115"
+              },
+              {
+                "seq": 598,
+                "receiptId": "c0cdaa83-9497-4e85-af1c-83f952602095"
+              },
+              {
+                "seq": 649,
+                "receiptId": "6297d8d3-e581-4d37-b4ca-7b90cb5dec95"
+              },
+              {
+                "seq": 699,
+                "receiptId": "4f1b96d7-e68f-4583-a4f4-32777d459765"
+              },
+              {
+                "seq": 754,
+                "receiptId": "f0945ec8-0685-4910-afa4-b8e597bb44ad"
+              },
+              {
+                "seq": 816,
+                "receiptId": "e1f12c8c-1ce7-4bfe-a8ca-00dd3cea5420"
+              },
+              {
+                "seq": 864,
+                "receiptId": "6f5b3679-d195-4b38-bf0f-6172c51beb40"
+              },
+              {
+                "seq": 922,
+                "receiptId": "9435a627-2dd1-42bf-83a7-1b2d4ecd4a34"
+              },
+              {
+                "seq": 982,
+                "receiptId": "b45e71af-0d48-41c8-8f01-0050e5a7d00d"
+              }
+            ],
+            "receiverNativeTask": "61619114-247c-4e4b-808e-07bf7a25dab8",
+            "receiverNativeRun": "1e2dd18c-ee8b-40f2-9280-1206880c4477",
+            "receiverNativeTurn": "6535d528-bf0e-4a7e-974e-b1d5ff1d406f",
+            "targetPrepareSeq": 211,
+            "dispatchIntentSeq": 212,
+            "nativeDelegationReceiptSeq": 213,
+            "versions": [
+              {
+                "artifactId": "336ade28-6ce4-4e97-9ce6-f9f8cff61334",
+                "versionId": "beaca42d-d301-45b9-a2bb-ac8d72d678ea",
+                "ordinal": 1,
+                "digest": "bd9ce52131bd05f5493b4309ca7bdcf1a2f21be8408a0f0bd79c73c8264357f5"
+              }
+            ]
+          },
+          {
+            "sourceNode": "reproduce",
+            "targetNode": "impact",
+            "targetOrdinal": 2,
+            "targetState": "completed",
+            "proposalId": "8a808daf-882e-4b79-bbea-8b9c6812a61b",
+            "proposalDigest": "1a992ec7b0e696f9b50ac95f897bedf3dca7ba028fca5a31a385a7ea3888727c",
+            "proposedSeq": 51,
+            "linkedSeq": 265,
+            "handoffId": "87822678-343a-489d-b3f2-93ea78a7c6d8",
+            "handoffDigest": "9914ecea00d9918bb1b98287ead845f05b189dcb74148302e606fc95c321aedf",
+            "handoffBytes": 11384,
+            "receiverFullRead": [
+              {
+                "seq": 622,
+                "receiptId": "3faea629-b6ae-46cd-a389-86bb90adda62"
+              },
+              {
+                "seq": 676,
+                "receiptId": "0c748cbd-56bd-44ff-8c51-960e24b8e143"
+              },
+              {
+                "seq": 714,
+                "receiptId": "d4df8112-755f-4ecf-bfc5-d0bf63455e57"
+              },
+              {
+                "seq": 753,
+                "receiptId": "7531ab24-9770-474a-aac3-d0fe1d6d1de0"
+              },
+              {
+                "seq": 805,
+                "receiptId": "049b38cf-78c8-444c-ad8b-09e44344f159"
+              },
+              {
+                "seq": 844,
+                "receiptId": "6f38a1d0-67ad-4331-bac8-5a62df33d70b"
+              },
+              {
+                "seq": 882,
+                "receiptId": "57108e02-6b93-494d-8271-4e3ba9c06366"
+              },
+              {
+                "seq": 929,
+                "receiptId": "8e5e46c8-590c-440b-9c68-10afb2ecaaa0"
+              },
+              {
+                "seq": 969,
+                "receiptId": "2a2bd63e-fd39-467e-a3cb-1b1cde817099"
+              },
+              {
+                "seq": 1013,
+                "receiptId": "cfaf5fd0-873e-42fa-ae7f-0185bd2cf572"
+              },
+              {
+                "seq": 1051,
+                "receiptId": "28569596-14c6-4824-9a08-1815ca79335b"
+              },
+              {
+                "seq": 1098,
+                "receiptId": "9a8f0b75-34c2-45bd-806e-f3f34c68be56"
+              }
+            ],
+            "receiverNativeTask": "3b4363a7-2643-4d35-a98a-1c01b8a02103",
+            "receiverNativeRun": "94900262-5701-468b-bc32-14d10316069b",
+            "receiverNativeTurn": "26726ab4-7f35-458e-b203-ece912c4e228",
+            "targetPrepareSeq": 267,
+            "dispatchIntentSeq": 268,
+            "nativeDelegationReceiptSeq": 270,
+            "versions": [
+              {
+                "artifactId": "5f63659a-7c51-48e0-8a34-c71d41739966",
+                "versionId": "0bd03ad6-0100-434d-8bae-8ff211015f46",
+                "ordinal": 1,
+                "digest": "c31e733dab76a278f413f07885451421a26007c248edb98fcf63f0f10205edf3"
+              }
+            ]
+          },
+          {
+            "sourceNode": "repair",
+            "targetNode": "impact",
+            "targetOrdinal": 2,
+            "targetState": "completed",
+            "proposalId": "5e2d8b4d-d5a5-4620-bfc0-5b24f2705b67",
+            "proposalDigest": "0716c328a3fcffb33fc9fe545fec9137f884aa305915df315d4b939f814121bc",
+            "proposedSeq": 243,
+            "linkedSeq": 266,
+            "handoffId": "87822678-343a-489d-b3f2-93ea78a7c6d8",
+            "handoffDigest": "9914ecea00d9918bb1b98287ead845f05b189dcb74148302e606fc95c321aedf",
+            "handoffBytes": 11384,
+            "receiverFullRead": [
+              {
+                "seq": 622,
+                "receiptId": "3faea629-b6ae-46cd-a389-86bb90adda62"
+              },
+              {
+                "seq": 676,
+                "receiptId": "0c748cbd-56bd-44ff-8c51-960e24b8e143"
+              },
+              {
+                "seq": 714,
+                "receiptId": "d4df8112-755f-4ecf-bfc5-d0bf63455e57"
+              },
+              {
+                "seq": 753,
+                "receiptId": "7531ab24-9770-474a-aac3-d0fe1d6d1de0"
+              },
+              {
+                "seq": 805,
+                "receiptId": "049b38cf-78c8-444c-ad8b-09e44344f159"
+              },
+              {
+                "seq": 844,
+                "receiptId": "6f38a1d0-67ad-4331-bac8-5a62df33d70b"
+              },
+              {
+                "seq": 882,
+                "receiptId": "57108e02-6b93-494d-8271-4e3ba9c06366"
+              },
+              {
+                "seq": 929,
+                "receiptId": "8e5e46c8-590c-440b-9c68-10afb2ecaaa0"
+              },
+              {
+                "seq": 969,
+                "receiptId": "2a2bd63e-fd39-467e-a3cb-1b1cde817099"
+              },
+              {
+                "seq": 1013,
+                "receiptId": "cfaf5fd0-873e-42fa-ae7f-0185bd2cf572"
+              },
+              {
+                "seq": 1051,
+                "receiptId": "28569596-14c6-4824-9a08-1815ca79335b"
+              },
+              {
+                "seq": 1098,
+                "receiptId": "9a8f0b75-34c2-45bd-806e-f3f34c68be56"
+              }
+            ],
+            "receiverNativeTask": "3b4363a7-2643-4d35-a98a-1c01b8a02103",
+            "receiverNativeRun": "94900262-5701-468b-bc32-14d10316069b",
+            "receiverNativeTurn": "26726ab4-7f35-458e-b203-ece912c4e228",
+            "targetPrepareSeq": 267,
+            "dispatchIntentSeq": 268,
+            "nativeDelegationReceiptSeq": 270,
+            "versions": [
+              {
+                "artifactId": "247d80cc-71d6-43d3-90dd-1df679ddd96d",
+                "versionId": "2a1c53f3-9d43-419c-b18a-7881d9454f07",
+                "ordinal": 2,
+                "digest": "1ea2abb323c955f7398aa5dfa10513611ff0f64124609a5becf506a4fee6fdf7"
+              }
+            ]
+          },
+          {
+            "sourceNode": "repair",
+            "targetNode": "code-review",
+            "targetOrdinal": 2,
+            "targetState": "completed",
+            "proposalId": "37e98cea-7d49-46ea-8529-3102e7ce4117",
+            "proposalDigest": "9d7de78b1bc81c9afeef7d99d2ccd3e4e7eabf93eeb24d18be0079f5af0f3b5e",
+            "proposedSeq": 242,
+            "linkedSeq": 314,
+            "handoffId": "8f43796c-d000-4250-a213-50fc8988a913",
+            "handoffDigest": "920e2ff557f5915748f196791318420698265c99f1010f814fcd73f4d4501e70",
+            "handoffBytes": 11168,
+            "receiverFullRead": [
+              {
+                "seq": 382,
+                "receiptId": "5e679a74-54ce-4c6c-a31f-98361e18fed4"
+              },
+              {
+                "seq": 452,
+                "receiptId": "5c2e00ec-321c-489e-8eca-7aa0f2a83650"
+              },
+              {
+                "seq": 501,
+                "receiptId": "16d96237-af2a-49ac-8f7f-3c9d891e893f"
+              },
+              {
+                "seq": 537,
+                "receiptId": "236ee316-cde0-4d46-a5f8-67a8f5c7d911"
+              },
+              {
+                "seq": 597,
+                "receiptId": "db63e06c-8f6a-4a71-b83c-d28402c07e9b"
+              },
+              {
+                "seq": 652,
+                "receiptId": "1e7369a9-61be-41bf-a633-49fa3577b167"
+              },
+              {
+                "seq": 680,
+                "receiptId": "94824d1a-5e23-49b7-bed3-2c24acb7c087"
+              }
+            ],
+            "receiverNativeTask": "5dfe4aba-ff70-41ce-abd6-837ca5ae646a",
+            "receiverNativeRun": "97d6f7ee-b228-4982-983e-cde62741ed31",
+            "receiverNativeTurn": "df3bd46d-afbe-4e37-aed8-b39eafa9f8a8",
+            "targetPrepareSeq": 316,
+            "dispatchIntentSeq": 317,
+            "nativeDelegationReceiptSeq": 319,
+            "versions": [
+              {
+                "artifactId": "247d80cc-71d6-43d3-90dd-1df679ddd96d",
+                "versionId": "2a1c53f3-9d43-419c-b18a-7881d9454f07",
+                "ordinal": 2,
+                "digest": "1ea2abb323c955f7398aa5dfa10513611ff0f64124609a5becf506a4fee6fdf7"
+              }
+            ]
+          },
+          {
+            "sourceNode": "impact",
+            "targetNode": "code-review",
+            "targetOrdinal": 2,
+            "targetState": "completed",
+            "proposalId": "7634995c-9432-4c90-9648-145a8762a0ab",
+            "proposalDigest": "7d8b92a08664abb5e7cc024d7bf4ca9522e56e3c21eede222e4efbd7ec40ecfc",
+            "proposedSeq": 290,
+            "linkedSeq": 315,
+            "handoffId": "8f43796c-d000-4250-a213-50fc8988a913",
+            "handoffDigest": "920e2ff557f5915748f196791318420698265c99f1010f814fcd73f4d4501e70",
+            "handoffBytes": 11168,
+            "receiverFullRead": [
+              {
+                "seq": 382,
+                "receiptId": "5e679a74-54ce-4c6c-a31f-98361e18fed4"
+              },
+              {
+                "seq": 452,
+                "receiptId": "5c2e00ec-321c-489e-8eca-7aa0f2a83650"
+              },
+              {
+                "seq": 501,
+                "receiptId": "16d96237-af2a-49ac-8f7f-3c9d891e893f"
+              },
+              {
+                "seq": 537,
+                "receiptId": "236ee316-cde0-4d46-a5f8-67a8f5c7d911"
+              },
+              {
+                "seq": 597,
+                "receiptId": "db63e06c-8f6a-4a71-b83c-d28402c07e9b"
+              },
+              {
+                "seq": 652,
+                "receiptId": "1e7369a9-61be-41bf-a633-49fa3577b167"
+              },
+              {
+                "seq": 680,
+                "receiptId": "94824d1a-5e23-49b7-bed3-2c24acb7c087"
+              }
+            ],
+            "receiverNativeTask": "5dfe4aba-ff70-41ce-abd6-837ca5ae646a",
+            "receiverNativeRun": "97d6f7ee-b228-4982-983e-cde62741ed31",
+            "receiverNativeTurn": "df3bd46d-afbe-4e37-aed8-b39eafa9f8a8",
+            "targetPrepareSeq": 316,
+            "dispatchIntentSeq": 317,
+            "nativeDelegationReceiptSeq": 319,
+            "versions": [
+              {
+                "artifactId": "a2d922c8-79ad-4fd1-bb95-f87b4af8a966",
+                "versionId": "f567134b-0499-4a91-a53c-c0d539cec2cb",
+                "ordinal": 2,
+                "digest": "f1e57270a650b73e2998d11ab72ef10a09c3d45867d5bf1e07d07b5cb701f6ea"
+              }
+            ]
+          },
+          {
+            "sourceNode": "impact",
+            "targetNode": "qa",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "b96ce009-b64a-442d-9557-1d5764996041",
+            "proposalDigest": "ffc50806703c53299ab8d593689722da24797bf6cd9ea9f224ff2cc1d80212b2",
+            "proposedSeq": 291,
+            "linkedSeq": 355,
+            "handoffId": "f4009fb7-6617-4ae3-a1e3-8be0a9fb9eb4",
+            "handoffDigest": "31375e6b4547f755bdcd2742e9422776cff0fa5e3610c3d7af5a10b7b699ea82",
+            "handoffBytes": 13349,
+            "receiverFullRead": [
+              {
+                "seq": 33,
+                "receiptId": "3aac1954-983b-46db-bfde-814c75d6e674"
+              },
+              {
+                "seq": 243,
+                "receiptId": "98cb3aa5-9ba7-432a-bc2d-f1c8445f36a3"
+              },
+              {
+                "seq": 290,
+                "receiptId": "9fa22cd6-d73a-4760-bebc-c4a86e19c13f"
+              },
+              {
+                "seq": 344,
+                "receiptId": "0fb43068-db51-4b29-8b83-169c9446cee5"
+              }
+            ],
+            "receiverNativeTask": "13e0c63a-7ae8-407a-b819-58af72b2a527",
+            "receiverNativeRun": "0b4463ac-b001-43fb-ad47-a30f80c5bad9",
+            "receiverNativeTurn": "d24e47c1-dccd-4468-a16e-6f7cd942494d",
+            "targetPrepareSeq": 357,
+            "dispatchIntentSeq": 358,
+            "nativeDelegationReceiptSeq": 361,
+            "versions": [
+              {
+                "artifactId": "a2d922c8-79ad-4fd1-bb95-f87b4af8a966",
+                "versionId": "f567134b-0499-4a91-a53c-c0d539cec2cb",
+                "ordinal": 2,
+                "digest": "f1e57270a650b73e2998d11ab72ef10a09c3d45867d5bf1e07d07b5cb701f6ea"
+              }
+            ]
+          },
+          {
+            "sourceNode": "code-review",
+            "targetNode": "qa",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "ebd71fea-7920-4d4c-8552-effaeb6553a3",
+            "proposalDigest": "16381066e130f9367db9c3672f5acf71172c4d98ee4754fc86a23633478757a9",
+            "proposedSeq": 334,
+            "linkedSeq": 356,
+            "handoffId": "f4009fb7-6617-4ae3-a1e3-8be0a9fb9eb4",
+            "handoffDigest": "31375e6b4547f755bdcd2742e9422776cff0fa5e3610c3d7af5a10b7b699ea82",
+            "handoffBytes": 13349,
+            "receiverFullRead": [
+              {
+                "seq": 33,
+                "receiptId": "3aac1954-983b-46db-bfde-814c75d6e674"
+              },
+              {
+                "seq": 243,
+                "receiptId": "98cb3aa5-9ba7-432a-bc2d-f1c8445f36a3"
+              },
+              {
+                "seq": 290,
+                "receiptId": "9fa22cd6-d73a-4760-bebc-c4a86e19c13f"
+              },
+              {
+                "seq": 344,
+                "receiptId": "0fb43068-db51-4b29-8b83-169c9446cee5"
+              }
+            ],
+            "receiverNativeTask": "13e0c63a-7ae8-407a-b819-58af72b2a527",
+            "receiverNativeRun": "0b4463ac-b001-43fb-ad47-a30f80c5bad9",
+            "receiverNativeTurn": "d24e47c1-dccd-4468-a16e-6f7cd942494d",
+            "targetPrepareSeq": 357,
+            "dispatchIntentSeq": 358,
+            "nativeDelegationReceiptSeq": 361,
+            "versions": [
+              {
+                "artifactId": "69cf6b23-249d-4b77-b0bf-f707393a41b0",
+                "versionId": "f5189dfc-e25c-4556-94b2-65191c97c652",
+                "ordinal": 2,
+                "digest": "9ba0a6282d6af97ea5255cdebfb2e0231a268dab0d5698a99e5a68fc61529b24"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewReceipts": [
+        {
+          "seq": 143,
+          "binding": "rule:77dce446-450d-4cfd-ae2d-ff0a2e4189bf:coverage",
+          "target": "0bd03ad6-0100-434d-8bae-8ff211015f46",
+          "verdict": "PASS",
+          "receiptId": "16cfd6b8-2ba0-48f7-842c-5516fe9c22ae"
+        },
+        {
+          "seq": 190,
+          "binding": "bug:da483327-9e8a-4fb1-987b-7560996f1f33",
+          "target": "6fb4294c-7da7-4892-87f9-3422c59841f3",
+          "verdict": "FAIL",
+          "receiptId": "7054ef2d-51cb-4bec-b012-7e6e2363c56a"
+        },
+        {
+          "seq": 287,
+          "binding": "rule:77dce446-450d-4cfd-ae2d-ff0a2e4189bf:coverage",
+          "target": "0bd03ad6-0100-434d-8bae-8ff211015f46",
+          "verdict": "PASS",
+          "receiptId": "8fff8a4d-65ae-4a63-a758-c3a770991daf"
+        },
+        {
+          "seq": 333,
+          "binding": "bug:da483327-9e8a-4fb1-987b-7560996f1f33",
+          "target": "2a1c53f3-9d43-419c-b18a-7881d9454f07",
+          "verdict": "PASS",
+          "receiptId": "d1a3d3b9-f3f4-4df7-be9c-bb2d21a9917f"
+        },
+        {
+          "seq": 376,
+          "binding": "rule:055325d0-0954-4e5a-9773-a14fe0457fbe:actual-test",
+          "target": "2a1c53f3-9d43-419c-b18a-7881d9454f07",
+          "verdict": "PASS",
+          "receiptId": "88b3a438-9ca8-4176-b083-ca4ddb72ebe9"
+        }
+      ],
+      "hasDedicatedIntegrationNode": false,
+      "verifiedDeliveryCount": 1,
+      "latestScopedEventSeq": 403
+    },
+    "A102": {
+      "work": "4d227d54-016f-44a7-a644-6154adabba47",
+      "run": "fc337369-40b3-4056-9841-e7753c83113c",
+      "state": "running",
+      "sourceReadMode": "single snapshot query-only on exact original active carrier",
+      "confirmedInput": {
+        "revision": "0f9c13e2-6e5b-4b0e-a6ca-3913a6a2fd84",
+        "sealedBodySha256": "4955cc0bb368f34db8a64d4db8807fe4651b66abfe3b0e09ea86f48f2cce0e39",
+        "preassignedNodeNamesInActualBody": [
+          "feature-cases",
+          "feature-coverage",
+          "feature-write",
+          "code-review",
+          "qa"
+        ],
+        "canProveUnpromptedTechnicalAssignment": false
+      },
+      "realPlanningSource": {
+        "task": "27cf7910-24a0-4353-bc8c-184659622da5",
+        "run": "e07fc8b4-f2ed-4417-a2d5-61c824400dad",
+        "turn": "fb87d391-3ce2-4e83-a366-5dbca1b82707",
+        "status": "completed",
+        "native_turn_id": "01a27329-4e90-7340-b4a8-2d25d2da3905",
+        "driver_id": "codex-app-server",
+        "binding_id": "610ddf61-d13f-47ae-a6ad-65b1d3c3b04e"
+      },
+      "sealedPlan": {
+        "id": "5b4363f2-4e46-41a8-8041-1017b817dd70",
+        "digest": "c51aa7c92e3e012eb78c8343f9f1fb20968d40d26cdc5d7dc699bb2604ab2ce3",
+        "stages": 5,
+        "graph": {
+          "feature-cases": {
+            "teamInstance": "e1bec3c9-9d13-4e6c-9150-8af142a61271",
+            "role": "tester",
+            "depends": [],
+            "inputs": [],
+            "outputs": [
+              "cases"
+            ],
+            "exclusiveIntegration": false
+          },
+          "feature-coverage": {
+            "teamInstance": "51a96359-7f1b-40ee-921c-ca6fcecbde18",
+            "role": "product",
+            "depends": [
+              {
+                "itemId": "feature-cases"
+              }
+            ],
+            "inputs": [
+              {
+                "node": {
+                  "itemId": "feature-cases"
+                },
+                "outputKey": "cases"
+              }
+            ],
+            "outputs": [
+              "out"
+            ],
+            "exclusiveIntegration": false
+          },
+          "feature-write": {
+            "teamInstance": "86ebea85-da89-4481-a470-8f556393c2af",
+            "role": "developer",
+            "depends": [
+              {
+                "itemId": "feature-coverage"
+              }
+            ],
+            "inputs": [
+              {
+                "node": {
+                  "itemId": "feature-cases"
+                },
+                "outputKey": "cases"
+              },
+              {
+                "node": {
+                  "itemId": "feature-coverage"
+                },
+                "outputKey": "out"
+              }
+            ],
+            "outputs": [
+              "out"
+            ],
+            "exclusiveIntegration": false
+          },
+          "code-review": {
+            "teamInstance": "867e7285-77f1-4e6b-ab4a-d7aa75026344",
+            "role": "spec",
+            "depends": [
+              {
+                "itemId": "feature-write"
+              }
+            ],
+            "inputs": [
+              {
+                "node": {
+                  "itemId": "feature-write"
+                },
+                "outputKey": "out"
+              }
+            ],
+            "outputs": [
+              "out"
+            ],
+            "exclusiveIntegration": false
+          },
+          "qa": {
+            "teamInstance": "e1bec3c9-9d13-4e6c-9150-8af142a61271",
+            "role": "tester",
+            "depends": [
+              {
+                "itemId": "feature-write"
+              },
+              {
+                "itemId": "code-review"
+              },
+              {
+                "itemId": "feature-coverage"
+              }
+            ],
+            "inputs": [
+              {
+                "node": {
+                  "itemId": "feature-write"
+                },
+                "outputKey": "out"
+              },
+              {
+                "node": {
+                  "itemId": "feature-cases"
+                },
+                "outputKey": "cases"
+              },
+              {
+                "node": {
+                  "itemId": "feature-coverage"
+                },
+                "outputKey": "out"
+              },
+              {
+                "node": {
+                  "itemId": "code-review"
+                },
+                "outputKey": "out"
+              }
+            ],
+            "outputs": [
+              "out"
+            ],
+            "exclusiveIntegration": false
+          }
+        }
+      },
+      "candidateHistory": [
+        {
+          "id": "86697369-6034-479c-8e10-c283536296c1",
+          "ordinal": 1,
+          "state": "rejected",
+          "diagnosticCodes": [
+            "schema-invalid"
+          ]
+        },
+        {
+          "id": "5b4363f2-4e46-41a8-8041-1017b817dd70",
+          "ordinal": 2,
+          "state": "sealed",
+          "diagnosticCodes": []
+        }
+      ],
+      "accepted": {
+        "seq": 20,
+        "snapshotId": "1fe33ba6-c7f9-40b6-84a7-be3a37cb931c",
+        "receiptId": "810683dd-9335-4bca-875d-2b40d36371b4",
+        "sealedSeq": 16,
+        "totalNativeIntents": 4,
+        "totalNativeDelegationReceipts": 4
+      },
+      "directHandoffs": {
+        "proposedCount": 4,
+        "linkedCount": 3,
+        "recipientHandoffFullReadCount": 3,
+        "links": [
+          {
+            "sourceNode": "feature-cases",
+            "targetNode": "feature-coverage",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "d06c3ddf-d2f0-4ec1-ab25-2c22e2ade3b3",
+            "proposalDigest": "d6740bf19c84d907e4880376ef56296eec30c97b5f8aa8a74ebcf8cbf885814a",
+            "proposedSeq": 47,
+            "linkedSeq": 57,
+            "handoffId": "46fd08ce-b3c2-4584-ae1b-c524e39bfe5a",
+            "handoffDigest": "cc26503240cf516f2e0097c2793b74a04a0467a3ea9f57918438ea4fee627203",
+            "handoffBytes": 7183,
+            "receiverFullRead": [
+              {
+                "seq": 34,
+                "receiptId": "6e8cd1f4-1225-4c28-ad2f-56b5c2dd5766"
+              },
+              {
+                "seq": 206,
+                "receiptId": "6bbb1999-916b-45dd-9502-b2901137b925"
+              }
+            ],
+            "receiverNativeTask": "fdfe3f0b-4374-4300-9a04-1b996548c604",
+            "receiverNativeRun": "0fd12eb7-57f4-494a-a5b5-6079ab57365a",
+            "receiverNativeTurn": "07447e0c-6364-420a-8357-3bac18ab704a",
+            "targetPrepareSeq": 58,
+            "dispatchIntentSeq": 60,
+            "nativeDelegationReceiptSeq": 63,
+            "versions": [
+              {
+                "artifactId": "590ebcde-331e-4e2b-8494-9b779be16656",
+                "versionId": "5810cb33-9e79-4d28-af8b-8030627fb66e",
+                "ordinal": 1,
+                "digest": "db72cb1ef0f2e3c67110b8f268212a4fd72ac82e90038f6de451444a76af0ed2"
+              }
+            ]
+          },
+          {
+            "sourceNode": "feature-coverage",
+            "targetNode": "feature-write",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "47aaa247-1cac-4d1d-8637-878a6c806872",
+            "proposalDigest": "b04c3f1e6cd1de7170f6b7247572b2cd936b2ee231ff8bc8e69274b296a1c10b",
+            "proposedSeq": 86,
+            "linkedSeq": 106,
+            "handoffId": "4468d499-0d73-4269-bdde-3fe6bd74c69b",
+            "handoffDigest": "5d6efbdc0fdc042e1829093fab3217ff0f6654dbdbdfc2f554d5a941fb7c0251",
+            "handoffBytes": 8777,
+            "receiverFullRead": [
+              {
+                "seq": 40,
+                "receiptId": "2451969c-0525-4fe3-afcf-035a2b14c1f1"
+              },
+              {
+                "seq": 612,
+                "receiptId": "ce37e573-6b40-486f-a198-e1378a93e9b1"
+              }
+            ],
+            "receiverNativeTask": "98081d94-512d-4047-9964-26016851eb0f",
+            "receiverNativeRun": "342e2717-0d13-4fb2-9277-205fadc6566a",
+            "receiverNativeTurn": "90a35363-3332-4f19-a975-f4b30aef350d",
+            "targetPrepareSeq": 107,
+            "dispatchIntentSeq": 108,
+            "nativeDelegationReceiptSeq": 110,
+            "versions": [
+              {
+                "artifactId": "768ee5e8-db96-4fd3-886e-d66dbb8d7b8b",
+                "versionId": "7f5e7b6c-704b-4df8-b4cf-4d304f20c800",
+                "ordinal": 1,
+                "digest": "080e48819e98e3a9a4e958ca2d137ea113688b6b58589e0cd0f6332c109c9b8c"
+              }
+            ]
+          },
+          {
+            "sourceNode": "feature-write",
+            "targetNode": "code-review",
+            "targetOrdinal": 1,
+            "targetState": "completed",
+            "proposalId": "dc84f697-49e6-4bb4-95a3-fad75eb9938f",
+            "proposalDigest": "08632acefd14e1063d338004b2c94ef66d6ab20df03073ae49f390ed85fa3d7a",
+            "proposedSeq": 143,
+            "linkedSeq": 162,
+            "handoffId": "ef929f68-0659-48c9-bce6-90400d0507f6",
+            "handoffDigest": "4ca2a7238052dc9e23d303ee278f4f2cdcf1d209937acc249b750c6d686de82b",
+            "handoffBytes": 7499,
+            "receiverFullRead": [
+              {
+                "seq": 41,
+                "receiptId": "615fcbf8-7e30-40f9-b734-58450c5c4ece"
+              },
+              {
+                "seq": 128,
+                "receiptId": "cdd314d5-62bc-4c88-9876-339dfbfe02c0"
+              },
+              {
+                "seq": 163,
+                "receiptId": "660cadbe-3054-462a-ac13-cbb8a6948fc9"
+              },
+              {
+                "seq": 198,
+                "receiptId": "0f55a044-6dbd-483b-9d34-c42f8707f3eb"
+              },
+              {
+                "seq": 231,
+                "receiptId": "f1926983-30be-4ab0-9b79-b34b75c26821"
+              },
+              {
+                "seq": 266,
+                "receiptId": "4aab3aa5-770f-4e92-bfd5-ccbabfe87ade"
+              }
+            ],
+            "receiverNativeTask": "084b2721-3579-4e1a-b6bb-1b29ba9908de",
+            "receiverNativeRun": "fa8ada9d-8b96-4984-a31d-991a8b29d598",
+            "receiverNativeTurn": "7013ab3a-0a54-4796-8095-2a9aea2fe4e3",
+            "targetPrepareSeq": 163,
+            "dispatchIntentSeq": 164,
+            "nativeDelegationReceiptSeq": 167,
+            "versions": [
+              {
+                "artifactId": "e7d066e0-0feb-4f7a-a532-c5473829f819",
+                "versionId": "217b9a7a-45ba-4979-9811-426e28246a8f",
+                "ordinal": 1,
+                "digest": "b8a916524cbec15cbf18cf324e286a2ad7f15974fec2dddcc4d2d1b1edef55d8"
+              }
+            ]
+          }
+        ]
+      },
+      "reviewReceipts": [
+        {
+          "seq": 85,
+          "binding": "rule:8518e2e1-3198-49de-a078-8538b0604ff9:coverage",
+          "target": "5810cb33-9e79-4d28-af8b-8030627fb66e",
+          "verdict": "PASS",
+          "receiptId": "a8ed2050-70b2-4b31-a8d5-69285e6fafdf"
+        },
+        {
+          "seq": 181,
+          "binding": "rule:d2c6a863-0d02-45c8-9327-e4e97fb59a8a:check",
+          "target": "217b9a7a-45ba-4979-9811-426e28246a8f",
+          "verdict": "FAIL",
+          "receiptId": "45934648-8202-4c44-98fc-df42751a760c"
+        }
+      ],
+      "hasDedicatedIntegrationNode": false,
+      "verifiedDeliveryCount": 0,
+      "latestScopedEventSeq": 192
+    }
+  },
+  "formalWholePassDelta": 0,
+  "targetInputsSent": false,
+  "credentialsOrModelRead": false
+}

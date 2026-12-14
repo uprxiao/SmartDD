@@ -19,6 +19,43 @@ async function fixture() {
   const create = (title = 'child', cwd = root, childTaskId = child) => service.create({ parentTaskId: parent, childTaskId, cwd, title, projectName: '中文 Project name', projectId: 'abcdef-project' });
   return { base, root, home, db, store, parent, child, task, service, g, create };
 }
+it('serializes worktree creation across linked sources without blocking a different repository',async()=>{
+  const f=await fixture(),other=await fixture(),linked=join(f.base,'linked');
+  await f.g('worktree','add','-qb','linked',linked,'main');
+  const firstId=f.child,linkedId=f.task('linked child'),otherId=f.task('other repository child');
+  let firstEntered!:()=>void,linkedDetected!:()=>void,releaseFirst!:()=>void;
+  const firstMutation=new Promise<void>(resolve=>{firstEntered=resolve;});
+  const linkedDiscovery=new Promise<void>(resolve=>{linkedDetected=resolve;});
+  const hold=new Promise<void>(resolve=>{releaseFirst=resolve;});
+  const mutations:string[]=[];
+  const service=new GitWorkspaces({store:f.store,home:f.home,command:async(cwd,command,args,timeout,options)=>{
+    if(args[0]==='worktree'&&args[1]==='add'){
+      const taskId=options?.taskId??'missing task';
+      mutations.push(taskId);
+      if(taskId===firstId){firstEntered();await hold;}
+    }
+    const response=await runWorkspaceCommand(cwd,command,args,timeout,options);
+    if(cwd===linked&&args[0]==='rev-parse'&&args[1]==='--abbrev-ref')linkedDetected();
+    return response;
+  }});
+  const create=(id:string,cwd:string)=>service.create({parentTaskId:f.parent,childTaskId:id,cwd,title:id,projectId:id,projectName:'git'});
+  const first=create(firstId,f.root);
+  let second:ReturnType<typeof create>|undefined;
+  let independent:ReturnType<typeof create>|undefined;
+  try{
+    await Promise.race([firstMutation,first.then(()=>{throw Error('first mutation did not reach the gate');})]);
+    second=create(linkedId,linked);
+    independent=create(otherId,other.root);
+    await Promise.all([Promise.race([linkedDiscovery,second.then(()=>{throw Error('linked source discovery did not run');})]),independent]);
+    expect(mutations).toEqual([firstId,otherId]);
+  }finally{
+    releaseFirst();
+    await Promise.allSettled([first,second,independent]);
+  }
+  const landed=await Promise.all([first,second,independent]);
+  expect(mutations).toEqual([firstId,otherId,linkedId]);
+  expect(landed.map(workspace=>workspace?.workspace.state)).toEqual(['ready','ready','ready']);
+});
 it('A047 only removes an explicitly confirmed clean synthetic registered checkout, retaining branch, commits and independent work',async()=>{
   const f=await fixture(),first=(await f.create('confirmed original'))!,second=(await f.create('independent original',f.root,f.task('other')))!;
   const a=first.workspace.path,b=second.workspace.path,gitAt=async(cwd:string,...args:string[])=>{

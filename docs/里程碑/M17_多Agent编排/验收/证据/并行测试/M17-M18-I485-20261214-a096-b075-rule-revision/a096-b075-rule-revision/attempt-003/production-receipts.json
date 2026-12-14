@@ -1,0 +1,387 @@
+{
+  "scope": "production Team/Work/Plan/Launch SQLite; synthetic M14 authorities; zero real App/OS/model calls",
+  "oldPlan": {
+    "id": "cd0ecfed-3e40-4c57-9853-5a13c3ab8b28",
+    "digest": "b8c791e9b706ae113896751d1c6ef015db3b31373b8e2b75dafb5670d7205e45",
+    "state": "validated",
+    "diagnostics": [],
+    "checks": [
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+          "checkKey": "engineering"
+        },
+        "target": {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "engineering"
+        },
+        "dimensions": [
+          "技术风险"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+          "checkKey": "business"
+        },
+        "target": {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "business"
+        },
+        "dimensions": [
+          "业务正确性"
+        ]
+      }
+    ]
+  },
+  "beforeRuleChange": {
+    "workId": "0be4d809-d884-4633-989f-42595384697c",
+    "runId": "23c01c5e-4460-4c8b-b430-af3891ce8c3d",
+    "snapshotDigest": "b31b7fd8b9454d5b2a44f9f71b3485cb4bd1d24fe91ac53d6c1abc3b38f5e264",
+    "ruleRevision": {
+      "id": "29a6420b-5ecc-474a-b35a-2e8cc9b98bf2",
+      "number": 2,
+      "savedAt": 1796652000000,
+      "rules": {
+        "ordinaryBugReview": {
+          "kind": "default-skip"
+        },
+        "rules": [
+          {
+            "id": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+            "name": "Distinct strict reviewers for implementation",
+            "enabled": true,
+            "when": [
+              {
+                "kind": "template-kind",
+                "value": "implementation"
+              }
+            ],
+            "checks": [
+              {
+                "key": "engineering",
+                "kind": "review",
+                "memberId": "d5dddab8-d6ee-48b8-964e-fcc22c426169",
+                "dimensions": [
+                  "技术风险"
+                ],
+                "independentOf": [
+                  "author"
+                ],
+                "predecessorKeys": []
+              },
+              {
+                "key": "business",
+                "kind": "review",
+                "memberId": "d71f0290-fb29-4e97-8500-6403d5514cc9",
+                "dimensions": [
+                  "业务正确性"
+                ],
+                "independentOf": [
+                  "author"
+                ],
+                "predecessorKeys": []
+              }
+            ]
+          }
+        ]
+      },
+      "digest": "ec0b7f5dcc3fa2901bf601c21075066dff24f0b963beb89eeb730eee9243a959"
+    },
+    "workDigest": "01b228b0b1ddd0242d3c3d4d3049accbb894825cf7bd8b2f028a625b76e6129c"
+  },
+  "futureStale": {
+    "id": "5a9fcb34-f8f8-418c-9fc2-e36939cf9859",
+    "digest": "9b386523d86ab6e1e1a7930c9464c4956f7c3090252b6d0fdad6710729145a27",
+    "state": "rejected",
+    "diagnostics": [
+      {
+        "code": "rule-dimensions",
+        "path": "checks.1.dimensions",
+        "message": "冻结规则要求的判决维度不完整或被更改"
+      }
+    ],
+    "checks": [
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+          "checkKey": "engineering"
+        },
+        "target": {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "engineering"
+        },
+        "dimensions": [
+          "技术风险"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+          "checkKey": "business"
+        },
+        "target": {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "business"
+        },
+        "dimensions": [
+          "业务正确性"
+        ]
+      }
+    ],
+    "workRuns": 0,
+    "attempts": 0
+  },
+  "staleLaunch": {
+    "state": "rejected",
+    "receipt": {
+      "id": "d3bb0b68-a8b3-4d34-b913-2bcd1964c0da",
+      "state": "rejected",
+      "settledAt": 1796652000000,
+      "reason": "preflight-blocked",
+      "workRunId": null
+    },
+    "check": {
+      "key": "goal-and-plan",
+      "state": "blocked",
+      "expected": "实际负责人当前已核计划",
+      "actual": "不是当前实际负责人已核的启动计划",
+      "evidence": []
+    },
+    "workRuns": 0,
+    "attempts": 0
+  },
+  "futureCorrected": {
+    "id": "39805850-3bab-4626-b6e5-0fffc9f20e91",
+    "digest": "a667266cf5876c93980d309ed890ef02703113e5e65c60220eaa951c4c5c0466",
+    "state": "validated",
+    "diagnostics": [],
+    "checks": [
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+          "checkKey": "engineering"
+        },
+        "target": {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "engineering"
+        },
+        "dimensions": [
+          "技术风险"
+        ]
+      },
+      {
+        "binding": {
+          "kind": "team-rule",
+          "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+          "checkKey": "business"
+        },
+        "target": {
+          "node": {
+            "itemId": "one"
+          },
+          "outputKey": "out"
+        },
+        "reviewer": {
+          "itemId": "business"
+        },
+        "dimensions": [
+          "业务正确性",
+          "合规范围"
+        ]
+      }
+    ]
+  },
+  "afterFutureAcceptance": {
+    "workId": "4b7cd9aa-7e20-424c-85a7-e493be08b7a2",
+    "runId": "faad8aa5-bda3-4040-95e5-c6c447b52f8f",
+    "teamId": "0b89ce5e-6d69-45bd-b25a-d3338ef615ae",
+    "snapshotDigest": "b37a8f5899e369247ee62eaae589e7104b52de959eb754d5649b9763cbf422c0",
+    "ruleRevision": {
+      "id": "7ea761e6-2975-458d-bac1-8c85c02acf5f",
+      "number": 3,
+      "savedAt": 1796652000000,
+      "rules": {
+        "ordinaryBugReview": {
+          "kind": "default-skip"
+        },
+        "rules": [
+          {
+            "id": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+            "name": "Distinct strict reviewers for implementation",
+            "enabled": true,
+            "when": [
+              {
+                "kind": "template-kind",
+                "value": "implementation"
+              }
+            ],
+            "checks": [
+              {
+                "key": "engineering",
+                "kind": "review",
+                "memberId": "d5dddab8-d6ee-48b8-964e-fcc22c426169",
+                "dimensions": [
+                  "技术风险"
+                ],
+                "independentOf": [
+                  "author"
+                ],
+                "predecessorKeys": []
+              },
+              {
+                "key": "business",
+                "kind": "review",
+                "memberId": "d71f0290-fb29-4e97-8500-6403d5514cc9",
+                "dimensions": [
+                  "业务正确性",
+                  "合规范围"
+                ],
+                "independentOf": [
+                  "author"
+                ],
+                "predecessorKeys": []
+              }
+            ]
+          }
+        ]
+      },
+      "digest": "36196918780aeb7be71f5e2a1614ca70b4b566303d82162e473803876915bc65"
+    },
+    "correctSealedPlan": {
+      "id": "39805850-3bab-4626-b6e5-0fffc9f20e91",
+      "digest": "a667266cf5876c93980d309ed890ef02703113e5e65c60220eaa951c4c5c0466",
+      "state": "sealed",
+      "diagnostics": [],
+      "checks": [
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+            "checkKey": "engineering"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "engineering"
+          },
+          "dimensions": [
+            "技术风险"
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+            "checkKey": "business"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "business"
+          },
+          "dimensions": [
+            "业务正确性",
+            "合规范围"
+          ]
+        }
+      ]
+    },
+    "oldSealedPlan": {
+      "id": "cd0ecfed-3e40-4c57-9853-5a13c3ab8b28",
+      "digest": "b8c791e9b706ae113896751d1c6ef015db3b31373b8e2b75dafb5670d7205e45",
+      "state": "sealed",
+      "diagnostics": [],
+      "checks": [
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+            "checkKey": "engineering"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "engineering"
+          },
+          "dimensions": [
+            "技术风险"
+          ]
+        },
+        {
+          "binding": {
+            "kind": "team-rule",
+            "ruleId": "5246917e-dae5-4a9d-a1e0-2075c958cb10",
+            "checkKey": "business"
+          },
+          "target": {
+            "node": {
+              "itemId": "one"
+            },
+            "outputKey": "out"
+          },
+          "reviewer": {
+            "itemId": "business"
+          },
+          "dimensions": [
+            "业务正确性"
+          ]
+        }
+      ]
+    },
+    "oldWorkDigest": "01b228b0b1ddd0242d3c3d4d3049accbb894825cf7bd8b2f028a625b76e6129c",
+    "originalSnapshotUnchanged": true,
+    "workRuns": {
+      "original": 1,
+      "future": 1
+    },
+    "executionAttempts": 0,
+    "reviewerIdentity": {
+      "author": "a8bde6b7-0112-433b-93d4-aace5d3d525b",
+      "technical": "d5dddab8-d6ee-48b8-964e-fcc22c426169",
+      "business": "d71f0290-fb29-4e97-8500-6403d5514cc9"
+    }
+  }
+}

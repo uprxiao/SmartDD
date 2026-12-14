@@ -1,0 +1,376 @@
+{
+  "caseId": "M17-A053",
+  "caseStatus": "partial",
+  "formalPassCountDelta": 0,
+  "criterion": "A2.0 steps 2-4 real common Git metadata windows, independent repository forward progress and non-destructive private results",
+  "frozenInputPins": {
+    "manifestSha256": "af9a0e0eb86a4162351500b2a3b459a8fd4a43438da1f09a0ba4864c341d924b",
+    "inputsSha256": "64ff557e04565905948ea7d207f0b93cf778c652dd2187e814aed91ecec9af4d",
+    "source": {
+      "src/main/core/agent/git-workspaces.ts": "55533d9497690e19c8dcd430ec0a526256e7613a8b89baad6801f6a5ddfbda22",
+      "src/main/core/agent/git-workspaces.test.ts": "d363e58c0b7b4f03aee418987eee60a3e0e19abc22501afe7be1273a85e68b1b",
+      "scripts/run-tests.mjs": "c8eb4fda8cf33dc74d5c079776ad12fadd3e3716fa01203e82e3b214357b8543",
+      "src/main/core/agent/registered-workspace-cleanup.ts": "59c14b28288ad3867230e7984cd1d3814a545b98d81760122cefb2984db3ea73"
+    }
+  },
+  "startedAtMsUtc": 1797237330446,
+  "runner": "project Electron-as-Node Vitest, production GitWorkspaces + SQLite + native Git + a bounded private ref transaction observation gate",
+  "git": "git version 2.54.0 (Apple Git-157)",
+  "summary": {
+    "passed": 1,
+    "failed": 1,
+    "failingAssertion": "Actual separate linked registrations using same physically identified common Git directory acquired concurrently and both native ref lockfiles coexisted",
+    "unrelatedControlFinishedWhileFirstPhysicalGitReferenceStillHeldInBothCases": true,
+    "privateCandidateParentsOriginalMainBranchAndDirtyStatePreserved": true,
+    "noDuplicateCheckoutIntent": true,
+    "hookScope": "temporary synthetic repos only; hold first real prepared ref transaction and observe second physical lock; ordinary host checkout path; production source and lock behavior untouched",
+    "comparison": "R487 physical regression 1/2 -> exact source overlay 2/2; small repository regression independently 0/1 -> 1/1",
+    "fixedPhysicalObservation": "In both registration layouts B reaches actual acquisition with unlink/release deferred; independent C completes during A physical ref lock; B only enters actual Git after A settles"
+  },
+  "gaps": [
+    "No formally accepted F2 Work, real model or actual authors in these isolated tests.",
+    "This physical scenario covers host worktree_add metadata, with no formal product integrator or native merge.",
+    "R487 source overlay verification only. Coordinator to bind resulting signed build and future formal F2 evidence."
+  ],
+  "actualFixSourceOverlay": {
+    "src/main/core/agent/git-workspaces.ts": "5eb660812af3c70396f8c1b5c34077425251e095eeeb7ade2d4ff4226e5d446f",
+    "src/main/core/agent/registered-workspace-cleanup.ts": "5f9a36e2ea57344352ca12a6e6a097920e87d1df823ffd6f35f7bce12c95d273"
+  },
+  "repositoryRegressionInputs": {
+    "persistent-fixed": {
+      "src/main/core/agent/git-workspaces.test.ts": "dfbb2fde84c28bb62a5a330dd0834b479ce1499de62e737c115de0b50782e9ef",
+      "src/main/core/agent/git-workspaces.ts": "5eb660812af3c70396f8c1b5c34077425251e095eeeb7ade2d4ff4226e5d446f",
+      "src/main/core/agent/registered-workspace-cleanup.ts": "5f9a36e2ea57344352ca12a6e6a097920e87d1df823ffd6f35f7bce12c95d273"
+    },
+    "persistent-r487": {
+      "src/main/core/agent/git-workspaces.test.ts": "dfbb2fde84c28bb62a5a330dd0834b479ce1499de62e737c115de0b50782e9ef",
+      "src/main/core/agent/git-workspaces.ts": "55533d9497690e19c8dcd430ec0a526256e7613a8b89baad6801f6a5ddfbda22",
+      "src/main/core/agent/registered-workspace-cleanup.ts": "59c14b28288ad3867230e7984cd1d3814a545b98d81760122cefb2984db3ea73"
+    }
+  },
+  "verification": {
+    "r487Original": {
+      "passed": 1,
+      "failed": 1,
+      "startedAtMsUtc": 1797237330446,
+      "vitestReportSha256": "37730334dd736e8b4b7ceddadbb7621f0397e0f95b9ed1849ddb2478933ab503",
+      "consoleReportSha256": "bc10dbcbe73b9db9231f4e47f18cb52e861a32cf1ba97115a40bd4e87d5a0029",
+      "windows": [
+        {
+          "mode": "same canonical registration",
+          "sharedCommonPhysicalIdentity": true,
+          "registrationsDistinct": false,
+          "bDuringA": false,
+          "competingAcquiredWhileOriginalHeld": false,
+          "unrelatedSettledWhileOriginalHeld": true,
+          "lockCalls": [
+            {
+              "side": "a",
+              "requestedAt": 1797237330857,
+              "acquiredAt": 1797237330857
+            },
+            {
+              "side": "b",
+              "requestedAt": 1797237331451,
+              "acquiredAt": 1797237332069
+            },
+            {
+              "side": "control",
+              "requestedAt": 1797237331476,
+              "acquiredAt": 1797237331476
+            }
+          ],
+          "referenceTransactions": {
+            "aLock": {
+              "ref": "refs/heads/main_willyou_slot-a",
+              "pid": 11555,
+              "parent": 11545,
+              "time": 1797237331426,
+              "lock": true,
+              "firstLockStillHeld": true
+            },
+            "bLock": {
+              "ref": "refs/heads/main_willyou_slot-b",
+              "pid": 11639,
+              "parent": 11637,
+              "time": 1797237332148,
+              "lock": true,
+              "firstLockStillHeld": false
+            }
+          },
+          "commandEvents": [
+            {
+              "side": "a started",
+              "at": 1797237330881
+            },
+            {
+              "side": "control started",
+              "at": 1797237331500
+            },
+            {
+              "side": "control settled",
+              "at": 1797237331522
+            },
+            {
+              "side": "a settled",
+              "at": 1797237332015
+            },
+            {
+              "side": "b started",
+              "at": 1797237332093
+            },
+            {
+              "side": "b settled",
+              "at": 1797237332576
+            }
+          ],
+          "exactParentRefAndDirtyRowsRetained": true,
+          "twoIndependentResults": true
+        },
+        {
+          "mode": "linked registration with same physical common dir",
+          "sharedCommonPhysicalIdentity": true,
+          "registrationsDistinct": true,
+          "bDuringA": true,
+          "competingAcquiredWhileOriginalHeld": true,
+          "unrelatedSettledWhileOriginalHeld": true,
+          "lockCalls": [
+            {
+              "side": "a",
+              "requestedAt": 1797237332964,
+              "acquiredAt": 1797237332964
+            },
+            {
+              "side": "b",
+              "requestedAt": 1797237333541,
+              "acquiredAt": 1797237333541
+            },
+            {
+              "side": "control",
+              "requestedAt": 1797237333565,
+              "acquiredAt": 1797237333565
+            }
+          ],
+          "referenceTransactions": {
+            "aLock": {
+              "ref": "refs/heads/main_willyou_slot-a",
+              "pid": 11775,
+              "parent": 11765,
+              "time": 1797237333520,
+              "lock": true,
+              "firstLockStillHeld": true
+            },
+            "bLock": {
+              "ref": "refs/heads/registered_willyou_slot-b",
+              "pid": 11804,
+              "parent": 11797,
+              "time": 1797237333628,
+              "lock": true,
+              "firstLockStillHeld": true
+            }
+          },
+          "commandEvents": [
+            {
+              "side": "a started",
+              "at": 1797237332988
+            },
+            {
+              "side": "b started",
+              "at": 1797237333568
+            },
+            {
+              "side": "control started",
+              "at": 1797237333590
+            },
+            {
+              "side": "control settled",
+              "at": 1797237333613
+            },
+            {
+              "side": "b settled",
+              "at": 1797237334074
+            },
+            {
+              "side": "a settled",
+              "at": 1797237334130
+            }
+          ],
+          "exactParentRefAndDirtyRowsRetained": true,
+          "twoIndependentResults": true
+        }
+      ]
+    },
+    "isolatedProductionFix": {
+      "passed": 2,
+      "failed": 0,
+      "startedAtMsUtc": 1797237377308,
+      "vitestReportSha256": "f9a4fb15a6faf5b0f4762fc72b68cafe12a9e898925bed47db3dd0f7e29abc95",
+      "consoleReportSha256": "1089520df99df991eb89febc1b1f9630ed6c1c304d8958cf8d0324bce1709934",
+      "windows": [
+        {
+          "mode": "same canonical registration",
+          "sharedCommonPhysicalIdentity": true,
+          "registrationsDistinct": false,
+          "bDuringA": false,
+          "competingAcquiredWhileOriginalHeld": false,
+          "unrelatedSettledWhileOriginalHeld": true,
+          "lockCalls": [
+            {
+              "side": "a",
+              "requestedAt": 1797237377871,
+              "acquiredAt": 1797237377871
+            },
+            {
+              "side": "b",
+              "requestedAt": 1797237378440,
+              "acquiredAt": 1797237379160
+            },
+            {
+              "side": "control",
+              "requestedAt": 1797237378472,
+              "acquiredAt": 1797237378472
+            }
+          ],
+          "referenceTransactions": {
+            "aLock": {
+              "ref": "refs/heads/main_willyou_slot-a",
+              "pid": 13136,
+              "parent": 13126,
+              "time": 1797237378405,
+              "lock": true,
+              "firstLockStillHeld": true
+            },
+            "bLock": {
+              "ref": "refs/heads/main_willyou_slot-b",
+              "pid": 13230,
+              "parent": 13227,
+              "time": 1797237379269,
+              "lock": true,
+              "firstLockStillHeld": false
+            }
+          },
+          "commandEvents": [
+            {
+              "side": "a started",
+              "at": 1797237377913
+            },
+            {
+              "side": "control started",
+              "at": 1797237378514
+            },
+            {
+              "side": "control settled",
+              "at": 1797237378540
+            },
+            {
+              "side": "a settled",
+              "at": 1797237379095
+            },
+            {
+              "side": "b started",
+              "at": 1797237379201
+            },
+            {
+              "side": "b settled",
+              "at": 1797237379785
+            }
+          ],
+          "exactParentRefAndDirtyRowsRetained": true,
+          "twoIndependentResults": true
+        },
+        {
+          "mode": "linked registration with same physical common dir",
+          "sharedCommonPhysicalIdentity": true,
+          "registrationsDistinct": true,
+          "bDuringA": false,
+          "competingAcquiredWhileOriginalHeld": false,
+          "unrelatedSettledWhileOriginalHeld": true,
+          "lockCalls": [
+            {
+              "side": "a",
+              "requestedAt": 1797237380344,
+              "acquiredAt": 1797237380344
+            },
+            {
+              "side": "b",
+              "requestedAt": 1797237380931,
+              "acquiredAt": 1797237381646
+            },
+            {
+              "side": "control",
+              "requestedAt": 1797237380962,
+              "acquiredAt": 1797237380962
+            }
+          ],
+          "referenceTransactions": {
+            "aLock": {
+              "ref": "refs/heads/main_willyou_slot-a",
+              "pid": 13380,
+              "parent": 13369,
+              "time": 1797237380887,
+              "lock": true,
+              "firstLockStillHeld": true
+            },
+            "bLock": {
+              "ref": "refs/heads/registered_willyou_slot-b",
+              "pid": 13473,
+              "parent": 13470,
+              "time": 1797237381755,
+              "lock": true,
+              "firstLockStillHeld": false
+            }
+          },
+          "commandEvents": [
+            {
+              "side": "a started",
+              "at": 1797237380386
+            },
+            {
+              "side": "control started",
+              "at": 1797237381002
+            },
+            {
+              "side": "control settled",
+              "at": 1797237381029
+            },
+            {
+              "side": "a settled",
+              "at": 1797237381583
+            },
+            {
+              "side": "b started",
+              "at": 1797237381688
+            },
+            {
+              "side": "b settled",
+              "at": 1797237382248
+            }
+          ],
+          "exactParentRefAndDirtyRowsRetained": true,
+          "twoIndependentResults": true
+        }
+      ]
+    },
+    "fullGitWorkspacesRegression": {
+      "passed": 12,
+      "failed": 0,
+      "startedAtMsUtc": 1797237395001,
+      "vitestReportSha256": "641a747387511317fd99c625832239db016110f6d7e601d179a7ffc8ae8b6d6b",
+      "consoleReportSha256": "24280835af66f977174d925c478ad92714c37d90f92b43d1dc4c17279c7c50ee"
+    },
+    "repositoryRegressionOnR487": {
+      "passed": 0,
+      "failed": 1,
+      "startedAtMsUtc": 1797237423815,
+      "vitestReportSha256": "f3028fce6dc3f387862392cb28d28673aec9e7700f2c9212a3990a9d713fe2aa",
+      "consoleReportSha256": "b5aa19422ca5456d9638e0bf6b7c80b003ad0a66c742e92e1baae5b0ab171bbe"
+    },
+    "repositoryRegressionOnFix": {
+      "passed": 1,
+      "failed": 0,
+      "startedAtMsUtc": 1797237426448,
+      "vitestReportSha256": "15ee4787774aee981a11089ac4d53cbd0d9ab494cc38d98224e0a1516fb22e48",
+      "consoleReportSha256": "a44ec53a6f014c5658ae4b625693d7ad88b197d070121d93ba8e106705ba2500"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "case": "M17-A057",
+  "formalWholePassDelta": 0,
+  "layers": [
+    "E/S retained original observation",
+    "I before-and-after real MCP stdio regression"
+  ],
+  "retainedE49NativeObservation": {
+    "nativeCodexPid": 43051,
+    "nativeProcessOwnsThreadInObservationWindow": true,
+    "nativeRequest": "mcpServerStatus/list",
+    "nativeRequestId": 20,
+    "catalogueProbeTrace": [
+      {
+        "logRow": 988619,
+        "unixTimeMs": 1797233938151,
+        "source": "rmcp::service",
+        "fact": "native MCP client initialized"
+      },
+      {
+        "logRow": 988620,
+        "unixTimeMs": 1797233938202,
+        "source": "codex_mcp::connection_manager::tool_catalog",
+        "fact": "catalogue contained 34 tools"
+      },
+      {
+        "logRow": 988621,
+        "unixTimeMs": 1797233938203,
+        "source": "codex_mcp::connection_manager::resources",
+        "fact": "resources method unsupported"
+      },
+      {
+        "logRow": 988622,
+        "unixTimeMs": 1797233938203,
+        "source": "codex_mcp::connection_manager::resources",
+        "fact": "resource templates method unsupported"
+      },
+      {
+        "logRow": 988623,
+        "unixTimeMs": 1797233938203,
+        "source": "rmcp::service",
+        "fact": "catalogue client cancelled"
+      },
+      {
+        "logRow": 988624,
+        "unixTimeMs": 1797233938203,
+        "source": "rmcp::service",
+        "fact": "catalogue transport exited by cancellation"
+      }
+    ],
+    "catalogueBridgePid": 57981,
+    "catalogueBridgeExitBeforeOriginalDiagnosticToolItemMs": 10336,
+    "originalBridgePid": 43166,
+    "originalBridgeParentPid": 43051,
+    "originalBridgeStillLive": true,
+    "originalBridgeStdioDescriptorsArePipes": true,
+    "originalBridgeOpenUnixSocketDescriptors": 0,
+    "triggerOfOriginalBrokerConnectionLoss": "unobserved"
+  },
+  "red": {
+    "sha256": "87c234e40c53e7983a5656ac567e9351a53cbfb1d448332a82a12d97c89b1cc8",
+    "observed": "after broker closed, the old bridge remained active with native stdin open",
+    "failed": 1
+  },
+  "green": {
+    "sha256": "e4a8942716ae690373cb737d8f7797ccfa12875e6e7afc66880efced7d28374f",
+    "observed": "kernel-attested bridge reached exited while native parent stayed running, and no child was retired on ticket-socket closure",
+    "passed": 62,
+    "failed": 0,
+    "files": {
+      "agent-bridge-processes.test.ts": 10,
+      "bridge-runtime.test.ts": 5,
+      "bridge-supervisor.test.ts": 9,
+      "private-broker.test.ts": 38
+    }
+  },
+  "sourceSha256": {
+    "src/main/core/applications/agent-bridge-processes.ts": "ba3f9e2bc8e7ad89253bd65a5ea1a7795c6c36e2f36a6ed7c68d83a6b55b98c1",
+    "src/main/core/applications/__tests__/agent-bridge-processes.test.ts": "173c78a6514a66be267030d140465acc54b95f795b4957e1208f23c8e9f638b3",
+    "src/main/core/applications/bridge-client.ts": "e2b9563001c0e7cf84a43b0a31378ecd2bb4a19c822b21ba35d62524f2887491",
+    "src/main/core/applications/bridge-runtime.ts": "5338f43f3bc1ac3bc045640d955f1929793c1159bfb08520b2725420f6aa8b50"
+  },
+  "originalImmutableBridgeSourceDigestsPreserved": true,
+  "bounds": "Controlled broker loss establishes the stale child defect and its repair. The original eight-work test remains on its previous immutable runtime and original owner. This result does not attest fresh packaged continuation or delivery."
+}

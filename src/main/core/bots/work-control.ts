@@ -10,7 +10,7 @@ import type { BotPlanService } from './plan-service';
 import type { BotAdmissionService } from './admission-service';
 import type { BotQualityService } from './quality-service';
 import { botCanonicalDigest } from './content-store';
-import { workEvent } from './work-ledger';
+import { requiredMethodBlock,workEvent } from './work-ledger';
 
 export const botWorkDecisionSchema=botPlanRunScopeSchema.extend({
   clientRequestId:botReferenceIdSchema,expectedVersion:z.number().int().positive(),action:z.enum(['pause','continue','cancel','review-recovery','missing-output-supplement']),reason:z.string().trim().min(1).max(2000),
@@ -22,7 +22,7 @@ const approvalProof=z.object({receiptId:botReferenceIdSchema,digest:botDigestSch
 const workContinueInputPrefix='bot-continue:';
 export const workContinueInputKey=(decisionId:string)=>workContinueInputPrefix+decisionId;
 export interface WorkControlAuthority {
-  canContinue(runId:string):{ready:true;proof:{receiptId:string;digest:string}}|{ready:false;reason:string};
+  canContinue(runId:string,recheckRequiredMethod?:boolean):{ready:true;proof:{receiptId:string;digest:string}}|{ready:false;reason:string};
   verifyCancellation(runId:string,originalDecisionId:string):{receiptId:string;digest:string}|null;
   verifyDelivery(runId:string):{receiptId:string;digest:string}|null;
   reconcileDelivery?(runId:string,receiptId:string):void;
@@ -73,12 +73,15 @@ export class BotWorkControl {
       if(pendingCancel)throw new Error('取消原请求仍待核实际收尾，不可再发行工作动作');
       let state:z.infer<typeof botWorkRunStateSchema>=d.action==='missing-output-supplement'?botWorkRunStateSchema.parse(run.state):'paused';
       let pendingDrain=false,proof:null|z.infer<typeof approvalProof>=null;
+      let methodBlockId:string|undefined;
       if(d.action==='continue'||d.action==='review-recovery'||d.action==='missing-output-supplement'){
         if(this.works.hasPendingAcceptedChange({projectId:run.project_id,teamId:run.team_id,workId:run.work_id}))throw new Error('原需求范围变更仍待本人确认或拒绝；不能继续旧合同');
         if(d.action==='continue'&&this.quality.executionFaults(run.id).some(f=>f.recoveryState==='awaiting-user'))throw Error('原执行故障需要针对具体审核失败的有界本人授权，普通继续不解除复核限制');
         if(d.action==='continue'&&run.state==='running'&&this.originalContinuePending(run.id,run.version))
           throw Error('原继续请求仍在运行或唤醒待核；请查看原状态，不重复发行');
-        const permitted=this.authority?.canContinue(run.id);
+        methodBlockId=requiredMethodBlock(this.db,run.work_id,run.id)?.id;
+        if(methodBlockId&&d.action==='missing-output-supplement')throw new Error('请先恢复原必需方法并重新核验');
+        const permitted=this.authority?.canContinue(run.id,!!methodBlockId);
         if(!permitted?.ready)throw new Error(permitted&&!permitted.ready?permitted.reason:'实际恢复权限及原收尾不可核');
         proof=approvalProof.parse(permitted.proof);if(d.action!=='missing-output-supplement')state='running';
       }
@@ -90,6 +93,7 @@ export class BotWorkControl {
       if(d.action==='review-recovery')this.quality.authorizeReviewRecovery(run.id,d.reviewFaultId!,id);
       if(d.action==='missing-output-supplement')this.quality.authorizeMissingOutputSupplement(run.id,d.missingAttemptId!,id);
       workEvent(this.db,run.work_id,run.id,'work-user-decision','local-user',id,{action:d.action,state,pendingDrain,proof,reason:d.reason},time);
+      if(methodBlockId)workEvent(this.db,run.work_id,run.id,'required-method-rechecked','local-user',id,{blockId:methodBlockId,proof},time);
       if(d.action==='continue')this.admissions.rearmReleasedForRun(run.id);
       return receipt;
     }).immediate();

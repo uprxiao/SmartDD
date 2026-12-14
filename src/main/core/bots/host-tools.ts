@@ -5,6 +5,7 @@ import type { BotMemoryService } from './memory-service';
 import {botMemoryIdSchema,botMemoryRevisionIdSchema,botMemoryProposalIdSchema} from '@shared/bot-memory';
 import { z } from 'zod';
 import type { BridgeTool } from '@shared/application-bridge';
+import { ApplicationError } from '@shared/applications';
 import {botPlanRefSchema} from '@shared/bot-work';
 import { botPlanDocumentSchema,botPlanNodeKey,botPlanSubmissionSchema } from '@shared/bot-plan';
 import { botReserveAttemptSchema,botSubmitArtifactSchema,botRegisterEvidenceSchema,botSubmitReviewSchema,botObserveCodeChangeSchema,botVerifyDocumentSchema,botRunSoftwareCheckSchema,botReadSoftwareCheckReportSchema,botAttemptIdSchema,botResultReceiptIdSchema,botProposeHandoffSchema,botUpstreamReworkSchema } from '@shared/bot-execution';
@@ -281,6 +282,7 @@ export class BotHostTools implements AgentHostTools{
           const previous=row.previous_attempt_id?this.d.attempts.row(row.previous_attempt_id):null;
           const decision=this.d.attempts.beginDispatch(source,attemptId);
           if(!decision.mayIssueNative)return decision;
+          let dispatchCalled=false;
           const check=()=>{
             signal.throwIfAborted();context.signal.throwIfAborted();
             const pending=this.d.attempts.assertNativeIntent(source,attemptId);
@@ -311,16 +313,24 @@ export class BotHostTools implements AgentHostTools{
               if(!previous.agent_attempt_id||!previous.agent_task_id)throw new Error('原实际 M14 返工身份不全；拒绝另建子任务');
               const runtime=this.d.workRuntime;
               if(!runtime)throw Error('无法核对返工前的原结果通知');
-              return this.d.delegations.reattemptManaged(source.runId,input,{
+              dispatchCalled=true;
+              return await this.d.delegations.reattemptManaged(source.runId,input,{
                 ...options,delegationId:previous.delegation_id,previousAttemptId:previous.agent_attempt_id,childTaskId:previous.agent_task_id,
                 assertNoticeUnissued:turnId=>runtime.assertNoticeUnissued(turnId)
               });
             }
+            dispatchCalled=true;
             return await this.d.delegations.delegateManaged(source.runId,input,options);
           }catch(error){
-            // Before a native effect, a failed original transaction still
-            // cannot authorize a second issuance. Preserve/query the key.
-            this.d.attempts.reconcileDelegation(attemptId);throw error;
+            let receipt:ReturnType<BotAttemptService['reconcileDelegation']>|undefined;
+            try{receipt=this.d.attempts.reconcileDelegation(attemptId);}
+            catch(reconcileError){if(!dispatchCalled)throw reconcileError;}
+            // M14 publishes its accepted child before scheduling. A checked
+            // absence preserves the original preflight error. An accepted
+            // child or an unreadable receipt requires the original key.
+            if(dispatchCalled&&(!receipt||receipt.actual.delegationId!==null))
+              throw new ApplicationError('UPSTREAM_RESULT_UNKNOWN',`原派发结果待核，请用 wy_work_dispatch_receipt 查询尝试 ${attemptId}`);
+            throw error;
           }
         });
       }

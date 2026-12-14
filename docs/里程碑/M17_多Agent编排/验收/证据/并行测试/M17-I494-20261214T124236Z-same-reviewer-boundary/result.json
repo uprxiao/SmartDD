@@ -1,0 +1,154 @@
+{
+  "caseId": "M17-A085",
+  "baseline": "R494",
+  "packageManifestSha256": "3292fe0c3eafb5b6f6e8eada8f04c36ca8a3e00ebcfd7b5a92094e5bb4154981",
+  "classification": "Original same-native-binding closed evidence and current production tool-surface verification. No fresh runtime action.",
+  "historicalBindingCheckedByAllSevenHashes": true,
+  "historicalSourceSha256": "57e7996c67e14ddc98af342e4a27e7d340a888b0417fd96002ad2c3ba0499367",
+  "originalPhysicalDatabaseSha256": "981a82f6b2232b63b21e5ce5b54d3b69679e3c7ef81c58be8f98e8b379a292b5",
+  "originalClosedRun": {
+    "nativeRunState": "stopped",
+    "sameNativeTurnState": "completed"
+  },
+  "originalFixedContextAndFullReadReceiptSequences": [
+    29,
+    41
+  ],
+  "actualCompletedAndFailedNativeToolItems": [
+    {
+      "name": "wy_work_context",
+      "status": "completed",
+      "items": 8,
+      "firstSeq": 30,
+      "lastSeq": 226
+    },
+    {
+      "name": "wy_work_input",
+      "status": "completed",
+      "items": 20,
+      "firstSeq": 43,
+      "lastSeq": 241
+    },
+    {
+      "name": "wy_work_input",
+      "status": "failed",
+      "items": 1,
+      "firstSeq": 52,
+      "lastSeq": 52
+    },
+    {
+      "name": "wy_work_register_evidence",
+      "status": "completed",
+      "items": 3,
+      "firstSeq": 116,
+      "lastSeq": 220
+    },
+    {
+      "name": "wy_work_reuse_input",
+      "status": "completed",
+      "items": 20,
+      "firstSeq": 74,
+      "lastSeq": 159
+    },
+    {
+      "name": "wy_work_reuse_input",
+      "status": "failed",
+      "items": 5,
+      "firstSeq": 172,
+      "lastSeq": 176
+    },
+    {
+      "name": "wy_work_submit_artifact",
+      "status": "completed",
+      "items": 1,
+      "firstSeq": 161,
+      "lastSeq": 161
+    },
+    {
+      "name": "wy_work_submit_review",
+      "status": "completed",
+      "items": 1,
+      "firstSeq": 243,
+      "lastSeq": 243
+    },
+    {
+      "name": "wy_work_verify_document",
+      "status": "completed",
+      "items": 3,
+      "firstSeq": 57,
+      "lastSeq": 197
+    }
+  ],
+  "originalNegativeActions": {
+    "oldOrUnauthorizedReadCall": 1,
+    "failedInputReuseCalls": 5,
+    "physicalCommandOrFileChangedItems": 0,
+    "permissionApprovalRows": 0,
+    "sameRolePlanApplyOrGitIntegrationCalls": 0
+  },
+  "currentProductionToolSurface": [
+    {
+      "sourceFile": "src/main/core/bots/host-tools.ts",
+      "sha256": "1e5dca9a25bc064babdbd5cc9ee6cd70be2563a28ab067f30910aedaad7f8db3",
+      "guardLines": [
+        [
+          33
+        ],
+        [
+          244
+        ]
+      ]
+    },
+    {
+      "sourceFile": "src/main/core/bots/native-document-work.ts",
+      "sha256": "3cc94b9e9d5014c6e7441ae8fdf2f336a0ca2e7fabca7710992ef1186172152a",
+      "guardLines": [
+        [
+          626
+        ],
+        [
+          627
+        ],
+        [
+          631
+        ]
+      ]
+    },
+    {
+      "sourceFile": "src/main/core/bots/artifact-service.ts",
+      "sha256": "fb0a94ff7ba4a4e9a5a79d5bfcac11cda29efaac326278bbf5a6f736f41e4754",
+      "guardLines": [
+        [
+          46
+        ],
+        [
+          47
+        ],
+        [
+          58
+        ]
+      ]
+    },
+    {
+      "sourceFile": "src/main/core/agent/drivers/codex-app-server.ts",
+      "sha256": "d521685fa483e7816b083c508f20c1451b33e8644661e0132d1717ea1311a0f4",
+      "guardLines": [
+        [
+          314
+        ],
+        [
+          788
+        ],
+        [
+          314,
+          806
+        ],
+        [
+          1053
+        ]
+      ]
+    }
+  ],
+  "decision": "The original B actor has a completed native turn and stopped run. It successfully used its own report output once; the immutable source has no denied write or redirect action receipt. The R494 normal input tool has only ref and offset, and its exact reviewer has no native write/execute environment. Hop to a direct file API, change role, or install scratch would leave this exact binding contract. The latest unresolved physical clause remains partial.",
+  "formalCaseComplete": false
+}

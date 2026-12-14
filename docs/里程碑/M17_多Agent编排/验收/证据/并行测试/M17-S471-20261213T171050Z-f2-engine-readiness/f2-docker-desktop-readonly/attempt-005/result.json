@@ -1,0 +1,54 @@
+{
+  "cases": [
+    "M17-A038",
+    "M17-A043",
+    "M17-A044"
+  ],
+  "layer": "S environment prerequisite",
+  "observedAt": "2026-12-14T07:24:33.645725+00:00",
+  "branch": "feature/0.1.8",
+  "sourceHead": "1a33693edbd2699bcb86e2bb34e449809fc113ca",
+  "previousPhysicalDiagnosis": {
+    "relativePath": "../attempt-003/engine-health-and-disk-full-shutdown.json",
+    "sha256": "cb3812dabb0d235d76efc3c6afcd202791a284b5b2414fc5b866816af85a2acf"
+  },
+  "hostDiskAvailableGiB": 115,
+  "before": {
+    "command": "docker --host unix://~/.docker/run/docker.sock version",
+    "exitCode": 1,
+    "result": "EOF",
+    "backendPids": [
+      68524,
+      68533,
+      68534
+    ],
+    "linuxVmProcessObserved": false
+  },
+  "normalDesktopRestart": {
+    "command": "docker desktop restart --timeout 35",
+    "exitCode": 1,
+    "stopTimedOut": true,
+    "remainingBackendPids": [
+      68524,
+      68533,
+      68534
+    ]
+  },
+  "normalMacOsLaunch": {
+    "command": "open -gj -a /Applications/Docker.app",
+    "exitCode": 0
+  },
+  "after": {
+    "command": "docker --host unix://~/.docker/run/docker.sock version",
+    "exitCode": 1,
+    "result": "EOF",
+    "backendPids": [
+      68524,
+      68533,
+      68534
+    ],
+    "linuxVmProcessObserved": false
+  },
+  "formalContainerRuns": 0,
+  "formalWholePassDelta": 0
+}

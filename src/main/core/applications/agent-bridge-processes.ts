@@ -28,7 +28,12 @@ export class AgentBridgeProcesses {
  }
  private async attachOnce(socket:Socket,runId:string,handle:OwnedRunProcess):Promise<void>{
   const owner=await this.identify(socket,runId);
-  return this.attachIdentified(socket,runId,handle,owner);
+  await this.attachIdentified(socket,runId,handle,owner);
+  // Only the broker transport is watched. The Codex ticket socket closes before this transport starts.
+  // Retire the exact child so native stdio cannot look open after losing its broker.
+  const retire=()=>this.revokeBridge(runId,handle.processId);
+  if(socket.destroyed)retire();
+  else socket.once('close',retire);
  }
  /** The native CLI has already spawned this requester. Register only after
   * kernel peer proof, and before handing back any file with launch authority. */

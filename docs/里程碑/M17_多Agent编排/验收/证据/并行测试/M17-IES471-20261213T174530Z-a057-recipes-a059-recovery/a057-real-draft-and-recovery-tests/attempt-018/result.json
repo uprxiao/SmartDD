@@ -1,0 +1,86 @@
+{
+  "case": "M17-A057",
+  "layer": "E/S diagnostic on the original packaged application",
+  "formalWholePassDelta": 0,
+  "buildVerificationSha256": "e49c5ff12962b01b7da0e018a0750d02a97af23404dc569111b2c52587c25d3c",
+  "sourceCaptureSha256": "c1a87a5ab3afb910258da0ae5489be58a6a133be6e4ff640725c987ea237e0f9",
+  "physicalData": {
+    "device": 16777234,
+    "inode": 126150717,
+    "ownerPid": 55248
+  },
+  "originalWork": "12112872-e246-40fd-b770-f7d6b1debe60",
+  "originalRun": "155a7028-2ed9-4130-b99d-a83685fbda6c",
+  "actualGroupMessage": "3a5f34d9-b92e-43d8-afab-df96fed9f6b1",
+  "actualDiagnosticTurn": "11c427f4-b1a0-4ae3-aacc-4037992be3f3",
+  "turn": {
+    "started_at": "2026-12-14T07:38:58.242Z",
+    "ended_at": "2026-12-14T07:39:18.449Z",
+    "status": "completed"
+  },
+  "toolCall": {
+    "ordinal": 149,
+    "terminal_state": "failed",
+    "created_at": "2026-12-14T07:39:08.832Z",
+    "updated_at": "2026-12-14T07:39:08.838Z",
+    "tool": "wy_work_context",
+    "genericTransportFallback": true,
+    "itemUpdateMs": 6
+  },
+  "bridge": {
+    "pid": 57981,
+    "state": "exited",
+    "attached_at": "2026-12-14T07:38:58.069Z",
+    "observed_at": "2026-12-14T07:38:58.137Z",
+    "ended_at": "2026-12-14T07:38:58.496Z",
+    "exitBeforeToolItemMs": 10336
+  },
+  "matchingBrokerDenials": [],
+  "hostEventsDuringDiagnostic": [
+    {
+      "seq": 1239,
+      "kind": "member-admission-queued"
+    },
+    {
+      "seq": 1240,
+      "kind": "budget-reserved"
+    },
+    {
+      "seq": 1241,
+      "kind": "member-admission-acquired"
+    },
+    {
+      "seq": 1242,
+      "kind": "budget-issued"
+    },
+    {
+      "seq": 1243,
+      "kind": "native-turn-issue-authorized"
+    },
+    {
+      "seq": 1244,
+      "kind": "budget-actual-receipt"
+    },
+    {
+      "seq": 1245,
+      "kind": "member-admission-released"
+    }
+  ],
+  "nodesAfter": [
+    {
+      "node_key": "reconcile-1",
+      "state": "complete"
+    },
+    {
+      "node_key": "reconcile-2",
+      "state": "complete"
+    },
+    {
+      "node_key": "reconcile-3",
+      "state": "pending"
+    }
+  ],
+  "thirdNodeAttempts": 0,
+  "workRunState": "running",
+  "finding": "The original Work still starts and completes a subscription-native group turn, but its one read fails locally. A new bridge was kernel-observed and already exited before the tool item. The generic result identifies the bridge client request catch path; it does not identify which bridge handled it or the underlying exception."
+}

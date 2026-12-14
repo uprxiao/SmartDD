@@ -1,0 +1,109 @@
+{
+  "case": "M17-A057",
+  "scope": "W4 原群续接的读取通道过程核验",
+  "formalWholePassDelta": 0,
+  "observedAt": "2026-12-14T07:35:41.583598+00:00",
+  "originalBuildVerificationSha256": "e49c5ff12962b01b7da0e018a0750d02a97af23404dc569111b2c52587c25d3c",
+  "originalSources": {
+    "owned-app-result.json": "205884bed37a4f90111b78d1ae838efe88c4317c220f035966201e01f0803fb7",
+    "w4-original-lead-real-reply.json": "0a258097a0d481bac8af6fab58f29aaab532026abde49cd939ce1eab550b5604",
+    "A057-eight-all-eight-actual-acceptance-receipts.json": "9bf06ef67a6b30ffc8c1a8b043b81a3da78074338566c6f23ee5eac38acfe2e0"
+  },
+  "physicalData": {
+    "device": 16777234,
+    "inode": 126150717
+  },
+  "work": "12112872-e246-40fd-b770-f7d6b1debe60",
+  "run": "155a7028-2ed9-4130-b99d-a83685fbda6c",
+  "originalWorkRunState": {
+    "current_plan_revision_id": "07cd99ad-61f0-499d-b87c-433b122d6dfc",
+    "state": "running"
+  },
+  "originalLeadTurn": {
+    "task_id": "cde71a21-bba5-46bb-bcc6-f3802904881b",
+    "turn_id": "5b1b6a26-332f-4716-8f43-b8af8ba34cbb",
+    "run_id": "dbb24e6d-b883-44a2-897e-e3c105200c07",
+    "status": "completed",
+    "started_at": "2026-12-14T01:41:43.203Z",
+    "ended_at": "2026-12-14T01:42:13.728Z"
+  },
+  "nativeSession": {
+    "state": "active",
+    "revocation_state": "open",
+    "started_at": "2026-12-14T01:04:41.909Z",
+    "owner_pid": 55248
+  },
+  "newBridgeObservedByKernelThenExited": {
+    "process_id": "c1cf1e33-ec02-485a-8e53-8d00a8327ba0",
+    "pid": 39887,
+    "process_started_at": "darwin-proc-v1:1797212502:956895",
+    "attached_at": "2026-12-14T01:41:43.038Z",
+    "ended_at": "2026-12-14T01:41:43.345Z",
+    "state": "exited",
+    "observed_at": "2026-12-14T01:41:43.102Z",
+    "observation_source": "kernel-peer"
+  },
+  "newBridgeExitBeforeFirstCallMs": 10291,
+  "olderBridgesStillRunningAtObservation": [
+    {
+      "schema": 1,
+      "state": "running",
+      "pid": 43166,
+      "startedAt": "darwin-proc-v1:1797210284:496062"
+    }
+  ],
+  "readOnlyToolCalls": [
+    {
+      "ordinal": 137,
+      "created_at": "2026-12-14T01:41:53.636Z",
+      "updated_at": "2026-12-14T01:41:53.639Z",
+      "terminal_state": "failed",
+      "tool": "wy_work_context",
+      "genericTransportFallback": 1,
+      "observedItemUpdateMs": 3
+    },
+    {
+      "ordinal": 139,
+      "created_at": "2026-12-14T01:41:59.414Z",
+      "updated_at": "2026-12-14T01:41:59.416Z",
+      "terminal_state": "failed",
+      "tool": "wy_work_context",
+      "genericTransportFallback": 1,
+      "observedItemUpdateMs": 2
+    },
+    {
+      "ordinal": 141,
+      "created_at": "2026-12-14T01:42:07.790Z",
+      "updated_at": "2026-12-14T01:42:07.793Z",
+      "terminal_state": "failed",
+      "tool": "wy_work_dispatch_receipt",
+      "genericTransportFallback": 1,
+      "observedItemUpdateMs": 3
+    },
+    {
+      "ordinal": 142,
+      "created_at": "2026-12-14T01:42:07.791Z",
+      "updated_at": "2026-12-14T01:42:07.794Z",
+      "terminal_state": "failed",
+      "tool": "wy_work_result_list",
+      "genericTransportFallback": 1,
+      "observedItemUpdateMs": 3
+    },
+    {
+      "ordinal": 143,
+      "created_at": "2026-12-14T01:42:07.792Z",
+      "updated_at": "2026-12-14T01:42:07.795Z",
+      "terminal_state": "failed",
+      "tool": "wy_work_dispatch_receipt",
+      "genericTransportFallback": 1,
+      "observedItemUpdateMs": 3
+    }
+  ],
+  "matchingBrokerDenials": 0,
+  "reconcile3Attempts": 0,
+  "bounds": [
+    "五个工具失败是相同批次真实回执的更新间隔，无需解释为传输层完整 RTT。",
+    "同次续接的新桥先退出，之后为通用应用通道错误。旧桥物理存在，原记录无法证明失败调用经过哪个桥，也无法确定新桥的退出原因。",
+    "未重新发送原消息、未发行第三节点、未修改原工作库。"
+  ]
+}

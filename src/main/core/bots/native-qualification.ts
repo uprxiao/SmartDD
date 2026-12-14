@@ -240,7 +240,7 @@ export class BotNativeQualification{
     drain:(...a)=>{if(!this.qualified)throw new Error('原原生排空证明尚不可核');return this.qualified.resources.drain(...a);},
   };
   readonly control:WorkControlAuthority={
-    canContinue:(runId)=>this.qualified?.control?.canContinue(runId)??{ready:false,reason:nativeMissing},
+    canContinue:(...a)=>this.qualified?.control?.canContinue(...a)??{ready:false,reason:nativeMissing},
     verifyCancellation:(...a)=>this.qualified?.control?.verifyCancellation(...a)??null,
     verifyDelivery:(...a)=>this.qualified?.control?.verifyDelivery(...a)??null,
   };

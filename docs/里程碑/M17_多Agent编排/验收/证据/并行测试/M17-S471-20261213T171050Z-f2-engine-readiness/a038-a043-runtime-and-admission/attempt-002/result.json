@@ -1,0 +1,121 @@
+{
+  "cases": [
+    "M17-A038",
+    "M17-A043"
+  ],
+  "status": "offline-ready; formal container workload not started",
+  "formalPassCountDelta": 0,
+  "nextFirstCase": "M17-A038",
+  "continuation": "Clean new same-build Work from previous original frozen I215 source; old controlled successor runs did not meet formal author and review prerequisites and do not supply a resumable formal Work",
+  "package": {
+    "verificationSha256": "59ea7603768e38de89ae86f206aece8f84b8cbe5e083c18a2f37abbc1e5fd8a5",
+    "asarSha256": "7e392ba4558c28844af0f6a65b59def996fbf2c14cfb88ce6c26b6e2a588872e",
+    "mainSha256": "ddf6aa6ec112454d90e4f995c77d9b2def5b65c256ce0e73b33e2270245a9a5c",
+    "sourceInputsSha256": "dc522aea5080e0db92eabbbf7b4333acda8bf78bf17eca890d343e3eb63237b2",
+    "packageVerified": true,
+    "compiledMainEntries": 20,
+    "compiledRendererEntries": 731,
+    "importAuditReferences": 42,
+    "verifiedSources": {
+      "src/main/core/bots/software-verification-approvals.ts": "8b189d722a60689a22e189ad1f21101560bc8b95bfeb35d96ada2b4fd5bbb5bc",
+      "src/main/core/bots/software-verification-runtime.ts": "269cec64ffcd1eeb277e5d05dd75e12afcdbda88679af23ea9b3d41a668019a7",
+      "src/main/core/bots/software-verification-manifest.ts": "81d818ab8629c8e2c81b514e039e905304127372ad7a3f4245e80c87d83d71b0",
+      "src/main/core/bots/software-python-container.ts": "d11d8abafb8da3387201531b022d681de5e5009def365fddd5d697de9fc2daab",
+      "src/main/core/bots/native-git-registration.ts": "3451c6956335725789f27ac705ef7a3e29e37e04c875176aa5be75e6f288b14b",
+      "src/main/core/bots/quality-engine.ts": "a525face752f130889171bce55d975d5462d1c53ea0c206246392e0252bc0ff6",
+      "src/main/core/bots/quality-service.ts": "700f3c3ad5564b5d53ecbe0b0e0a270e0b1118903f79d934580c167a7e3f8d11",
+      "drizzle/0037_agent_workspace.sql": "56a5178ac37f0071645a7ae6ca6e0182c652adffafe6fcea8403fd3e560e5077",
+      "drizzle/0046_bot_work_launch.sql": "abcb976c7d37d62acfc14a5d51c0d4b57827a0ebccb8fc268fbf520103cd7eec",
+      "drizzle/0047_bot_dynamic_plan.sql": "af606fe5debda0d78b4e2114880961e57cc7b0027904926b54cc4bd1d53d4674",
+      "drizzle/0048_bot_work_execution.sql": "d1e5c425996875ea2a71f6b1c72ba04312bc0aff4bc7eba32ed98f3f3892900d"
+    }
+  },
+  "fixture": {
+    "seedHead": "462a4863da6cc70b0d3ed0c6bf5091e90f7cb539",
+    "seedTree": "ab179d79f72f22afee3cd69b76d18117367507ee",
+    "oldHistoryEvidence": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-I215-20261212T151823Z-f2-base-V6KVPYFB/F2-BASE-APP/attempt-001/result.json",
+    "oldHistoryEvidenceSha256": "74d5f0dc0a33f7ea1335ba24250c8c61f78ac1d93b7e241cd9da87b9e6e660bb",
+    "specSha256": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+    "fiveMeasuredRecipes": [
+      [
+        "domain",
+        "domain-author",
+        "python-container",
+        1
+      ],
+      [
+        "integrate-domain",
+        "integration",
+        "python-container",
+        1
+      ],
+      [
+        "dependent",
+        "downstream-author",
+        "python-container",
+        1
+      ],
+      [
+        "final-integration",
+        "integration",
+        "python-container",
+        1
+      ],
+      [
+        "qa",
+        "qa",
+        "python-observer",
+        28
+      ]
+    ],
+    "originalRecipeSha256": "0b8c91eb568fa5244c083daff9b5f886c72feab5a0cda341f86bd81d715202c8",
+    "memberBoundVerificationRecipeFixtureSha256": "f2bae9bd40d570e7dd2ca232fabfb335b992fa1999861dade515a74325bee02d",
+    "independentMaterials": 9,
+    "frozenCriteria": 28,
+    "independentQaRuns": 2
+  },
+  "offline": {
+    "archivedSourceAndBundle": {
+      "mainEntries": 20,
+      "rendererEntries": 731,
+      "resolvedImportCount": 42
+    },
+    "realRendererExpressionCompilePassed": 6,
+    "signedMigrationQueriesCompiled": 7,
+    "engineReceiptGuards": {
+      "positive": 1,
+      "negative": 10
+    },
+    "manifestApprovalReportSha256": "c79ea90fdc5d7d2750aa2edb2e396f762265a20cef67b825467f45ff03cad605",
+    "manifestApprovalBoundary": "actual R489 production schema and approval binder, synthetic approved plan only",
+    "realContainersStarted": 0,
+    "realAppsStarted": 0,
+    "modelCalls": 0,
+    "liveRunnerRefusesWrongReceiptPathBeforeAnyAppOrCredentialRead": true
+  },
+  "entry": {
+    "relative": "engine-binding.mjs --run-after-container-recovery",
+    "conditional": "Only start with owner authorization for the isolated packaged App and restored already-cached exact Docker Desktop engine. The wrapper itself makes a fresh read-only version and image inspect proof before any launch.",
+    "appFixture": "gpt-6.1-sol/high is original private subscription target; R489 must get fresh reader and writer qualification on normal product path",
+    "dockerCallsBeforeIsolatedApp": [
+      "docker version with explicit own user Unix socket and empty per-run config",
+      "docker image inspect with exact approved digest"
+    ],
+    "noPullBeforeOrDuringApp": "The live wrapper issues only read-only version and image inspection. The production runtime uses container create with --pull=never; missing pinned image or nonempty image-default volumes halt before entering the candidate.",
+    "cliAndModelPrerequisites": {
+      "driver": "codex-app-server",
+      "authSource": "approved isolated Codex subscription",
+      "codexCliVersion": "0.173.0",
+      "codexCliSha256": "c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "homeDirectoryMode": "0700 approved enrollment home and child codex-state metadata directly verified; no credential, login or quota check performed",
+      "requiredAtLiveEntrance": "Coordinator has the isolated packaged App/input seat and approved coding identity. The same fresh R489 App must independently prove reader and writer launch permissions before Work activation."
+    }
+  },
+  "remaining": [
+    "Same Work predecessor real source review and dedicated integration, successor actual wait/claim/new Git base/inputs/native-time, reject the original stale-base candidate without publication.",
+    "All actual writer/check receipts and independent final test of the two full 28-case rounds on same exact integrated candidate still require licensed original runtime.",
+    "A043 remains separate: actual Storage candidate deferred solely for planned Service; actual self-test, independent code review, negative own/previous/unowned case, and same final independent report. A038 foreground command is not a substitute for A043-specific actual deferral."
+  ]
+}

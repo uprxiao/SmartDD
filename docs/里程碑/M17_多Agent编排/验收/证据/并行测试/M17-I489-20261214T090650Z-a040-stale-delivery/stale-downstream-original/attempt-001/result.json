@@ -1,0 +1,71 @@
+{
+  "caseId": "M17-A040",
+  "caseStatus": "partial",
+  "formalPassCountDelta": 0,
+  "steps": "A2.0 steps 2-4 actual production rejection and current-facts contrast at U/I level",
+  "package": {
+    "manifestSha256": "59ea7603768e38de89ae86f206aece8f84b8cbe5e083c18a2f37abbc1e5fd8a5",
+    "inputsSha256": "dc522aea5080e0db92eabbbf7b4333acda8bf78bf17eca890d343e3eb63237b2",
+    "source": {
+      "src/main/core/bots/plan-service.ts": "06607cfe601a5fcd5dc6631a74ee5e97fb91238a04a270fc0b22cd2d105c5505",
+      "src/main/core/bots/plan-service.test.ts": "27f018376d98927b5ae70cdd59b17250eb55f2e8f79984187693d3caeae6f2b4",
+      "src/main/core/bots/attempt-service.ts": "a62aa83da8355f9b1b02f12e9e4a9a8a501148eabc27dad0222e6600200c8a10",
+      "src/main/core/bots/artifact-service.ts": "fb0a94ff7ba4a4e9a5a79d5bfcac11cda29efaac326278bbf5a6f736f41e4754",
+      "src/main/core/bots/artifact-repository.ts": "d86044342a12ed8e472848031c8d3e842ee9ea197d7a211026ad55dc6ef5d73b",
+      "src/main/core/bots/quality-service.ts": "700f3c3ad5564b5d53ecbe0b0e0a270e0b1118903f79d934580c167a7e3f8d11",
+      "src/main/core/bots/work-runtime.ts": "1cd5e51422daba8e1ce22f39e86c69c08fbb27b78a0efbc916d717467e37bdf0",
+      "src/main/core/bots/host-tools.ts": "1e5dca9a25bc064babdbd5cc9ee6cd70be2563a28ab067f30910aedaad7f8db3",
+      "src/main/core/bots/actor-service.ts": "aa44701af13a758288232cc452d3235ddd61354c87411fa0d8d65f3911c8426b",
+      "scripts/run-tests.mjs": "c8eb4fda8cf33dc74d5c079776ad12fadd3e3716fa01203e82e3b214357b8543"
+    }
+  },
+  "currentExecutedTestSha256": "0fcd45c3272fb5414a8475765932f844bb2ddfa1ce6daae4f37d414bb711be24",
+  "runtime": "Frozen R489 production ArtifactService, BotAttemptService, BotActorService, QualityService and WorkRuntime with actual private SQLite and immutable content. The business fixture controls other M14 authority, process IDs, and reviews. No native executor/model/GUI was issued by this test.",
+  "results": {
+    "r489": {
+      "passed": 1,
+      "failed": 0,
+      "startTimeUtcEpochMs": 1797239159627,
+      "rawReportSha256": "fe7445e4540e8510eaa523a49f65f781ecd7b8ccb5daeda54c4df2b79ced5da2",
+      "assertions": [
+        "A040 actual requestDelivery rejects historical PASS, preserves active old consumer and exact independent Z"
+      ]
+    },
+    "business-regression": {
+      "passed": 4,
+      "failed": 0,
+      "startTimeUtcEpochMs": 1797239175166,
+      "rawReportSha256": "bc43f2d7dacb2ce97b95d263a91c04c7b3dacff37f67ea4467a81eeea19f4d0b",
+      "assertions": [
+        "A040 actual requestDelivery rejects historical PASS, preserves active old consumer and exact independent Z",
+        "A040: targeted rework requires fresh review and an eligible original turn (interrupted)",
+        "A040: targeted rework requires fresh review and an eligible original turn (canceled)",
+        "A021/A040: same worktree rework may retain exact newly approved input tree entries while publishing only its own frozen changes"
+      ]
+    }
+  },
+  "observed": [
+    "Exact X1 PASS remained in immutable SQLite history. Same Work requirement and plan were unchanged when original author published authorized X2.",
+    "Original Y consumed exact X1. X2 blocked previously settled Y and marked still-active old consumer through a real host stale event without altering same attempt, run or native turn rows.",
+    "Ordinary production artifact submission from the old active consumer was refused with upstream version stale. No new artifact version or prepared content.",
+    "Production requestDelivery by the original accepted lead, with an explicit old PASS and digest in summary, was refused. No work-delivery-requested or work-delivery-verified event and no changes to sampled business tables.",
+    "After exact independent X2 review, renewed downstream Y and two other current validations, a fresh authorized key wrote exactly one awaiting-original-drain request. No final delivery was asserted.",
+    "Independent Z kept exact historical/current ref, digest, full physical bytes, inode and quality gate."
+  ],
+  "priorReadOnlyReference": {
+    "oldNativeDocumentHistory": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-E137-20261211T205338Z-native-document-history/WORK-HISTORY/attempt-001/result.json",
+      "sha256": "970bf6f688f33763db961f68f7d1314efc54bd130f4a9c681092abad6ba853e1"
+    },
+    "oldUiDeliveryBlock": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-UIES42-20261209T232858Z-codex-permission-roundtrip/A040/可见复验/evidence/result.json",
+      "sha256": "94c89013a6422d8db7d9a7a7e48ff2971f7f28dce9e31169a472bb5e07ecbc9d"
+    },
+    "oldSeparateControlledDocumentWork": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-UIE135-20261211T194920Z-original-v2-continue/A085/attempt-002/closed-original-v2-binding-verification.json",
+      "sha256": "50d133e84bc2c21a5cbaabdfebcdd757994d9ae7c66696882bb9a69f2aeea432"
+    }
+  },
+  "priorEvidenceBoundary": "The existing R137 artifact history and R42 desktop visual state are separate. Earlier document/controlled work cannot supply formal software Git, live native old Y, or the original lead’s real model tool call in one F1/F2 Work.",
+  "remaining": "Actual packed-App F1/F2 software Work on current branches: real X1 Git/independent PASS and Y actual old read, fresh X2 while original Y still actual running, actual independent fresh Y review/current integrated acceptance, independent Z, one genuine lead tool dispatch for stale PASS and app/system evidence."
+}

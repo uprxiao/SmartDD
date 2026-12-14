@@ -608,13 +608,17 @@ export class BotQualityService {
       const applies=ordinaryBugReviewApplicability(bugReview,policyChange);
       if(applies==='unknown'){
         const memberKey=reviewBindingKey({kind:'member-review',authorInstanceId:target.authorId});
-        // A completed full review can satisfy the default policy while its
-        // change classification and every other frozen gate remain independent.
-        const fullReview=bugReview.kind==='default-skip'&&binding?.kind==='required'&&
-          failedReviews.every(old=>old.binding_key===memberKey&&old.reviewer_id===binding.reviewerInstanceId)
-          ?result.find(gate=>gate.key===memberKey&&gate.status==='PASS'&&gate.reviewerInstanceId===binding.reviewerInstanceId&&
-            gate.targetVersionId===target.ref.versionId&&gate.dimensions&&gate.dimensions.length>=2)
-          :undefined;
+        // A retained team-rule failure can require the same full review
+        // even when the current change classification is still unknown.
+        const requiredReview=binding?.kind==='required'?{key:memberKey,reviewerId:binding.reviewerInstanceId}:undefined;
+        const retainedReview=priorFailure&&rules.rules.some(rule=>rule.enabled&&rule.checks.some(check=>
+          check.kind==='review'&&check.memberId===priorFailure.reviewer_id&&
+          reviewBindingKey({kind:'team-rule',ruleId:rule.id,checkKey:check.key})===priorFailure.binding_key))
+          ?{key:priorFailure.binding_key,reviewerId:priorFailure.reviewer_id}:undefined;
+        const fullReview=bugReview.kind==='default-skip'?result.find(gate=>
+          [requiredReview,retainedReview].some(review=>review&&gate.key===review.key&&gate.reviewerInstanceId===review.reviewerId&&
+            failedReviews.every(old=>old.binding_key===review.key&&old.reviewer_id===review.reviewerId))&&
+          gate.status==='PASS'&&gate.targetVersionId===target.ref.versionId&&(gate.dimensions?.length??0)>=2):undefined;
         result.push(fullReview&&this.hasImplementationProof(target,producer.contract.task.integration?.outputKey)
           ?{...fullReview,key:'ordinary-bug-policy',applicability:applies,reason:'当前变更分类待核，原冻结的完整独立实施审已通过'}
           :{key:'ordinary-bug-policy',status:'BLOCKED',applicability:applies,receiptId:null,evidenceIds:[],reason:'当前变更事实缺证，不能推断为普通 Bug 豁免'});

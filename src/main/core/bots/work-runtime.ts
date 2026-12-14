@@ -16,7 +16,7 @@ import {workContinueInputKey,type BotWorkControl,type WorkControlAuthority} from
 import type {ActualBotActor} from './actor-service';
 import {originalM14NeverIssued,originalM14TurnTerminal} from './m14-budget-authority';
 import {botCanonicalDigest} from './content-store';
-import {directDocumentCompletionKey,workEvent} from './work-ledger';
+import {directDocumentCompletionKey,requiredMethodBlock,workEvent} from './work-ledger';
 import {m14TerminalResultConsumer} from './m14-terminal-result-consumer';
 import {documentWorkPolicyId} from './private-lead-workspace';
 
@@ -160,7 +160,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     if(rows.length!==1)throw new Error('原正式负责人任务不可核');
     return {current,taskId:rows[0].task_id};
   }
-  canContinue(runId:string){
+  canContinue(runId:string,recheckRequiredMethod=false){
     try{
       const {current}=this.lead(runId);
       if(current.run.ended_at!==null||this.db.prepare("SELECT 1 FROM bot_work_decisions WHERE work_run_id=? AND action='cancel'").get(runId))
@@ -168,7 +168,11 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       if(this.d.admissions.activeForRun(runId).some(a=>a.state==='unknown'))return {ready:false as const,reason:'原成员占用待按原键核实，不能续发'};
       if(this.d.admissions.listForWork(current.run.work_id).some(a=>a.drain?.unknownPrivateDrain&&
         this.d.store.turn(a.input.turnId)?.status==='unknown'))return {ready:false as const,reason:'原独立资源已排空，但原实际结果和预算仍待按原键核实，不能续发'};
-      return this.native?.canContinue(runId)??{ready:false as const,reason:'实际冻结角色、方法、权限及原收尾证明未核证'};
+      if(requiredMethodBlock(this.db,current.run.work_id,current.run.id)){
+        if(!recheckRequiredMethod)return {ready:false as const,reason:'必需方法需要本人从原 Work 重新核验'};
+        if(this.d.admissions.activeForRun(runId).length)return {ready:false as const,reason:'原在途运行尚未安全收尾，暂不能核验恢复'};
+      }
+      return this.native?.canContinue(runId,recheckRequiredMethod)??{ready:false as const,reason:'实际冻结角色、方法、权限及原收尾证明未核证'};
     }catch{return {ready:false as const,reason:'原负责人、正式计划或权限不可核'};}
   }
   private unissuedCancellationCarrier(runId:string,taskId:string,memberId:string,boundAt:number,

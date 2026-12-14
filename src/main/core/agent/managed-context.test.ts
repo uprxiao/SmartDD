@@ -15,19 +15,32 @@ function fixture(){
   const staticRole=compileManagedContext({soul:'immutable soul',scope:'allowed scope',sop:'role method',common:'host execution rules'});
   let transport=describeManagedTransport(staticRole,'verified-native-channel','request-accepted');
   let authorized=true,fullReadRequired=false,offerOptional=false;let markdown='# contract v1',ref='rev-one',bytes:Buffer=Buffer.from('x'.repeat(40000)),mime='text/plain';
+  let currentUnavailable=false,requiredBytesOverride:Buffer|undefined,optionalUnavailable=false;
   const optional={ref:'package-license',digest:sha('frozen license'),mime:'text/plain',required:false};
   let capability:ManagedContextCapability|null={proofId:'synthetic-fourth-driver-proof',proofDigest:sha('synthetic-only'),driverId:'fourth-fixture',executableDigest:sha('fixture'),
     version:'fixture-1',configurationDigest:sha('configuration'),channel:'verified-native-channel',continuity:'controlled-reload',staticProof:sha('static'),manualCompressionProof:sha('manual-synthetic'),
     automaticCompressionProof:sha('auto-synthetic'),currentReadProof:sha('read'),effectBoundaryProof:sha('boundary'),frozenRestoreProof:sha('restore'),notification:{kind:'none'}};
   const c=new ManagedContextController(store,{staticRole:()=>staticRole,transport:()=>transport,capability:()=>capability,
-    current:()=>({ref,markdown,digest:sha(markdown),inputs:[{ref:'frozen-input',digest:sha(bytes),mime,fullReadRequired},...(offerOptional?[optional]:[])]}),
-    readInput:(_identity,input)=>input===optional.ref?{...optional,bytes:Buffer.from('frozen license')}:{ref:input,digest:sha(bytes),mime,bytes,fullReadRequired},authorize:()=>authorized});
+    current:()=>{
+      if(currentUnavailable)throw Error('当前已登记原件无法核验');
+      return {ref,markdown,digest:sha(markdown),inputs:[{ref:'frozen-input',digest:sha(bytes),mime,fullReadRequired},...(offerOptional?[optional]:[])]};
+    },
+    readInput:(_identity,input)=>{
+      if(input!==optional.ref)return {ref:input,digest:sha(bytes),mime,bytes:requiredBytesOverride??bytes,fullReadRequired};
+      if(optionalUnavailable)throw Error('可选附件无法读取');
+      return {...optional,bytes:Buffer.from('frozen license')};
+    },authorize:()=>authorized});
   const readAll=()=>{const d=c.readCurrent(identity),first=c.readInput(identity,'frozen-input');expect(first.nextOffset).toBe(32768);
     const end=c.readInput(identity,'frozen-input',first.nextOffset!);expect(end.nextOffset).toBeNull();return d;};
   const receipts=()=>db.prepare("SELECT payload FROM agent_events WHERE task_id=? AND event_type='managed_context.receipt' ORDER BY seq").pluck().all(taskId).map(x=>JSON.parse(String(x)));
   return {db,c,identity,staticRole,readAll,receipts,setDoc:()=>{markdown='# contract v2';ref='rev-two';},allow:(v:boolean)=>authorized=v,changeInput:()=>bytes=Buffer.from('other'),
     setInput:(value:Buffer,type='text/plain')=>{bytes=value;mime=type;},
-    requireFull:()=>fullReadRequired=true,offerOptional:()=>offerOptional=true,revokeCapability:()=>capability=null,wrongTransport:()=>transport={...transport,payloadDigest:sha('wrong')},
+    requireFull:()=>fullReadRequired=true,offerOptional:()=>offerOptional=true,
+    currentUnavailable:(value:boolean)=>currentUnavailable=value,
+    overrideRequiredBytes:(value?:Buffer)=>requiredBytesOverride=value,
+    optionalUnavailable:()=>optionalUnavailable=true,
+    suspendCapability:()=>{const original=capability;capability=null;return ()=>{capability=original;};},
+    revokeCapability:()=>capability=null,wrongTransport:()=>transport={...transport,payloadDigest:sha('wrong')},
     withNotice:()=>{if(capability)capability={...capability,notification:{kind:'verified',evidence:sha('fixture event proof')}};}};
 }
 describe('DEV-04B common role-context contract (actual SQLite receipts, synthetic fourth adapter)',()=>{
@@ -103,6 +116,52 @@ describe('DEV-04B common role-context contract (actual SQLite receipts, syntheti
     expect(f.c.invalidate(f.identity,'known-native-event','checked-event')).toBe(true);
     expect(()=>f.c.beforeEffect(f.identity,'submit')).toThrow('重新读取');
     expect(f.receipts().at(-1)).toMatchObject({source:'invalidated',nativeEventKey:'checked-event'});
+  });
+  it('R35: an observed loss of native authority cancels both pending action and prior reads after the same proof returns',()=>{
+    const f=fixture();f.readAll();
+    const pending=f.c.claimEffect(f.identity,'submit');
+    f.readAll();const previous=f.receipts().at(-1);
+    const restore=f.suspendCapability();
+    expect(()=>f.c.readCurrent(f.identity)).toThrow('当前真实角色、通道或授权未验证');
+    restore();
+    expect(()=>pending.assertCurrent()).toThrow('动作授权已失效');
+    expect(()=>f.c.beforeEffect(f.identity,'submit')).toThrow('重新读取');
+    f.c.readCurrent(f.identity);
+    expect(()=>f.c.reuseInput(f.identity,'frozen-input',previous.receiptId,previous.inputDigest)).toThrow('原全文');
+    f.readAll();expect(f.c.beforeEffect(f.identity,'submit')).not.toBe(pending.receiptId);
+    expect(f.receipts().filter(r=>r.source==='invalidated')).toEqual([expect.objectContaining({reason:'authority-unavailable',
+      contextReceiptId:previous.contextReceiptId,runId:f.identity.runId})]);
+  });
+  it.each(['current contract','required input read','required input reuse'] as const)(
+    'A104: restores the original bytes after an observed %s failure without restoring its earlier read or action',failure=>{
+      const f=fixture();
+      f.readAll();
+      const original=f.receipts().at(-1);
+      const action=f.c.claimEffect(f.identity,'submit');
+      f.c.readCurrent(f.identity);
+      if(failure==='current contract'){
+        f.currentUnavailable(true);
+        expect(()=>f.c.readCurrent(f.identity)).toThrow('当前已登记原件无法核验');
+        f.currentUnavailable(false);
+      }else{
+        f.overrideRequiredBytes(Buffer.from('wrong physical bytes'));
+        if(failure==='required input read')expect(()=>f.c.readInput(f.identity,'frozen-input')).toThrow('实际输入版本或字节不符');
+        else expect(()=>f.c.reuseInput(f.identity,'frozen-input',original.receiptId,original.inputDigest)).toThrow('全文读取');
+        f.overrideRequiredBytes();
+      }
+      expect(action.assertCurrent).toThrow('动作授权已失效');
+      f.c.readCurrent(f.identity);
+      expect(()=>f.c.reuseInput(f.identity,'frozen-input',original.receiptId,original.inputDigest)).toThrow('有效原全文');
+      f.readAll();
+      expect(f.c.beforeEffect(f.identity,'submit')).not.toBe(action.receiptId);
+      expect(f.receipts().filter(r=>r.source==='invalidated')).toEqual([expect.objectContaining({reason:'required-input-unavailable'})]);
+    },
+  );
+  it('A104: an unreadable optional input does not revoke the completed mandatory read',()=>{
+    const f=fixture();f.offerOptional();f.readAll();f.optionalUnavailable();
+    expect(()=>f.c.readInput(f.identity,'package-license')).toThrow('可选附件无法读取');
+    expect(()=>f.c.beforeEffect(f.identity,'submit')).not.toThrow();
+    expect(f.receipts().some(r=>r.source==='invalidated')).toBe(false);
   });
   it('R35: effect token is local to exact async scope and version; native new turn cannot inherit old input evidence',async()=>{
     const f=fixture();f.readAll();
@@ -206,8 +265,11 @@ describe('DEV-04B common role-context contract (actual SQLite receipts, syntheti
   it('A104: explicit full-read-only, withdrawal, original event loss, invalidation and run forgetting cannot inherit a prior receipt',()=>{
     const f=fixture();f.readAll();const prior=f.receipts().at(-1);
     f.c.readCurrent(f.identity);f.allow(false);expect(()=>f.c.reuseInput(f.identity,'frozen-input',prior.receiptId,prior.inputDigest)).toThrow('授权');
-    f.allow(true);f.db.prepare("DELETE FROM agent_events WHERE event_type='managed_context.receipt' AND json_extract(payload,'$.receiptId')=?").run(prior.receiptId);
-    expect(()=>f.c.reuseInput(f.identity,'frozen-input',prior.receiptId,prior.inputDigest)).toThrow('不可核');
+    f.allow(true);f.c.readCurrent(f.identity);
+    expect(()=>f.c.reuseInput(f.identity,'frozen-input',prior.receiptId,prior.inputDigest)).toThrow('原全文');
+    f.readAll();const restored=f.receipts().at(-1);f.c.readCurrent(f.identity);
+    f.db.prepare("DELETE FROM agent_events WHERE event_type='managed_context.receipt' AND json_extract(payload,'$.receiptId')=?").run(restored.receiptId);
+    expect(()=>f.c.reuseInput(f.identity,'frozen-input',restored.receiptId,restored.inputDigest)).toThrow('不可核');
     f.withNotice();f.readAll();const valid=f.receipts().at(-1);f.c.beforeEffect(f.identity,'submit');
     expect(f.c.invalidate(f.identity,'known-native-event','verified-next-event')).toBe(true);
     f.c.readCurrent(f.identity);expect(()=>f.c.reuseInput(f.identity,'frozen-input',valid.receiptId,valid.inputDigest)).toThrow('原全文');

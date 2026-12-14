@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {describe,expect,it,vi} from 'vitest';
 import {managedGitBaseSchema,type ManagedGitBase} from '../agent/managed-work-boundary';
+import {agentHostToolFailure} from '../applications/agent-host-tools';
 import {BotHostTools} from './host-tools';
 
 // A021: the first decision uses the registered directory. The recheck reads
@@ -14,15 +15,24 @@ function dedicatedBase(){
         common:{path:'/fixture/repo/.git',device:'1',inode:'4'},gitDir:{path:'/fixture/repo/.git/worktrees/integration',device:'1',inode:'5'}}}};
 }
 
-function dispatch(base:ManagedGitBase,read:()=>ManagedGitBase|null){
+function dispatch(base:ManagedGitBase,read:()=>ManagedGitBase|null,options:{reattempt?:boolean;loseReceipt?:boolean;receiptUnreadable?:boolean}={}){
   const signal=new AbortController().signal;
   const run={taskId:randomUUID(),runId:randomUUID(),turnId:randomUUID(),managedContext:{managedMcpTools:['wy_work_dispatch']}};
   const member=randomUUID(),attemptId=randomUUID();
-  const row={id:attemptId,member_id:member,request_key:'fixture-request'};
+  const previous=options.reattempt?{id:randomUUID(),delegation_id:randomUUID(),agent_attempt_id:randomUUID(),agent_task_id:randomUUID()}:null;
+  const row={id:attemptId,member_id:member,request_key:'fixture-request',previous_attempt_id:previous?.id};
   const task={id:'second',goal:'Preserve the integrated change',access:{mode:'write',workspace:'isolated-worktree'}};
-  const delegateManaged=vi.fn((_id:string,_input:unknown,options:{assertAuthorized:()=>void,gitBase:ManagedGitBase})=>{
-    options.assertAuthorized();
-    return options.gitBase;
+  let delegationId:string|null=null;
+  const issue=(_id:string,_input:unknown,request:{assertAuthorized:()=>void,gitBase:ManagedGitBase})=>{
+    request.assertAuthorized();
+    delegationId=randomUUID();
+    if(options.loseReceipt)return Promise.reject(Error('fixture response lost'));
+    return request.gitBase;
+  };
+  const delegateManaged=vi.fn(issue),reattemptManaged=vi.fn(issue);
+  const reconcileDelegation=vi.fn(()=>{
+    if(options.receiptUnreadable)throw Error('fixture receipt cannot be read');
+    return {actual:{delegationId}};
   });
   const tools=new BotHostTools({
     runs:{active:()=>run},
@@ -30,12 +40,13 @@ function dispatch(base:ManagedGitBase,read:()=>ManagedGitBase|null){
       id:member,config:{model:{kind:'profile',model:'fixture',profileId:randomUUID()}}
     }]}})},
     runtime:{context:{withEffect:(_identity:unknown,_action:string,issue:()=>unknown)=>issue(),hasEffectBinding:()=>true}},
-    attempts:{row:()=>row,beginDispatch:()=>({mayIssueNative:true,gitBase:base}),
-      assertNativeIntent:()=>({row,gitBase:read(),current:{node:{contract:{task}}}}),reconcileDelegation:vi.fn()},
-    delegations:{managedTarget:()=>({revision:1}),delegateManaged},
+    attempts:{row:(id:string)=>previous?.id===id?previous:row,beginDispatch:()=>({mayIssueNative:true,gitBase:base}),
+      assertNativeIntent:()=>({row,gitBase:read(),current:{node:{contract:{task}}}}),reconcileDelegation},
+    delegations:{managedTarget:()=>({revision:1}),delegateManaged,reattemptManaged},
+    workRuntime:{assertNoticeUnissued:vi.fn()},
   } as unknown as ConstructorParameters<typeof BotHostTools>[0]);
   const result=tools.call({run,signal} as unknown as Parameters<BotHostTools['call']>[0],'wy_work_dispatch',{attemptId},signal);
-  return {result,delegateManaged};
+  return {result,delegateManaged,reattemptManaged,reconcileDelegation,attemptId};
 }
 
 describe('A021 dedicated Git base recheck at the actual host dispatch boundary',()=>{
@@ -60,7 +71,26 @@ describe('A021 dedicated Git base recheck at the actual host dispatch boundary',
     const base=dedicatedBase(),changed=structuredClone(base);
     changed.integration.receiptDigest='f'.repeat(64);
     const read=vi.fn().mockReturnValueOnce(base).mockReturnValue(changed);
-    await expect(dispatch(base,read).result).rejects.toThrow('实际前置 Git 集成基线在原派发期间已变化');
+    const {result}=dispatch(base,read);
+    await expect(result).rejects.toThrow('实际前置 Git 集成基线在原派发期间已变化');
+    await expect(result.catch(agentHostToolFailure)).resolves.toMatchObject({effectState:'not-started',attemptCount:0,retryable:false});
     expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([false,true])('preserves the original attempt when an issued dispatch loses its reply (reattempt=%s)',async reattempt=>{
+    const base=dedicatedBase();
+    const {result,reconcileDelegation,attemptId,delegateManaged,reattemptManaged}=dispatch(base,()=>base,{reattempt,loseReceipt:true});
+    await expect(result).rejects.toMatchObject({code:'UPSTREAM_RESULT_UNKNOWN',message:expect.stringContaining(attemptId)});
+    await expect(result.catch(agentHostToolFailure)).resolves.toMatchObject({effectState:'unknown',attemptCount:1,retryable:false});
+    expect(reconcileDelegation).toHaveBeenCalledExactlyOnceWith(attemptId);
+    expect(delegateManaged).toHaveBeenCalledTimes(reattempt?0:1);
+    expect(reattemptManaged).toHaveBeenCalledTimes(reattempt?1:0);
+  });
+
+  it('keeps a called dispatch pending when its original receipt cannot be reconciled',async()=>{
+    const base=dedicatedBase();
+    const {result,reconcileDelegation,attemptId}=dispatch(base,()=>base,{loseReceipt:true,receiptUnreadable:true});
+    await expect(result).rejects.toMatchObject({code:'UPSTREAM_RESULT_UNKNOWN',message:expect.stringContaining(attemptId)});
+    expect(reconcileDelegation).toHaveBeenCalledExactlyOnceWith(attemptId);
   });
 });

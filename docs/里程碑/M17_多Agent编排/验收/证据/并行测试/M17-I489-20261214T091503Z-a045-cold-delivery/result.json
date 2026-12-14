@@ -1,0 +1,143 @@
+{
+  "caseId": "M17-A045",
+  "status": "partial",
+  "formalPassCountDelta": 0,
+  "newLayer": "U/I with private physical SQLite cold reopen",
+  "originalCriteria": "A2.0 steps 3-4: original M14 relationship/attempt accounting, retained original failures, duplicate delivery handling and historical receipt",
+  "currentR489": {
+    "packageManifestSha256": "59ea7603768e38de89ae86f206aece8f84b8cbe5e083c18a2f37abbc1e5fd8a5",
+    "frozenInputsSha256": "dc522aea5080e0db92eabbbf7b4333acda8bf78bf17eca890d343e3eb63237b2",
+    "sources": {
+      "src/main/core/bots/missing-output-supplement-regression.test.ts": "40e777686b7e28816549c2f9898d91e9c4a78ea93c718a9ab3b00ee8507a2436",
+      "src/main/core/bots/work-runtime.ts": "1cd5e51422daba8e1ce22f39e86c69c08fbb27b78a0efbc916d717467e37bdf0",
+      "src/main/core/bots/work-control.ts": "b26f58079f4789f889b2dee398514ddca0f802fbdd0092c291f3a8dded4b1bf6",
+      "src/main/core/bots/execution-controller.ts": "33bede344b172bb51658c2c2a231370b8cb12a22a34789cff60d43a89ff01a37",
+      "src/main/core/bots/result-service.ts": "12a09e010e83ebdbaf3d28f23b736389a41b64eb9f9d1a0f623cc1c1e56eeb8a",
+      "src/main/core/bots/m14-result-authority.ts": "317778f7e14c58533e02b3c8e82d160e2e119da5912944b7ae341db01bda2c41",
+      "src/main/core/bots/m14-terminal-result-consumer.ts": "3d8bc4062dd98aa789402045a8833d3f608c4a3ba0e38147ac8ccb89258b442d",
+      "src/main/core/bots/m14-attempt-lifecycle-authority.ts": "fd595a9a01952ba5820c64f272a564c6d3fcc1e09e5e4ab76b3d942aa4849d2c",
+      "src/main/core/bots/quality-service.ts": "700f3c3ad5564b5d53ecbe0b0e0a270e0b1118903f79d934580c167a7e3f8d11",
+      "src/main/core/bots/host-tools.ts": "1e5dca9a25bc064babdbd5cc9ee6cd70be2563a28ab067f30910aedaad7f8db3",
+      "scripts/run-tests.mjs": "c8eb4fda8cf33dc74d5c079776ad12fadd3e3716fa01203e82e3b214357b8543"
+    }
+  },
+  "priorEvidence": {
+    "I292_original_atomic_M14_results": {
+      "repoPath": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-I292-20261212T200846Z-final-parent-result-l3i31oc1/A045-TERMINAL/attempt-001/result.json",
+      "sha256": "159ec44f065dc6bee2cf2dee92fb6b306764f75d1d826389a897d9d3ff93cccb"
+    },
+    "I318_current_QA_and_same_live_key": {
+      "repoPath": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-UI318-20261212T205354Z-independent-release-qa-muw944x6/F4-RELEASE-QA/attempt-001/result.json",
+      "sha256": "a9b741f99ecbc85dbab5488cc98fa00edc07064ab3fae802675ba1e0def452cd"
+    },
+    "A77_actual_document_and_closed_Db": {
+      "repoPath": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-IES378-20261212T231309Z-result-notice-retest-gk8wspbe/actual-result-notice-retest/attempt-001/result.json",
+      "sha256": "cd3a691cc5b0cb030ecca966731bf56ab27b0e8f95b08833135aca1f79c0312b"
+    },
+    "R482_independent_software_F4_preflight": {
+      "repoPath": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-I389-20261212T234824Z-a045-f4-signed-app-zb13bkvm/a045-f4-signed-app/attempt-002/r482-software-gates-and-closure-preflight.json",
+      "sha256": "5ecaed9604206c4e99801114eead6e1d1087c6d4f276ebef9847e517a128ceda"
+    }
+  },
+  "execution": {
+    "passed": 7,
+    "failed": 0,
+    "coldCasesPassed": 3,
+    "originalMatrixPassed": 4,
+    "startedAtMsUtc": 1797239604439,
+    "reportSha256": "1338be7d09fe81752b06d1c31994782666f3d9a8f7a8bf85251866ff00ed98b4",
+    "consoleSha256": "e2489e077c5b6318ac6ba07db9902be47a6127605e7657fcf7ea8ede0392259d",
+    "executedTestSha256": "7c1169f5d1156a4087fa039353c03b7b82afd3a8c01c4fb7e1fbc3866259c411",
+    "productionPaths": [
+      "BotHostTools real same live key and exact context reread",
+      "BotHostWorkRuntime real verifyDelivery and reconcileDelivery",
+      "BotWorkControl real finalizeDelivery",
+      "trusted main-renderer deliveryReadiness route on rebuilt service instance"
+    ],
+    "scope": "Controlled local non-Git document fixture with real production managed host/M14 services and sealed content. Native carrier, provider availability and limited external permissions are inert fixture projections. No desktop/App/runtime credentials or model."
+  },
+  "coldWindows": [
+    {
+      "scenario": "queued",
+      "actualPhysicalDatabaseClosedAndReopened": true,
+      "sameHistoryAndProjectedReceipt": true,
+      "initialSameKeyReceipt": "683829f9-f854-445a-878d-3bb93c6aa27f",
+      "receiptRows": [
+        {
+          "kind": "work-delivery-requested",
+          "id": "683829f9-f854-445a-878d-3bb93c6aa27f",
+          "key": "a045-reviewed-delivery"
+        },
+        {
+          "kind": "work-result-delivery-reconciled",
+          "id": "d53087a4-1a18-4258-9dc6-2de54975ade9",
+          "key": "69dcc569-258a-436a-b200-051e04d255f4"
+        },
+        {
+          "kind": "work-delivery-verified",
+          "id": "07c8dad5-fb76-4caa-a17f-826376ed9fe9",
+          "key": "683829f9-f854-445a-878d-3bb93c6aa27f"
+        }
+      ],
+      "coldOriginalRequestProofRetained": true,
+      "coldFinalDeliveryPassed": true,
+      "hasLiveLeadAfterReopen": false,
+      "replayedOldTool": false,
+      "ownHistoryUnchanged": true
+    },
+    {
+      "scenario": "failed",
+      "actualPhysicalDatabaseClosedAndReopened": true,
+      "sameHistoryAndProjectedReceipt": true,
+      "initialSameKeyReceipt": "9529f3b6-f2d1-43d9-bb8a-fc74d187abad",
+      "receiptRows": [
+        {
+          "kind": "work-delivery-requested",
+          "id": "9529f3b6-f2d1-43d9-bb8a-fc74d187abad",
+          "key": "a045-reviewed-delivery"
+        },
+        {
+          "kind": "work-result-delivery-reconciled",
+          "id": "f40d45a0-12f8-41c2-a8be-ec1ad72b2688",
+          "key": "6adb45cf-77f6-46dc-a480-1075e78523b3"
+        },
+        {
+          "kind": "work-delivery-verified",
+          "id": "6e1dc7b5-bd54-4399-aa44-865cf4814b16",
+          "key": "9529f3b6-f2d1-43d9-bb8a-fc74d187abad"
+        }
+      ],
+      "coldOriginalRequestProofRetained": true,
+      "coldFinalDeliveryPassed": true,
+      "hasLiveLeadAfterReopen": false,
+      "replayedOldTool": false,
+      "ownHistoryUnchanged": true
+    },
+    {
+      "scenario": "unknown",
+      "actualPhysicalDatabaseClosedAndReopened": true,
+      "sameHistoryAndProjectedReceipt": true,
+      "initialSameKeyReceipt": "8eb98d7e-1b59-441c-85f5-5f758789ac17",
+      "receiptRows": [
+        {
+          "kind": "work-delivery-requested",
+          "id": "8eb98d7e-1b59-441c-85f5-5f758789ac17",
+          "key": "a045-reviewed-delivery"
+        }
+      ],
+      "coldOriginalRequestProofRetained": true,
+      "coldFinalDeliveryPassed": false,
+      "hasLiveLeadAfterReopen": false,
+      "replayedOldTool": false,
+      "ownHistoryUnchanged": true
+    }
+  ],
+  "outcomes": [
+    "Original same-key source request returns one receipt while the original controlled lead is live.",
+    "Normal host close closed the original SQLite connection. The rebuilt service used the identical dev/inode SQLite file and returned the same original receipt after native task was closed.",
+    "Archived canceled-unissued and failed notification histories remained exact; cold idempotent finalization retained the original ended_at and produced no second M14 reconciliation or verification event.",
+    "Original unknown notice was not assumed safely terminal. Two cold production finalization attempts failed within the original transaction, retaining unknown, queued_for_parent, one pending request and zero verification/reconciliation.",
+    "Historical scope attribution is checked by the production renderer boundary; wrong project and untrusted renderer rejected. The old closed RunContext cannot reissue the historical tool key."
+  ],
+  "unproved": "F4 still requires actual two qualified executors, exact current Git-integrated software candidate with independent QA, true packed-App lead activity and original model-driven same-key request, and system-level final physical close in that formal Work."
+}

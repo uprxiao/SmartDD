@@ -1,0 +1,122 @@
+
+it('A096/B075: future same-team Work freezes changed strict independent rules; stale candidate cannot accept or mutate original Work',()=>{
+  const f=fixture();
+  const ruleId=randomUUID();
+  const oldBusinessDimensions=['业务正确性'];
+  const newBusinessDimensions=['业务正确性','合规范围'];
+  const engineeringDimensions=['技术风险'];
+  const target={node:{itemId:'one'},outputKey:'out'};
+  const proof:Record<string,unknown>={scope:'production Team/Work/Plan/Launch SQLite; synthetic M14 authorities; zero real App/OS/model calls'};
+  const rules=(businessDimensions:string[])=>({
+    ordinaryBugReview:{kind:'default-skip' as const},
+    rules:[{id:ruleId,name:'Distinct strict reviewers for implementation',enabled:true,
+      when:[{kind:'template-kind' as const,value:'implementation' as const}],
+      checks:[{key:'engineering',kind:'review' as const,memberId:f.reviewer.id,dimensions:engineeringDimensions,independentOf:['author' as const],predecessorKeys:[]},
+        {key:'business',kind:'review' as const,memberId:f.tester.id,dimensions:businessDimensions,independentOf:['author' as const],predecessorKeys:[]}]}],
+  });
+  const save=(team:typeof f.team,businessDimensions:string[])=>f.teams.saveRules({
+    projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+    rules:rules(businessDimensions),
+  });
+  const workRuns=(workId:string)=>f.db.prepare('SELECT count(*) FROM bot_work_runs WHERE work_id=?').pluck().get(workId);
+  const executionAttempts=()=>f.db.prepare('SELECT count(*) FROM bot_execution_attempts').pluck().get();
+  const authorDigest=(workId:string)=>botCanonicalDigest(f.db.prepare('SELECT * FROM bot_works WHERE id=?').get(workId));
+  const document=(work:typeof f.work,businessDimensions:string[],revision:Partial<PlanInput>={}):PlanInput=>{
+    const requirement={revisionId:work.requirement.id,digest:work.requirement.digest};
+    const author=f.task('one',f.author,{
+      access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-git-scope',paths:[{path:'sample.txt',operation:'write'}]},
+      inputs:[{kind:'requirement',...requirement}],outputs:[output('out','implementation',{kind:'implementation',version:1})],
+    });
+    const reviewer=(itemId:string,member:Member)=>f.task(itemId,member,{
+      dependsOn:[target.node],acceptanceCriteriaIds:[],
+      access:{mode:'enforced-read-only',workspace:'private-work-documents',policyRef:'willyou-host-private-documents-v1',paths:[]},
+      inputs:[{kind:'output',source:target,artifactType:'implementation',versionPolicy:'current'}],
+      outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],
+      validation:[{key:'review',criterionIds:[],expected:'Report on the exact reviewed implementation'}],
+    });
+    return f.doc([author,reviewer('engineering',f.reviewer),reviewer('business',f.tester)],{
+      requirement,checks:[{binding:{kind:'team-rule',ruleId,checkKey:'engineering'},target,reviewer:{itemId:'engineering'},dimensions:engineeringDimensions},
+        {binding:{kind:'team-rule',ruleId,checkKey:'business'},target,reviewer:{itemId:'business'},dimensions:businessDimensions}],
+      ...revision,
+    });
+  };
+  const planSummary=(plan:ReturnType<BotPlanService['submitPlan']>)=>({id:plan.id,digest:plan.digest,state:plan.state,diagnostics:plan.diagnostics,checks:plan.document?.checks});
+  try {
+    const r2=save(f.team,oldBusinessDimensions);
+    const oldPlan=f.submit(document(f.work,oldBusinessDimensions));
+    proof.oldPlan=planSummary(oldPlan);
+    expect(oldPlan.diagnostics).toEqual([]);
+    const oldAccepted=f.accept(oldPlan);
+    const oldRun=oldAccepted.run?.id;
+    if(!oldRun)throw Error('original strict work was not accepted');
+    const oldFrozen=f.replicaLaunch.frozenMembers(f.originScope);
+    const oldWorkDigest=authorDigest(f.work.id);
+    const oldSealed=planSummary(f.plans.hostRun(oldRun).plan);
+    proof.beforeRuleChange={workId:f.work.id,runId:oldRun,snapshotDigest:oldFrozen?.snapshotDigest,ruleRevision:oldFrozen?.ruleRevision,workDigest:oldWorkDigest};
+    expect(oldFrozen?.ruleRevision).toMatchObject({id:r2.ruleRevision.id,digest:r2.ruleRevision.digest});
+    const r3=save(r2,newBusinessDimensions);
+    expect(r3.ruleRevision.id).not.toBe(r2.ruleRevision.id);
+
+    const futureDraft=f.works.createDraft({projectId:f.scope.projectId,teamId:f.scope.teamId,origin:f.work.origin,clientRequestId:'new Work after rule change',directoryId:'dir',
+      requirement:{title:'Future same team one line revision',markdown:'Change one configured label.',workTypeId:null,
+        acceptanceCriteria:[{id:'AC1',description:'准确目标'},{id:'AC2',description:'可检查的结果'}],attachments:[]}});
+    const futureScope={projectId:f.scope.projectId,teamId:f.scope.teamId,workId:futureDraft.id,origin:futureDraft.origin};
+    const future=f.works.confirmRequirement({...futureScope,revisionId:futureDraft.requirement.id,contentDigest:futureDraft.requirement.digest});
+    const author=f.live(f.leader);
+    f.actors.register({workId:future.id,projectId:future.projectId,teamId:future.teamId,taskId:author.taskId,instanceId:f.leader.id,instanceRevisionId:f.leader.revision.id,context:{phase:'preparation'}});
+    const source={taskId:author.taskId,runId:author.runId,turnId:author.turnId};
+    const submit=(candidate:PlanInput)=>f.plans.submitPlan(source,{workId:future.id,clientRequestId:randomUUID(),document:candidate});
+    const launch=(plan:ReturnType<BotPlanService['submitPlan']>,previousRejectedReceiptId:string|null=null)=>{
+      if(!future.confirmation||!plan.digest)throw Error('future confirmation or plan digest missing');
+      return f.replicaLaunch.prepareWork({...futureScope,clientRequestId:randomUUID(),requirementRevisionId:future.requirement.id,
+        requirementDigest:future.requirement.digest,confirmationId:future.confirmation.id,selectedRoles:[],
+        plan:{id:plan.id,digest:plan.digest},previousRejectedReceiptId});
+    };
+    const stale=submit(document(future,oldBusinessDimensions));
+    proof.futureStale={...planSummary(stale),workRuns:workRuns(future.id),attempts:executionAttempts()};
+    expect(stale.state).toBe('rejected');
+    expect(stale.diagnostics.map(issue=>issue.code)).toEqual(['rule-dimensions']);
+    const staleLaunch=launch(stale);
+    const staleCheck=staleLaunch.checks.find(check=>check.key==='goal-and-plan');
+    proof.staleLaunch={state:staleLaunch.state,receipt:staleLaunch.receipt,check:staleCheck,workRuns:workRuns(future.id),attempts:executionAttempts()};
+    expect(staleLaunch.state).toBe('rejected');
+    expect(staleCheck).toMatchObject({state:'blocked',actual:'不是当前实际负责人已核的启动计划'});
+    if(!staleLaunch.receipt?.id)throw Error('stale plan preflight must retain exact rejection receipt');
+    expect(staleLaunch.run).toBeNull();
+    expect(workRuns(future.id)).toBe(0);
+    expect(executionAttempts()).toBe(0);
+
+    const revised=submit(document(future,newBusinessDimensions,{baseRevisionId:stale.id,revisionReason:'Honor the current team business review dimensions'}));
+    proof.futureCorrected=planSummary(revised);
+    expect(revised.diagnostics).toEqual([]);
+    expect(revised.state).toBe('validated');
+    const prepared=launch(revised,staleLaunch.receipt.id);
+    expect(prepared.state).toBe('prepared');
+    const newAccepted=f.replicaLaunch.acceptWork({...futureScope,clientRequestId:prepared.clientRequestId,intentDigest:prepared.intentDigest,prepareId:prepared.prepareId});
+    const newRun=newAccepted.run?.id;
+    if(!newRun)throw Error('future strict work was not accepted');
+    const newFrozen=f.replicaLaunch.frozenMembers(futureScope);
+    const oldFrozenAfterwards=f.replicaLaunch.frozenMembers(f.originScope);
+    const newHost=f.plans.hostRun(newRun);
+    const oldHost=f.plans.hostRun(oldRun);
+    proof.afterFutureAcceptance={workId:future.id,runId:newRun,teamId:future.teamId,snapshotDigest:newFrozen?.snapshotDigest,ruleRevision:newFrozen?.ruleRevision,
+      correctSealedPlan:planSummary(newHost.plan),oldSealedPlan:planSummary(oldHost.plan),oldWorkDigest:authorDigest(f.work.id),
+      originalSnapshotUnchanged:oldFrozenAfterwards?.snapshotDigest===oldFrozen?.snapshotDigest,
+      workRuns:{original:workRuns(f.work.id),future:workRuns(future.id)},executionAttempts:executionAttempts(),
+      reviewerIdentity:{author:f.author.id,technical:f.reviewer.id,business:f.tester.id}};
+    expect(newAccepted.state).toBe('accepted');
+    expect(newFrozen?.ruleRevision).toMatchObject({id:r3.ruleRevision.id,digest:r3.ruleRevision.digest});
+    expect(newFrozen?.snapshotDigest).not.toBe(oldFrozen?.snapshotDigest);
+    expect(newHost.plan.document?.checks.map(check=>check.dimensions)).toEqual([engineeringDimensions,newBusinessDimensions]);
+    expect(new Set([f.author.id,f.reviewer.id,f.tester.id]).size).toBe(3);
+    expect(oldFrozenAfterwards).toEqual(oldFrozen);
+    expect(planSummary(oldHost.plan)).toEqual(oldSealed);
+    expect(authorDigest(f.work.id)).toBe(oldWorkDigest);
+    expect(workRuns(f.work.id)).toBe(1);
+    expect(workRuns(future.id)).toBe(1);
+    expect(executionAttempts()).toBe(0);
+  } finally {
+    const evidencePath=process.env.A096_B075_I_EVIDENCE;
+    if(evidencePath)writeFileSync(evidencePath,JSON.stringify(proof,null,2)+'\n');
+  }
+});

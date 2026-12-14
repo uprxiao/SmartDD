@@ -1,4 +1,5 @@
-import type { BridgeTool } from '@shared/application-bridge';
+import type { BridgeFailure, BridgeTool } from '@shared/application-bridge';
+import { ApplicationError } from '@shared/applications';
 import type { RunContext } from './run-registry';
 // The private broker and the published task tool catalogue share this exact allowlist.
 // New host tools must be registered here; the immutable M13 bridge protocol remains unchanged.
@@ -15,4 +16,19 @@ export type AgentHostOperation = typeof AGENT_HOST_OPERATIONS[number];
 export interface AgentHostTools {
   list(context: RunContext): BridgeTool[];
   call(context: RunContext, name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown>;
+}
+
+export function agentHostToolFailure(error: unknown): BridgeFailure {
+  const code = error instanceof ApplicationError ? error.code : 'INVALID_INPUT';
+  const unknown = code === 'UPSTREAM_RESULT_UNKNOWN';
+  return {
+    code,
+    message: error instanceof Error ? error.message.slice(0, 1000) : '宿主工具调用未完成',
+    layer: unknown ? 'bridge' : 'auth',
+    retryable: false,
+    attemptCount: unknown ? 1 : 0,
+    retryExhausted: false,
+    effectState: unknown ? 'unknown' : 'not-started',
+    nextAction: unknown ? '核对原请求的状态及收据，保留原请求键' : '核对收据及子任务状态后再操作',
+  };
 }

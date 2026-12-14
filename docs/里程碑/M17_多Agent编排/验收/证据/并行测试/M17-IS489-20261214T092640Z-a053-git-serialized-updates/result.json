@@ -1,0 +1,292 @@
+{
+  "case": "M17-A053",
+  "criterion": "docs/里程碑/M17_多Agent编排/验收/测试用例.md:112",
+  "formalCaseStatus": "partial",
+  "result": "R489 targeted production-path integration passed; R487 exact causal control failed the mutual-exclusion check.",
+  "timeUtc": "2026-12-14T09:26:41.896000+00:00",
+  "environment": {
+    "os": "Darwin 25.6.0",
+    "arch": "arm64",
+    "git": "2.54.0 (Apple Git-157)",
+    "localNode": "26.5.0",
+    "runner": "Vitest 4.1.11 via project Electron-as-Node, private in-memory migrated SQLite"
+  },
+  "R489": {
+    "sourceBaseCommit": "1a33693edbd2699bcb86e2bb34e449809fc113ca",
+    "branch": "feature/0.1.8",
+    "packageReferenceAsarSha256": "7e392ba4558c28844af0f6a65b59def996fbf2c14cfb88ce6c26b6e2a588872e",
+    "productionSourcePins": {
+      "manifestSha256": "59ea7603768e38de89ae86f206aece8f84b8cbe5e083c18a2f37abbc1e5fd8a5",
+      "inputsSha256": "dc522aea5080e0db92eabbbf7b4333acda8bf78bf17eca890d343e3eb63237b2",
+      "frozenSources": {
+        "src/main/core/agent/git-workspaces.ts": "5eb660812af3c70396f8c1b5c34077425251e095eeeb7ade2d4ff4226e5d446f",
+        "src/main/core/agent/git-workspaces.test.ts": "dfbb2fde84c28bb62a5a330dd0834b479ce1499de62e737c115de0b50782e9ef",
+        "src/main/core/agent/registered-workspace-cleanup.ts": "5f9a36e2ea57344352ca12a6e6a097920e87d1df823ffd6f35f7bce12c95d273",
+        "src/main/core/agent/managed-work-boundary.ts": "fce57bb93ac62e3e4cd7283af40ac999435d2ce9fdb21e35ad3fd105239903c4",
+        "src/main/core/agent/agent-store.ts": "266e62fb28afb37b440501bf1cfb98b5af1da9a9712aa80950736a973d3a0a69"
+      }
+    },
+    "appLaunched": false
+  },
+  "current": {
+    "report": {
+      "numPassedTests": 1,
+      "numFailedTests": 0,
+      "numPendingTests": 11,
+      "startTime": 1797240401896,
+      "success": true
+    },
+    "whileReferenceLockHeld": {
+      "requestedB": true,
+      "acquiredB": false,
+      "appliedB": false,
+      "lockA": true,
+      "lockB": false,
+      "trace": [
+        {
+          "stage": "a-authority-checked",
+          "at": 1797240403054,
+          "lock": false
+        },
+        {
+          "stage": "a-authority-checked",
+          "at": 1797240403338,
+          "lock": false
+        },
+        {
+          "stage": "a-native-cas-spawned",
+          "at": 1797240403338,
+          "pid": 90476,
+          "lock": false
+        },
+        {
+          "stage": "a-native-prepare-ack",
+          "at": 1797240403347,
+          "pid": 90476,
+          "lock": true
+        },
+        {
+          "stage": "b-requested-common-slot",
+          "at": 1797240403362,
+          "lock": true
+        },
+        {
+          "stage": "same-repository-independent-author-committed",
+          "at": 1797240403424,
+          "pid": 90480,
+          "lock": true
+        }
+      ]
+    },
+    "verifiedObservations": {
+      "actualAuthorProcesses": [
+        {
+          "phase": "written",
+          "id": "author-b",
+          "pid": 90253,
+          "at": 1797240402380
+        },
+        {
+          "phase": "written",
+          "id": "author-a",
+          "pid": 90252,
+          "at": 1797240402381
+        },
+        {
+          "phase": "committed",
+          "id": "author-b",
+          "pid": 90253,
+          "at": 1797240402485,
+          "sha": "d19186e0b2cd7c4d177cb8ee5c4afccc52b698eb"
+        },
+        {
+          "phase": "committed",
+          "id": "author-a",
+          "pid": 90252,
+          "at": 1797240402490,
+          "sha": "71102e1afad0e7fabf701574abf091e069d360a2"
+        },
+        {
+          "phase": "written",
+          "id": "author-c",
+          "pid": 90480,
+          "at": 1797240403387
+        },
+        {
+          "phase": "committed",
+          "id": "author-c",
+          "pid": 90480,
+          "at": 1797240403413,
+          "sha": "e087c1a408e1f95c5a02489ae943a9e7de2c22af"
+        }
+      ],
+      "commonPhysicalIdentity": true,
+      "separateRegistrations": true,
+      "originalDirtyPreserved": true,
+      "gitTreeAndRefRetained": true,
+      "commitIds": {
+        "base": "451750d0b8383ebac2788ec1fc0c9fe8decf7f36",
+        "commitA": "71102e1afad0e7fabf701574abf091e069d360a2",
+        "commitB": "d19186e0b2cd7c4d177cb8ee5c4afccc52b698eb",
+        "cCommit": "e087c1a408e1f95c5a02489ae943a9e7de2c22af"
+      },
+      "bothIndependentAuthorIntervalsObserved": true,
+      "actualFirstPreparedRefLockObserved": true,
+      "noGlobalAuthorBlock": true,
+      "allProcessesClean": true,
+      "cleanupReceipts": [
+        {
+          "removed": true,
+          "authorityChecks": 1,
+          "commit": "71102e1afad0e7fabf701574abf091e069d360a2",
+          "tree": "6e36b528de285699d0180d9e725976445a07ac2d",
+          "retainedObjectAndReflog": true
+        },
+        {
+          "removed": true,
+          "authorityChecks": 1,
+          "commit": "d19186e0b2cd7c4d177cb8ee5c4afccc52b698eb",
+          "tree": "cfc0acbe0323bf45637f1fd8f8a862c942f59393",
+          "retainedObjectAndReflog": true
+        }
+      ],
+      "trace": [
+        {
+          "stage": "a-authority-checked",
+          "at": 1797240403054,
+          "lock": false
+        },
+        {
+          "stage": "a-authority-checked",
+          "at": 1797240403338,
+          "lock": false
+        },
+        {
+          "stage": "a-native-cas-spawned",
+          "at": 1797240403338,
+          "pid": 90476,
+          "lock": false
+        },
+        {
+          "stage": "a-native-prepare-ack",
+          "at": 1797240403347,
+          "pid": 90476,
+          "lock": true
+        },
+        {
+          "stage": "b-requested-common-slot",
+          "at": 1797240403362,
+          "lock": true
+        },
+        {
+          "stage": "same-repository-independent-author-committed",
+          "at": 1797240403424,
+          "pid": 90480,
+          "lock": true
+        },
+        {
+          "stage": "a-native-cas-exited",
+          "at": 1797240403425,
+          "pid": 90476,
+          "lock": false
+        },
+        {
+          "stage": "b-acquired-common-slot",
+          "at": 1797240403669,
+          "lock": false
+        },
+        {
+          "stage": "b-authority-checked",
+          "at": 1797240403924,
+          "lock": false
+        },
+        {
+          "stage": "b-authority-checked",
+          "at": 1797240404228,
+          "lock": false
+        },
+        {
+          "stage": "b-production-cas",
+          "at": 1797240404228,
+          "lock": false
+        }
+      ]
+    }
+  },
+  "oldControl": {
+    "report": {
+      "numPassedTests": 0,
+      "numFailedTests": 1,
+      "numPendingTests": 11,
+      "startTime": 1797240406100,
+      "success": false
+    },
+    "whileReferenceLockHeld": {
+      "requestedB": true,
+      "acquiredB": true,
+      "appliedB": false,
+      "lockA": true,
+      "lockB": false,
+      "trace": [
+        {
+          "stage": "a-authority-checked",
+          "at": 1797240408523,
+          "lock": false
+        },
+        {
+          "stage": "a-authority-checked",
+          "at": 1797240408869,
+          "lock": false
+        },
+        {
+          "stage": "a-native-cas-spawned",
+          "at": 1797240408870,
+          "pid": 91427,
+          "lock": false
+        },
+        {
+          "stage": "a-native-prepare-ack",
+          "at": 1797240408881,
+          "pid": 91427,
+          "lock": true
+        },
+        {
+          "stage": "b-requested-common-slot",
+          "at": 1797240408883,
+          "lock": true
+        },
+        {
+          "stage": "b-acquired-common-slot",
+          "at": 1797240408883,
+          "lock": true
+        },
+        {
+          "stage": "b-authority-checked",
+          "at": 1797240409193,
+          "lock": true
+        },
+        {
+          "stage": "same-repository-independent-author-committed",
+          "at": 1797240409471,
+          "pid": 91428,
+          "lock": true
+        }
+      ]
+    },
+    "oldGitModuleSha256": {
+      "src/main/core/agent/git-workspaces.ts": "55533d9497690e19c8dcd430ec0a526256e7613a8b89baad6801f6a5ddfbda22",
+      "src/main/core/agent/registered-workspace-cleanup.ts": "59c14b28288ad3867230e7984cd1d3814a545b98d81760122cefb2984db3ea73"
+    },
+    "sameExecutedVitestSha256": "61e43b7f01a97c3e53055b5c91aac1efe1d3529eac97a9b5d65bcc25a5bd6dea",
+    "actualFailure": "The second operation acquired the product slot while the first actual native reference lock was still held."
+  },
+  "instrumentation": [
+    "Separate checkout roots physically shared the same Git common metadata device and inode. Distinct private registrations used the frozen production applyManagedFastForward. The slot observer passed through the original function unchanged.",
+    "The first exact authorized ref/new/old CAS used equivalent native update-ref stdin protocol to hold its real Git lock between prepare and commit. The second used the standard production Git command. Three local fixture processes performed real writes and commits, including an independent same-repository commit during the first lock.",
+    "Two real inspectConfirmedRemoval/removeConfirmedCheckout calls removed only the registered synthetic worktrees and verified retained refs, commits, trees and reflogs. Original synthetic dirty state and index bytes remained identical."
+  ],
+  "remainingFormal": [
+    "Under original F2/F5 and qualified package, start two real Work authors through the native UI/driver with actual overlapping turn and resource identities; obtain genuine Work authorization/admission.",
+    "Observe both Work-level Git actions in the original run, necessary mutual exclusion, original owner/queue release and both actual Work-aware archive/audit receipts and native closure. Local Git author processes and lower cleanup return values only prove the isolated slice."
+  ]
+}

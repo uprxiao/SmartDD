@@ -104,16 +104,33 @@ export class ManagedContextController {
     return receiptId;
   }
   private inspect(raw:ManagedContextIdentity,action:string){
-    const identity=this.identity(raw),spec=managedContextSpecSchema.parse(this.authority.staticRole(identity));
-    const proof=this.authority.capability(identity);
-    if(proof===null)throw new Error('当前真实角色、通道或授权未验证');
-    const capability=managedContextCapabilitySchema.parse(proof);
-    const transport=assertManagedTransport(this.authority.transport(identity),spec);
-    if(transport.channel!==capability.channel||!this.authority.authorize(identity,action))throw new Error('当前真实角色、通道或授权未验证');
-    const doc=this.authority.current(identity);
-    if(!doc.ref||Buffer.byteLength(doc.markdown)>128*1024||!digestSchema.safeParse(doc.digest).success||sha(doc.markdown)!==doc.digest||
-      new Set(doc.inputs.map(v=>v.ref)).size!==doc.inputs.length||doc.inputs.some(v=>!v.ref||!digestSchema.safeParse(v.digest).success||v.required===false&&v.fullReadRequired))
-      throw new Error('当前交接合同或输入摘要不符');
+    const identity=this.identity(raw);
+    let spec:ManagedContextSpec,capability:ManagedContextCapability,transport:ManagedContextTransport;
+    try{
+      spec=managedContextSpecSchema.parse(this.authority.staticRole(identity));
+      const proof=this.authority.capability(identity);
+      if(proof===null)throw new Error('当前真实角色、通道或授权未验证');
+      capability=managedContextCapabilitySchema.parse(proof);
+      transport=assertManagedTransport(this.authority.transport(identity),spec);
+      if(transport.channel!==capability.channel)throw new Error('当前真实角色、通道或授权未验证');
+    }catch(error){
+      this.invalidate(identity,'authority-unavailable');
+      throw error;
+    }
+    if(!this.authority.authorize(identity,action)){
+      if(action==='read-current'||action==='read-input')this.invalidate(identity,'authority-unavailable');
+      throw new Error('当前真实角色、通道或授权未验证');
+    }
+    let doc:ManagedContextDocument;
+    try{
+      doc=this.authority.current(identity);
+      if(!doc.ref||Buffer.byteLength(doc.markdown)>128*1024||!digestSchema.safeParse(doc.digest).success||sha(doc.markdown)!==doc.digest||
+        new Set(doc.inputs.map(v=>v.ref)).size!==doc.inputs.length||doc.inputs.some(v=>!v.ref||!digestSchema.safeParse(v.digest).success||v.required===false&&v.fullReadRequired))
+        throw new Error('当前交接合同或输入摘要不符');
+    }catch(error){
+      this.invalidate(identity,'required-input-unavailable');
+      throw error;
+    }
     return {identity,spec,capability,transport,doc,binding:sha(stable(identity)),contract:sha(stable({ref:doc.ref,digest:doc.digest,inputs:doc.inputs})),role:spec.roleBundleDigest,proof:sha(stable(capability))};
   }
   readCurrent(raw:ManagedContextIdentity){
@@ -134,12 +151,23 @@ export class ManagedContextController {
       throw new Error('当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接');
     return read;
   }
+  private verifiedInput(identity:ManagedContextIdentity,expected:ManagedContextInputReference,previousBytes?:number){
+    try{
+      const input=this.authority.readInput(identity,expected.ref);
+      if(input.ref!==expected.ref||input.digest!==expected.digest||input.mime!==expected.mime||
+        !!input.fullReadRequired!==!!expected.fullReadRequired||(input.required===false)!==(expected.required===false)||
+        sha(input.bytes)!==expected.digest||(previousBytes!==undefined&&input.bytes.length!==previousBytes))
+        throw new Error('实际输入版本或字节不符，须全文读取');
+      return input;
+    }catch(error){
+      if(expected.required!==false)this.invalidate(identity,'required-input-unavailable');
+      throw error;
+    }
+  }
   readInput(raw:ManagedContextIdentity,ref:string,offset=0){
     const state=this.inspect(raw,'read-input'),read=this.matching(state),expected=state.doc.inputs.find(v=>v.ref===ref);
     if(!expected)throw new Error('该资料不属于当前合同获准输入');
-    const input=this.authority.readInput(state.identity,ref);
-    if(input.ref!==expected.ref||input.digest!==expected.digest||input.mime!==expected.mime||!!input.fullReadRequired!==!!expected.fullReadRequired||(input.required===false)!==(expected.required===false)||sha(input.bytes)!==expected.digest)
-      throw new Error('实际输入版本或字节不符');
+    const input=this.verifiedInput(state.identity,expected);
     const seen=read.physicalOffsets.get(ref)??0;
     if(!Number.isSafeInteger(offset)||offset<0||offset>input.bytes.length||offset>seen)throw new Error('输入读取不能跳过未读取的内容');
     const {end,bytes,text}=exactInputPage(input,offset),complete=end===input.bytes.length;
@@ -171,8 +199,7 @@ export class ManagedContextController {
     const eventIdentity=Object.fromEntries(Object.keys(managedContextIdentitySchema.shape).map(k=>[k,event[k as keyof typeof event]]));
     if(sha(stable(eventIdentity))!==state.binding||event.receiptId!==previousReceiptId||event.contextReceiptId!==prior.contextReceiptId||event.inputRef!==ref||event.inputDigest!==digest||event.mime!==expected.mime||event.totalBytes!==prior.totalBytes)
       throw Error('原实际全文读取回执身份或版本不符');
-    const current=this.authority.readInput(state.identity,ref);
-    if(current.fullReadRequired||current.ref!==ref||current.digest!==digest||current.mime!==expected.mime||(current.required===false)!==(expected.required===false)||current.bytes.length!==prior.totalBytes||sha(current.bytes)!==digest)throw Error('当前原资料摘要或权限已变化，须全文读取');
+    const current=this.verifiedInput(state.identity,expected,prior.totalBytes);
     const receiptId=this.record(state.identity,'input-reuse',{mode:'verified-same-binding-reuse',contextReceiptId:read.contextReceiptId,priorActualReadReceiptId:previousReceiptId,
       priorContextReceiptId:prior.contextReceiptId,inputRef:ref,inputDigest:digest,mime:expected.mime,totalBytes:current.bytes.length,deliveredBytes:0,...(expected.required===false?{required:false}:{})});
     read.inputs.set(ref,-1);read.readReceipts.set(ref,{receiptId,mode:'verified-same-binding-reuse',priorActualReadReceiptId:previousReceiptId});
@@ -240,9 +267,9 @@ export class ManagedContextController {
     const effect=this.effect.getStore();
     if(!effect||!this.effectMatches(effect,raw,action,true))throw Error('缺当前实际动作的原读取回执');
     const original=effect.inputReceipts.find(input=>input.ref===ref);
-    if(original?.mode!=='full-read'||!original.receiptId)throw Error('该动作缺所引原件的本轮全文读取回执');
-    const input=this.authority.readInput(raw,ref);
-    if(input.ref!==ref||input.digest!==original.digest||sha(input.bytes)!==original.digest)throw Error('当前实际原件字节已变化');
+    const expected=effect.state.doc.inputs.find(input=>input.ref===ref);
+    if(!expected||original?.mode!=='full-read'||!original.receiptId)throw Error('该动作缺所引原件的本轮全文读取回执');
+    const input=this.verifiedInput(effect.state.identity,expected);
     return {identity:effect.state.identity,effectReceiptId:effect.receiptId,contextReceiptId:effect.contextReceiptId,
       inputReadReceiptId:original.receiptId,inputReceiptDigest:effect.inputReceiptDigest,ref,digest:original.digest,bytes:input.bytes};
   }
@@ -250,7 +277,7 @@ export class ManagedContextController {
    * document. Use only while rechecking that exact intent, never as a fresh
    * action permission. */
   hasEffectBinding(raw:ManagedContextIdentity,action:string){return this.effectMatches(this.effect.getStore(),raw,action,false);}
-  invalidate(raw:ManagedContextIdentity,reason:'known-native-event'|'identity-lost',eventKey?:string){
+  invalidate(raw:ManagedContextIdentity,reason:'known-native-event'|'identity-lost'|'required-input-unavailable'|'authority-unavailable',eventKey?:string){
     const identity=this.identity(raw),read=this.reads.get(identity.runId),retained=this.retained.get(identity.runId),binding=sha(stable(identity));
     if(read?.binding!==binding&&retained?.binding!==binding)return false;
     if(reason==='known-native-event'){

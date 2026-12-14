@@ -22,6 +22,7 @@ import { BotArtifactService } from './artifact-service';
 import { BotAttemptService,type AttemptAuthority,type ExecutionAttemptRow } from './attempt-service';
 import {createBotControlController} from './control-controller';
 import {registerRPCRouter} from '@shared/ipc/rpc';
+import {createBotExecutionController} from './execution-controller';
 import {missingOutputSupplementInstruction} from '@shared/bot-execution';
 import { BotEvidenceService } from './evidence-service';
 import { BotQualityService, reviewBindingKey } from './quality-service';
@@ -1521,6 +1522,41 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
       expect(()=>f.reserve('after')).toThrow('前置');
     }
   });
+  it('A075: renderer receipts retain exact artifact history without returning withdrawn body text',()=>{
+    const target=executionFixture({withReview:false}),independent=executionFixture({withReview:false});
+    const prepared=[target,independent].map(f=>{
+      const attempt=f.reserve('one'),author=f.childFor(attempt.id,f.author),artifact=f.publish(attempt.id,author);
+      f.validation(attempt.id,author,artifact.ref);f.finish(attempt.id,author);
+      const scope={...f.scope,workRunId:f.runId};
+      const local={kind:'trusted renderer fixture'},handlers=new Map<string,(...args:any[])=>any>();
+      registerRPCRouter({botExecution:createBotExecutionController({plans:f.plans,attempts:f.attempts,
+        artifacts:f.repo,quality:f.quality,results:f.results},event=>(event as unknown)===local)},
+      {handle:(name:string,handler:any)=>handlers.set(name,handler)} as never);
+      const read=(name:string,input:unknown)=>handlers.get('botExecution.'+name)!(local,input);
+      const exact={scope,ref:artifact.ref},preview=f.repo.previewSource(exact);
+      const views=()=>[
+        read('artifact',exact),
+        ...read('artifacts',scope),
+        ...read('artifactHistory',{scope,artifactId:artifact.ref.artifactId}),
+        ...read('attemptOutcomes',{scope,attemptId:attempt.id}).artifacts,
+        ...read('gates',{scope,nodeKey:'one'}).artifacts,
+        ...read('deliveryReadiness',scope).nodes[0].artifacts,
+      ];
+      const original=f.repo.exact(f.runId,artifact.ref);
+      expect(views()).toHaveLength(6);
+      for(const view of views())expect(view).toMatchObject({ref:artifact.ref,markdown:original.markdown});
+      return {f,author,artifact,original,views,preview};
+    });
+    const [withdrawn,other]=prepared;
+    target.actors.revoke(withdrawn.author.taskId);
+    expect(()=>withdrawn.preview.authorize()).toThrow('授权已失效');
+    const history=withdrawn.views();
+    expect(history).toHaveLength(6);
+    for(const view of history)expect(view).toMatchObject({ref:withdrawn.artifact.ref,markdown:null});
+    expect(target.repo.exact(target.runId,withdrawn.artifact.ref)).toEqual(withdrawn.original);
+    for(const view of other.views())expect(view).toMatchObject({ref:other.artifact.ref,markdown:other.original.markdown});
+    expect(()=>other.preview.authorize()).not.toThrow();
+  });
   it('A026: direct member data proposals keep origin and current inputs without creating attempts or replacing the real dispatcher',async()=>{
     const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),art=f.publish(a.id,author),source=f.source(author);
     const targets=f.attempts.handoffTargets(f.actors.resolve(source));
@@ -2014,8 +2050,11 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(verifyChangeKind(target,[passedFact,{...failedFact,proof:{...contrary,
       observations:contrary.observations.map(fact=>({...fact,target:oldTarget}))}}])).toEqual(known);
   });
-  it.each(['ordinary Bug review','new change team review'] as const)('A102: a failed %s still needs the same reviewer on the next repair',reviewKind=>{
-    const newChangeReview=reviewKind==='new change team review';
+  it.each([
+    ['ordinary Bug review',false,false],
+    ['new change team review',true,false],
+    ['new change team review with unclassified repair',true,true],
+  ] as const)('A102: a failed %s still needs the same reviewer on the next repair',(_reviewKind,newChangeReview,unclassifiedRepair)=>{
     const f=executionFixture({gitFlow:true,ordinaryBugReview:!newChangeReview,newChangeReview});
     const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['-C',cwd,...args],{encoding:'utf8',
       env:{PATH:'/usr/bin:/bin',HOME:f.root,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();
@@ -2033,9 +2072,21 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     const facts=['ordinary-bug-reproduction','ordinary-bug-restoration','ordinary-bug-bounded-diff','ordinary-bug-author-self-test'] as const;
     const publish=(id:string,actor:typeof author,content:string,changeFacts:readonly (typeof facts[number]|'new')[]=facts)=>{
       writeFileSync(join(tree,'local.txt'),content);
-      git(tree,'add','local.txt');git(tree,'commit','-m','Restore fixture');
+      git(tree,'add','local.txt');const commitOutput=git(tree,'commit','-m','Restore fixture');
+      let operationRef:string|undefined;
+      if(unclassifiedRepair&&changeFacts.length===0){
+        const nativeKey='a102-current-repair-commit';
+        const [item]=new TimelineProjector('codex-app-server',Date.now,true,true).project({
+          type:'item.completed',itemType:'commandExecution',nativeItemId:nativeKey,
+          payload:{id:nativeKey,type:'commandExecution',cwd:tree,command:'git commit -m "Restore fixture"',
+            status:'completed',exitCode:0,aggregatedOutput:commitOutput},
+        });
+        operationRef='m14-item:'+f.store.upsertItem({taskId:actor.taskId,runId:actor.runId,turnId:actor.turnId,
+          nativeKey:actor.bindingId+':1:'+item.key,type:item.type,payload:item.payload,terminalState:item.terminal});
+      }
       const artifact=submission.submit(f.source(actor),{attemptId:id,clientRequestId:'exact-candidate',outputKey:'out',
-        sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:git(tree,'rev-parse','HEAD')}});
+        sections:f.sections('implementation'),gitCandidate:{workspaceId,commitSha:git(tree,'rev-parse','HEAD'),operationRef}});
+      if(operationRef)expect(artifact.gitProof?.nativeCommand?.complete).toBe(true);
       f.record(id,actor,[
         ...changeFacts.map(changeFact=>({kind:'change-fact' as const,key:changeFact,status:'pass' as const,target:artifact.ref,changeFact,detail:'Frozen fixture change evidence'})),
         {kind:'author-self-test',key:'check',status:'pass',target:artifact.ref,changeFact:null,detail:'Controlled author self-test'},
@@ -2051,24 +2102,34 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(f.quality.nodeGate(f.runId,'one').status).toBe('FAIL');
     const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
     const rework=f.attempts.reserveReattempt(lead,f.input('one'),first.id,'business-rework');
-    const v2=publish(rework.id,f.childFor(rework.id,f.author,author),'GOOD\n');
+    const v2=publish(rework.id,f.childFor(rework.id,f.author,author),'GOOD\n',unclassifiedRepair?[]:facts);
     const currentGate=()=>f.quality.artifactGates(f.runId,v2).find(gate=>gate.key===reviewBindingKey(f.binding));
+    const ordinaryPolicy=()=>f.quality.artifactGates(f.runId,v2).find(gate=>gate.key==='ordinary-bug-policy');
     const oldFacts=f.evidence.forAttempt(f.runId,first.id)[0];
     const currentFacts=f.evidence.forAttempt(f.runId,rework.id)[0];
     const revalidate=vi.spyOn(f.evidence,'currentEvidence');
     try{
       expect(currentGate()).toMatchObject({status:'NOT_EXECUTED',receiptId:null});
-      expect(revalidate).toHaveBeenCalledWith(f.runId,currentFacts.id);
+      if(!unclassifiedRepair)expect(revalidate).toHaveBeenCalledWith(f.runId,currentFacts.id);
       expect(revalidate).not.toHaveBeenCalledWith(f.runId,oldFacts.id);
     }finally{revalidate.mockRestore();}
+    if(unclassifiedRepair)expect(ordinaryPolicy()).toMatchObject({status:'BLOCKED',applicability:'unknown'});
     expect(()=>f.reserve('after')).toThrow('前置');
     const secondReview=f.attempts.reserveReattempt(lead,f.input('review'),review.id,'business-rework');
     const sameReviewer=f.childFor(secondReview.id,f.reviewer,reviewer),report=f.publish(secondReview.id,sameReviewer,'report','review');
     expect(sameReviewer.taskId).toBe(reviewer.taskId);
     f.validation(secondReview.id,sameReviewer,report.ref);
     const current=f.reviewOutcome(secondReview.id,sameReviewer,v2,report.ref,'PASS').receipt;
+    if(unclassifiedRepair){
+      expect(currentGate()).toMatchObject({status:'WAITING',receiptId:current.id});
+      expect(ordinaryPolicy()).toMatchObject({status:'BLOCKED',applicability:'unknown'});
+      expect(()=>f.reserve('after')).toThrow('前置');
+    }
     f.finish(secondReview.id,sameReviewer);
     expect(currentGate()).toMatchObject({status:'PASS',receiptId:current.id});
+    if(unclassifiedRepair)expect(ordinaryPolicy()).toMatchObject({
+      status:'PASS',applicability:'unknown',receiptId:current.id,targetVersionId:v2.versionId,
+    });
     expect(f.quality.recordedReviewsForArtifact(f.runId,v1)).toContainEqual(old);
     expect(f.reserve('after').inputs).toEqual(expect.arrayContaining([expect.objectContaining({artifact:report.ref})]));
   });
@@ -2345,6 +2406,55 @@ describe('DEV-04B actual Bot role sources and fail-closed host composition',()=>
     const license=join(pkg.root,'LICENSE');chmodSync(license,0o600);writeFileSync(license,'selected support changed');
     expect(()=>runtime.current(identity)).toThrow('完整包摘要');expect(()=>runtime.readInput(identity,prefix+'SKILL.md')).toThrow('完整包摘要');
     expect(()=>runtime.contextForLaunch(child.taskId,{path:'/fixture/native',version:'fixture'})).toThrow('尚未核证');
+  });
+  it('A075/B061: mandatory method loss ends the current authorization until the same binding reads the restored inputs again',async()=>{
+    const f=executionFixture({withReview:false,officialMethod:true}),attempt=f.reserve('one'),child=f.childFor(attempt.id,f.author);
+    const {BotContextRuntime}=await import('./context-runtime');
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},
+      host:{instanceId:'method-loss-fixture',pid:process.pid,startedAt:null}});
+    const admissions=new BotAdmissionService(f.store,new DirectoryQueue(f.store),f.actors,f.plans,f.attempts,f.quality,new BotBudgetService(f.works),'method-loss-fixture');
+    const runtime=new BotContextRuntime({store:f.store,runs,actors:f.actors,teams:f.teams,works:f.works,plans:f.plans,attempts:f.attempts,
+      artifacts:f.repo,admissions,officialMethods:f.methodStore});
+    const identity=runtime.identity(f.source(child)),digest=botCanonicalDigest('controlled method qualification');
+    const capability:ManagedContextCapability={proofId:'method-loss-fixture',proofDigest:digest,driverId:'codex-app-server',executableDigest:digest,version:'fixture',
+      configurationDigest:digest,channel:'verified-native-channel',continuity:'controlled-reload',staticProof:digest,manualCompressionProof:digest,
+      automaticCompressionProof:digest,currentReadProof:digest,effectBoundaryProof:digest,frozenRestoreProof:digest,notification:{kind:'none'}};
+    vi.spyOn(runtime,'capability').mockReturnValue(capability);
+    vi.spyOn(runtime,'authorize').mockReturnValue(true);
+    vi.spyOn(runtime,'transport').mockImplementation(id=>describeManagedTransport(runtime.staticRole(id),'verified-native-channel','request-accepted'));
+    const methods=f.methodStore!,id=methods.officialId('grilling'),pkg=methods.read(id,methods.status(id)!.packageDigest,false);
+    const ref=`method:${id}:${pkg.packageDigest}:CHECKS.md`,checks=join(pkg.root,'CHECKS.md'),withheld=join(f.root,'withheld-method-checks.md');
+    const gate=runtime.context,readAll=()=>{
+      const doc=gate.readCurrent(identity);
+      return doc.inputs.filter(input=>input.required!==false).map(input=>{
+        let page=gate.readInput(identity,input.ref);
+        while(page.nextOffset!==null)page=gate.readInput(identity,input.ref,page.nextOffset);
+        return page;
+      });
+    };
+    readAll();
+    const pending=gate.claimEffect(identity,'submit-artifact');
+    expect(()=>pending.assertCurrent()).not.toThrow();
+    const prior=readAll().find(page=>page.ref===ref)!;
+    const bytes=readFileSync(checks),versionBefore=lstatSync(checks);
+    renameSync(checks,withheld);
+    try{
+      expect(()=>gate.readInput(identity,ref)).toThrow('缺必要文件');
+      expect(()=>gate.readCurrent(identity)).toThrow('缺必要文件');
+    }finally{renameSync(withheld,checks);}
+    expect(readFileSync(checks)).toEqual(bytes);expect(lstatSync(checks).ino).toBe(versionBefore.ino);
+    expect(()=>gate.beforeEffect(identity,'submit-artifact')).toThrow('重新读取当前交接');
+    expect(()=>pending.assertCurrent()).toThrow('动作授权已失效');
+    gate.readCurrent(identity);
+    expect(()=>gate.reuseInput(identity,ref,prior.receiptId,prior.digest)).toThrow('有效原全文读取回执');
+    readAll();
+    expect(gate.beforeEffect(identity,'submit-artifact')).not.toBe(pending.receiptId);
+    const receipts=f.db.prepare("SELECT payload FROM agent_events WHERE task_id=? AND event_type='managed_context.receipt' ORDER BY seq")
+      .pluck().all(child.taskId).map(value=>JSON.parse(String(value)));
+    expect(receipts.filter(receipt=>receipt.source==='invalidated')).toEqual([expect.objectContaining({reason:'required-input-unavailable',
+      runId:identity.runId,contextReceiptId:prior.contextReceiptId})]);
+    expect(receipts.filter(receipt=>receipt.source==='before-effect')).toHaveLength(2);
+    expect(f.attempts.listInternal(f.runId)).toHaveLength(1);
   });
 });
 

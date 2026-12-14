@@ -1,0 +1,109 @@
+{
+  "caseId": "M17-A057",
+  "status": "partial",
+  "target": "A2.0 case M17-A057 steps 2-4; original G2 claimed-before-issue and W4 third-node handoff",
+  "snapshot": "2026-12-14T07:27:00Z",
+  "layers": {
+    "new": "U/I targeted frozen-source reader preparation, original driver offline guards",
+    "original": "read-only exact e49 physical-store/process observation; E/S incomplete"
+  },
+  "inputs": {
+    "r485": {
+      "packageManifestSha256": "80683d02b873d09f69fbe0916dc9e77d3c562c1ffcedb11e9919ca9d9ce21c4b",
+      "inputsSha256": "4715341bb3d5d22891fd0f70155de917a1fbb94f92f557f0bff677843b38dcf7",
+      "unmodifiedProductionAndRunner": {
+        "scripts/run-tests.mjs": "c8eb4fda8cf33dc74d5c079776ad12fadd3e3716fa01203e82e3b214357b8543",
+        "src/main/core/agent/agent-run-service.ts": "71f8256b93925a93ad3cef44faf04031e53c41c7d887e6da451ab34f75d31ec5",
+        "src/main/core/agent/agent-run-service.test.ts": "79fc2dec2fb21533c548bea9ae43733e3174dc80885eeb32c8d16e46e101525b"
+      },
+      "privateTestSha256": "eff450c2d8f916c3e10973ccd2fca80270d696758ef6a55bf3a8087be6990e0b"
+    },
+    "e49": {
+      "packageManifestSha256": "e49c5ff12962b01b7da0e018a0750d02a97af23404dc569111b2c52587c25d3c",
+      "inputsSha256": "849c978a5012e79ba6c83a25aab5617430ad051742a7cef20c0dd6d812afee4a",
+      "unmodifiedProductionAndRunner": {
+        "scripts/run-tests.mjs": "c8eb4fda8cf33dc74d5c079776ad12fadd3e3716fa01203e82e3b214357b8543",
+        "src/main/core/agent/agent-run-service.ts": "c47a1acf177acfc737de82d27d76f38bc7a9870c8fead42012d09bffccf601f9",
+        "src/main/core/agent/agent-run-service.test.ts": "8db37b7e13ec94b14a851e691c4c3300677ec734eaeac6a0a7b044073de7adbc"
+      },
+      "privateTestSha256": "80ffcff54a4b1244feff3b5ce00ff3ef9bfe921c22b84a6df57081fec7ad1e5a"
+    }
+  },
+  "priorEvidence": {
+    "historicalG2": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-IES471-20261213T174530Z-a057-recipes-a059-recovery/a057-real-draft-and-recovery-tests/attempt-009/a057-reviewer-unissued-carrier-and-reader-cleanup-regression.json",
+      "sha256": "aa4f7374eff6eaf235bbc47d61d5d4faaf931798b35d6c368a4ea81e09f654b8"
+    },
+    "historicalD2": {
+      "path": "docs/里程碑/M17_多Agent编排/验收/证据/并行测试/M17-IES471-20261213T174530Z-a057-recipes-a059-recovery/a057-real-draft-and-recovery-tests/attempt-014/original-d2-safe-terminal-and-frozen-retry-policy.json",
+      "sha256": "ba348b1bf9bf86b4e7aefa627ca5c0a4b287a155ad9653c27b7c657faee46e05"
+    },
+    "historicalW4Final": {
+      "privateFile": "a057-w4-actual-final-evidence.json",
+      "sha256": "9ee6850a1c14aaa5ee0ee58067900e4d827980b13fe448d545cb614f7c4a665c"
+    }
+  },
+  "readerRegression": {
+    "testPatchSha256": "0a7244d070f4c5ae5cc0ca298f00a8aefa58e2f6e3d2f9e88c4ce69ae8a2beaa",
+    "carrier": "scripted inert bound read-only Codex subscription",
+    "persistence": "production AgentRunService and migrated in-memory SQLite, exact untouched build production file SHA checked",
+    "runner": "project Electron-as-Node Vitest; no desktop UI",
+    "results": {
+      "r485": {
+        "passed": 2,
+        "failed": 0,
+        "rawReportSha256": "4da9fa816d1a290fca112e2ad41f5b4604f156f72dc2f397be61e5c4f6fb0da5",
+        "assertions": {
+          "definitivePreparationRejection": "passed",
+          "transientState": "passed"
+        }
+      },
+      "e49": {
+        "passed": 1,
+        "failed": 1,
+        "rawReportSha256": "c2c7c4b1977f70d1a0774a6531773cc44ccf1d2f20cac27203ef0d529eb67060",
+        "assertions": {
+          "definitivePreparationRejection": "failed",
+          "transientState": "passed"
+        }
+      }
+    },
+    "retainedChecks": [
+      "same error on both variants",
+      "the host issuance callback and native start are never invoked",
+      "same accepted turn has null run/native id/start",
+      "STATE keeps original reader active, with no run.ended"
+    ],
+    "definitiveRejection": "old e49 reader stays open; R485 closes reader before returning same REJECTED, persists stopped and exactly one run.ended for same run",
+    "historicalG2Boundary": "reader change unblocks cleanup from the same definitive condition on a new current execution; no retry authorization, positive tool-directory qualification, proved physical drain, historical admission release or integration follows from this test"
+  },
+  "originalG2": {
+    "workRunId": "55b453d9-d26c-4d13-a4b2-e7d7d44c6a05",
+    "reviewTaskId": "5e881365-c54e-49c4-9bc4-58b77e6c1952",
+    "readerRunId": "21b96557-a0a1-4b18-a042-6a46395c1b89",
+    "reader": "original exact process identity running",
+    "owner": "e49 exact process identity running with original DB fd",
+    "result": "REJECTED before native issuance",
+    "admission": "claimed with null native run or drain proof",
+    "readerRunEndedReceipt": false,
+    "next": "Preserve original key. Require exact original owner proof of reader terminal, real drain and durable original-claim reconciliation, plus current positive exact reader tool-directory qualification and original review/integration/delivery, before further issue. No verified resume/release entry while original carrier is live."
+  },
+  "originalW4": {
+    "workRunId": "155a7028-2ed9-4130-b99d-a83685fbda6c",
+    "firstTwoNodes": "completed with original released claims and drain proofs",
+    "thirdNode": "pending, zero attempt and dispatch",
+    "originalLeadReply": "one turn completed after five failed app-bridge read calls, no prepare or dispatch",
+    "identicalFrozenBridgeSource": {
+      "src/main/core/applications/bridge-client.ts": "e2b9563001c0e7cf84a43b0a31378ecd2bb4a19c822b21ba35d62524f2887491",
+      "src/main/core/applications/bridge-runtime.ts": "5338f43f3bc1ac3bc045640d955f1929793c1159bfb08520b2725420f6aa8b50"
+    },
+    "bridgeFixProved": false,
+    "offlineGuards": {
+      "retiredFirstSend": "correctly rejects original existing reply before App attach",
+      "readOnlyObserver": "exact old signed package and old reply scope verified offline; no app attach"
+    },
+    "next": "After exact original owner and valid normal read are proved, a fresh narrowly scoped real-UI handoff could target only the never-issued node with its original request key and distinct new group reply. Original retired send must never run again. Same scope then verifies report, releases, and actual delivery."
+  },
+  "D2": "Original automatic retry allowance remains zero; no original work reissue or additional retry in this verification.",
+  "formalPassCountDelta": 0
+}

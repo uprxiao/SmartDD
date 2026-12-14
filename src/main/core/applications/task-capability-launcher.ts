@@ -39,7 +39,7 @@ import {EmbeddedNodeRuntime} from './embedded-node-runtime';
 import {builtinApplicationModules} from './modules';
 import {FrozenPluginSkills,type FrozenPluginSkillSet} from './plugins/frozen-skills';
 import type {CodexTaskServerRequest,PrivateCodexTaskServer} from './codex-task-server';
-import type { AgentHostTools } from './agent-host-tools';
+import { agentHostToolFailure, type AgentHostTools } from './agent-host-tools';
 import type { ApplicationRunIntegration } from '../agent/run-integration';
 import type { DriverOpenOptions } from '../agent/driver';
 import { codexSupportsTurnPermissions } from '../agent/permissions';
@@ -146,7 +146,9 @@ export class ManagedTaskCapabilities {
           if (!this.hostTools || !agentRun(runId) || call.contractMajor !== 1 || call.connectionId !== null) throw new ApplicationError('SCOPE_DENIED', '此运行未启用宿主委派工具');
           const value = await this.runs.withActivity(runId, context => this.hostTools!.call(context, call.operation, call.arguments, signal ?? context.signal));
           return { schema: 1, id, status: 'ok', value } as BridgeResponse;
-        } catch (e) { return { schema: 1, id, status: 'error', error: { code: e instanceof ApplicationError ? e.code : 'INVALID_INPUT', message: (e as Error).message.slice(0, 1000), layer: 'auth', retryable: false, attemptCount: 0, retryExhausted: false, effectState: 'not-started', nextAction: '核对收据及子任务状态后再操作' } } as BridgeResponse; }
+        } catch (e) {
+          return { schema: 1, id, status: 'error', error: agentHostToolFailure(e) } as BridgeResponse;
+        }
       },
     },{rejectedPeer:async(socket,runId,bridge)=>{if(agentRun(runId))await this.bridges.observeRejected(socket,runId,bridge);},attachPeer:(socket,runId,bridge)=>this.bridges.attach(socket,runId,bridge),authenticated:(runId,bridgeId)=>applications.sessionDiagnostics.bridgeAuthenticated(runId,bridgeId),disconnected:(runId)=>this.bridgeDisconnected(runId),rejectedReplacement:(runId,bridgeId)=>this.bridges.revokeBridge(runId,bridgeId),provisionPeer:(socket,runId,reserve)=>this.bridges.provision(socket,runId,reserve)});
     if(options.cliPath)try{const cliTools=new ApplicationToolService(store,this.runs,new ApplicationAdapterRegistry(store,applications.data),{entry:'cli',additional:applications.plugins?.tools});this.agentServices.set('cli',cliTools);const identity={path:canonicalFuturePath(options.cliPath),sha256:digest(readFileSync(options.cliPath))};this.cli=new ApplicationCliGateway(this.runs,cliTools,options.peers??new MacUnixPeerIdentityReader(options.helper),{executable:identity,additionalRoot:this.backends});this.cliProof=Object.freeze(identity);}catch{/* Missing CLI resources retain the approved read-only MCP fallback. */}

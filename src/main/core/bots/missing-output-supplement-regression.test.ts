@@ -51,7 +51,7 @@ import {NativeDocumentWorkRuntime} from './native-document-work';
 import {DocumentEvidenceAuthority} from './document-evidence-authority';
 import {BotAdmissionService} from './admission-service';
 import {M14BotResourceAuthority} from './m14-resource-authority';
-import {BotWorkControl} from './work-control';
+import {BotWorkControl,workContinueInputKey} from './work-control';
 import {createBotControlController} from './control-controller';
 import {registerRPCRouter} from '@shared/ipc/rpc';
 import {BotPreparationService} from './preparation-service';
@@ -126,7 +126,7 @@ class ControlledClaude implements DriverInstance{
  async close(){this.exit();}
  exit(){if(!this.exited){this.exited=true;this.events.emit({type:'exit',code:0,signal:null});}}
 }
-function fixture({allowOrdinary=false,startingTools,refreshWorkProfile}:{allowOrdinary?:boolean;startingTools?:readonly string[];refreshWorkProfile?:(taskId:string)=>Promise<void>|undefined}={}){
+function fixture({allowOrdinary=false,startingTools,refreshWorkProfile,requiredAuthorMethod=false}:{allowOrdinary?:boolean;startingTools?:readonly string[];refreshWorkProfile?:(taskId:string)=>Promise<void>|undefined;requiredAuthorMethod?:boolean}={}){
  const root=tmp(),projectDir=join(root,'project-A'),otherDir=join(root,'project-B'),state=join(root,'native-state'),syntheticBinary=join(root,'synthetic-native-identity');
  {
  for(const path of [projectDir,otherDir,state])mkdirSync(path,{mode:0o700});
@@ -150,7 +150,8 @@ function fixture({allowOrdinary=false,startingTools,refreshWorkProfile}:{allowOr
  const official=installOfficialBotDistribution(configurations,teams,methods);expect(official.templateIds).toHaveLength(6);
  const configuration:BotConfigInput={name:'Synthetic document member',description:'Controlled local fixture only',avatar:{kind:'initials',color:'#cccccc'},
   workTypeIds:[],roleKeys:['lead'],model:selected,skills:[],soul:'Only exact current materials',scope:'Only host-only private documents',sop:'Check evidence; never use raw project tools'};
- const templates=['lead','author','reviewer','consumer'].map(roleKey=>configurations.createTemplate({config:{...configuration,name:roleKey,roleKeys:[roleKey]}}));
+ const templates=['lead','author','reviewer','consumer'].map(roleKey=>configurations.createTemplate({config:{...configuration,name:roleKey,roleKeys:[roleKey],
+   ...(requiredAuthorMethod&&roleKey==='author'?{skills:[{kind:'catalog',capabilityId:methods.officialId('grilling')}]}:{})}}));
  const slots=templates.map(t=>({slotId:randomUUID(),templateId:t.id,templateRevisionId:t.revision.id}));
  const team=teams.createTeam({projectId:'project',name:'Synthetic team',source:{kind:'custom',slots,leadSlotId:slots[0].slotId}});
  const otherTeam=teams.createTeam({projectId:'other',name:'Other isolated team',source:{kind:'custom',slots,leadSlotId:slots[0].slotId}});
@@ -323,7 +324,7 @@ function fixture({allowOrdinary=false,startingTools,refreshWorkProfile}:{allowOr
   expect(prepared.state).toBe('prepared');const a=launches.acceptWork(settleInput(prepared,w));expect(a.state).toBe('accepted');
   return {input,prepared,a,runId:a.run!.id,original};
  }
- return {db,store,works,teams,team,author,hostRuntime,profileState,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,scope,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime,instance,privateLeads,preparation,projectDir,root,hostContext,hostTools,profiles,launches,launchInput};
+ return {db,store,works,teams,team,author,hostRuntime,profileState,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,scope,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime,instance,privateLeads,preparation,projectDir,root,hostContext,hostTools,profiles,launches,launchInput,methods};
 }
 function capabilityMatches(cap:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[5],o:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[6]){
  return cap.driverId===o.target.driverId&&cap.version===o.target.version&&cap.configurationDigest===o.target.configurationDigest&&cap.executableDigest===o.target.executableDigest;
@@ -362,6 +363,90 @@ async function childFor(f:F,leadId:string,runId:string,nodeKey='one'){
  expect(childId).toBeTruthy();expect(childId).not.toBe(leadId);await f.actualStarted(childId);
  return {input,a,dispatched,childId,source:f.source(childId)};
 }
+it('B061 keeps a live Work awaiting an explicit recheck of its frozen method after the original package is restored',async()=>{
+ const f=fixture({requiredAuthorMethod:true});await f.qualify();
+ const work=f.draft({confirmed:true}),lead=await f.start(work);
+ const capabilityId=f.methods.officialId('grilling'),packageDigest=f.methods.status(capabilityId)!.packageDigest;
+ const pkg=f.methods.read(capabilityId,packageDigest,false);
+ const candidate=await f.submit(work,lead,f.doc(work,[f.task(work,f.author,{methods:[{capabilityId,packageDigest,reason:'Required frozen method'}]})]));
+ const {runId}=await f.accepted(work,lead,candidate);
+ await f.actualStarted(lead);
+ const child=await childFor(f,lead,runId);
+ const original=await f.readAll(child.childId);
+ const methodRef='method:'+capabilityId+':'+packageDigest+':CHECKS.md';
+ const path=join(pkg.root,'CHECKS.md'),holding=join(f.root,'private-checks-withheld.md');
+ const bytes=readFileSync(path),inode=lstatSync(path).ino;
+ expect(original.bodies[methodRef]).toEqual(bytes);
+ const before=counts(f);
+ const current=()=>f.works.getWork(f.scope(work)).run!;
+ const continueWork=(key:string)=>f.control.decide({projectId:work.projectId,teamId:work.teamId,workId:work.id,workRunId:runId,clientRequestId:key,
+  expectedVersion:current().version,action:'continue',reason:'Verify original frozen method after restoration'});
+ renameSync(path,holding);
+ try{
+  await expect(f.call(child.childId,'wy_work_context')).rejects.toThrow();
+  const blocked=current();
+  expect(blocked).toMatchObject({state:'needs-user',requiredMethodBlock:{nodeKey:'one',capabilityId,packageDigest}});
+  await expect(f.call(child.childId,'wy_work_input',{ref:methodRef})).rejects.toThrow();
+  expect(current()).toEqual(blocked);
+  expect(f.admission(work,child.childId,child.source.turnId)?.state).toBe('claimed');
+  expect(counts(f)).toEqual(before);
+ }finally{renameSync(holding,path);}
+ expect(readFileSync(path)).toEqual(bytes);expect(lstatSync(path).ino).toBe(inode);
+ await expect(f.call(child.childId,'wy_work_context')).rejects.toThrow();
+ expect(()=>continueWork('before-original-drain')).toThrow('原在途');
+ expect(f.count('bot_work_decisions')).toBe(0);
+ const other=f.draft({other:true,confirmed:true,title:'Independent Work'});
+ const otherLead=await f.start(other);expect(Object.keys((await f.readAll(otherLead)).bodies)).not.toHaveLength(0);
+ await f.finish(child.childId,'Original method-unavailable attempt safely ended','failed');
+ await f.finish(lead,'Original lead safely ended before the recheck','completed');
+ await wait(()=>expect(f.admissions.activeForRun(runId)).toHaveLength(0));
+ renameSync(path,holding);
+ try{
+  expect(()=>continueWork('still-missing-frozen-method')).toThrow('缺必要文件');
+  expect(f.count('bot_work_decisions')).toBe(0);
+  // The normal startup scan records the exact currently damaged package.
+  expect(f.methods.install().find(method=>method.id===capabilityId)).toMatchObject({available:false,packageDigest});
+ }finally{renameSync(holding,path);}
+ expect(f.methods.status(capabilityId)).toMatchObject({available:false,packageDigest});
+ const originalRegistration=()=>f.db.prepare('SELECT source_path,version,managed,enabled,auto_approve,present,validity,issues FROM capability_registry WHERE id=?').get(capabilityId);
+ const unavailable=originalRegistration();
+ expect(f.native.control.canContinue(runId)).toMatchObject({ready:false});
+ expect(originalRegistration()).toEqual(unavailable);
+ f.db.prepare('UPDATE capability_registry SET enabled=0 WHERE id=?').run(capabilityId);
+ try{
+  expect(()=>continueWork('no-repair-revoked-authorization')).toThrow('Registry 引用不可用');
+  expect(originalRegistration()).toMatchObject({enabled:0,present:0,validity:'invalid'});
+  expect(f.count('bot_work_decisions')).toBe(0);
+ }finally{f.db.prepare('UPDATE capability_registry SET enabled=1 WHERE id=?').run(capabilityId);}
+ f.db.exec("CREATE TRIGGER fixture_block_method_recheck_decision BEFORE INSERT ON bot_work_decisions BEGIN SELECT RAISE(ABORT,'fixture stops original decision'); END");
+ try{
+  expect(()=>continueWork('rollback-uncommitted-method-recheck')).toThrow('fixture stops original decision');
+  expect(originalRegistration()).toEqual(unavailable);
+  expect(current().requiredMethodBlock).toBeTruthy();
+ }finally{f.db.exec('DROP TRIGGER fixture_block_method_recheck_decision');}
+ const failures=f.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND kind='required-method-unavailable' ORDER BY seq").all(runId);
+ expect(failures).toHaveLength(1);
+ const continued=continueWork('original-confirmed-method-recheck');
+ expect(continued.state).toBe('running');
+ expect(f.methods.status(capabilityId)).toMatchObject({available:true,packageDigest});
+ expect(originalRegistration()).toEqual({...unavailable as object,present:1,validity:'valid',issues:'[]'});
+ expect(current()).toMatchObject({id:runId,requiredMethodBlock:null});
+ expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE work_run_id=? AND kind='required-method-rechecked'").pluck().get(runId)).toBe(1);
+ expect(f.attempts.row(child.a.id).agent_task_id).toBe(child.childId);
+ expect(f.store.turn(child.source.turnId)?.status).toBe('failed');
+ const wake=()=>f.store.turnByClientInput(lead,workContinueInputKey(continued.id));
+ await wait(()=>expect(wake()).toMatchObject({source_kind:'system'}));
+ const first=await f.actualStarted(lead);
+ if(first.turnId!==wake()?.turn_id){
+  expect(f.store.turn(first.turnId)).toMatchObject({source_kind:'notification',client_input_id:expect.stringMatching(/^result-/)});
+  await f.finish(lead,'Original result notification consumed before continuation','completed');
+ }
+ await wait(()=>expect(wake()?.status).toBe('started'));
+ expect(f.source(lead).turnId).toBe(wake()?.turn_id);
+ expect(await f.readAll(lead)).toHaveProperty('current');
+ expect(f.store.turn(child.source.turnId)?.status).toBe('failed');
+ expect(await f.readAll(otherLead)).toHaveProperty('current');
+},20000);
 async function submittedDocument(f:F,taskId:string,attemptId:string,result:string){
  await f.readAll(taskId);
  return f.call(taskId,'wy_work_submit_artifact',{attemptId,clientRequestId:'original-document-output',outputKey:'out',
@@ -1393,6 +1478,37 @@ it('A089 rereads the original unknown work record without redispatching after co
  expect(await f.call(lead,'wy_work_dispatch',originalDispatch)).toMatchObject({attempt:previous,mayIssueNative:false});
  expect(f.store.turn(source.turnId)?.status).toBe('unknown');
  expect(rowFor(f,a.id)).toMatchObject({agent_task_id:childId,agent_run_id:source.runId,agent_turn_id:source.turnId,state:'unknown'});
+ expect(events(f,runId,'native-dispatch-intent')).toHaveLength(1);
+ expect(f.count('agent_delegations')).toBe(1);
+ expect(f.count('bot_execution_attempts')).toBe(1);
+});
+
+it('A059 retains one actual M14 delegation when the response is lost after acceptance',async()=>{
+ const f=fixture();
+ await f.qualify();
+ const draft=f.draft({title:'Original M14 dispatch response loss'});
+ const lead=await f.start(draft),work=f.confirm(draft),plan=await f.submit(work,lead);
+ const {runId}=await f.accepted(work,lead,plan);
+ await f.actualStarted(lead);
+ await f.readAll(lead);
+ const selected=await f.call(lead,'wy_work_prepare_attempt',reserveInput(f,runId,'one'));
+ const dispatch={attemptId:selected.id};
+ const delegate=DelegationService.prototype.delegateManaged;
+ const invocation=vi.spyOn(DelegationService.prototype,'delegateManaged').mockImplementationOnce(async function(this:DelegationService,...args){
+  await delegate.apply(this,args);
+  throw Error('fixture lost the reply after M14 accepted');
+ });
+ await f.readAll(lead);
+ await expect(f.call(lead,'wy_work_dispatch',dispatch)).rejects.toMatchObject({code:'UPSTREAM_RESULT_UNKNOWN',message:expect.stringContaining(selected.id)});
+ const row=rowFor(f,selected.id);
+ expect(row.delegation_id).toBeTruthy();
+ expect(row.agent_task_id).toBeTruthy();
+ const receipt=await f.call(lead,'wy_work_dispatch_receipt',dispatch);
+ expect(receipt).toMatchObject({id:selected.id,requestKey:row.request_key,actual:{delegationId:row.delegation_id,taskId:row.agent_task_id}});
+ await f.readAll(lead);
+ expect(await f.call(lead,'wy_work_dispatch',dispatch)).toMatchObject({mayIssueNative:false,
+  attempt:{id:selected.id,requestKey:row.request_key,actual:{delegationId:row.delegation_id,taskId:row.agent_task_id}}});
+ expect(invocation).toHaveBeenCalledOnce();
  expect(events(f,runId,'native-dispatch-intent')).toHaveLength(1);
  expect(f.count('agent_delegations')).toBe(1);
  expect(f.count('bot_execution_attempts')).toBe(1);

@@ -61,10 +61,12 @@ function gitDirectory(cwd:string,kind:'common'|'objects'|'gitDir'){
   return exactWorkspaceDirectory(resolve(cwd,raw));
 }
 
+export const observeGitCommonDirectory=(cwd:string)=>gitDirectory(cwd,'common');
+
 export function observeRegisteredGitCheckout(workspace:Pick<WorkspaceRow,'path'|'repo_root'>):CheckoutIdentity{
   const checkout=exactWorkspaceDirectory(realpathSync(workspace.path)),repo=exactWorkspaceDirectory(realpathSync(workspace.repo_root));
-  const common=gitDirectory(repo.path,'common'),gitDir=gitDirectory(checkout.path,'gitDir');
-  if(workspacePathsOverlap(repo.path,checkout.path)||!same(gitDirectory(checkout.path,'common'),common)||
+  const common=observeGitCommonDirectory(repo.path),gitDir=gitDirectory(checkout.path,'gitDir');
+  if(workspacePathsOverlap(repo.path,checkout.path)||!same(observeGitCommonDirectory(checkout.path),common)||
     gitDir.path===common.path||!workspacePathWithin(common.path,gitDir.path))fail('原 Git 工作副本物理身份或共用对象目录不符');
   return {checkout,repo,common,gitDir};
 }

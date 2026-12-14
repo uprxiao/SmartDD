@@ -1,0 +1,152 @@
+{
+  "baseline": "R491",
+  "appAsarSha256": "8be45c0f9988f255c08667ea47436250f9adcc211d147ef901c997e49f1258f4",
+  "passed": 26,
+  "failed": 0,
+  "skipped": 0,
+  "formalWholePassDelta": 0,
+  "sourceFiles": {
+    "src/main/core/agent/git-workspaces.ts": "5eb660812af3c70396f8c1b5c34077425251e095eeeb7ade2d4ff4226e5d446f",
+    "src/main/core/agent/registered-workspace-cleanup.ts": "5f9a36e2ea57344352ca12a6e6a097920e87d1df823ffd6f35f7bce12c95d273",
+    "src/main/core/bots/native-git-author-command.ts": "72af29edcf6348c4ce0b7278e4edc27454ad362bc6947c1da31c76fe6d9940bd",
+    "src/main/core/bots/software-test-git-tree.ts": "b05634d20df48096746be5b9c47a1b8235816611aa38297b62fd871469418ba3",
+    "src/main/core/bots/software-test-observation.ts": "72d8cbd70d8f4e9874dfcbec6718e5ef19328275ba08806721957c4dd76aa8d3",
+    "src/main/core/bots/quality-service.ts": "700f3c3ad5564b5d53ecbe0b0e0a270e0b1118903f79d934580c167a7e3f8d11",
+    "src/main/core/agent/git-workspaces.test.ts": "dfbb2fde84c28bb62a5a330dd0834b479ce1499de62e737c115de0b50782e9ef",
+    "src/main/core/bots/native-git-author-command.test.ts": "40b5adaa698277d90ea8e84da3a12f5d136f46f3aec3adb64e8c3bb5802d8a9f",
+    "src/main/core/bots/native-git-author-policy.test.ts": "14fc99a170dc06cd69b69b3aecec924eb7650301384f4bf4db89f8208f532b3c",
+    "src/main/core/bots/software-test-git-tree.test.ts": "9ed7d31fa68e9164c320db3d034ccab73f62dfe71610bc71307efd2325610104",
+    "src/main/core/bots/software-test-observation.test.ts": "3c784be599b7c5313f0905e1f09a7d566696b1333070e60c081e5315c24298fa"
+  },
+  "files": [
+    {
+      "path": "src/main/core/agent/git-workspaces.test.ts",
+      "assertions": [
+        {
+          "name": "serializes worktree creation across linked sources without blocking a different repository",
+          "status": "passed"
+        },
+        {
+          "name": "A047 only removes an explicitly confirmed clean synthetic registered checkout, retaining branch, commits and independent work",
+          "status": "passed"
+        },
+        {
+          "name": "A66: maps a subdirectory, keeps dirty files on the original branch, uses lowercase unique branches and never pushes",
+          "status": "passed"
+        },
+        {
+          "name": "A027/A103: rejects a same-path replacement of an already prepared native checkout",
+          "status": "passed"
+        },
+        {
+          "name": "A66: recorded worktree intent is reconciled without recreating it; exact commit recovery requires matching the expected parent",
+          "status": "passed"
+        },
+        {
+          "name": "A67: unrelated same-title commits fail, ancestor merge and patch-equivalent cherry-pick pass, in-progress state is resolved through Git",
+          "status": "passed"
+        },
+        {
+          "name": "A67: a resolved -x pick proves provenance while unfinished linked-worktree cherry-pick and marker/branch errors fail closed",
+          "status": "passed"
+        },
+        {
+          "name": "A67: read-only verification uses saved commit identity and literal unicode/glob paths even when the branch later moved",
+          "status": "passed"
+        },
+        {
+          "name": "A67: a moving parent HEAD invalidates verification of the earlier snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "A66: dependency selection honors mapped cwd then repository root; failed install is recorded and does not hide the worktree",
+          "status": "passed"
+        },
+        {
+          "name": "A66: the actual installer materializes a local dependency inside the new worktree, with an isolated offline cache",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "src/main/core/bots/native-git-author-command.test.ts",
+      "assertions": [
+        {
+          "name": "binds the pinned native command representation to the private Git directory and old parent",
+          "status": "passed"
+        },
+        {
+          "name": "uses the explicit private working directory for the ref command without traversing the checkout",
+          "status": "passed"
+        },
+        {
+          "name": "rejects unverified Git or native executables and nonliteral filesystem inputs",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "src/main/core/bots/native-git-author-policy.test.ts",
+      "assertions": [
+        {
+          "name": "renders a single named profile with exactly the prepared worktree and private Git permissions",
+          "status": "passed"
+        },
+        {
+          "name": "rejects overlap, protected controls and physical links in a direct project grant",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "src/main/core/bots/software-test-git-tree.test.ts",
+      "assertions": [
+        {
+          "name": "reads the complete exact commit for software verification despite archive substitutions and checkout edits",
+          "status": "passed"
+        },
+        {
+          "name": "blocks a mismatched frozen tree and a mode that cannot be exported as an exact ordinary file",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "src/main/core/bots/software-test-observation.test.ts",
+      "assertions": [
+        {
+          "name": "retains exact reported Codex digests without raw command/path/output and never guesses a textual exit",
+          "status": "passed"
+        },
+        {
+          "name": "binds complete trusted original actual-test and every frozen test case",
+          "status": "passed"
+        },
+        {
+          "name": "binds complete trusted original author-self-test and every frozen test case",
+          "status": "passed"
+        },
+        {
+          "name": "requires a separate trusted launch, terminal and reporter capture even for a complete successful raw command",
+          "status": "passed"
+        },
+        {
+          "name": "keeps actual failures, skipped, incomplete and nonzero-without-business-failure separated",
+          "status": "passed"
+        },
+        {
+          "name": "does not inherit the author identity, a different native turn, an older target, or a changed command/runner",
+          "status": "passed"
+        },
+        {
+          "name": "requires both physical snapshot observations and the exact independent reporter identity",
+          "status": "passed"
+        },
+        {
+          "name": "never accepts missing, duplicate, extra, malformed or unrelated frozen case results",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

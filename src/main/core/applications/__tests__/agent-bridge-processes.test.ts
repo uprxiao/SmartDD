@@ -101,8 +101,15 @@ describe.skipIf(process.platform!=='darwin')('kernel Unix peer provenance and Ag
    expect(new Set(claims).size).toBe(2);
    expect(claims.every(id=>bridgeRow(f,id).pid!==null)).toBe(true);
    expect(bridgeRow(f,claims[0]).state).toBe('exited');
+   const nativeIdentity=processes.read(cli.pid!)!;
+   expect(broker.hasAuthenticated(run.runId)).toBe(true);
+   await broker.close();
+   expect(broker.hasAuthenticated(run.runId)).toBe(false);
+   // Leave the native parent and its MCP pipes open while the lost bridge retires.
+   await vi.waitFor(()=>expect(bridgeRow(f,claims[1]).state).toBe('exited'));
+   expect(processes.state(nativeIdentity)).toBe('running');
    const runtimeExit=once(cli,'exit');cli.disconnect();await runtimeExit;
-   await run.cli.exited();await vi.waitFor(()=>expect(bridgeRow(f,claims[1]).state).toBe('exited'));
+   await run.cli.exited();
    expect(f.runs.get(run.runId).state).toBe('stopped');
   }finally{await childExit(cli);await broker.close();await supervisor.dispose();f.cleanup();}
  },15000);

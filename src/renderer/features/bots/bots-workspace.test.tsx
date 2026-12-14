@@ -17,6 +17,7 @@ const m=vi.hoisted(()=>({
   memory:vi.fn(),proposals:vi.fn(),registry:vi.fn(),openGroup:vi.fn(),workspace:vi.fn(),openProject:vi.fn(),openTask:vi.fn(),admissions:vi.fn(),frozenMembers:vi.fn(),nodes:vi.fn(),profiles:vi.fn(),generate:vi.fn(),cancel:vi.fn(),groupMessages:vi.fn(),groupSend:vi.fn(),groupReceipt:vi.fn(),nativeProfileStatus:vi.fn(),nativeProfileStart:vi.fn(),nativeProfileReceipt:vi.fn(),
   artifacts:vi.fn(),artifact:vi.fn(),artifactHistory:vi.fn(),artifactQuality:vi.fn(),budget:vi.fn(),planHistory:vi.fn(),planGet:vi.fn(),
   attempts:vi.fn(),handoff:vi.fn(),gates:vi.fn(),workspaceRetention:vi.fn(),cleanupWorkspace:vi.fn(),missingOutputSupplements:vi.fn(),decide:vi.fn(),
+  openApplications:vi.fn(),
 }));
 const project={id:'project-ui-test',name:'证据项目',archivedAt:null,dirs:[{id:'dir-ui-test',path:'/fixture-independent/work',isDefault:true}],databases:[],servers:[]} as unknown as ProjectDetail;
 vi.mock('@renderer/lib/ipc',()=>({rpc:{
@@ -34,7 +35,7 @@ vi.mock('@renderer/lib/ipc',()=>({rpc:{
 vi.mock('@renderer/lib/hooks/useAgents',()=>({useAgents:()=>({data:{configs:m.profiles()}})}));
 vi.mock('@renderer/lib/hooks/useProjects',()=>({useProject:()=>({data:project})}));
 vi.mock('@renderer/core/agent-tasks-store',()=>({agentTasksStore:{tasks:[]}}));
-vi.mock('@renderer/core/navigation',()=>({navigation:{openBotGroup:m.openGroup,setBotWorkspace:m.workspace,openProject:m.openProject,openAgentTask:m.openTask,filePanelOpen:true}}));
+vi.mock('@renderer/core/navigation',()=>({navigation:{openBotGroup:m.openGroup,setBotWorkspace:m.workspace,openProject:m.openProject,openAgentTask:m.openTask,openApplications:m.openApplications,filePanelOpen:true}}));
 
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const when=1796600000000;
@@ -71,6 +72,29 @@ beforeEach(()=>{
 });
 afterEach(()=>{cleanup();client?.clear();});
 describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC boundary)',()=>{
+  it('B061 shows the frozen method block under needs attention and rechecks only after an explicit continue',async()=>{
+    const user=userEvent.setup(),runId=id(58),packageDigest='b'.repeat(64);
+    const blocked={...confirmed,state:'accepted',run:{id:runId,state:'needs-user',version:3,
+      requiredMethodBlock:{id:id(59),nodeKey:'one',capabilityId:id(60),packageDigest}}};
+    const independent={...confirmed,id:id(61),requirement:{...requirement,title:'独立正常任务'},state:'accepted',
+      run:{id:id(62),state:'running',version:1,requiredMethodBlock:null}};
+    m.works.mockResolvedValue([blocked,independent]);m.decide.mockResolvedValue({state:'running'});
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    await screen.findByText('one 的必需方法包暂不可用。修复原版本后重新核验，当前工作暂停发行新动作。');
+    expect(screen.getByText(new RegExp(packageDigest))).toBeTruthy();
+    await user.click(screen.getByRole('tab',{name:'需要你'}));
+    expect(screen.queryByText('独立正常任务')).toBeNull();
+    await user.click(screen.getByRole('button',{name:'打开技能'}));
+    expect(m.openApplications).toHaveBeenCalledWith('skills');
+    expect(m.decide).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button',{name:'打开重新核验入口'}));
+    expect((screen.getByRole('button',{name:'重新核验并继续'}) as HTMLButtonElement).disabled).toBe(true);
+    await user.type(screen.getByRole('textbox',{name:'控制原因（真实宿主决策）'}),'已恢复原冻结版本');
+    await user.click(screen.getByRole('button',{name:'重新核验并继续'}));
+    await waitFor(()=>expect(m.decide).toHaveBeenCalledWith(expect.objectContaining({projectId:project.id,teamId:team.id,workId:draft.id,
+      workRunId:runId,expectedVersion:3,action:'continue',reason:'已恢复原冻结版本'})));
+    expect(m.decide).toHaveBeenCalledTimes(1);
+  });
   it('shows only the original preparation work and revision without confirming or starting a plan',async()=>{
     const user=userEvent.setup();
     m.works.mockResolvedValue([draft]);

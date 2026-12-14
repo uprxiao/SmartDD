@@ -1,0 +1,77 @@
+{
+  "scope": [
+    "M17-A038",
+    "M17-A043",
+    "M17-A053",
+    "M17-A058"
+  ],
+  "commonPrecondition": "F2 approved local Linux ARM64 container",
+  "status": "blocked",
+  "recordedAtUtc": "2026-12-14T08:40:33+00:00",
+  "host": {
+    "availableDiskGiBReportedByDf": 113,
+    "desktopVersion": "4.84.0",
+    "desktopBuild": "234817",
+    "processIdentityTool": "R487 signed build native process-identity helper",
+    "processIdentityToolSha256": "9a411649c1ce197276ed73446ad55c1ca418c9a3b46ff5e2f7940f15f51882c5",
+    "oldBackendBirths": [
+      {
+        "pid": 68524,
+        "state": "running",
+        "birthIdentity": "darwin-proc-v1:1793792562:73616",
+        "birthAtUtc": "2026-11-04T11:42:42.073616+00:00"
+      },
+      {
+        "pid": 68533,
+        "state": "running",
+        "birthIdentity": "darwin-proc-v1:1793792562:575186",
+        "birthAtUtc": "2026-11-04T11:42:42.575186+00:00"
+      },
+      {
+        "pid": 68534,
+        "state": "running",
+        "birthIdentity": "darwin-proc-v1:1793792562:576549",
+        "birthAtUtc": "2026-11-04T11:42:42.576549+00:00"
+      }
+    ],
+    "socketHolderPid": 68533,
+    "socketObservation": "lsof observed local engine, backend and old VM control sockets on the same pre-failure backend; standard system Docker socket is a symlink to the same user endpoint",
+    "visibleBackendDiskFd": false,
+    "fdObservationBoundary": "lsof scoped to the Docker backend had no visible open file descriptor for the exact Docker.raw path; this does not prove every process or guest state",
+    "otherInstalledEngines": "No independent engine in checked app locations, CLI search or known local Unix sockets; no remote Docker contexts inspected"
+  },
+  "lastObservedDurableWritesUtc": {
+    "backendLog": "2026-12-12T13:41:56Z",
+    "vmInitLog": "2026-12-12T13:41:43Z",
+    "dockerRaw": "2026-12-12T13:41:43Z",
+    "dockerRawLogicalBytes": 994662416384,
+    "dockerRawAllocatedBlocks512": 45140160
+  },
+  "historicalShutdown": {
+    "backendLogLine": 2914,
+    "atUtc": "2026-12-12T13:41:43.142419Z",
+    "cause": "Linux Virtualization Framework engine shutdown requested after an ENOSPC writing VM init.log",
+    "restartRetiredPriorBackend": false,
+    "earlierExactSocketQualifyingEngineResponse": false,
+    "newEngineVersionProbe": "not repeated in this read-only observation; previous exact production endpoint yielded empty HTTP / EOF. Old physical owners, same socket and no later VM activity are the newly observed evidence."
+  },
+  "productionContract": {
+    "sourcePath": "src/main/core/bots/software-python-container.ts",
+    "sourceSha256": "d11d8abafb8da3387201531b022d681de5e5009def365fddd5d697de9fc2daab",
+    "linuxArchitecture": "linux/arm64",
+    "exactDockerCli": "/Applications/Docker.app/Contents/Resources/bin/docker",
+    "exactSocket": "~/.docker/run/docker.sock",
+    "exactImage": "python@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+    "python": "3.12.8",
+    "pullPolicy": "never",
+    "qualification": "separate production candidate and independent observer proof required; no current cache or runtime qualification declared"
+  },
+  "nextAuthorizedStep": "At a permitted downtime window, use Docker’s normal Stop/Quit. Require old process identities to be gone before normal Start. On a healthy new owner, verify server reply and exact cached image, then let production separately probe both runtime modes. Current inventory gives no verified nondisruptive recovery.",
+  "officialReferences": {
+    "stop": "https://docs.docker.com/reference/cli/docker/desktop/stop/",
+    "start": "https://docs.docker.com/reference/cli/docker/desktop/start/",
+    "troubleshooting": "https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/",
+    "backupPrerequisite": "https://docs.docker.com/desktop/settings-and-maintenance/backup-and-restore/"
+  },
+  "formalPassCountDelta": 0
+}

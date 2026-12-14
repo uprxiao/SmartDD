@@ -1,0 +1,57 @@
+{
+  "branch": "feature/0.1.8",
+  "baseCommit": "1a33693edbd2699bcb86e2bb34e449809fc113ca",
+  "scope": [
+    "M17-A102",
+    "M17-A059",
+    "M18-B046"
+  ],
+  "os": "macOS arm64",
+  "nativeCodexVersion": "0.173.0",
+  "testBoundary": "Pinned actual native Codex, synthetic Responses over loopback only; neither real provider nor official Work execution.",
+  "scenarios": [
+    {
+      "mode": "rate",
+      "notification": "error",
+      "exactOriginalThread": true,
+      "exactOriginalTurn": true,
+      "willRetry": true,
+      "httpStatusCode": 429,
+      "includesRetryDelay": false,
+      "observedLoopbackRequests": 1,
+      "rawObservationSha256": "b9c4501cb2aa62500b263e26cea19a37d268e793336c262f09f8184124362ae7"
+    },
+    {
+      "mode": "capacity",
+      "notification": "error",
+      "exactOriginalThread": true,
+      "exactOriginalTurn": true,
+      "willRetry": true,
+      "httpStatusCode": null,
+      "includesRetryDelay": false,
+      "observedLoopbackRequests": 1,
+      "rawObservationSha256": "5e04c87488ac0e155b9a9cd1abe651bea8e623cf45c936e02fc00d4ba06ebc14"
+    }
+  ],
+  "qualificationWait": {
+    "ordinaryMs": 245000,
+    "sameTurnNativeRetryHardCapMs": 665000,
+    "hostTurnStartCalls": 1,
+    "newRetryIssuanceByHost": false
+  },
+  "formalPassDelta": 0,
+  "regression": {
+    "unitAndIntegrationPassed": 127,
+    "vitestRawReportSha256": "433626fe348b91eb317de054423fabf23ae03e4332b53dd4db814a36ee946f5e",
+    "typecheckExitCode": 0,
+    "suites": {
+      "native-profile-probe.test.ts": 4,
+      "native-profile-qualification.test.ts": 18,
+      "codex-app-server.test.ts": 105
+    }
+  },
+  "sources": {
+    "src/main/core/bots/native-profile-probe.ts": "1c749411de11b62823e0e8d31da70eed6c8017d3bf68c2d3ced92e641616075e",
+    "src/main/core/bots/native-profile-probe.test.ts": "5629c9ee290d47fd42baad188fe3ed15d80ac70ce3b1ae024c63a47ec440b672"
+  }
+}

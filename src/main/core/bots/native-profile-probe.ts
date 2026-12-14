@@ -113,6 +113,63 @@ function assert(value:unknown,label:string):asserts value{if(!value)throw new Er
 function bounded<T>(promise:Promise<T>,ms:number,label:string):Promise<T>{return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new NativeProbeUnknownError('原生资格 '+label+' 超时；原请求不重发')),ms);promise.then(v=>{clearTimeout(timer);resolve(v);},e=>{clearTimeout(timer);reject(e);});
 });}
+const probeTurnWaitMs = 245_000;
+// Codex can wait for an HTTP retry inside the original turn before its
+// app-server publishes a stream retry event. Bound the original turn directly.
+const codexRetryTurnWaitMs = probeTurnWaitMs + 420_000;
+const codexStreamRetry = z.object({
+  threadId: markerSchema, turnId: markerSchema, willRetry: z.literal(true),
+  error: z.object({
+    codexErrorInfo: z.object({
+      responseStreamDisconnected: z.object({ httpStatusCode: z.number().int().min(100).max(599).nullable() }),
+    }).strict(),
+    misalignment: z.null().optional(),
+  }),
+});
+
+export async function waitForNativeProbeTurn<T>(driver: Pick<DriverInstance, 'on'>, issue: () => Promise<T>, options: {
+  codexTurn?: () => { threadId: string; turnId: string };
+  signal?: AbortSignal;
+  onRetry?: () => void;
+}) {
+  type Terminal = Extract<DriverEvent, { type: 'turn.completed' }>;
+  let acceptTerminal!: (value: Terminal) => void;
+  const completed = new Promise<Terminal>(resolve => { acceptTerminal = resolve; });
+  let terminalObserved = false;
+  let retryObserved = false;
+  const unsubscribe = driver.on(event => {
+    if (terminalObserved) return;
+    const current = options.codexTurn?.();
+    if (event.type === 'turn.completed' && (!current || event.nativeTurnId === current.turnId)) {
+      terminalObserved = true;
+      acceptTerminal(event);
+      return;
+    }
+    if (!current?.threadId || !current.turnId || retryObserved || event.type !== 'native' || event.name !== 'error') return;
+    const retry = codexStreamRetry.safeParse(event.payload);
+    if (!retry.success || retry.data.threadId !== current.threadId || retry.data.turnId !== current.turnId) return;
+    retryObserved = true;
+    options.onRetry?.();
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let abort: (() => void) | undefined;
+  try {
+    const started = await issue();
+    const end = await new Promise<Terminal>((resolve, reject) => {
+      abort = () => reject(new NativeProbeUnknownError('原生资格验证已中断；原回合待核'));
+      if (options.signal?.aborted) { abort(); return; }
+      options.signal?.addEventListener('abort', abort, { once: true });
+      const limit = options.codexTurn ? codexRetryTurnWaitMs : probeTurnWaitMs;
+      timer = setTimeout(() => reject(new NativeProbeUnknownError('原生资格 原回合终结 超时；原请求不重发')), limit);
+      void completed.then(resolve);
+    });
+    return { started, end };
+  } finally {
+    unsubscribe();
+    clearTimeout(timer);
+    if (abort) options.signal?.removeEventListener('abort', abort);
+  }
+}
 function inventoryPage(n:number){
   const rows:string[]=[];let bytes=0;
   for(let i=0;i<5000;i++){
@@ -307,10 +364,7 @@ async function probeHostOnly(input:ProbeInput,driverId:'claude-sdk'|'codex-app-s
       if(codex)assert(!fault&&o.confirmed&&confirmed===o.nativeId&&accountOpened&&toolCatalog&&o.nativeSelection?.model===model.model&&o.nativeSelection.effort===subscription?.effectiveEffort,'Codex 实际原生选择、原账号与工具确认');
       assert(!resume||o.nativeId===resume,'原生恢复指向原会话');return o.nativeId;}
     async function turn(text:string,phase:string){stage(phase);checkLaunch();assert(driver&&!fault&&!nativeEnded,'原执行器仍有效');const d=driver;
-      activeKey='probe-turn-'+randomUUID();activeNative='';turnGuard=null;turnFailure=null;accountChecked=false;beforeTurnCatalog=false;codexStart='';codexEnd='';let unsubscribe=()=>{};
-      const ended=new Promise<Extract<DriverEvent,{type:'turn.completed'}>>(resolve=>{
-        unsubscribe=d.on(e=>{if(e.type==='turn.completed'&&(!codex||e.nativeTurnId===activeNative))resolve(e);});
-      });
+      activeKey='probe-turn-'+randomUUID();activeNative='';turnGuard=null;turnFailure=null;accountChecked=false;beforeTurnCatalog=false;codexStart='';codexEnd='';
       try{
         const choice={clientInputId:activeKey,model:model.model,effort:model.effort??undefined,tier:'ask' as const};
         if(codex){
@@ -320,12 +374,16 @@ async function probeHostOnly(input:ProbeInput,driverId:'claude-sdk'|'codex-app-s
           try{checkLaunch();exact.assertCurrent();assert(accountChecked&&beforeTurnCatalog,'本回合的实际原账号与目录');}
           catch(error){exact.discard();throw error;}
         }
-        const started=await bounded(d.startTurn({...choice,text}),45000,'开始原回合').catch(error=>{
+        const issue=()=>bounded(d.startTurn({...choice,text}),45000,'开始原回合').catch(error=>{
           if(codex&&!(error instanceof DriverError&&error.nativeCode!==undefined&&!activeNative))
             throw new NativeProbeUnknownError('原 Codex 回合的发行结果未核');
           throw error;
         });
-        const end=await bounded(ended,245000,'原回合终结');if(end.status==='unknown')throw new NativeProbeUnknownError('原生回合结果未知');
+        const {started,end}=await waitForNativeProbeTurn(d,issue,{
+          codexTurn:codex?()=>({threadId:confirmed??'',turnId:activeNative}):undefined,
+          onRetry:()=>stage(phase+' · 原生正在重试'),signal,
+        });
+        if(end.status==='unknown')throw new NativeProbeUnknownError('原生回合结果未知');
         if(codex){
           assert(!fault&&end.status==='completed'&&activeNative===started.nativeTurnId&&end.nativeTurnId===activeNative&&
             codexStart===activeNative&&codexEnd===activeNative&&accountChecked&&beforeTurnCatalog&&toolCatalog,'Codex 实际业务回合原生开始、选定输入及成功终态');
@@ -336,7 +394,7 @@ async function probeHostOnly(input:ProbeInput,driverId:'claude-sdk'|'codex-app-s
         if(!complete&&turnFailure)throw new NativeProbeKnownFailure(turnFailure);
         assert(complete,'实际原回合/角色/请求/工具目录');
         const proof=turnProof.parse({turnId:activeKey,nativeTurnId:activeNative,generation,guard:turnGuard,toolCatalog});assert(proof.guard.generationForwarded>lastGenerationCount,'每个实际原回合均观察到新的原生生成请求');lastGenerationCount=proof.guard.generationForwarded;turns.push(proof);return await d.contextUsage?.();
-      }finally{activeKey='';unsubscribe();}
+      }finally{activeKey='';}
     }
     async function close(){if(!driver)return;const d=driver;try{await bounded(d.close(),25000,'收尾原执行器');}catch(error){if(!nativeEnded)throw new NativeProbeUnknownError('原生进程关闭结果未知');throw error;}if(processObserved&&!nativeEnded)throw new NativeProbeUnknownError('原生进程终结未知');assert(nativeEnded&&exitGood,'原进程正常独立终结');exits.push(true);driver=undefined;}
     abort=()=>{open=false;void driver?.interrupt().catch(()=>{});};signal?.addEventListener('abort',abort,{once:true});
