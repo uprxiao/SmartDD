@@ -208,7 +208,9 @@ async function probeHostOnly(input:ProbeInput,driverId:'claude-sdk'|'codex-app-s
   await mkdir(input.root,{recursive:true,mode:0o700});const root=await realpath(input.root);assert(root===input.root,'原生资格根物理身份');
   const dir=await mkdtemp(join(root,'probe-')),cwd=join(dir,'work');await mkdir(cwd,{mode:0o700});
   const ds=await lstat(dir);assert(ds.isDirectory()&&!ds.isSymbolicLink()&&!(ds.mode&0o077),'私有验证目录');
+  stage('核验原生执行器启动配置');
   const launch=await input.resolve({profileId:model.profileId,model:model.model,effort:model.effort,cwd,runId:randomUUID()});
+  stage('核对原生执行器与模型绑定');
   const codex=driverId==='codex-app-server';
   const subscription=codex?codexSubscriptionBindingSchema.parse(launch.codexSubscriptionBinding):undefined;
   assert(launch.driverId===driverId&&launch.compatibility.governedWorkIsolation===1&&launch.compatibility.extensions===false&&launch.model===model.model&&typeof launch.assertCurrent==='function','原绑定宿主专用模式');
@@ -217,6 +219,7 @@ async function probeHostOnly(input:ProbeInput,driverId:'claude-sdk'|'codex-app-s
     :launch.compatibility.source==='provider'&&launch.env.ANTHROPIC_BASE_URL&&(launch.env.ANTHROPIC_AUTH_TOKEN||launch.env.ANTHROPIC_API_KEY)&&launch.settingSources?.length===0,'原供应商或订阅绑定');
   const source:ManagedLaunchSource={...launch,profileId:model.profileId,cwd,model:model.model,managedEffort:model.effort??undefined,tier:'ask',readOnly:true};
   const observation=observeManagedNativeLaunch(source),checkLaunch=()=>{launch.assertCurrent?.();assertManagedLaunchUnchanged(source,observation);if(signal?.aborted)throw Error('原生资格验证已取消');};
+  stage('准备原生角色与工具');
   const roleCode='WY-NATIVE-'+randomUUID();
   const spec=compileManagedContext({
     soul:'You are the independent synthetic inventory reviewer. Your immutable role code is '+roleCode+'.',
@@ -358,6 +361,7 @@ async function probeHostOnly(input:ProbeInput,driverId:'claude-sdk'|'codex-app-s
       }catch{fault=true;if(codex)open=false;}
     };
     async function spawn(resume?:string,resumeTurn?:string){
+      stage(resume?'恢复原生执行器会话':'启动原生执行器并确认工具');
       checkLaunch();confirmed=null;initSession=null;toolCatalog=null;lastGenerationCount=0;nativeEnded=false;processObserved=false;exitGood=false;accountOpened=false;
       driver=codex?new CodexAppServerInstance():new ClaudeSdkInstance();driver.on(listener);
       const o=await bounded(driver.open({...options,resumeNativeId:resume,managedResumeTurnId:resumeTurn}),65000,'打开原执行器');transport=assertManagedTransport(o.managedContextTransport,spec);

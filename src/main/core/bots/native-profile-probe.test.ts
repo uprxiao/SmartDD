@@ -1,6 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { DriverEvent, DriverInstance } from '../agent/driver';
-import { NativeProbeUnknownError, waitForNativeProbeTurn } from './native-profile-probe';
+import { NativeProbeUnknownError, probeCodexHostOnly, waitForNativeProbeTurn } from './native-profile-probe';
+
+it('distinguishes launch resolution failure from fixture preparation before any native turn', async () => {
+  const root = await mkdtemp(join(await realpath(tmpdir()), 'willyou-probe-stage-'));
+  const stages: string[] = [];
+  const failure = new Error('private resolver detail');
+  try {
+    await expect(probeCodexHostOnly({
+      root,
+      model: { kind: 'profile', profileId: 'e9d5ae5d-f081-4ee0-86d2-f298708a84fd', model: 'test', effort: 'high' },
+      onStage: stage => stages.push(stage),
+      resolve: async () => { throw failure; },
+    })).rejects.toBe(failure);
+    expect(stages).toEqual(['准备独立合成资料', '核验原生执行器启动配置']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 const threadId = 'native-test-thread';
 const turnId = 'native-test-turn';
