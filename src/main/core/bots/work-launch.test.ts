@@ -498,8 +498,22 @@ describe('DEV-06 actual preparation identity (no real model)',()=>{
     expect(f.count('agent_tasks')).toBe(before+1);expect(f.count('agent_turns')).toBe(1);
     expect(f.count('capability_runs')).toBe(0);expect(f.count('bot_work_runs')).toBe(0);
     expect(f.actors.hostBindingForTask(a.taskId!)?.binding).toMatchObject({phase:'preparation',work_id:w.id});
+    const prompt=JSON.parse(f.store.inputForTurn(f.store.turns(a.taskId!)[0].turn_id)!.input_ref).text;
+    expect(prompt).toMatch(/本轮.*wy_work_submit_plan.*结构化候选/);
+    expect(prompt).toContain('不得开展正式实现');
     await new Promise(resolve=>setTimeout(resolve,0)); // only flush local scheduler; it has no admission
     expect(f.count('capability_runs')).toBe(0);
+  });
+  it('keeps the original draft preparation input after confirmation, without replaying it as a new planning turn',async()=>{
+    const f=await setup(),draft=f.newWork(),first=f.synthetic.start(f.scope(draft));
+    const task=first.taskId!,turn=f.store.turns(task)[0];
+    const input=f.store.inputForTurn(turn.turn_id)!.input_ref;
+    expect(JSON.parse(input).text).not.toContain('wy_work_submit_plan');
+    const confirmed=f.confirm(draft);
+    expect(f.synthetic.start(f.scope(confirmed)).taskId).toBe(task);
+    expect(f.store.turns(task).map(t=>t.turn_id)).toEqual([turn.turn_id]);
+    expect(f.store.inputForTurn(turn.turn_id)!.input_ref).toBe(input);
+    expect(f.count('bot_work_runs')).toBe(0);
   });
   it('shows the failed original preparation without reissuing it; a distinct Work reply addresses the same task and original display-equivalent role',async()=>{
     const f=await setup(),w=f.confirm(f.newWork()),scope=f.scope(w),started=f.synthetic.start(scope);

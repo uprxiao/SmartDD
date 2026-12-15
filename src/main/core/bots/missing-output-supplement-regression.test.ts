@@ -760,6 +760,7 @@ it('A097 exposes the confirmed software contract and recipe selectors to the ori
  expect(planning.attachmentInputs).toEqual([{kind:'attachment',revisionId:work.requirement.id,contentId:spec.id,digest:spec.digest}]);
  expect(spec.digest).not.toBe(work.requirement.digest);
  expect(planning.fieldContract.outputs).toMatch(/key.*artifactType.*template.*purpose/);
+ expect(planning.fieldContract.stages).toMatch(/id.*title.*goal/);
  expect(planning.nodeReferences.instruction).toMatch(/dependsOn.*对象/);
  expect(planning.fieldContract.access).toContain('非空字符串');
  expect(planning.fieldContract.validation).toMatch(/expected.*automaticTransientRetry.*onBusinessFailure/);

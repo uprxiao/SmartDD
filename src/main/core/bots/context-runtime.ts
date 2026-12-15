@@ -567,6 +567,7 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
             kind:'attachment',revisionId:requirement.id,contentId:content.id,digest:content.digest,
           })),
           fieldContract:{
+            stages:'stages 每个阶段只填 id 和 title。goal 填在任务上，不填在阶段上。',
             task:'顶层任务使用 kind=task，填写 id、stageId、ownerInstanceId、roleKey、goal、dependsOn、acceptanceCriteriaIds、inputs、outputs、access、methods、validation 和 failurePolicy。ownerInstanceId 和 roleKey 使用当前团队材料中选中的成员和角色。',
             inputs:'输入 kind 使用 requirement、attachment 或 output。requirement 使用当前需求的 revisionId 和 digest。附件从 attachmentInputs 选取并原样引用，digest 是附件自身摘要。output 使用 source 的准确节点和产出键，并填 artifactType 与 versionPolicy=current。',
             outputs:'每项只填 key、artifactType、template 和 purpose。template 填写 kind 和 version。不要加 title。',

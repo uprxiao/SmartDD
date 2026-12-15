@@ -144,7 +144,12 @@ export class BotPreparationService{
       const existing=this.host.store.task(taskId);
       const inputKey=preparationInputKey(work.id,work.requirement.id);
       const priorInput=this.host.store.sqlite.prepare('SELECT input_ref,source_kind FROM agent_turns WHERE task_id=? AND client_input_id=?').get(taskId,inputKey) as {input_ref:string;source_kind:string}|undefined;
-      if(priorInput&&(priorInput.source_kind!=='system'||JSON.parse(priorInput.input_ref).text!==preparationPrompt))throw new Error('原准备输入键已用于其他真实意图');
+      const confirmed=work.state==='confirmed'&&work.confirmation?.requirementDigest===work.requirement.digest;
+      // Confirmation does not change the revision key. Reuse the exact draft
+      // or legacy prompt already accepted for this revision, never resend it.
+      const prompt=priorInput?JSON.parse(priorInput.input_ref).text:confirmed?confirmedPlanningPrompt:preparationPrompt;
+      if(priorInput&&(priorInput.source_kind!=='system'||(prompt!==preparationPrompt&&
+        !(confirmed&&prompt===confirmedPlanningPrompt))))throw new Error('原准备输入键已用于其他真实意图');
       if(work.origin.kind==='task'){
         if(!existing||existing.dir_id!==work.directoryId||existing.parent_task_id)throw Error('原普通任务或登记目录已变化');
         if(!owner){
@@ -177,7 +182,7 @@ export class BotPreparationService{
         if(!this.host.privateLeads||!proof.privateDocuments.source)throw Error('原普通任务缺独立资料目录及来源凭据');
         this.host.privateLeads.prepare(directoryOwner,proof.privateDocuments.methods,proof.privateDocuments.source);
       }
-      const accepted=this.host.store.acceptTurn({taskId,clientInputId:inputKey,text:preparationPrompt,sourceKind:'system'});
+      const accepted=this.host.store.acceptTurn({taskId,clientInputId:inputKey,text:prompt,sourceKind:'system'});
       return {taskId,newPreparationTurn:originalIntent&&!owner&&!accepted.duplicate?accepted.turn.turn_id:null};
     });
     if(newPreparationTurn)this.host.tasks.wakeNewWorkPreparation(taskId,work.id,newPreparationTurn);
@@ -247,3 +252,4 @@ export class BotPreparationService{
 }
 export const preparationInputKey=(workId:string,revisionId:string)=>'bot-prep-'+botCanonicalDigest({workId,requirement:revisionId}).slice(0,40);
 export const preparationPrompt='请从固定当前交接入口读取业务资料，整理当前需求与候选计划；未经确认和宿主受理不得开展正式实现。';
+export const confirmedPlanningPrompt='请从固定当前交接入口读取当前需求、确认状态和必要资料。若当前版本已确认且尚无有效候选，请在本轮按 candidatePlanning 调用 wy_work_submit_plan 提交结构化候选并核对宿主回执。若校验未通过，按诊断修订。仅列文字计划不能完成提交。未经确认和宿主受理不得开展正式实现。';
