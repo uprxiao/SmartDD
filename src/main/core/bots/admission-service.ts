@@ -107,7 +107,55 @@ export class BotAdmissionService {
     const id=botAdmissionIdSchema.parse(randomUUID()),time=this.now();
     this.db.prepare('INSERT INTO bot_admissions(id,work_id,work_run_id,attempt_id,member_id,task_id,turn_id,request_json,intent_digest,state,reason,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
       .run(id,input.workId,input.workRunId,input.attemptId,input.memberId,taskId,turnId,JSON.stringify(input),botCanonicalDigest(input),'queued','waiting-admission',time);
-    workEvent(this.db,input.workId,input.workRunId,'member-admission-queued','host',id,{taskId,turnId,memberId:input.memberId},time);return this.row(id);
+    const row=this.row(id),digest=this.queuedDelegationDigest(row);
+    workEvent(this.db,input.workId,input.workRunId,'member-admission-queued','host',id,
+      {taskId,turnId,memberId:input.memberId,...(digest?{original:digest}:{})},time);
+    return row;
+  }
+  // Bind the exact accepted bytes and both sequence numbers before a crash.
+  // An admission that never acquired a slot has no release receipt to rearm.
+  private queuedDelegationDigest(row:AdmissionRow){
+    if(!row.attempt_id||!row.work_run_id)return null;
+    const turn=this.store.inputForTurn(row.turn_id),order=managedMemberQueueSequence(this.db,row.member_id,'work',row.id);
+    if(!order.success||!turn||turn.source_kind!=='delegation'||turn.status!=='accepted'||turn.task_id!==row.task_id||
+      turn.run_id!==null||turn.native_turn_id!==null||turn.started_at!==null||turn.ended_at!==null||turn.error_code!==null)return null;
+    const attempt=this.attempts.row(row.attempt_id);
+    if(attempt.state!=='dispatched'||attempt.agent_task_id!==row.task_id||attempt.agent_run_id||attempt.agent_turn_id||
+      attempt.work_run_id!==row.work_run_id||attempt.work_id!==row.work_id||!attempt.agent_attempt_id||
+      turn.client_input_id!=='delegate-'+attempt.agent_attempt_id||!this.db.prepare(`SELECT 1 FROM agent_delegation_attempts a
+        JOIN agent_delegations d ON d.delegation_id=a.delegation_id WHERE a.attempt_id=? AND d.delegation_id=?
+        AND d.child_task_id=? AND a.child_turn_id=? AND a.notified_at IS NULL`)
+        .get(attempt.agent_attempt_id,attempt.delegation_id,row.task_id,row.turn_id))return null;
+    return botCanonicalDigest({id:row.id,sequence:row.sequence,memberSequence:order.data,intent:row.intent_digest,
+      turnId:row.turn_id,key:turn.client_input_id,source:turn.source_kind,body:turn.input_ref,acceptedAt:turn.accepted_at,
+      delegation:attempt.delegation_id,attempt:attempt.agent_attempt_id});
+  }
+  private queuedDelegationCurrent(row:AdmissionRow){
+    if(!row.work_run_id||!row.attempt_id)return true;
+    const restart=this.db.prepare(`SELECT MAX(seq) FROM bot_work_events WHERE work_id=? AND work_run_id=?
+      AND authority='host' AND kind='work-waits-explicit-continue'`).pluck().get(row.work_id,row.work_run_id);
+    if(restart===null)return true;
+    const events=this.db.prepare(`SELECT seq,kind,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=?
+      AND authority='host' AND causation_id=? AND kind IN ('member-admission-queued','member-admission-acquired',
+      'native-turn-issue-authorized','member-admission-released','member-admission-rearmed-original') ORDER BY seq LIMIT 2`)
+      .all(row.work_id,row.work_run_id,row.id) as {seq:number;kind:string;payload_json:string}[];
+    if(typeof restart!=='number'||!events.length||events[0].kind!=='member-admission-queued')return false;
+    if(events[0].seq>restart)return true;
+    // A previously claimed input has a separate release/rearm proof.
+    if(events.length!==1)return this.db.prepare(`SELECT 1 FROM bot_work_events WHERE work_id=? AND work_run_id=?
+      AND authority='host' AND causation_id=? AND kind='member-admission-rearmed-original'`).get(row.work_id,row.work_run_id,row.id)!==undefined;
+    if(row.claimed_at!==null||row.released_at!==null||row.owner_epoch||row.run_id||row.budget_operation_id||
+      row.resource_proof_json||row.drain_proof_json||!managedMemberQueueOrderComplete(this.db,row.member_id))return false;
+    const original=JSON.parse(events[0].payload_json).original;
+    if(!original&&this.store.turn(row.turn_id)?.source_kind!=='delegation'&&
+      !this.db.prepare('SELECT 1 FROM agent_delegation_attempts WHERE child_turn_id=?').get(row.turn_id))return true;
+    const digest=this.queuedDelegationDigest(row);
+    if(!digest||original!==digest||botCanonicalDigest(this.actualRequest(row.task_id,row.turn_id))!==row.intent_digest)return false;
+    const decision=this.db.prepare(`SELECT id FROM bot_work_decisions WHERE work_run_id=? ORDER BY rowid DESC LIMIT 1`)
+      .pluck().get(row.work_run_id);
+    if(typeof decision!=='string')return false;
+    const seq=this.continueSequence(row,decision,this.plans.hostRun(row.work_run_id).run.version);
+    return seq!==null&&seq>restart;
   }
   private readyInput(row:AdmissionRow):{ready:false;reason:string}|{ready:true;input:BotAdmissionRequest}{
     const input=this.input(row);
@@ -121,6 +169,7 @@ export class BotAdmissionService {
         if(!['running','waiting','needs-user'].includes(current.run.state)||current.run.ended_at!==null)return {ready:false,reason:'work-paused-or-terminal'};
         if(requiredMethodBlock(this.db,current.run.work_id,runId))return {ready:false,reason:'required-method-recheck-needed'};
         if(input.attemptId){
+          if(!this.queuedDelegationCurrent(row))return {ready:false,reason:'original-queued-delegation-unverified'};
           const attempt=this.attempts.row(input.attemptId),node=this.plans.hostNode(input.workRunId,attempt.node_key);
           if(node.node.row.contract_digest!==attempt.contract_digest||attempt.agent_task_id!==input.taskId||!['dispatched','active'].includes(attempt.state))
             return {ready:false,reason:'current-attempt-unverified'};
@@ -192,6 +241,17 @@ export class BotAdmissionService {
       "SELECT * FROM bot_admissions WHERE work_run_id=? AND state='released' AND run_id IS NULL ORDER BY sequence").all(runId));
     for(const row of rows)this.rearmNeverIssued(row);
   }
+  private continueSequence(row:AdmissionRow,decisionId:string,version:number){
+    const decision=this.db.prepare(`SELECT d.receipt_json,w.seq,w.payload_json FROM bot_work_decisions d JOIN bot_work_events w ON w.causation_id=d.id
+      WHERE d.id=? AND d.work_run_id=? AND d.action='continue' AND w.work_id=? AND w.work_run_id=d.work_run_id
+      AND w.kind='work-user-decision' AND w.authority='local-user'
+      AND d.id=(SELECT id FROM bot_work_decisions WHERE work_run_id=? ORDER BY rowid DESC LIMIT 1)`).get(decisionId,row.work_run_id,row.work_id,row.work_run_id) as {receipt_json:string;seq:number;payload_json:string}|undefined;
+    if(!decision)return null;
+    const receipt=z.object({id:botReferenceIdSchema,workRunId:botWorkRunIdSchema,action:z.literal('continue'),state:z.literal('running'),version:z.number().int(),pendingDrain:z.literal(false)}).parse(JSON.parse(decision.receipt_json));
+    z.object({action:z.literal('continue'),state:z.literal('running'),pendingDrain:z.literal(false),proof:z.object({receiptId:botReferenceIdSchema,digest:botDigestSchema})}).parse(JSON.parse(decision.payload_json));
+    if(receipt.id!==decisionId||receipt.workRunId!==row.work_run_id||receipt.version!==version)return null;
+    return decision.seq;
+  }
   /** Read-only authority for the M14 startup queue hold, not an admission.
    * Check the current local-user continue and archived original release in
    * addition to the already restored common queue position. */
@@ -203,17 +263,11 @@ export class BotAdmissionService {
       if(!turn||turn.task_id!==taskId||turn.status!=='accepted'||turn.run_id!==null||turn.native_turn_id!==null||turn.started_at!==null||turn.ended_at!==null||
         !this.workAllowsNewAction(input)||run.state!=='running'||run.ended_at!==null)return false;
       const actual=this.actualRequest(taskId,turnId);if(!actual||botCanonicalDigest(actual)!==row.intent_digest)return false;
-      const decision=this.db.prepare(`SELECT d.receipt_json,w.seq,w.payload_json FROM bot_work_decisions d JOIN bot_work_events w ON w.causation_id=d.id
-        WHERE d.id=? AND d.work_run_id=? AND d.action='continue' AND w.work_id=? AND w.work_run_id=d.work_run_id
-        AND w.kind='work-user-decision' AND w.authority='local-user'
-        AND d.id=(SELECT id FROM bot_work_decisions WHERE work_run_id=? ORDER BY rowid DESC LIMIT 1)`).get(decisionId,row.work_run_id,row.work_id,row.work_run_id) as {receipt_json:string;seq:number;payload_json:string}|undefined;
-      if(!decision)return false;
-      const receipt=z.object({id:botReferenceIdSchema,workRunId:botWorkRunIdSchema,action:z.literal('continue'),state:z.literal('running'),version:z.number().int(),pendingDrain:z.literal(false)}).parse(JSON.parse(decision.receipt_json));
-      z.object({action:z.literal('continue'),state:z.literal('running'),pendingDrain:z.literal(false),proof:z.object({receiptId:botReferenceIdSchema,digest:botDigestSchema})}).parse(JSON.parse(decision.payload_json));
-      if(receipt.id!==decisionId||receipt.workRunId!==row.work_run_id||receipt.version!==run.version)return false;
+      const decisionSeq=this.continueSequence(row,decisionId,run.version);
+      if(decisionSeq===null)return false;
       const event=this.db.prepare(`SELECT seq,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=? AND kind='member-admission-rearmed-original'
         AND authority='host' AND causation_id=? ORDER BY seq DESC LIMIT 1`).get(row.work_id,row.work_run_id,row.id) as {seq:number;payload_json:string}|undefined;
-      if(!event||event.seq<=decision.seq)return false;
+      if(!event||event.seq<=decisionSeq)return false;
       const rearm=z.object({decisionId:botReferenceIdSchema,prior:z.object({id:botAdmissionIdSchema,sequence:z.number().int().positive(),input:botAdmissionRequestSchema,
         state:z.literal('released'),runId:z.null(),budgetOperationId:botBudgetOperationIdSchema,drain:botAdmissionDrainSchema})}).parse(JSON.parse(event.payload_json)),prior=rearm.prior;
       if(rearm.decisionId!==decisionId||prior.id!==row.id||prior.sequence!==row.sequence||botCanonicalDigest(prior.input)!==row.intent_digest||
@@ -296,8 +350,7 @@ export class BotAdmissionService {
         !!this.db.prepare("SELECT 1 FROM bot_budget_operations WHERE id=? AND state='issued'").get(row.budget_operation_id);
     }catch{return false;}
   }
-  /** Only actual claimed exclusive resource identities block another task.
-   * A model name, unrelated project, or pending request does not serialize it. */
+  /** Exclusive claims and retained interrupted drafts block overlapping roots. */
   conflictsWithIdentity(taskId:string,identity:string){
     const rows=z.array(rowSchema).parse(this.db.prepare(`SELECT * FROM bot_admissions WHERE ${otherWorkspaceClaimsSql}`).all(taskId));
     return rows.some(row=>{const proof=this.proof(row);return !!proof?.resourceIdentity&&['shared-write','isolated-worktree'].includes(proof.kind)&&overlappingIdentity(identity,proof.resourceIdentity);});

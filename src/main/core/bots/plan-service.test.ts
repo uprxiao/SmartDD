@@ -4688,7 +4688,7 @@ exec git "$@"
 });
 
 describe('DEV12 exact original group communication and M14 lifecycle boundaries',()=>{
-  it('R33/R09: a recovered private native slot can drain while the exact issued result and budget remain unknown',()=>{
+  function acceptedDelegation(){
     const f=executionFixture({withReview:false}),a=f.reserve('one'),owner='old-private-host',newOwner='new-private-host',queue=new DirectoryQueue(f.store);
     expect(f.attempts.beginDispatch({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId},a.id).mayIssueNative).toBe(true);
     const privateRoot=new BotPrivateWorkspaceService(join(realpathSync(f.root),'private-attempts'),f.db,f.attempts,f.plans),workspace=privateRoot.prepare(f.attempts.row(a.id));
@@ -4701,6 +4701,68 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
       .run(agentAttemptId,delegationId,JSON.stringify({sourceKind:'delegation'}),turn.turn_id,'2026-12-08');
     expect(f.attempts.reconcileDelegation(a.id).actual.taskId).toBe(taskId);
     const budget=new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store));
+    return {f,a,owner,newOwner,queue,privateRoot,workspace,taskId,turn,budget};
+  }
+  it('A059 queued delegation needs its exact startup decision and never acquires a new key on wake',async()=>{
+    const {f,owner,newOwner,queue,taskId,turn,budget}=acceptedDelegation();
+    const initial=new BotAdmissionService(f.store,queue,f.actors,f.plans,f.attempts,f.quality,budget,owner);
+    const pending=initial.tryClaim(taskId,turn.turn_id).admission!;
+    expect(pending).toMatchObject({state:'queued',budgetOperationId:null});
+    const before=f.store.inputForTurn(turn.turn_id);
+    const restored=new BotAdmissionService(f.store,queue,f.actors,f.plans,f.attempts,f.quality,budget,newOwner,{
+      inspect:()=>({ready:true,proof:{actualQueueId:null,resourceIdentity:null,evidenceId:'controlled-Z',evidenceDigest:'a'.repeat(64),kind:'private-documents'}}),
+      verifyCurrent:()=>true,resolveDrain:()=>{throw Error('No terminal in this fixture');}});
+    const control=new BotWorkControl(f.works,f.plans,restored,f.quality,{canContinue:()=>({ready:true,proof:{receiptId:'controlled-continue',digest:'c'.repeat(64)}}),
+      verifyCancellation:()=>null,verifyDelivery:()=>null},()=>timestamp);
+    expect(control.recoverAtStartup()).toEqual({unknown:0,waiting:1});
+    const decide={projectId:'project',teamId:f.team.id,workId:f.work.id,workRunId:f.runId,clientRequestId:'restart-queued-Z',
+      expectedVersion:f.plans.hostRun(f.runId).run.version,action:'continue',reason:'Resume original queued delegation'};
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:()=> 'unknown'},host:{instanceId:newOwner,pid:process.pid,startedAt:null}});
+    const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No provider in queue test');}});
+    const git=new GitWorkspaces({store:f.store,home:f.root,command:async()=>{throw Error('No Git in this fixture');}});
+    const delegations=new DelegationService({store:f.store,runs,tasks,git,roots:()=>[],profile:()=>{throw Error('No real profile');},profiles:()=>[],project:()=>({id:'project',name:'Synthetic'})});
+    const boundary:import('../agent/managed-work-boundary').ManagedWorkBoundary={isManagedTask:id=>id===taskId,isWorkOwnedTask:id=>id===taskId,
+      claim:(id,n)=>restored.tryClaim(id,n).granted,hasCurrentClaim:id=>restored.hasCurrentClaim(id),conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false};
+    tasks.attachManagedWork(boundary);delegations.attachManagedWork(boundary);
+    const wake=vi.spyOn(tasks,'enqueueHost'),pump=vi.spyOn(delegations,'beforeDispatch').mockResolvedValue(false);
+    try{
+      await delegations['work']();
+      expect(wake).not.toHaveBeenCalled();
+      expect(budget.summary(f.work.id).operations).toEqual([]);
+      const receipt=control.decide(decide);
+      const rollback=Error('restore original Z');
+      for(const sql of [
+        "UPDATE agent_turns SET input_ref='{}' WHERE turn_id=?",
+        "UPDATE agent_turns SET source_kind='system' WHERE turn_id=?",
+        "UPDATE bot_work_events SET payload_json='{}' WHERE kind='member-admission-queued' AND causation_id=(SELECT id FROM bot_admissions WHERE turn_id=?)",
+        "UPDATE bot_work_events SET payload_json='{}' WHERE kind='work-user-decision' AND work_run_id=(SELECT work_run_id FROM bot_admissions WHERE turn_id=?)",
+        "UPDATE agent_turns SET client_input_id='different' WHERE turn_id=?",
+        "UPDATE agent_delegation_attempts SET child_turn_id=NULL WHERE child_turn_id=?",
+        "UPDATE bot_member_queue_order SET sequence=sequence+100 WHERE work_admission_id=(SELECT id FROM bot_admissions WHERE turn_id=?)",
+      ]){
+        expect(()=>f.db.transaction(()=>{
+          expect(f.db.prepare(sql).run(turn.turn_id).changes).toBe(1);
+          expect(restored.tryClaim(taskId,turn.turn_id).granted).toBe(false);
+          expect(budget.summary(f.work.id).operations).toEqual([]);
+          throw rollback;
+        })()).toThrow(rollback);
+      }
+      await delegations['work']();
+      await new Promise(resolve=>setImmediate(resolve));
+      expect(control.decide(decide)).toEqual(receipt);
+      await delegations['work']();
+      expect(wake).toHaveBeenCalledTimes(1);
+      expect(wake.mock.results[0].value).toMatchObject({duplicate:true,turn:{turn_id:turn.turn_id,client_input_id:turn.client_input_id}});
+      expect(pump).toHaveBeenCalledWith(taskId,turn.turn_id);
+      expect(f.store.inputForTurn(turn.turn_id)).toEqual(before);
+      expect(restored.listForWork(f.work.id)).toMatchObject([{id:pending.id,sequence:pending.sequence,state:'claimed'}]);
+      expect(budget.summary(f.work.id).reservedManagedTurns).toBe(1);
+      control.decide({...decide,action:'pause',clientRequestId:'later-pause',expectedVersion:receipt.version});
+      expect(restored.tryClaim(taskId,turn.turn_id).granted).toBe(false);
+    }finally{await delegations.close();await runs.closeAll();}
+  });
+  it('R33/R09: a recovered private native slot can drain while the exact issued result and budget remain unknown',()=>{
+    const {f,a,owner,newOwner,queue,privateRoot,workspace,taskId,turn,budget}=acceptedDelegation();
     let groupStopped=false,bridgeState:'running'|'stopped'|'unknown'='stopped';
     const root={pid:12345,startedAt:'darwin-proc-v1:12345:1'},bridge={pid:12346,startedAt:'darwin-proc-v1:12346:2'};
     const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:p=>p.pid===root.pid?'stopped':bridgeState,
