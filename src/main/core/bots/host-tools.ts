@@ -73,7 +73,7 @@ const managedTools=[
   tool('wy_work_memory_pending','仅列当前有权负责人获准复核的已验证非敏感普通经验共享建议。',z.object({}).strict(),true),
   tool('wy_work_memory_approve','复核并仅批准当前精确普通经验建议；重要规则、偏好和敏感共享仍需用户明确批准。',memoryApprove,false),
   tool('wy_work_context','开启一次当前读取周期：1) 调用本工具一次；2) 按返回的 required 清单逐件完整读取或显式核同绑定复用；3) 直接调用一个受控业务动作。即使交接未变，再次调用本工具也会重置本周期读取记录，不要在步骤2与3之间重复调用它。动作后再开启新周期；required=false 附属资料按需。',z.object({}).strict(),true),
-  tool('wy_work_input','按 ref 读取当前授权输入的不可变原字节。从 offset=0 开始按 nextOffset 完整读取。文本资料有 text 时直接使用其中准确 UTF-8 原文，不要猜测或手工解码 base64；base64 是同页精确字节的无损编码，非文本时仅返回该编码。不可指定文件路径。',readInputSchema,true),
+  tool('wy_work_input','按 ref 读取当前授权输入的不可变原字节。从 offset=0 开始，仅当成功返回的 nextOffset 是严格递增的整数时翻页，null 表示读完。遇到错误、缺少 nextOffset 或偏移未前进，立即停止循环并检查错误指引，禁止重复请求原页。文本资料有 text 时直接使用其中准确 UTF-8 原文，不要猜测或手工解码 base64；base64 是同页精确字节的无损编码，非文本时仅返回该编码。不可指定文件路径。',readInputSchema,true),
   tool('wy_work_reuse_input','仅在同一实际原生绑定、当前版本和授权均不变且有完整原读取回执时，核当前字节摘要并登记显式复用；不返回全文。',reuseInputSchema,true),
   tool('wy_work_prepare_materials','仅当前未确认需求的负责人可按需交接给具有指定职责的独立准备成员。提交原需求和成员版本、所需模板及任务说明，保持原请求键。',requestMaterialsSchema,false),
   tool('wy_work_prepare_confirmation','仅原负责人将当前提议和验收条件保存为新的待确认稿。使用原需求版本并引用当版全部材料摘要，保持用户的原始附件。不能代替用户确认或开工。',prepareConfirmationSchema,false),

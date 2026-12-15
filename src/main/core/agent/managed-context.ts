@@ -85,6 +85,11 @@ export interface ManagedContextAuthority {
   readInput(identity:ManagedContextIdentity,ref:string):ManagedContextInput;
   authorize(identity:ManagedContextIdentity,action:string):boolean;
 }
+export class ManagedContextReadRequired extends Error {
+  constructor(){
+    super('当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接。停止本轮分页，不要重试原输入或沿用旧偏移。');
+  }
+}
 type RetainedFullRead={receiptId:string;contextReceiptId:string;ref:string;digest:string;mime:string;totalBytes:number};
 interface ReadState { binding:string;contract:string;role:string;capability:string;inputs:Map<string,number>;physicalOffsets:Map<string,number>;readReceipts:Map<string,{receiptId:string;mode:'full-read'|'verified-same-binding-reuse';priorActualReadReceiptId?:string}>;contextReceiptId:string }
 
@@ -148,7 +153,7 @@ export class ManagedContextController {
   private matching(state:ReturnType<ManagedContextController['inspect']>){
     const read=this.reads.get(state.identity.runId);
     if(!read||read.binding!==state.binding||read.contract!==state.contract||read.role!==state.role||read.capability!==state.proof)
-      throw new Error('当前合同/角色/原生绑定已变化或缺少本轮真实读取，请重新读取当前交接');
+      throw new ManagedContextReadRequired();
     return read;
   }
   private verifiedInput(identity:ManagedContextIdentity,expected:ManagedContextInputReference,previousBytes?:number){

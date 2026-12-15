@@ -3,6 +3,7 @@ import Database from 'better-sqlite3';
 import { afterEach,describe,expect,it } from 'vitest';
 import { runBundledMigrations } from '../../db/migrations';
 import { AgentStore } from './agent-store';
+import { agentHostToolFailure } from '../applications/agent-host-tools';
 import { ManagedContextController,compileManagedContext,describeManagedTransport,type ManagedContextCapability,type ManagedContextIdentity } from './managed-context';
 const sha=(s:Buffer|string)=>createHash('sha256').update(s).digest('hex');
 const opened:Database.Database[]=[];
@@ -44,6 +45,31 @@ function fixture(){
     withNotice:()=>{if(capability)capability={...capability,notification:{kind:'verified',evidence:sha('fixture event proof')}};}};
 }
 describe('DEV-04B common role-context contract (actual SQLite receipts, synthetic fourth adapter)',()=>{
+  it('A037 stops stale pagination when a peer submits between reads and requires a fresh context',()=>{
+    const f=fixture();
+    f.c.readCurrent(f.identity);
+    const page=f.c.readInput(f.identity,'frozen-input');
+    f.setDoc();
+    const before=f.receipts();
+    for(const offset of [page.nextOffset!,0]){
+      const result=(()=>{
+        try{return f.c.readInput(f.identity,'frozen-input',offset);}
+        catch(error){return agentHostToolFailure(error);}
+      })();
+      expect(result).toMatchObject({retryable:false,effectState:'not-started',attemptCount:0,
+        nextAction:expect.stringMatching(/停止.*wy_work_context.*新.*清单/)});
+      expect(result).not.toHaveProperty('nextOffset');
+    }
+    expect(f.receipts()).toEqual(before);
+    expect(()=>f.c.beforeEffect(f.identity,'submit')).toThrow('重新读取当前交接');
+    f.c.readCurrent(f.identity);
+    expect(()=>f.c.readInput(f.identity,'frozen-input',page.nextOffset!)).toThrow('跳过');
+    expect(f.c.readInput(f.identity,'frozen-input',0).nextOffset).toBe(page.nextOffset);
+    expect(f.c.readInput(f.identity,'frozen-input',page.nextOffset!).nextOffset).toBeNull();
+    f.c.beforeEffect(f.identity,'submit');
+    expect(f.receipts().filter(r=>r.source==='before-effect')).toHaveLength(1);
+    expect(agentHostToolFailure(new Error('其他错误')).nextAction).not.toContain('wy_work_context');
+  });
   it('returns the exact original Chinese text for each byte page without splitting a UTF-8 scalar or granting a partial read',()=>{
     const f=fixture(),value='x'.repeat(32766)+'库存差额：-3 件\r\n😀\n\uFEFF原文';
     const original=Buffer.from(value);

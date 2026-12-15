@@ -1,5 +1,6 @@
 import type { BridgeFailure, BridgeTool } from '@shared/application-bridge';
 import { ApplicationError } from '@shared/applications';
+import { ManagedContextReadRequired } from '../agent/managed-context';
 import type { RunContext } from './run-registry';
 // The private broker and the published task tool catalogue share this exact allowlist.
 // New host tools must be registered here; the immutable M13 bridge protocol remains unchanged.
@@ -29,6 +30,8 @@ export function agentHostToolFailure(error: unknown): BridgeFailure {
     attemptCount: unknown ? 1 : 0,
     retryExhausted: false,
     effectState: unknown ? 'unknown' : 'not-started',
-    nextAction: unknown ? '核对原请求的状态及收据，保留原请求键' : '核对收据及子任务状态后再操作',
+    nextAction: error instanceof ManagedContextReadRequired
+      ? '停止当前读取循环。单独调用一次 wy_work_context，按新清单重新读取必需资料。若再次失效，停止并报告阻塞。'
+      : unknown ? '核对原请求的状态及收据，保留原请求键' : '核对收据及子任务状态后再操作',
   };
 }
