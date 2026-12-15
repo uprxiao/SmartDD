@@ -325,6 +325,49 @@ describe('DEV-02 Work and original launch contract (actual SQLite/files; synthet
     f.db.prepare('UPDATE bot_team_execution_snapshots SET digest=? WHERE id=?').run('9'.repeat(64),accepted.run?.snapshotId);
     expect(()=>f.launches.frozenMembers(scope)).toThrow(/摘要|快照/);
   });
+  it('A009/B019: only a new Work adopts the explicitly upgraded author model and SOP across projects and restart',()=>{
+    const f=fixture(),{projectId,id:teamId}=f.team;
+    const author=f.team.members.find(m=>m.revision.config.roleKeys.includes('author'))!;
+    const reviewer=f.team.members.find(m=>m.revision.config.roleKeys.includes('reviewer'))!;
+    const peer=f.other.members.find(m=>m.templateId===author.templateId)!;
+    const scope={projectId,teamId,instanceId:author.id};
+    const review={kind:'required' as const,reviewerInstanceId:reviewer.id};
+    const local=f.teams.updateMember({...scope,expectedRevisionId:author.revision.id,review,
+      config:{...author.revision.config,sop:'项目独立旧版 SOP'}});
+    const accept=()=>{
+      const work=f.confirm(f.newWork()),prepared=f.launches.prepareWork(f.launchInput(work));
+      const receipt=f.launches.acceptWork(f.settle(work,prepared));
+      expect(receipt.state).toBe('accepted');
+      return {scope:f.scope(work),runId:z.string().parse(receipt.run?.id)};
+    };
+    const old=accept(),original=f.snapshot(old.runId);
+    const binding=(runId:string)=>f.snapshot(runId).team.allMemberBindings.find(m=>m.id===author.id)!;
+    const oldAuthor=binding(old.runId);
+    expect(oldAuthor).toMatchObject({review,templateVersion:1,revisionId:local.revision.id,config:{model:local.revision.config.model}});
+    const template=f.bots.getTemplate({templateId:author.templateId});
+    const nextModel={kind:'profile' as const,profileId:'profile',model:'next-author',effort:'high' as const};
+    const next=f.bots.updateTemplate({templateId:template.id,expectedRevisionId:template.revision.id,
+      config:{...template.revision.config,sop:'新版模板 SOP',model:nextModel}});
+    const preview=f.teams.previewUpgrade(scope);
+    expect(preview.differences.find(d=>d.field==='sop')).toMatchObject({localChanged:true,templateChanged:true});
+    expect(f.teams.getMember(scope)).toMatchObject({updateGap:1,revision:local.revision});
+    const upgrade={...scope,expectedRevisionId:preview.expectedRevisionId,targetTemplateRevisionId:preview.targetTemplateRevisionId,selectedFields:['model','sop']};
+    const upgraded=f.teams.upgradeMember(upgrade);
+    expect(upgraded).toMatchObject({id:author.id,sourceVersion:2,revision:{review,config:{model:nextModel,sop:'新版模板 SOP'}}});
+    expect(()=>f.teams.upgradeMember(upgrade)).toThrow('成员版本已变化');
+    expect(f.count('bot_work_runs')).toBe(1);
+    expect(f.teams.getMember({projectId:f.other.projectId,teamId:f.other.id,instanceId:peer.id})).toMatchObject({revision:peer.revision,updateGap:1});
+    const newer=accept(),current=binding(newer.runId);
+    expect(current).toMatchObject({revisionId:upgraded.revision.id,templateRevisionId:next.revision.id,templateVersion:2,review,config:{model:nextModel}});
+    expect(current.config.sop.digest).not.toBe(oldAuthor.config.sop.digest);
+    expect(f.snapshot(old.runId)).toEqual(original);
+    const restarted=f.reopen().launches;
+    for(const [work,member] of [[old,oldAuthor],[newer,current]] as const){
+      expect(restarted.frozenMembers(work.scope)?.members.find(m=>m.id===author.id))
+        .toMatchObject({revisionId:member.revisionId,templateVersion:member.templateVersion,model:member.config.model,review});
+    }
+    expect(f.count('bot_work_runs')).toBe(2);
+  });
   it('B027: projects the original typed quality rule revision, not a later project-team rule',()=>{
     const f=fixture(),team=f.team;
     const rule={id:randomUUID(),name:'原独立用例业务覆盖',enabled:true,when:[{kind:'template-kind',value:'test-cases'}],
