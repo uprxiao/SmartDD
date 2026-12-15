@@ -1604,7 +1604,16 @@ it.each(['queued','failed','rollback','unknown'] as const)('A045 reconciles an e
  const {runId}=await f.accepted(work,lead,plan);
  await f.actualStarted(lead);
  const child=await childFor(f,lead,runId);
+ const input={clientRequestId:'a045-reviewed-delivery',summary:'Verified Count: 17 and received the original child result.'};
+ const rejectPrematureDelivery=async()=>{
+  await f.readAll(lead);
+  await expect(f.call(lead,'wy_work_request_delivery',input)).rejects.toThrow('当前必要成果或复核/验收未完，不得交付');
+  expect(events(f,runId,'work-delivery-requested')).toHaveLength(0);
+  expect(events(f,runId,'work-delivery-verified')).toHaveLength(0);
+ };
+ await rejectPrematureDelivery();
  await submittedDocument(f,child.childId,child.a.id,'Count: 17');
+ await rejectPrematureDelivery();
  const check=await checkedDocument(f,child.childId,child.a.id);
  await f.readAll(child.childId);
  await f.call(child.childId,'wy_work_register_evidence',{attemptId:child.a.id,operationRef:check.receipt.operationRef});
@@ -1621,10 +1630,12 @@ it.each(['queued','failed','rollback','unknown'] as const)('A045 reconciles an e
  const manifest=await f.call(lead,'wy_work_result_manifest',{resultId:item.id});
  for(const part of manifest.parts)await readResultPart(f,lead,item.id,part);
  await f.readAll(lead);
- const input={clientRequestId:'a045-reviewed-delivery',summary:'Verified Count: 17 and received the original child result.'};
  const pending=await f.call(lead,'wy_work_request_delivery',input);
  await f.readAll(lead);
+ await expect(f.call(lead,'wy_work_request_delivery',{...input,summary:'Different delivery intent.'})).rejects.toThrow('原交付键已用于其他意图');
+ await f.readAll(lead);
  expect(await f.call(lead,'wy_work_request_delivery',input)).toEqual(pending);
+ expect(events(f,runId,'work-delivery-requested')).toHaveLength(1);
  expect(state()).toBe('queued_for_parent');
  expect(events(f,runId,'work-delivery-verified')).toHaveLength(0);
  const observed:string[]=[];
