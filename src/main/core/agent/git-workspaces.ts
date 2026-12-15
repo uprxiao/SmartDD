@@ -44,17 +44,33 @@ export interface MergeCheck { pass: boolean; missingCommits: string[]; inProgres
 export class GitWorkspaces {
   private readonly mutationsByCommonDirectory = new Map<string, Promise<void>>();
   constructor(private readonly d: { store: AgentStore; home: string; command?: Command; dependencyTimeoutMs?: number; recoverySafe?(taskId: string): Promise<boolean> }) {}
-  private async acquireRepositoryMutation(common:GitCommonDirectory){
+  private async acquireRepositoryMutation(common:GitCommonDirectory,signal?:AbortSignal){
+    signal?.throwIfAborted();
     const key=mutationKey(common);
     const previous=this.mutationsByCommonDirectory.get(key);
     let unlock!:()=>void;
     const slot=new Promise<void>(resolve=>{unlock=resolve;});
     this.mutationsByCommonDirectory.set(key,slot);
-    await previous;
-    return ()=>{
+    const release=()=>{
       if(this.mutationsByCommonDirectory.get(key)===slot)this.mutationsByCommonDirectory.delete(key);
       unlock();
     };
+    if(previous&&signal){
+      let abort!:()=>void;
+      const cancelled=new Promise<never>((_,reject)=>{abort=()=>reject(signal.reason);});
+      signal.addEventListener('abort',abort,{once:true});
+      try{
+        await Promise.race([previous,cancelled]);
+        signal.throwIfAborted();
+      }catch(error){
+        // Return cancellation now, but keep the queue ordered behind the active writer.
+        void previous.then(release);
+        throw error;
+      }finally{
+        signal.removeEventListener('abort',abort);
+      }
+    }else await previous;
+    return release;
   }
   private call(cwd: string, args: readonly string[]) { return (this.d.command ?? runWorkspaceCommand)(cwd, 'git', args); }
   private async effect(taskId:string,cwd:string,args:string[],signal?:AbortSignal,strictLocalGit=false) {
@@ -105,8 +121,9 @@ export class GitWorkspaces {
       return inspectRegisteredWorkspaceCleanup(workspace,realpathSync(resolve(this.d.home,'.willyou/worktrees')));
     };
     const common=observeGitCommonDirectory(workspace.repo_root);
-    const release=await this.acquireRepositoryMutation(common);
+    const release=await this.acquireRepositoryMutation(common,signal);
     try{
+      signal?.throwIfAborted();
       const original=inspect();
       assertSameGitCommonDirectory(common,original.common);
       if(original.head!==before)throw Error('实际集成工作副本未位于原批准基线');
@@ -215,8 +232,9 @@ export class GitWorkspaces {
     if (input.expectedRoot && repo.root !== input.expectedRoot) throw new DriverError('STATE', '接受委派后仓库身份已变化');
     // Linked checkouts share metadata. Native turns and dependency installation remain independent.
     const common=observeGitCommonDirectory(repo.root);
-    const release=await this.acquireRepositoryMutation(common);
+    const release=await this.acquireRepositoryMutation(common,input.signal);
     try {
+      input.signal?.throwIfAborted();
       if(input.managedSource)assertManagedGitSource(this.d.store.sqlite,input.projectId,input.managedSource);
       if(this.hasHostTextArtifactClaim(input.childTaskId))throw new DriverError('STATE','原宿主候选登记已存在，不能另建普通工作副本');
       const existing = this.workspace(input.childTaskId);

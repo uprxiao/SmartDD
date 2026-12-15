@@ -26,7 +26,7 @@ it('serializes worktree creation across linked sources without blocking a differ
   const firstId=f.child,linkedId=f.task('linked child'),otherId=f.task('other repository child');
   let firstEntered!:()=>void,linkedDetected!:()=>void,releaseFirst!:()=>void;
   const firstMutation=new Promise<void>(resolve=>{firstEntered=resolve;});
-  const linkedDiscovery=new Promise<void>(resolve=>{linkedDetected=resolve;});
+  let linkedDiscovery=new Promise<void>(resolve=>{linkedDetected=resolve;});
   const hold=new Promise<void>(resolve=>{releaseFirst=resolve;});
   const mutations:string[]=[];
   const service=new GitWorkspaces({store:f.store,home:f.home,command:async(cwd,command,args,timeout,options)=>{
@@ -41,17 +41,27 @@ it('serializes worktree creation across linked sources without blocking a differ
   }});
   const create=(id:string,cwd:string)=>service.create({parentTaskId:f.parent,childTaskId:id,cwd,title:id,projectId:id,projectName:'git'});
   const first=create(firstId,f.root);
+  const cancelledId=f.task('cancelled creation'),controller=new AbortController();
+  let cancelled:Promise<unknown>|undefined;
   let second:ReturnType<typeof create>|undefined;
   let independent:ReturnType<typeof create>|undefined;
   try{
     await Promise.race([firstMutation,first.then(()=>{throw Error('first mutation did not reach the gate');})]);
+    cancelled=service.create({parentTaskId:f.parent,childTaskId:cancelledId,cwd:linked,title:'cancelled',
+      projectId:cancelledId,projectName:'git',signal:controller.signal}).catch(error=>error);
+    await Promise.race([linkedDiscovery,cancelled.then(()=>{throw Error('cancelled checkout missed discovery');})]);
+    await new Promise<void>(resolve=>setImmediate(resolve));
+    controller.abort(Error('queued creation cancelled'));
+    expect(await Promise.race([cancelled,new Promise(resolve=>setImmediate(()=>resolve('waiting')))])).toBe(controller.signal.reason);
+    expect(service.workspace(cancelledId)).toBeUndefined();
+    linkedDiscovery=new Promise<void>(resolve=>{linkedDetected=resolve;});
     second=create(linkedId,linked);
     independent=create(otherId,other.root);
     await Promise.all([Promise.race([linkedDiscovery,second.then(()=>{throw Error('linked source discovery did not run');})]),independent]);
     expect(mutations).toEqual([firstId,otherId]);
   }finally{
     releaseFirst();
-    await Promise.allSettled([first,second,independent]);
+    await Promise.allSettled([first,cancelled,second,independent]);
   }
   const landed=await Promise.all([first,second,independent]);
   expect(mutations).toEqual([firstId,otherId,linkedId]);
@@ -72,7 +82,9 @@ it('A053 keeps a second linked integration out of read-tree until the first ref 
     const after=await f.g('-C',cwd,'rev-parse','HEAD');
     return {workspace,file,input:{taskId:child,workspaceId:workspace.workspace_id,before:base,after,operationId:randomUUID(),authorize:()=>{}}};
   };
-  const a=await prepare('first',f.root),b=await prepare('second',linked);
+  const middle=join(f.base,'middle');
+  await f.g('worktree','add','-qb','middle',middle,base);
+  const a=await prepare('first',f.root),b=await prepare('second',linked),cancelled=await prepare('cancelled',middle);
   expect(a.workspace.repo_root).not.toBe(b.workspace.repo_root);
   let reached!:()=>void,resume!:()=>void;
   const atRef=new Promise<void>(resolve=>{reached=resolve;});
@@ -80,6 +92,7 @@ it('A053 keeps a second linked integration out of read-tree until the first ref 
   const trace:string[]=[];
   const git=new GitWorkspaces({store:f.store,home:f.home,command:async(cwd,command,args,timeout,options)=>{
     const first=cwd===a.workspace.path;
+    if(cwd===cancelled.workspace.path)trace.push('cancelled command');
     if(first&&args.includes('update-ref')){reached();await hold;}
     if(!first&&args.includes('merge-base'))trace.push('second ancestry check');
     if(!first&&args.includes('read-tree'))trace.push('second read-tree');
@@ -88,20 +101,29 @@ it('A053 keeps a second linked integration out of read-tree until the first ref 
     return result;
   }});
   const first=git.applyManagedFastForward(a.input);
+  const controller=new AbortController(),reason=Error('queued integration cancelled');
+  let cancellation:Promise<unknown>|undefined;
   let second:ReturnType<typeof git.applyManagedFastForward>|undefined;
   try{
     await Promise.race([atRef,first.then(()=>{throw Error('first integration missed update-ref');})]);
+    cancellation=git.applyManagedFastForward({...cancelled.input,signal:controller.signal}).catch(error=>error);
     second=git.applyManagedFastForward(b.input);
+    controller.abort(reason);
+    // Cancellation must settle while the first update is still held. The
+    // successor must continue to wait for that update, not the cancelled one.
+    expect(await Promise.race([cancellation,new Promise(resolve=>setImmediate(()=>resolve('waiting')))])).toBe(reason);
     expect(await f.g('-C',b.workspace.path,'rev-parse','HEAD')).toBe(base);
     expect(trace).toEqual([]);
     expect(existsSync(join(b.workspace.path,b.file))).toBe(false);
   }finally{
     resume();
-    await Promise.allSettled([first,second]);
+    await Promise.allSettled([first,cancellation,second]);
   }
   const [left,right]=await Promise.all([first,second]);
   expect(right?.common).toEqual(left.common);
   expect(trace).toEqual(['first ref updated','second ancestry check','second read-tree']);
+  expect(await f.g('-C',cancelled.workspace.path,'rev-parse','HEAD')).toBe(base);
+  expect(await f.g('-C',cancelled.workspace.path,'status','--porcelain')).toBe('');
   for(const [own,other] of [[a,b],[b,a]] as const){
     expect(await f.g('-C',own.workspace.path,'rev-parse','HEAD')).toBe(own.input.after);
     expect(await f.g('-C',own.workspace.path,'status','--porcelain')).toBe('');
