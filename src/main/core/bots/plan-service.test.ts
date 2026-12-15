@@ -3318,8 +3318,9 @@ describe('DEV10 real local original document, admission and authority boundaries
     expect([scopes(),issues()]).toEqual([1,1]);
     expect(git(f.dir,'rev-parse','HEAD')).toBe(head);expect(git(worktree.cwd,'rev-parse','HEAD')).toBe(head);
   },30000);
-  it.each(['normal','before-ref','after-ref','stale-index','replacement-checkout','supplement-after-ref','supplement-unregistered'] as const)('A027/A061/A028 registers the same native Git candidate across %s',async(cut)=>{
-    const unregistered=cut==='supplement-unregistered',supplement=unregistered||cut==='supplement-after-ref';
+  it.each(['normal','before-ref','after-ref','stale-index','replacement-checkout','supplement-after-ref','supplement-unregistered','A059-before-commit'] as const)('A027/A061/A028 registers the same native Git candidate across %s',async(cut)=>{
+    const beforeCommit=cut==='A059-before-commit';
+    const unregistered=beforeCommit||cut==='supplement-unregistered',supplement=unregistered||cut==='supplement-after-ref';
     const f=executionFixture({withReview:supplement,gitFlow:true,gitPaths:['note.md']}),attempt=f.reserve('one');
     const child=f.childFor(attempt.id,f.author);
     const env={...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('GIT_'))),
@@ -3329,9 +3330,9 @@ describe('DEV10 real local original document, admission and authority boundaries
     const raw=(cwd:string,args:string[],input?:Buffer)=>execFileSync('git',['-C',cwd,...args],{env,input,stdio:[input?'pipe':'ignore','pipe','pipe']});
     const git=(cwd:string,...args:string[])=>raw(cwd,args).toString('utf8').trim();
     git(f.dir,'init','--initial-branch=main');
-    writeFileSync(join(f.dir,'note.md'),'original approved content\n');
+    if(!beforeCommit)writeFileSync(join(f.dir,'note.md'),'original approved content\n');
     writeFileSync(join(f.dir,'restricted.md'),'fixture outside the grant\n');
-    git(f.dir,'add','--','note.md','restricted.md');git(f.dir,'commit','-m','original base');
+    git(f.dir,'add','--',...(beforeCommit?[]:['note.md']),'restricted.md');git(f.dir,'commit','-m','original base');
     const base=git(f.dir,'rev-parse','HEAD'),root=join(f.root,'private-git');
     const worktrees=new GitWorkspaces({store:f.store,home:f.root});
     const created=await worktrees.create({parentTaskId:f.actor.taskId,childTaskId:child.taskId,projectId:'project',
@@ -3366,14 +3367,14 @@ exec git "$@"
     const privateGit=['--git-dir='+writer,'--work-tree='+tree];
     git(tree,...privateGit,'read-tree',base);
     writeFileSync(join(tree,'note.md'),'actual candidate fixture content\n');
-    git(tree,...privateGit,'add','--','note.md');
+    if(!beforeCommit)git(tree,...privateGit,'add','--','note.md');
     const unreadableBlob=git(f.dir,'rev-parse',base+':restricted.md');
     if(cut==='normal'){
       expect(()=>raw(writer,['cat-file','-e',unreadableBlob])).toThrow();
       expect(()=>git(tree,...privateGit,'write-tree')).toThrow(/invalid object.*restricted\.md/u);
     }
-    const objectTree=git(tree,...privateGit,'write-tree','--missing-ok');
-    const head=git(tree,...privateGit,'commit-tree',objectTree,'-p',base,'-m','candidate original fixture');
+    const objectTree=beforeCommit?null:git(tree,...privateGit,'write-tree','--missing-ok');
+    const head=objectTree===null?base:git(tree,...privateGit,'commit-tree',objectTree,'-p',base,'-m','candidate original fixture');
     const command='native candidate fixture shortcut';
     const timeline=new TimelineProjector('codex-app-server',Date.now,true,true);
     const operation=(name:string,output:string)=>{
@@ -3382,8 +3383,8 @@ exec git "$@"
       return 'm14-item:'+f.store.upsertItem({taskId:child.taskId,runId:child.runId,turnId:child.turnId,nativeKey:child.bindingId+':1:'+item.key,
         type:item.type,payload:item.payload,terminalState:item.terminal});
     };
-    const operationRef=operation('actual-candidate',head+'\n'),eventRow=f.attempts.row(attempt.id),workspaceId=workspace.workspace_id;
-    const otherOperation=supplement?operation('other-terminal-command-with-same-sha',head+'\n'):'';
+    const operationRef=beforeCommit?'':operation('actual-candidate',head+'\n'),eventRow=f.attempts.row(attempt.id),workspaceId=workspace.workspace_id;
+    const otherOperation=supplement&&!beforeCommit?operation('other-terminal-command-with-same-sha',head+'\n'):'';
     const worker={workerId:randomUUID(),taskId:child.taskId,runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,
       generation:1,preparation:originalPreparation?.receiptDigest,permitDigest:'c'.repeat(64)};
     const workerRoot={pid:4321,startedAt:'darwin-proc-v1:111:2'};
@@ -3414,7 +3415,7 @@ exec git "$@"
     if(unregistered){
       const marker=join(writer,'willyou-candidate'),note=join(tree,'note.md'),bytes=readFileSync(note);
       const draft=()=>registrar.interruptedDraft(attempt.id,worker.workerId);
-      writeFileSync(marker,head+'\n');
+      if(!beforeCommit)writeFileSync(marker,head+'\n');
       expect(draft()).toBeNull();
       const rollback=Error('restore original author');
       expect(()=>f.db.transaction(()=>{
@@ -3429,7 +3430,18 @@ exec git "$@"
         expect(draft()).toBeNull();
         workEvent(f.db,eventRow.work_id,eventRow.work_run_id,'native-git-author-effect-observed','host',attempt.id,
           {...write,result:'native-terminal',observationDigest:sha('observed')},Date.now());
-        expect(draft()).toMatchObject({candidate:head,base,paths:['note.md'],history:null});
+        expect(draft()).toMatchObject({candidate:beforeCommit?null:head,base,paths:['note.md'],history:null});
+        if(beforeCommit){
+          expect(existsSync(marker)).toBe(false);
+          expect(git(tree,'status','--porcelain')).toBe('?? note.md');
+          writeFileSync(join(tree,'restricted.md'),'changed');
+          expect(draft()).toBeNull();
+          git(tree,'restore','restricted.md');
+          git(tree,'add','note.md');
+          expect(draft()).toBeNull();
+          git(tree,'restore','--staged','note.md');
+          expect(draft()).toMatchObject({candidate:null,paths:['note.md']});
+        }
         expect(registrar.interruptedDraft(attempt.id,randomUUID())).toBeNull();
         // Actual worktree and private Git objects; control only the admission
         // and history already exercised independently by the restart tests.
@@ -3468,6 +3480,7 @@ exec git "$@"
         throw rollback;
       })()).toThrow(rollback);
       rmSync(marker);
+      if(beforeCommit)return;
       git(tree,...privateGit,'update-ref','HEAD',head,base);
       // The author has made the actual private commit, never calling submit.
       expect(git(writer,'rev-parse','HEAD')).toBe(head);

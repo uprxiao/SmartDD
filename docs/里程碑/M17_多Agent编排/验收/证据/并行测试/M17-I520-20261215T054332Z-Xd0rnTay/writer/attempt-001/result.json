@@ -1,0 +1,88 @@
+{
+  "runId": "M17-I520-20261215T054332Z-Xd0rnTay",
+  "updatedAt": "2026-12-15T05:43:54.793618+00:00",
+  "case": "M17-A059",
+  "state": "partial",
+  "newPasses": [],
+  "system": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+  "base": "b08b81eed0dad007f2efce9f3bb34e1daaab4817",
+  "realPackage": "b50c4859f8490f8bb527489de3b4c892da64d08d24ec79be4984963c2c9df2f8",
+  "before": [
+    {
+      "node": "f3-x",
+      "position": 3,
+      "turnState": "completed",
+      "admissionState": "released",
+      "nativeIssueCount": 1
+    },
+    {
+      "node": "f3-y",
+      "position": 4,
+      "turnState": "started",
+      "admissionState": "claimed",
+      "nativeIssueCount": 1
+    },
+    {
+      "node": "f3-z",
+      "position": 5,
+      "turnState": "accepted",
+      "admissionState": "queued",
+      "nativeIssueCount": 0
+    },
+    {
+      "node": "review-x",
+      "position": 7,
+      "turnState": "accepted",
+      "admissionState": "queued",
+      "nativeIssueCount": 0
+    }
+  ],
+  "pauseMs": 6239,
+  "samples": 25,
+  "rejection": "原回合已计入派发次数，原操作结果仍待核实，不能续发",
+  "draftChecks": [
+    {
+      "verifiedExit": true,
+      "matched": true,
+      "descendants": 7
+    },
+    {
+      "match": true,
+      "files": [
+        "f3-batch-totals.mjs",
+        "f3-batch-totals.test.mjs"
+      ],
+      "hasCandidate": false,
+      "localHistory": true,
+      "workspace": true,
+      "wrongWorkerRejected": true,
+      "readonly": true
+    }
+  ],
+  "proofs": {
+    "owned-synthetic-fault-intent": "4d6f3065f3dc5bcd143f76c9bf14b675bf9c00274eec64c5079f9b6852c75250",
+    "cold-original-observation-result": "179dcb8dbdd29054b0eda58135c5821f7036be9228a4d45e8f42d7b4c0dade6d",
+    "cold-rechecked": "8ae206ede635cc0f0af10c44a38dfe12962587b3d9272d0a5851d8fb4fff13b2",
+    "actual-a059-one-work-accepted": "d64ba369e662079813e3b476d1026ec740dbd9dd07626b09c6ac5ce855ce1e2d"
+  },
+  "sources": {
+    "native-git-registration.ts": "743f58d732e3b48fdb7e22c56878965ed7de59dfcfb4e96f028d51a44f4ef417",
+    "plan-service.test.ts": "33780f551f5325832f4a83ac46d9944e134d563a64721595d0c37e59a5abb766"
+  },
+  "commands": [
+    "node_modules/.bin/vitest run --no-cache src/main/core/bots/plan-service.test.ts -t 'A059-before-commit|supplement-unregistered'",
+    "node_modules/.bin/vitest run --no-cache src/main/core/bots/plan-service.test.ts src/main/core/agent/interrupted-writer.test.ts src/main/core/bots/mac-codex-author-worker.test.ts -t 'A027/A061/A028|A059|R33/R09|A031 completed|interrupted writer|worker|writer|drain'",
+    "node_modules/.bin/tsc --noEmit --project tsconfig.node.json --composite false"
+  ],
+  "logs": {
+    "red520.log": "8843818c5ffa4e674bbc3fe78b29cb93e8aa138a360d417c735c14dda04eff1d",
+    "check520.log": "2fef1e1b0a817b5ba5c347dbd085b14e7e16e60fcd628f2c69b6b9cd5860888d",
+    "types520.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "suite520.log": "3e3981666ff20a84ea33a36a1cb8551c2661ba61261999651eca4b738d6d33f3",
+    "actual520.log": "c5d1b560f18b1f6d4bbfd774ba09ba2e27ade12c0145361bb4bd99638ad43d49",
+    "draft520.js": "f2a4cf547e4f72b32402f5b96e3ce5d0bccf32d068fa440380f663845dd99025",
+    "verify-pause.mjs": "fe99b24f6dc9732272eaaca6192aebcd6fbbcc8f69b69e5d19e96b6a20a8a753",
+    "continue-original.mjs": "23aefe7b667c094acd1d2931d60ff9d7755dcbabac78f3775293098f77063fc5",
+    "original-continue-reject-unknown-result.json": "a831790296df950bdbc4672710e60529a80a1c326ef46fbdf9af6ab3c956bffa"
+  }
+}

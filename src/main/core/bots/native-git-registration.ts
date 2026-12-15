@@ -735,6 +735,20 @@ export class BotNativeGitRegistration {
     return paths;
   }
 
+  /** Before the first commit, only new files with exact host write receipts
+   * can be recovered. Include ignored files and reject any tracked changes. */
+  private uncommittedFiles(scope:Scope,path:string){
+    if(this.text(path,'rev-parse','--verify','HEAD^{commit}')!==scope.sourceHead||
+      this.run(path,['diff-index','--cached','--name-only','-z',scope.sourceHead,'--']).length||
+      this.run(path,['diff-files','--name-only','-z','--']).length)
+      throw Error('中断作者的原基线、索引或已跟踪文件已变化');
+    const raw=this.run(path,['ls-files','--others','-z']),text=raw.toString('utf8');
+    if(!raw.equals(Buffer.from(text))||!text.endsWith('\0'))throw Error('原作者新增文件不可核');
+    const paths=z.array(botProjectRelativePathSchema).min(1).max(32).parse(text.slice(0,-1).split('\0'));
+    if(paths.some(name=>!permits(scope.writeRoots,name)))throw Error('原作者新增文件越界');
+    return paths;
+  }
+
   /** A pre-publication marker is only evidence of preserved draft bytes.
    * Never move a ref, manufacture a command receipt or settle the old turn. */
   interruptedDraft(attemptId:string,workerId:string,successorOwner?:string){
@@ -755,26 +769,29 @@ export class BotNativeGitRegistration {
       if(!matches(prep.checkout,checkout.checkout)||!matches(prep.gitDir,checkout.gitDir))return null;
       this.requirePrivateObjects(scope,row);
       const writer=dirname(scope.objects.path),refs=exactWorkspaceDirectory(join(writer,'refs','heads'));
-      const base=scope.sourceHead,candidate=this.readCandidateId(join(writer,'willyou-candidate'));
+      const marker=join(writer,'willyou-candidate');
+      const base=scope.sourceHead,candidate=lstatSync(marker,{throwIfNoEntry:false})?this.readCandidateId(marker):null;
       if(this.readCandidateId(join(refs.path,'willyou-author'))!==base||candidate===base)return null;
       const writes=this.observedCheckoutWrites(row,{taskId:turn.task_id,turnId:turn.turn_id,runId:turn.run_id,
         bindingId:scope.issued.bindingId,generation:scope.issued.generation,driverId:'codex-app-server',
         nativeTurnId:turn.native_turn_id},workspace.path,Number.MAX_SAFE_INTEGER);
       const latest=new Map(writes.map(w=>[w.path,w]));
       if(!latest.size)return null;
-      const paths=this.compareCandidate(scope,workspace,checkout.objects,candidate);
+      const paths=candidate===null?this.uncommittedFiles(scope,workspace.path):this.compareCandidate(scope,workspace,checkout.objects,candidate);
       if(paths.length!==latest.size)return null;
       for(const path of paths){
         const write=latest.get(path);
         if(!write)return null;
-        const blob=this.run(workspace.path,['cat-file','blob',candidate+':'+path],{objects:{private:scope.objects,shared:checkout.objects}});
-        if(blob.length!==write.bytes||createHash('sha256').update(blob).digest('hex')!==write.digest)return null;
         const file=join(workspace.path,path);
         if(realpathSync(file)!==file)return null;
         const fd=openSync(file,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
         try{
           const st=fstatSync(fd);
-          if(!st.isFile()||st.nlink!==1||st.size!==blob.length||!blob.equals(readFileSync(fd)))return null;
+          if(!st.isFile()||st.nlink!==1||st.size!==write.bytes||(!candidate&&(st.mode&0o111)))return null;
+          const bytes=readFileSync(fd);
+          if(bytes.length!==write.bytes||createHash('sha256').update(bytes).digest('hex')!==write.digest)return null;
+          if(candidate&&!bytes.equals(this.run(workspace.path,['cat-file','blob',candidate+':'+path],
+            {objects:{private:scope.objects,shared:checkout.objects}})))return null;
         }finally{closeSync(fd);}
       }
       // Keep the physical slot drain independent from business continuity.
