@@ -2262,6 +2262,46 @@ describe('DEV-04A real M14 queue + stable member admission, budget/control recei
     expect(f.claim(c).admission?.reason).toBe('earlier-ready-member-request');
     expect(f.claim(a).granted).toBe(true);
   });
+  it('A059/R33: an interrupted owner blocks both queued turns, then only the earlier ready turn can run',()=>{
+    const f=admissionFixture(),w=f.makeWork(),zWork=f.makeWork('second-dir'),fresh=f.makeWork();
+    const old=f.pending(w,f.author,'shared-write'),z=f.pending(zWork,f.author),later=f.pending(fresh,f.author);
+    const grant=f.claim(old),queue=grant.admission?.resource?.actualQueueId;
+    if(!grant.granted||!queue)throw Error('expected live shared-write owner');
+    const run=f.issue(old),original=f.claim(z).admission!;
+    f.admissions.markUnknown(old.taskId,old.turnId,'fixture-original-response-lost');
+    const last=f.claim(later).admission!;
+    expect(last.sequence).toBeGreaterThan(original.sequence);
+    for(const p of [later,z])expect(f.claim(p)).toMatchObject({granted:false,admission:{reason:'stable-member-busy-or-unknown',budgetOperationId:null}});
+    expect(()=>f.admissions.release(old.taskId,old.turnId,'unverified-drain')).toThrow();
+    f.store.endTurn(old.turnId,'unknown');f.store.finishRun(run,old.taskId,'stopped',null);
+    f.queue.release(queue,{nativeExited:true,descendantsDrained:true,businessDrained:true,admissionFrozen:true});
+    f.admissions.release(old.taskId,old.turnId,'verified-fixture-drain');
+    expect(f.claim(later)).toMatchObject({granted:false,admission:{reason:'earlier-ready-member-request'}});
+    expect(f.claim(z)).toMatchObject({granted:true,admission:{id:original.id,sequence:original.sequence}});
+    expect(f.claim(later).granted).toBe(false);
+    f.admissions.release(z.taskId,z.turnId,'fixture-private-drained');
+    expect(f.claim(later)).toMatchObject({granted:true,admission:{id:last.id,sequence:last.sequence}});
+    expect(f.store.turn(old.turnId)?.status).toBe('unknown');
+    expect(f.claim(old).granted).toBe(false);
+  });
+  it('A059/R33: conflicting member and Work order cannot authorize either queued turn or reserve its budget',()=>{
+    const f=admissionFixture(),z=f.pending(f.makeWork(),f.author),later=f.pending(f.makeWork(),f.author);
+    for(const p of [z,later])f.policies.get(p.taskId)!.ready=false;
+    const first=f.claim(z).admission!,last=f.claim(later).admission!;
+    const move=f.db.prepare('UPDATE bot_member_queue_order SET sequence=? WHERE work_admission_id=?');
+    const order=(id:string)=>Number(f.db.prepare('SELECT sequence FROM bot_member_queue_order WHERE work_admission_id=?').pluck().get(id));
+    const original=order(first.id);
+    move.run(order(last.id)+1,first.id);
+    for(const p of [z,later])f.policies.get(p.taskId)!.ready=true;
+    for(const p of [z,later]){
+      expect(f.claim(p)).toMatchObject({granted:false,admission:{reason:'original-member-order-unverified',budgetOperationId:null}});
+      expect(f.budget.summary(p.workId).operations).toEqual([]);
+    }
+    const independent=f.pending(f.makeWork('second-dir'),f.tester);
+    expect(f.claim(independent).granted).toBe(true);
+    move.run(original,first.id);
+    expect(f.claim(z)).toMatchObject({granted:true,admission:{id:first.id,sequence:first.sequence}});
+  });
   it('R33/R09: unknown original owner retains stable member and actual M14 queue; only exact safe drain releases, original key cannot reissue',()=>{
     const f=admissionFixture(),w1=f.makeWork(),w2=f.makeWork('second-dir'),a=f.pending(w1,f.author,'shared-write'),b=f.pending(w2,f.author);
     const granted=f.claim(a);if(!granted.admission?.resource?.actualQueueId||!granted.admission.budgetOperationId)throw Error('missing claim');
