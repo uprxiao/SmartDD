@@ -153,6 +153,41 @@ export class BotBudgetService {
       botCanonicalDigest(this.authority.usage(op,op.usage.originalReceiptId))!==usageDigest)return null;
     return {operationId:op.id,usageDigest,policyDigest:b.policy.digest,used:b.usedManagedTurns,reserved:b.reservedManagedTurns,limit};
   }
+  // Only the explicit writer preflight may name an operation before the
+  // decision. Later dispatches need the matching durable reservation as well.
+  releasedWriterCapacity(workId:string,runId:string,requestedOperationId?:string){
+    const rows=this.db.prepare(`SELECT a.attempt_id,a.run_id,a.task_id,a.turn_id,a.budget_operation_id,a.drain_proof_digest
+      FROM bot_admissions a JOIN bot_execution_attempts old ON old.id=a.attempt_id AND old.work_run_id=a.work_run_id
+      JOIN bot_work_runs r ON r.id=a.work_run_id AND r.work_id=a.work_id
+      WHERE a.work_id=? AND a.work_run_id=? AND r.ended_at IS NULL AND r.current_plan_revision_id=old.plan_revision_id
+        AND a.state='released' AND old.state='unknown' AND old.settled_at IS NULL AND old.work_id=a.work_id
+        AND old.agent_task_id=a.task_id AND old.agent_run_id=a.run_id AND old.agent_turn_id=a.turn_id
+        AND json_extract(a.drain_proof_json,'$.unknownPrivateDrain.writer.workerId') IS NOT NULL LIMIT 2`).all(workId,runId);
+    if(rows.length!==1)return null;
+    const a=z.object({attempt_id:botAttemptIdSchema,run_id:botReferenceIdSchema,task_id:botReferenceIdSchema,turn_id:botReferenceIdSchema,
+      budget_operation_id:botBudgetOperationIdSchema,drain_proof_digest:botDigestSchema}).parse(rows[0]);
+    if(requestedOperationId!==undefined){
+      if(requestedOperationId!==a.budget_operation_id)return null;
+    }else{
+      const grants=this.db.prepare(`SELECT 1 FROM bot_execution_attempts n
+        JOIN bot_work_events e ON e.causation_id=n.id AND e.work_run_id=n.work_run_id AND e.work_id=n.work_id
+        JOIN bot_work_decisions d ON d.id=json_extract(e.payload_json,'$.decisionId') AND d.work_run_id=n.work_run_id
+        JOIN bot_work_events u ON u.causation_id=d.id AND u.work_run_id=d.work_run_id AND u.work_id=e.work_id
+        JOIN bot_work_runs r ON r.id=n.work_run_id AND r.current_plan_revision_id=n.plan_revision_id
+        WHERE n.work_id=? AND n.work_run_id=? AND n.previous_attempt_id=? AND n.reason='verified-resume'
+          AND r.state='running' AND d.action='continue' AND d.id=(SELECT id FROM bot_work_decisions WHERE work_run_id=r.id ORDER BY rowid DESC LIMIT 1)
+          AND u.kind='work-user-decision' AND u.authority='local-user' AND u.seq<e.seq
+          AND e.kind='host-writer-resume-reserved' AND e.authority='host'
+          AND json_extract(e.payload_json,'$.previousAttemptId')=n.previous_attempt_id
+          AND json_extract(e.payload_json,'$.drainDigest')=? AND json_extract(e.payload_json,'$.inputDigest')=n.input_digest
+          AND json_extract(e.payload_json,'$.proof.digest')=json_extract(u.payload_json,'$.proof.digest')
+          AND json_extract(e.payload_json,'$.proof.receiptId')=json_extract(u.payload_json,'$.proof.receiptId') LIMIT 2`)
+        .all(workId,runId,a.attempt_id,a.drain_proof_digest);
+      if(grants.length!==1)return null;
+    }
+    return this.interruptedTurnCapacity({workId,workRunId:runId,attemptId:a.attempt_id,taskId:a.task_id,
+      turnId:a.turn_id,runId:a.run_id,budgetOperationId:a.budget_operation_id});
+  }
   // Only a real pending dispatch can need a decision. A fully reserved
   // budget may still free up, and the last wait can predate a policy edit.
   turnLimitBlock(workId:string,runId:string){

@@ -22,7 +22,7 @@ const approvalProof=z.object({receiptId:botReferenceIdSchema,digest:botDigestSch
 const workContinueInputPrefix='bot-continue:';
 export const workContinueInputKey=(decisionId:string)=>workContinueInputPrefix+decisionId;
 export interface WorkControlAuthority {
-  canContinue(runId:string,recheckRequiredMethod?:boolean,inspectWriter?:boolean):{ready:true;proof:{receiptId:string;digest:string}}|{ready:false;reason:string};
+  canContinue(runId:string,recheckRequiredMethod?:boolean,inspectWriter?:boolean,writerOperationId?:string):{ready:true;proof:{receiptId:string;digest:string}}|{ready:false;reason:string};
   verifyCancellation(runId:string,originalDecisionId:string):{receiptId:string;digest:string}|null;
   verifyDelivery(runId:string):{receiptId:string;digest:string}|null;
   reconcileDelivery?(runId:string,receiptId:string):void;

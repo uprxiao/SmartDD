@@ -4895,7 +4895,25 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
         expect(preflight()).toMatchObject({ready:false,reason:expect.stringContaining('无法与退出记录核对')});
         historyDigest='a'.repeat(64);
         if(resumeWriter){
-          const host=new BotHostWorkRuntime(deps as RuntimeDeps,{canContinue:()=>({ready:true,proof:{receiptId:'controlled-native',digest:'f'.repeat(64)}}),
+          const checkBudget=(operationId?:string,workRunId:string=f.runId)=>native['budget'](f.work.id,true,undefined,workRunId,operationId);
+          expect(()=>checkBudget()).toThrow('原预算操作');
+          expect(()=>checkBudget(randomUUID())).toThrow('原预算操作');
+          expect(()=>checkBudget(op,randomUUID())).toThrow('原预算操作');
+          expect(checkBudget(op)).toMatchObject({used:1,reserved:0,unknown:1,counted:{operationId:op}});
+          for(const field of ['estimateLimit','hardMoneyLimit']){
+            expect(()=>f.db.transaction(()=>{
+              budget.savePolicy({workId:f.work.id,projectId:f.work.projectId,teamId:f.work.teamId,origin:f.work.origin,
+                expectedRevisionId:null,policy:{maxManagedTurns:null,estimateLimit:null,hardMoneyLimit:null,[field]:{currency:'USD',maxMicros:100}},
+                reason:'Unknown cannot imply a known amount'});
+              checkBudget(op);
+            })()).toThrow(field==='estimateLimit'?'客户端估算':'硬金额上限');
+          }
+          const host=new BotHostWorkRuntime(deps as RuntimeDeps,{canContinue:(id,_recheck,_inspect,operationId)=>{
+            try{
+              const facts=checkBudget(operationId,id);
+              return {ready:true,proof:{receiptId:'controlled-native',digest:botCanonicalDigest(facts)}};
+            }catch{return {ready:false,reason:'原预算操作不可核'};}
+          },
             verifyCancellation:()=>null,verifyDelivery:()=>null});
           try{
             const control=new BotWorkControl(f.works,f.plans,restored,f.quality,host,()=>timestamp);
@@ -4905,6 +4923,7 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
             if(!pending.ready||!('reserveWriter' in pending))throw Error('Expected controlled writer approval');
             expect(()=>pending.reserveWriter(randomUUID())).toThrow('原作者的继续决定');
             const receipt=control.decide(decision);
+            expect(()=>checkBudget()).toThrow('原预算操作');
             historyDigest='e'.repeat(64);
             expect(()=>pending.reserveWriter(receipt.id)).toThrow('原草稿已变化');
             historyDigest='a'.repeat(64);
@@ -4929,6 +4948,21 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
             expect(next).toMatchObject({reason:'verified-resume',state:'prepared',previous_attempt_id:a.id,ordinal:old.ordinal+1,
               contract_digest:old.contract_digest,input_digest:old.input_digest,member_id:old.member_id});
             expect(next.request_key).not.toBe(old.request_key);
+            expect(checkBudget()).toMatchObject({used:1,reserved:0,unknown:1,counted:{operationId:op}});
+            expect(()=>f.db.transaction(()=>{
+              f.db.prepare("UPDATE bot_work_events SET payload_json=json_set(payload_json,'$.proof.digest',?) WHERE kind='work-user-decision' AND causation_id=?")
+                .run('b'.repeat(64),receipt.id);
+              checkBudget();
+            })()).toThrow('原预算操作');
+            expect(()=>checkBudget(undefined,randomUUID())).toThrow('原预算操作');
+            expect(()=>f.db.transaction(()=>{
+              f.db.prepare("DELETE FROM bot_work_events WHERE kind='host-writer-resume-reserved' AND causation_id=?").run(next.id);
+              checkBudget();
+            })()).toThrow('原预算操作');
+            expect(()=>f.db.transaction(()=>{
+              control.decide({...decision,action:'pause',expectedVersion:receipt.version,clientRequestId:'pause-after-reservation'});
+              checkBudget();
+            })()).toThrow('原预算操作');
             expect(f.attempts.settleTerminal(a.id).state).toBe('unknown');
             expect(f.plans.hostNode(f.runId,old.node_key).node.row.state).toBe('claimed');
             expect(f.attempts.row(a.id).settled_at).toBeNull();

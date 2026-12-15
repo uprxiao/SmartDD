@@ -201,7 +201,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
             taskId:a.input.taskId,turnId:a.input.turnId,runId:a.runId,budgetOperationId:a.budgetOperationId};
           const capacity=this.d.budget.interruptedTurnCapacity(prior);
           if(!capacity)return {ready:false as const,reason:'原回合费用未知、预算不足或原派发凭据不完整，不能续发'};
-          const native=this.native?.canContinue(runId,recheckRequiredMethod);
+          const native=this.native?.canContinue(runId,recheckRequiredMethod,true,prior.budgetOperationId);
           if(!native?.ready)return native??{ready:false as const,reason:'已核对原作者的工作副本和本地会话历史，仍需核实原生会话续接与新尝试授权'};
           if(requiredMethodBlock(this.db,current.run.work_id,current.run.id)&&(!recheckRequiredMethod||this.d.admissions.activeForRun(runId).length))
             return {ready:false as const,reason:'原必需方法尚待核验'};
@@ -210,7 +210,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
           return {ready:true as const,proof,reserveWriter:(decisionId:string)=>{
             const fresh=this.d.nativeGit?.interruptedDraft(attemptId,writer.workerId);
             if(!fresh||botCanonicalDigest(fresh)!==writer.draftDigest)throw Error('原草稿已变化');
-            const approval=this.native?.canContinue(runId,false);
+            const approval=this.native?.canContinue(runId,false,true,prior.budgetOperationId);
             if(!approval?.ready||botCanonicalDigest(approval.proof)!==botCanonicalDigest(native.proof)||
               botCanonicalDigest(this.d.budget.interruptedTurnCapacity(prior))!==botCanonicalDigest(capacity))
               throw Error('原作者的权限或预算已变化');

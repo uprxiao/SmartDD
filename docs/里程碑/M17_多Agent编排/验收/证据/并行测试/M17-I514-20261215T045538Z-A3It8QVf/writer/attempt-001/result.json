@@ -1,0 +1,23 @@
+{
+  "case": "M17-A059",
+  "time": "2026-12-15T04:58:16.187923+00:00",
+  "os": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+  "branch": "feature/0.1.8",
+  "base": "3fc2b8d4439eb90a051212447e6acd5738786c69",
+  "source": {
+    "src/main/core/bots/budget-service.ts": "c8ca7a04496034b7b6dd03b8dbab79cd7a9b26454f983352a391540372dbeaa8",
+    "src/main/core/bots/native-document-work.ts": "f93369873b141a2807093a121eb77c59c816a060962475c3b1486b88430f3231",
+    "src/main/core/bots/plan-service.test.ts": "6bf60d5623555f7e64452cfe3862c1d130487c2ed445c835a4ad6acb2a831a83",
+    "src/main/core/bots/work-control.ts": "5dd37d4082cc303cad2624c1e436027d1e30f045fa7d700cb4ea2ba75078de69",
+    "src/main/core/bots/work-runtime.ts": "ae4f4480e0a5c258a47a89e9066708ce32d3d6ff66c3b4c1fd92b621e9e71029"
+  },
+  "targeted": "NODE_OPTIONS=--no-experimental-webstorage node_modules/.bin/vitest run --no-cache src/main/core/bots/plan-service.test.ts -t 'R33/R09|A059|A031|A062|A089|supplement-unregistered|rework|retry|queued delegation|host review|approval|recovered|restart|budget|turn limit|managed turns'",
+  "logs": {
+    "red.log": "\n RUN  v4.1.11 /Users/hx/hx/hxWork/SmartDD\n\n ❯ src/main/core/bots/plan-service.test.ts (195 tests | 1 failed | 192 skipped) 1527ms\n     × R33/R09: recovered native slot can drain with original result unknown (resume writer true) 514ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/main/core/bots/plan-service.test.ts > DEV12 exact original group communication and M14 lifecycle boundaries > R33/R09: recovered native slot can drain with original result unknown (resume writer true)\nError: 原预算操作结果未知或冲突，不能用新发行替代\n ❯ NativeDocumentWorkRuntime.budget src/main/core/bots/native-document-work.ts:246:34\n    244|     if(p.hardMoneyLimit)throw Error('当前实际执行端没有可核强制硬金额上限及在途金额证明；不能以客户端估…\n    245|     if(p.estimateLimit)throw Error('可查看已报告的历史客户端估算，但当前待发估算及在途余额没有可核预留证…\n    246|     if(b.unknownOperations)throw Error('原预算操作结果未知或冲突，不能用新发行替代');\n       |                                  ^\n    247|     if(checkLimit&&p.maxManagedTurns!==null&&b.usedManagedTurns+b.rese…\n    248|       if(b.policy.id&&b.usedManagedTurns>=p.maxManagedTurns)onSpent?.(…\n ❯ checkBudget src/main/core/bots/plan-service.test.ts:4898:92\n ❯ checkWriter src/main/core/bots/plan-service.test.ts:4902:18\n ❯ src/main/core/bots/plan-service.test.ts:4973:28\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 2 passed | 192 skipped (195)\n   Start at  12:55:38\n   Duration  2.91s (transform 975ms, setup 0ms, import 1.32s, tests 1.53s, environment 0ms)\n\n",
+    "groups.log": "\n RUN  v4.1.11 /Users/hx/hx/hxWork/SmartDD\n\nPreparing worktree (new branch 'rework-context')\nPreparing worktree (new branch 'upstream-worktree')\nPreparing worktree (new branch 'middle-worktree')\nPreparing worktree (new branch 'returning-worktree')\n\n Test Files  1 passed (1)\n      Tests  38 passed | 157 skipped (195)\n   Start at  12:57:12\n   Duration  46.69s (transform 1.39s, setup 0ms, import 1.84s, tests 44.78s, environment 0ms)\n\n",
+    "types.log": "\n> smartdd@0.1.7 typecheck /Users/hx/hx/hxWork/SmartDD\n> tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json\n\n",
+    "meter.log": "\n RUN  v4.1.11 /Users/hx/hx/hxWork/SmartDD\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  12:57:12\n   Duration  1.37s (transform 496ms, setup 0ms, import 636ms, tests 657ms, environment 0ms)\n\n"
+  },
+  "typecheck": "passed",
+  "newPasses": []
+}

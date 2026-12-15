@@ -239,16 +239,17 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
         ...(authors.has(id)?{author:this.authorProfile(m.config.model,proof)}:{})});
     });
   }
-  private budget(workId:string,checkLimit=true,onSpent?:(revision:string)=>void){
+  private budget(workId:string,checkLimit=true,onSpent?:(revision:string)=>void,runId?:string,writerOperationId?:string){
     const b=this.d.budget.summary(workId),p=b.policy.policy;
     if(p.hardMoneyLimit)throw Error('当前实际执行端没有可核强制硬金额上限及在途金额证明；不能以客户端估算或次数保证最终费用封顶');
     if(p.estimateLimit)throw Error('可查看已报告的历史客户端估算，但当前待发估算及在途余额没有可核预留证明；客户端估算不是硬费用保证');
-    if(b.unknownOperations)throw Error('原预算操作结果未知或冲突，不能用新发行替代');
+    const counted=b.unknownOperations&&runId?this.d.budget.releasedWriterCapacity(workId,runId,writerOperationId):null;
+    if((b.unknownOperations||writerOperationId!==undefined)&&!counted)throw Error('原预算操作结果未知或冲突，不能用新发行替代');
     if(checkLimit&&p.maxManagedTurns!==null&&b.usedManagedTurns+b.reservedManagedTurns>=p.maxManagedTurns){
       if(b.policy.id&&b.usedManagedTurns>=p.maxManagedTurns)onSpent?.(b.policy.id);
       throw Error('原 Work 宿主管理回合已到限');
     }
-    return {policy:b.policy.digest,used:b.usedManagedTurns,reserved:b.reservedManagedTurns,unknown:b.unknownOperations};
+    return {policy:b.policy.digest,used:b.usedManagedTurns,reserved:b.reservedManagedTurns,unknown:b.unknownOperations,...(counted?{counted}:{})};
   }
   private inspectBudget(context:BotPreflightContext):BotLaunchCheck{
     // A native preparation failure is not itself a budget fact. Inspect only
@@ -585,7 +586,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     }
     // A direct logical node uses the already admitted current native
     // turn; only a distinct member dispatch needs capacity for a new turn.
-    this.budget(row.work_id,!direct);return cur.node.contract.task;
+    this.budget(row.work_id,!direct,undefined,row.work_run_id);return cur.node.contract.task;
   }
   readonly context:QualifiedNativeRuntime['context']={
     capabilityForLaunch:(taskId,executable,spec,observation,nativeGitPreparation)=>{try{
@@ -679,7 +680,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
           if(!this.db.prepare("SELECT 1 FROM bot_work_events WHERE work_run_id=? AND kind='review-turn-limit' AND causation_id=?").get(runId,cause))
             workEvent(this.db,run.work_id,run.id,'review-turn-limit','host',cause,{plan:run.current_plan_revision_id,key,revision},this.now());
         }).immediate();
-      });
+      },run.id);
       return true;
     },
     hostOnlyReadTarget:(actor,row)=>{try{return this.dispatchContract(actor,row,false).access.mode!=='write';}catch{return false;}},
@@ -807,9 +808,10 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     drain:(...args)=>this.drained(...args),
   };
   readonly control:NonNullable<QualifiedNativeRuntime['control']>={
-    canContinue:(runId,recheckRequiredMethod)=>{try{
+    canContinue:(runId,recheckRequiredMethod,inspectWriter,writerOperationId)=>{try{
       const workId=botWorkIdSchema.parse(this.db.prepare('SELECT work_id FROM bot_work_runs WHERE id=?').pluck().get(runId)),g=this.grant(runId,workId);
-      const {cur,renewedAuthors}=this.currentPlan(runId,workId,g.grant,recheckRequiredMethod),target=this.target(g.grant.lead.taskId),budget=this.budget(workId);
+      const {cur,renewedAuthors}=this.currentPlan(runId,workId,g.grant,recheckRequiredMethod),target=this.target(g.grant.lead.taskId),
+        budget=this.budget(workId,true,undefined,runId,inspectWriter?writerOperationId:undefined);
       return {ready:true,proof:{receiptId:g.receipt.id,digest:botCanonicalDigest({grant:g.receipt,plan:cur.plan.digest,profile:target.profile,root:target.root.identity,budget,
         ...(renewedAuthors.length?{renewedAuthors}:{})})}};
     }catch(e){return {ready:false,reason:e instanceof Error?e.message:'冻结正式工作当前实际权限不可核'};}},
