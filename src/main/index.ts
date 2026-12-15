@@ -398,7 +398,7 @@ async function main(): Promise<void> {
     }
   }catch{console.warn('[bots] Aborted content cleanup requires verification; existing bytes retained');}
   botAttempts.attachAuthority(botRuntime);
-  const botHostRuntime=new BotHostWorkRuntime({preparation:botPreparation,store:agentWorkspace.store,runs:agentWorkspace.runs,tasks:agentWorkspace.tasks,delegations:agentWorkspace.delegations,plans:botPlans,admissions:botAdmissions,attempts:botAttempts,budget:botBudget,quality:botQuality,results:botResults,memory:botMemory,memoryAuthority:botMemoryAuthority},botNative.control);
+  const botHostRuntime=new BotHostWorkRuntime({preparation:botPreparation,store:agentWorkspace.store,runs:agentWorkspace.runs,tasks:agentWorkspace.tasks,delegations:agentWorkspace.delegations,plans:botPlans,admissions:botAdmissions,attempts:botAttempts,budget:botBudget,nativeGit:botNativeGit,quality:botQuality,results:botResults,memory:botMemory,memoryAuthority:botMemoryAuthority},botNative.control);
   const botHostTools=new BotHostTools({preparation:botPreparation,actors:botActors,runs:agentWorkspace.runs,runtime:botRuntime,plans:botPlans,attempts:botAttempts,artifacts:botArtifactService,evidence:botEvidence,quality:botQuality,results:botResults,delegations:agentWorkspace.delegations,memory:botMemory,workRuntime:botHostRuntime,groups:botGroupConversations,privateWorkspaces:botPrivateWorkspaces,documentEvidence:botDocumentEvidence,softwareEvidence:botSoftwareEvidence,codeReview:botCodeReview,gitIntegration:botGitIntegration,refreshWorkProfile});
   agentWorkspace.runs.attachManagedContextInvalidation(({taskId,runId,turnId,event})=>{
     const group=botGroupConversations.owns(taskId);

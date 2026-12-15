@@ -3299,7 +3299,6 @@ exec git "$@"
     }
     const objectTree=git(tree,...privateGit,'write-tree','--missing-ok');
     const head=git(tree,...privateGit,'commit-tree',objectTree,'-p',base,'-m','candidate original fixture');
-    if(unregistered)git(tree,...privateGit,'update-ref','HEAD',head,base);
     const command='native candidate fixture shortcut';
     const timeline=new TimelineProjector('codex-app-server',Date.now,true,true);
     const operation=(name:string,output:string)=>{
@@ -3338,6 +3337,37 @@ exec git "$@"
     const events=(kind:string)=>f.db.prepare('SELECT count(*) FROM bot_work_events WHERE kind=? AND causation_id=?').pluck().get('native-git-registration-'+kind,attempt.id);
     const artifacts=()=>f.db.prepare('SELECT count(*) FROM bot_artifact_versions').pluck().get();
     if(unregistered){
+      const marker=join(writer,'willyou-candidate'),note=join(tree,'note.md'),bytes=readFileSync(note);
+      const draft=()=>registrar.interruptedDraft(attempt.id,worker.workerId);
+      writeFileSync(marker,head+'\n');
+      expect(draft()).toBeNull();
+      const rollback=Error('restore original author');
+      expect(()=>f.db.transaction(()=>{
+        f.db.prepare("UPDATE bot_execution_attempts SET state='unknown',agent_turn_id=?,agent_run_id=? WHERE id=?").run(child.turnId,child.runId,attempt.id);
+        f.db.prepare("UPDATE agent_turns SET status='unknown',error_code='HOST_RESTARTED' WHERE turn_id=?").run(child.turnId);
+        expect(draft()).toBeNull(); // no retained write
+        const sha=(body:string|Buffer)=>createHash('sha256').update(body).digest('hex');
+        const write={operation:sha('write-1'),method:'fs/writeFile',requestDigest:sha('request'),targetDigest:sha(note),
+          taskId:child.taskId,runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,generation:1,
+          nativeTurnId:f.store.turn(child.turnId)!.native_turn_id,readReceiptId:'read-1',checkoutWrite:{path:'note.md',digest:sha(bytes),bytes:bytes.length}};
+        workEvent(f.db,eventRow.work_id,eventRow.work_run_id,'native-git-author-effect-issued','host',attempt.id,write,Date.now());
+        expect(draft()).toBeNull();
+        workEvent(f.db,eventRow.work_id,eventRow.work_run_id,'native-git-author-effect-observed','host',attempt.id,
+          {...write,result:'native-terminal',observationDigest:sha('observed')},Date.now());
+        expect(draft()).toMatchObject({candidate:head,base,paths:['note.md']});
+        expect(registrar.interruptedDraft(attempt.id,randomUUID())).toBeNull();
+        writeFileSync(note,'different content\n');
+        expect(draft()).toBeNull();
+        writeFileSync(note,bytes);
+        writeFileSync(marker,base+'\n');
+        expect(draft()).toBeNull();
+        expect(git(writer,'rev-parse','HEAD')).toBe(base);
+        expect(git(tree,'rev-parse','HEAD')).toBe(base);
+        expect(events('intent')).toBe(0);
+        throw rollback;
+      })()).toThrow(rollback);
+      rmSync(marker);
+      git(tree,...privateGit,'update-ref','HEAD',head,base);
       // The author has made the actual private commit, never calling submit.
       expect(git(writer,'rev-parse','HEAD')).toBe(head);
       expect(git(tree,'rev-parse','HEAD')).toBe(base);

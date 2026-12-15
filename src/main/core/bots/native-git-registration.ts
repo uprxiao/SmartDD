@@ -6,6 +6,7 @@ import {z} from 'zod';
 import {botProjectRelativePathSchema} from '@shared/bot-plan';
 import type {BotGitCandidate} from '@shared/bot-execution';
 import type {AgentStore} from '../agent/agent-store';
+import {directoryIdentity} from '../agent/directory-queue';
 import type {NativeGitAuthorPermit} from '../agent/driver';
 import {hasUnclosedNativeGitWorker,type ManagedNativeGitLaunchPolicy,type ManagedNativeGitPreparation,type ManagedNativeGitResume} from '../agent/managed-work-boundary';
 import {assertRegisteredGitCheckout,cleanupGitArgs,cleanupGitEnv,exactWorkspaceDirectory,observeRegisteredGitCheckout,workspacePathWithin} from '../agent/registered-workspace-cleanup';
@@ -672,21 +673,31 @@ export class BotNativeGitRegistration {
    * real checkout index, branch, private writer or object is updated here. */
   private pendingCandidate(scope:Scope,row:ExecutionAttemptRow,workspace:Workspace,shared:Identity){
     this.requirePrivateObjects(scope,row);
-    const path=workspace.path,objects={private:scope.objects,shared};
     const refs=exactWorkspaceDirectory(join(dirname(scope.objects.path),'refs','heads'));
-    const fd=openSync(join(refs.path,'willyou-author'),constants.O_RDONLY|constants.O_NOFOLLOW);
-    let candidate:string;
+    const candidate=this.readCandidateId(join(refs.path,'willyou-author'));
+    this.compareCandidate(scope,workspace,shared,candidate);
+    return candidate;
+  }
+
+  private readCandidateId(file:string){
+    const fd=openSync(file,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
     try{
       const st=fstatSync(fd);
-      if(!st.isFile()||![41,65].includes(st.size))throw Error('原生作者引用无效');
-      candidate=oid.parse(readFileSync(fd,'utf8').trimEnd());
+      if(!st.isFile()||st.nlink!==1||![41,65].includes(st.size))throw Error('原生作者引用无效');
+      const body=readFileSync(fd,'utf8'),candidate=oid.parse(body.trimEnd());
+      if(body!==candidate+'\n')throw Error('原生作者引用格式无效');
+      return candidate;
     }finally{closeSync(fd);}
+  }
+
+  private compareCandidate(scope:Scope,workspace:Workspace,shared:Identity,candidate:string){
+    const path=workspace.path,objects={private:scope.objects,shared};
     const text=(...args:string[])=>this.run(path,args,{objects}).toString('utf8').trim();
     if(!scope.author?.policy?.workerId||this.text(path,'rev-parse','--verify','HEAD^{commit}')!==scope.sourceHead||
       text('show','-s','--no-show-signature','--format=%P',candidate)!==scope.sourceHead||
       this.text(path,'diff-index','--cached','--name-only',scope.sourceHead,'--')!=='')
       throw Error('原作者私有提交或实际 Git 基线已变化');
-    this.candidatePaths(scope,candidate,(...args)=>this.run(path,args,{objects}));
+    const paths=this.candidatePaths(scope,candidate,(...args)=>this.run(path,args,{objects}));
     const scratch=mkdtempSync(join(this.root,'compare-'));
     try{
       const read=(...args:string[])=>this.run(path,args,{objects,index:join(scratch,'index')});
@@ -695,7 +706,54 @@ export class BotNativeGitRegistration {
       if(read('diff-files','--name-only','--').length||read('ls-files','--others','--exclude-standard').length)
         throw Error('原作者实际副本与待补交提交不符');
     }finally{rmSync(scratch,{recursive:true,force:true});}
-    return candidate;
+    return paths;
+  }
+
+  /** A pre-publication marker is only evidence of preserved draft bytes.
+   * Never move a ref, manufacture a command receipt or settle the old turn. */
+  interruptedDraft(attemptId:string,workerId:string){
+    try{
+      const row=this.attempts.row(attemptId);
+      if(row.state!=='unknown'||!row.agent_turn_id||!row.agent_task_id||!row.agent_run_id)return null;
+      const turn=this.store.inputForTurn(row.agent_turn_id),scope=this.readEvent(row,eventKinds.scope,scopeSchema);
+      const prep=this.readEvent(row,eventKinds.prepared,preparedSchema);
+      if(!turn?.native_turn_id||turn.status!=='unknown'||turn.error_code!=='HOST_RESTARTED'||
+        turn.run_id!==row.agent_run_id||turn.task_id!==row.agent_task_id||!scope?.author||!workerId||
+        scope.author.policy?.workerId!==workerId||scope.taskId!==turn.task_id||scope.issued.runId!==turn.run_id||
+        scope.issued.turnId!==turn.turn_id||!prep||prep.turnId!==turn.turn_id||prep.workspaceId!==scope.workspaceId||
+        prep.sourceHead!==scope.sourceHead||botCanonicalDigest(prep)!==scope.author.preparedDigest||
+        !matches(prep.objects,scope.objects)||!matches(prep.writeRoots,scope.writeRoots)||
+        this.readEvent(row,eventKinds.intent,observationSchema)||this.readEvent(row,eventKinds.done,observationSchema))return null;
+      this.requireKnownEffects(row);
+      const workspace=this.boundWorkspace(scope,row),checkout=this.boundCheckout(workspace,scope);
+      if(!matches(prep.checkout,checkout.checkout)||!matches(prep.gitDir,checkout.gitDir))return null;
+      this.requirePrivateObjects(scope,row);
+      const writer=dirname(scope.objects.path),refs=exactWorkspaceDirectory(join(writer,'refs','heads'));
+      const base=scope.sourceHead,candidate=this.readCandidateId(join(writer,'willyou-candidate'));
+      if(this.readCandidateId(join(refs.path,'willyou-author'))!==base||candidate===base)return null;
+      const writes=this.observedCheckoutWrites(row,{taskId:turn.task_id,turnId:turn.turn_id,runId:turn.run_id,
+        bindingId:scope.issued.bindingId,generation:scope.issued.generation,driverId:'codex-app-server',
+        nativeTurnId:turn.native_turn_id},workspace.path,Number.MAX_SAFE_INTEGER);
+      const latest=new Map(writes.map(w=>[w.path,w]));
+      if(!latest.size)return null;
+      const paths=this.compareCandidate(scope,workspace,checkout.objects,candidate);
+      if(paths.length!==latest.size)return null;
+      for(const path of paths){
+        const write=latest.get(path);
+        if(!write)return null;
+        const blob=this.run(workspace.path,['cat-file','blob',candidate+':'+path],{objects:{private:scope.objects,shared:checkout.objects}});
+        if(blob.length!==write.bytes||createHash('sha256').update(blob).digest('hex')!==write.digest)return null;
+        const file=join(workspace.path,path);
+        if(realpathSync(file)!==file)return null;
+        const fd=openSync(file,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+        try{
+          const st=fstatSync(fd);
+          if(!st.isFile()||st.nlink!==1||st.size!==blob.length||!blob.equals(readFileSync(fd)))return null;
+        }finally{closeSync(fd);}
+      }
+      return {candidate,base,paths,workspaceId:scope.workspaceId,writeDigest:botCanonicalDigest(writes),
+        resourceIdentity:directoryIdentity(workspace.path,[workspace.path]).identity};
+    }catch{return null;}
   }
 
   private originalCandidate(previous:ExecutionAttemptRow){

@@ -1,0 +1,23 @@
+{
+  "case": "M17-A059",
+  "layer": "I",
+  "state": "partial",
+  "base": "a9b70705bf125ad61eb1069176c8a9659464d43f",
+  "branch": "feature/0.1.8",
+  "env": "macOS arm64 Node 26 Vitest 4.1.11",
+  "inputs": {
+    "src/main/core/bots/native-git-registration.ts": "7ff32d8ad129eadc5dcc5545bd7343ad3fcabc0508fad5a34a3d80645d97b469",
+    "src/main/core/bots/plan-service.test.ts": "6bf0b6f9c4f214ab9ee3cbbcb10c7c3d54a88aa885489c582ad902224747dfb8",
+    "src/main/core/bots/work-runtime.ts": "4a0d9e7a0aaff5b19acaa9fc2bde983ff44cccff95bb32c8b2d47e2355879620",
+    "src/main/index.ts": "bdd5c19c494bdb812d863e407e683b880b22b6296d306f61151947167c18fd71"
+  },
+  "red": "registrar.interruptedDraft is not a function",
+  "tests": "node_modules/.bin/vitest run --no-cache src/main/core/bots/plan-service.test.ts -t 'A027/A061/A028|A027/A038 prepares|R33/R09: a recovered'",
+  "green": "9 passed 180 filtered, 39.79s; pnpm typecheck exit 0",
+  "checks": [
+    "未中断、无对应写入、缺终态、错误执行器、工作区字节或候选标识变化均不得认定草稿",
+    "原作者和项目引用保持原基线，未生成登记意图",
+    "独立调用当前生产核验方法，原 R496 库只读，原尝试查询按原 ID 绑定，临时 Git 索引对照后清除，原资源身份一致"
+  ],
+  "remaining": "未执行新包。原 R496 缺进程观察样本，未把单独草稿核验当作续发授权，实际原生历史、排空、FIFO 和最终交付仍待验证。"
+}

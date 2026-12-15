@@ -35,6 +35,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     this.reviewDispatcher=dispatch;
   }
   constructor(private readonly d:{preparation?:Pick<import('./preparation-service').BotPreparationService,'reconcile'>;store:AgentStore;runs:AgentRunService;tasks:AgentTaskService;delegations:DelegationService;plans:BotPlanService;admissions:BotAdmissionService;
+      nativeGit?:Pick<import('./native-git-registration').BotNativeGitRegistration,'interruptedDraft'>;
       attempts:BotAttemptService;budget:BotBudgetService;quality:BotQualityService;results:BotResultService;memory:BotMemoryService;memoryAuthority:BotMemoryRuntimeAuthority},
     private readonly native?:WorkControlAuthority){
     this.unsubscribe=d.store.subscribe(e=>{
@@ -174,9 +175,12 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
           a.input.attemptId&&a.input.workRunId===runId&&a.input.workId===current.run.work_id){
           const prior={workId:a.input.workId,workRunId:runId,attemptId:a.input.attemptId,
             taskId:a.input.taskId,turnId:a.input.turnId,runId:a.runId};
-          if(!this.d.runs.observePreviousWriterProcesses(prior,a.ownerEpoch))
-            return {ready:false as const,reason:'尚未确认原作者执行器及其后代均已退出，不能续发'};
+          const observed=this.d.runs.observePreviousWriterProcesses(prior,a.ownerEpoch);
+          if(!observed)return {ready:false as const,reason:'尚未确认原作者执行器及其后代均已退出，不能续发'};
           const capacity=a.budgetOperationId&&this.d.budget.interruptedTurnCapacity({...prior,budgetOperationId:a.budgetOperationId});
+          const draft=capacity&&this.d.nativeGit?.interruptedDraft(prior.attemptId,observed.workerId);
+          if(draft&&draft.resourceIdentity===a.resource.resourceIdentity)
+            return {ready:false as const,reason:'已核对原作者的未提交草稿，原回合结果仍未知，暂不能续发'};
           return {ready:false as const,reason:capacity?
             '原回合已计入派发次数，原操作结果仍待核实，不能续发':
             '已记录的作者进程均已停止，原操作结果和预算仍待核实，不能续发'};
