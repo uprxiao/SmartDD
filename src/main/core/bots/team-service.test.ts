@@ -241,6 +241,28 @@ describe('DEV-05A official seed and selected-slot policy',()=>{
     expect(Number(f.db.prepare('SELECT count(*) FROM agent_tasks').pluck().get())).toBe(0);
     expect(f.teams.listTeamTemplates().filter(t=>t.origin.kind==='official')).toHaveLength(1);
   });
+  it('A098 rejects self, wrong-role and disabled design reviewers without replacing the original binding',async()=>{
+    const f=fixture(),{installOfficialBotSeeds}=await import('./official-seeds');
+    const seed=installOfficialBotSeeds(f.bots,f.teams);
+    const {revision}=f.teams.getTeamTemplate({templateId:seed.teamTemplateId});
+    const team=f.teams.createTeam({projectId:'p-a',name:'方案复核',source:{kind:'template',templateId:seed.teamTemplateId,
+      revisionId:revision.id,selectedSlotIds:revision.config.slots.map(s=>s.slotId),leadSlotId:revision.config.leadSlotId}});
+    const primary=team.members.find(m=>m.revision.config.roleKeys.includes('architect'))!;
+    const independent=team.members.find(m=>m.revision.config.roleKeys.includes('spec'))!;
+    const developer=team.members.find(m=>m.revision.config.roleKeys.includes('developer'))!;
+    const scope={projectId:team.projectId,teamId:team.id};
+    const original={...scope,instanceId:primary.id};
+    const reject=(reviewerInstanceId:typeof primary.id,message:string)=>{
+      expect(()=>f.teams.updateMember({...original,expectedRevisionId:primary.revision.id,config:primary.revision.config,
+        review:{kind:'required',reviewerInstanceId}})).toThrow(message);
+      expect(f.teams.getMember(original).revision).toMatchObject({id:primary.revision.id,
+        review:{kind:'required',reviewerInstanceId:independent.id}});
+    };
+    reject(primary.id,'独立复核者不能是本人');
+    reject(developer.id,'所选成员不属于所需独立复核角色');
+    f.teams.setMemberState({...scope,instanceId:independent.id,expectedTeamRevision:team.configRevision,state:'disabled'});
+    reject(independent.id,'独立复核者未启用');
+  });
   it('resolves only selected actual source slots; missing necessary role is explicit and no new member is silently added',async()=>{
     const f=fixture(),{installOfficialBotSeeds}=await import('./official-seeds');const seed=installOfficialBotSeeds(f.bots,f.teams),template=f.teams.getTeamTemplate({templateId:seed.teamTemplateId});
     const config=template.revision.config;
