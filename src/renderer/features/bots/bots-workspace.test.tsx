@@ -731,6 +731,43 @@ describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC 
       await waitFor(()=>expect(m.setMemberState).toHaveBeenCalledWith(expect.objectContaining({instanceId:c.id,state:'archived'})));
     }finally{confirm.mockRestore();}
   });
+  it.each(['bot','team'] as const)('discards a cancelled %s preview while its cancellation receipt is pending',async kind=>{
+    const user=userEvent.setup(),profileId='provider-profile';
+    m.profiles.mockReturnValue([{id:profileId,name:'草稿配置',kind:'codex',source:'provider',available:true,models:['draft-model'],defaultModel:'draft-model'}]);
+    m.generate.mockImplementation(async p=>({kind,candidate:{name:'已取消建议',description:'仅预览',roleKeys:['role'],missingRoles:[]},picked:[],
+      source:{requestId:p.requestId,model:p.model,contentDigest:'f'.repeat(64)}}));
+    let finish!:()=>void;
+    const cancellation=new Promise<void>(resolve=>{finish=resolve;});
+    m.cancel.mockReturnValueOnce(cancellation);
+    if(kind==='team'){
+      mount(<ProjectBots project={project}/>);
+      await user.selectOptions(await screen.findByLabelText('来源'),'ai');
+      await screen.findByTestId('bot-ai-draft');
+    }else{
+      mount(<BotLibrary/>);
+      await user.click(await screen.findByRole('button',{name:'复制'}));
+      await user.click(screen.getByRole('button',{name:'AI 辅助草稿'}));
+    }
+    const field=screen.getByLabelText(kind==='team'?'团队名称':'名称') as HTMLInputElement;
+    const before=field.value;
+    await user.selectOptions(screen.getByLabelText('草稿实际 Profile'),profileId);
+    fireEvent.change(screen.getByLabelText('描述职责与边界'),{target:{value:'编写规范文档'}});
+    await user.click(screen.getByRole('button',{name:'生成可核对草稿'}));
+    await screen.findByText('待确认草稿：已取消建议');
+    try{
+      await user.click(screen.getByRole('button',{name:'取消草稿'}));
+      const stale=screen.queryByRole('button',{name:'采用此草稿（仍须保存确认）'});
+      if(stale)await user.click(stale);
+      expect(field.value).toBe(before);
+      expect(screen.queryByTestId('bot-ai-draft')).toBeNull();
+      expect(m.cancel).toHaveBeenCalledExactlyOnceWith(m.generate.mock.calls[0][0].requestId);
+      expect(m.copyTemplate).not.toHaveBeenCalled();
+      expect(m.createTeam).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button',{name:kind==='team'?'AI 辅助团队草稿':'AI 辅助草稿'}));
+    }finally{finish();await cancellation;}
+    expect(screen.getByTestId('bot-ai-draft')).toBeTruthy();
+    expect(screen.queryByText('待确认草稿：已取消建议')).toBeNull();
+  });
   it('shows a model draft as preview only, adopts it explicitly, then saves with original receipt',async()=>{
     const user=userEvent.setup(),candidate={name:'建议名称',description:'合法草稿职责',roleKeys:['role'],soul:'实际配置',scope:'明确边界',sop:'验收步骤'},profileId='provider-profile';
     m.profiles.mockReturnValue([{id:profileId,name:'实际测试配置',kind:'codex',source:'provider',available:true,models:['draft-model'],defaultModel:'draft-model'}]);

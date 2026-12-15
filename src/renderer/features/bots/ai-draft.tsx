@@ -25,8 +25,9 @@ export function AiDraftPanel({kind,apply,close}:{kind:'bot'|'team';apply:(draft:
   };
   const cancel=async()=>{
     const id=original.current;original.current=null;
-    if(id)try{await rpc.botDrafts.cancel(id);}catch{/* Original result is not adopted or persisted. */}
+    // Retire the preview before waiting for IPC. A late reply must not close a new draft.
     close();
+    if(id)try{await rpc.botDrafts.cancel(id);}catch{/* Original result is not adopted or persisted. */}
   };
   return <div className="wy-bot-card wy-bot-ai-draft" data-testid="bot-ai-draft">
     <div className="wy-bot-inline"><h3><Sparkles size={16}/>AI 辅助{kind==='bot'?' Bot':'团队'}草稿</h3><Button size="sm" variant="ghost" onClick={()=>void cancel()}>取消草稿</Button></div>
