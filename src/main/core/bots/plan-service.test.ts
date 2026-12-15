@@ -2988,11 +2988,28 @@ describe('DEV10 real local original document, admission and authority boundaries
     const originalWorker={pid:12345,startedAt:'darwin-proc-v1:100:1'};
     expect(()=>registration.armWorker(prep,{...workerScope,generation:2})).toThrow('当前待发原生回合');
     const worker=registration.armWorker(prep,workerScope);
+    const descendant={pid:12346,startedAt:'darwin-proc-v1:100:2'};
+    expect(()=>worker.observeDescendants([descendant])).toThrow('未绑定实际进程');
     expect(hasUnclosedNativeGitWorker(f.db,{runId:child.runId})).toBe(true);
     expect(hasUnclosedNativeGitWorker(f.db,{taskId:f.actor.taskId})).toBe(false);
     expect(()=>registration.armWorker(prep,workerScope)).toThrow('原进程尚未收尾');
     expect(()=>worker.assertCurrent()).toThrow('未绑定实际进程');
     worker.attach(originalWorker);
+    worker.observeDescendants([]);
+    worker.observeDescendants([]);
+    worker.observeDescendants([descendant]);
+    worker.observeDescendants([]);
+    worker.observeDescendants([descendant]);
+    const snapshots=f.db.prepare(`SELECT payload_json FROM bot_work_events
+      WHERE causation_id=? AND kind='native-git-author-worker-descendants' ORDER BY seq`).all(attempt.id) as {payload_json:string}[];
+    expect(snapshots.map(event=>JSON.parse(event.payload_json))).toEqual([expect.objectContaining({
+      root:originalWorker,taskId:child.taskId,runId:child.runId,turnId:child.turnId,descendants:[],
+    }),expect.objectContaining({
+      root:originalWorker,taskId:child.taskId,runId:child.runId,turnId:child.turnId,descendants:[descendant],
+    })]);
+    expect(hasUnclosedNativeGitWorker(f.db,{runId:child.runId})).toBe(true);
+    expect(()=>worker.close({kind:'drained',root:originalWorker,descendants:[]})).toThrow('缺少已观测的后代');
+    expect(()=>worker.close({kind:'drained',root:originalWorker,descendants:[{...descendant,startedAt:'darwin-proc-v1:101:2'}]})).toThrow('缺少已观测的后代');
     expect(()=>worker.assertCurrent()).not.toThrow();
     expect(()=>worker.close({kind:'no-child'})).toThrow('结案与原进程不符');
     expect(()=>worker.close({kind:'drained',root:{...originalWorker,startedAt:'darwin-proc-v1:100:2'},descendants:[]})).toThrow('结案与原进程不符');
@@ -3008,6 +3025,7 @@ describe('DEV10 real local original document, admission and authority boundaries
       taskId:child.taskId,runId:child.runId,turnId:child.turnId});
     expect(hasUnclosedNativeGitWorker(f.db,{taskId:child.taskId})).toBe(true);
     worker.close({kind:'drained',root:originalWorker,descendants:[{pid:12346,startedAt:'darwin-proc-v1:100:2'}]});
+    expect(()=>worker.observeDescendants([descendant])).toThrow('未绑定实际进程');
     expect(hasUnclosedNativeGitWorker(f.db,{runId:child.runId})).toBe(false);
     expect(drainEvents().map(event=>event.kind)).toEqual(['native-git-author-worker-drain-unverified','native-git-author-worker-closed']);
     expect(()=>worker.assertCurrent()).toThrow('未绑定实际进程');

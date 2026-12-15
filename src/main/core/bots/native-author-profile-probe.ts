@@ -107,6 +107,7 @@ async function runCase(input:ProbeInput,allowed:boolean){
           armed=true;
           return {attach:pid=>{identity=pid;attached=true;},assertCurrent:()=>{check();expectFact(attached&&!closing);},
             // Qualification runs have no Work ledger. Their drain is reported by the probe result.
+            observeDescendants:()=>{expectFact(attached);},
             recordDrainFailure:()=>{},
             close:result=>{attached=false;drained=result.kind==='drained';noChild=result.kind==='no-child';}};
         }});

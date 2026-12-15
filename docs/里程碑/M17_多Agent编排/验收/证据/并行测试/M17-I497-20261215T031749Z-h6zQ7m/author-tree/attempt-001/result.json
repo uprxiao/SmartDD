@@ -1,0 +1,32 @@
+{
+  "case": "M17-A059",
+  "layer": "I",
+  "status": "partial",
+  "related": [
+    "M17-A027",
+    "M17-A038"
+  ],
+  "environment": "macOS arm64 Node v26.5.0 Vitest 4.1.11",
+  "base": "b265cf088fa106580a9d3b827540ae2f21406b84",
+  "branch": "feature/0.1.8",
+  "finalSources": {
+    "src/main/core/bots/mac-codex-author-worker.ts": "e0771e232509905521bde2171040c443524cb70f31399eadbb2ddba4a7003da9",
+    "src/main/core/bots/native-author-profile-probe.ts": "d05c608d2bf99ab402e66e7c0e6d67cd4617e93b005f3ffc9632bccdb232570e",
+    "src/main/core/bots/native-git-registration.ts": "e9cbf00c3159a087b0565ab5061e387533bed0e71cfe120eddc38fa5c6028b3c",
+    "src/main/core/bots/plan-service.test.ts": "9c06d942c9afac640fc220812814fab1d9c557cd6e05b41e5229ad062627c649"
+  },
+  "red": [
+    "worker.observeDescendants is not a function",
+    "首次空树未持久化，事件序列不符"
+  ],
+  "before": "182 passed 11 skipped",
+  "intermediate": "WILLYOU_PROJECT_TEXT_NATIVE=1 node_modules/.bin/vitest run src/main/core/bots/{mac-codex-author-worker,plan-service,software-node-runtime}.test.ts 193 passed 0 skipped 243.01s (started before first empty observation change)",
+  "final": "vitest run --no-cache src/main/core/bots/{mac-codex-author-worker,plan-service}.test.ts -t \"A027/A038 prepares|drain|worker\" 14 passed 178 filtered; pnpm typecheck exit 0",
+  "checks": [
+    "绑定前及关闭后拒绝观察",
+    "首次空树有记录，重复观察去重",
+    "有后代快照仍保持未关闭",
+    "拒绝遗漏后代或同 PID 不同出生时间的关闭回执"
+  ],
+  "remaining": "重启后独立核验旧资源与效果、预算、新输入、FIFO 和交付。未打包或重放旧输入。"
+}

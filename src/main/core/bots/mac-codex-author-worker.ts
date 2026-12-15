@@ -143,10 +143,18 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
   let finishDrain!:(verified:boolean)=>void;
   const drained=new Promise<boolean>(resolve=>{finishDrain=resolve;});
   const descendants=new Map<string,ProcessIdentity>();
+  let observationFailed=false,observedTree=false;
   const inspect=()=>{
     const tree=identity?processes.ownedTree!(identity):null;
-    for(const process of tree??[])descendants.set(process.pid+':'+process.startedAt,process);
-    return tree!==null&&descendants.size<=limit;
+    if(!tree||observationFailed)return false;
+    const previous=descendants.size;
+    for(const process of tree)descendants.set(process.pid+':'+process.startedAt,process);
+    if(descendants.size>limit)return false;
+    if(!observedTree||descendants.size!==previous){
+      try{custody.observeDescendants(tree);observedTree=true;}
+      catch{observationFailed=true;return false;}
+    }
+    return true;
   };
   const revoke=()=>{
     if(revoked)return;
@@ -163,10 +171,11 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
     await attached;
     if(child.pid===undefined)throw missing();
     identity=processes.read(child.pid)??undefined;
-    if(!identity||!inspect()||processes.ownedGroup(identity)?.state!=='running')throw missing();
+    if(!identity||processes.ownedGroup(identity)?.state!=='running')throw missing();
     assertManagedExecutableCurrent(observation);
     assertManagedNativeGitCheckout(prepared,checkout);
     custody.attach(identity);
+    if(!inspect())throw missing();
     poll=setInterval(inspect,200);poll.unref();
   }catch(error){
     revoke();
@@ -176,7 +185,7 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
   const original=identity;
   return {input:child.stdin,output:child.stdout,outerSandbox:true,canRead:policy.canRead,revoke,drained,
     assertCurrent:()=>{
-      if(revoked||descendants.size>limit||child.exitCode!==null||child.signalCode!==null||processes.state(original)!=='running')throw missing();
+      if(revoked||observationFailed||descendants.size>limit||child.exitCode!==null||child.signalCode!==null||processes.state(original)!=='running')throw missing();
       custody.assertCurrent();
     }};
 }

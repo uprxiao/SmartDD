@@ -466,6 +466,11 @@ export class BotNativeGitRegistration {
       workEvent(this.db,row.work_id,row.work_run_id,'native-git-author-worker-armed','host',row.id,metadata,Date.now());
     }).immediate();
     let root:ProcessIdentity|undefined,closed=false,reportedDrainFailure=false;
+    // A host crash loses the in-memory tree. Persist observations as deltas,
+    // never as proof of exit or authorization to issue another turn.
+    const observed=new Set<string>();
+    let firstObservation=true;
+    const identityKey=(identity:ProcessIdentity)=>identity.pid+':'+identity.startedAt;
     return {
       assertCurrent:()=>{if(closed||!root)throw Error('独立作者执行器未绑定实际进程');assertCurrent();},
       attach:(identity:ProcessIdentity)=>{
@@ -475,6 +480,22 @@ export class BotNativeGitRegistration {
           workEvent(this.db,row.work_id,row.work_run_id,'native-git-author-worker-attached','host',row.id,{...metadata,root:exact},Date.now());
         }).immediate();
         root=exact;
+      },
+      observeDescendants:(tree:readonly ProcessIdentity[])=>{
+        if(closed||!root)throw Error('独立作者执行器未绑定实际进程');
+        const added=new Map<string,ProcessIdentity>();
+        for(const child of tree){
+          const exact=workerIdentity.parse(child),key=identityKey(exact);
+          if(exact.pid===root.pid)throw Error('独立作者执行器后代身份与根进程冲突');
+          if(!observed.has(key))added.set(key,exact);
+        }
+        if(!firstObservation&&!added.size)return;
+        this.db.transaction(()=>{
+          workEvent(this.db,row.work_id,row.work_run_id,'native-git-author-worker-descendants','host',row.id,
+            {...metadata,root,descendants:[...added.values()]},Date.now());
+        }).immediate();
+        firstObservation=false;
+        for(const key of added.keys())observed.add(key);
       },
       recordDrainFailure:(failure:
         |{reason:'worker-identity-unverified'|'process-tree-unverified'|'worker-exit-timeout'|'descendants-unverified'|'drain-observation-failed'}
@@ -489,6 +510,10 @@ export class BotNativeGitRegistration {
         if(closed||result.kind==='no-child'&&root||result.kind==='drained'&&(!root||!matches(root,workerIdentity.parse(result.root))))
           throw Error('独立作者执行器结案与原进程不符');
         const checked=result.kind==='drained'?{kind:result.kind,root,descendants:result.descendants.map(identity=>workerIdentity.parse(identity))}:result;
+        if(checked.kind==='drained'){
+          const identities=new Set(checked.descendants.map(identityKey));
+          for(const key of observed)if(!identities.has(key))throw Error('独立作者执行器结案缺少已观测的后代');
+        }
         this.store.tx(emit=>{
           workEvent(this.db,row.work_id,row.work_run_id,'native-git-author-worker-closed','host',row.id,{...metadata,...checked},Date.now());
           emit(scope.taskId,'run.native_git_worker_closed',{runId:scope.runId,turnId:scope.turnId,workerId});
