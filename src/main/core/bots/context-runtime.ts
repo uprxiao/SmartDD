@@ -563,16 +563,20 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
         ...(actor.phase==='preparation'?{candidatePlanning:confirmed?{
           tool:'wy_work_submit_plan',baseRevisionId:plan.latest?.id??null,
           instruction:'当前需求已确认。若本版还没有有效候选，读齐必要资料后在本轮调用 wy_work_submit_plan 提交结构化候选，无需请用户重新确认计划。提交时将此处的 baseRevisionId 原样填入计划，即使原候选被拒绝。有原修订时填写 revisionReason，首稿则两项均填 null。正式实施仍需宿主预检和受理。',
+          attachmentInputs:requirement.attachments.filter(a=>!a.access).map(({content})=>({
+            kind:'attachment',revisionId:requirement.id,contentId:content.id,digest:content.digest,
+          })),
           fieldContract:{
             task:'顶层任务使用 kind=task，填写 id、stageId、ownerInstanceId、roleKey、goal、dependsOn、acceptanceCriteriaIds、inputs、outputs、access、methods、validation 和 failurePolicy。ownerInstanceId 和 roleKey 使用当前团队材料中选中的成员和角色。',
-            inputs:'输入 kind 使用 requirement、attachment 或 output。前两种引用当前需求修订及摘要，附件还填 contentId。output 使用 source 的准确节点和产出键，并填 artifactType 与 versionPolicy=current。',
-            access:'填写 mode、workspace、policyRef 和 paths。paths 每项填写相对 path 及 operation，operation 取 read 或 write。',
+            inputs:'输入 kind 使用 requirement、attachment 或 output。requirement 使用当前需求的 revisionId 和 digest。附件从 attachmentInputs 选取并原样引用，digest 是附件自身摘要。output 使用 source 的准确节点和产出键，并填 artifactType 与 versionPolicy=current。',
+            outputs:'每项只填 key、artifactType、template 和 purpose。template 填写 kind 和 version。不要加 title。',
+            access:'填写 mode、workspace、policyRef 和 paths。policyRef 必须是非空字符串，实际权限由宿主核验。paths 每项填写相对 path 及 operation，operation 取 read 或 write。',
             validation:'每项 validation 填写 key、criterionIds 和可判定的 expected。需要确定性文档核对时加 documentCheck。failurePolicy 填写 automaticTransientRetry（0 或 1）及 onBusinessFailure（rework 或 block）。',
             review:'checks 每项填写 binding、target、reviewer 和 dimensions。reviewer 使用独立审核任务的节点引用。成员复核的 binding 使用 kind=member-review 和实际作者的 authorInstanceId。',
           },
           ...(qualityRulesRef?{qualityRules:{ref:qualityRulesRef,instruction:'按启用规则的触发条件为实际成果安排必要检查。team-rule 绑定使用资料中的规则 ID 和检查键，复核节点对应资料指定的实际成员。'}}:{}),
           nodeReferences:{task:{itemId:'task-id'},ticket:{itemId:'group-id',ticketId:'ticket-id'},
-            instruction:'示例 ID 须换成计划中的实际值。组内前置指向同组的票，组外前置登记在任务组层；顶层依赖整组时只填任务组 ID。产出和复核引用指向实际任务或票。'},
+            instruction:'dependsOn 使用节点引用对象数组。示例 ID 须换成计划中的实际值。组内前置指向同组的票，组外前置登记在任务组层；顶层依赖整组时只填任务组 ID。产出和复核引用指向实际任务或票。'},
           delivery:{requiredOutputPurpose:'deliverable',
             instruction:'delivery 列出确认范围内的正式成果。用途为 review-evidence 或 test-evidence 的材料由相应任务及质量检查保留；必要检查仍参与最终交付门。'},
           softwareImplementation:{

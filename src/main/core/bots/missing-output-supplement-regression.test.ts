@@ -257,12 +257,13 @@ function fixture({allowOrdinary=false,startingTools,refreshWorkProfile,requiredA
    submissions:[3,4,6,7].map(t=>({ref:'ref'+t,roleDigest:sha('role'),delta:t===6?0:t===7?1:-1,verdict:t===6?'match':'mismatch',nativeSessionId:session,nativeTurnId:t===7?'t1':'t'+t,generation:t===7?2:1,receiptId:'receipt'+t})),readReceipts:Array.from({length:12},(_,i)=>sha('read'+i)),originalExits:[true,true],createdAt:123});
   probe.mockResolvedValue(e);const r={target:model,requestId:randomUUID()};expect(profiles.start(r).state).toBe('running');await wait(()=>expect(profiles.status(model).state).toBe('verified'));expect(profiles.profileProof(model)?.digest).toBe(botCanonicalDigest(e));return r;
  }
- function draft({other=false,ordinaryTaskId,confirmed=false,directoryId,title='A028 synthetic Count 17',markdown='Only synthetic host materials. Exact number is 17.',verificationManifest}:{other?:boolean;ordinaryTaskId?:string;confirmed?:boolean;directoryId?:string;title?:string;markdown?:string;verificationManifest?:unknown}={}){
+ function draft({other=false,ordinaryTaskId,confirmed=false,directoryId,title='A028 synthetic Count 17',markdown='Only synthetic host materials. Exact number is 17.',verificationManifest,includeSpec=false}:{includeSpec?:boolean;other?:boolean;ordinaryTaskId?:string;confirmed?:boolean;directoryId?:string;title?:string;markdown?:string;verificationManifest?:unknown}={}){
   const t=other?otherTeam:team,d=works.createDraft({projectId:other?'other':'project',teamId:t.id,
     origin:ordinaryTaskId?{kind:'task',taskId:ordinaryTaskId}:{kind:'group',groupId:t.groupId},directoryId:directoryId??(other?'other-dir':'dir'),clientRequestId:randomUUID(),
     requirement:{title,markdown,workTypeId:null,acceptanceCriteria:[{id:'AC1',description:'Current document states 17'}],
       attachments:verificationManifest===undefined?[]:[{kind:'upload',access:'verification-recipe',name:'verification.json',mime:'application/json',
-        base64:Buffer.from(JSON.stringify(verificationManifest)).toString('base64')}]}});
+        base64:Buffer.from(JSON.stringify(verificationManifest)).toString('base64')},
+        ...(includeSpec?[{kind:'upload' as const,name:'spec.md',mime:'text/markdown',base64:Buffer.from('Count 17').toString('base64')}]:[])]}});
   return confirmed?confirm(d):d;
  }
  const scope=(w:ReturnType<BotWorkService['getWork']>)=>({projectId:w.projectId,teamId:w.teamId,workId:w.id,origin:w.origin});
@@ -735,7 +736,7 @@ it('A097 exposes the confirmed software contract and recipe selectors to the ori
  const f=fixture();await f.qualify();
  const target={node:{itemId:'one'},outputKey:'out'},roleKey=f.author.revision.config.roleKeys[0];
  const selector={node:target.node,roleKey,target,check:{kind:'author-self-test',key:'check'},criterionIds:['AC1']};
- const draft=f.draft({markdown:'Implement the confirmed change in entry.mjs.',verificationManifest:{schema:1,recipes:[{
+ const draft=f.draft({includeSpec:true,markdown:'Implement the confirmed change in entry.mjs.',verificationManifest:{schema:1,recipes:[{
   ...selector,recipe:{runtime:'bundled-node',entry:'entry.mjs',cases:[{id:'AC1',stdin:'',args:[],expectedStdout:'17',expectedExitCode:0}]},
  }]}});
  const lead=await f.start(draft);
@@ -755,11 +756,18 @@ it('A097 exposes the confirmed software contract and recipe selectors to the ori
  expect(contract.reviewInstruction).toContain('每项 validation 需要可执行证据');
  expect(contract.reviewInstruction).toContain('documentCheck');
  expect(contract.reviewInstruction).toContain('独立技术和业务判决仍按实际证据分别提交');
+ const spec=work.requirement.attachments.find(a=>a.name==='spec.md')!.content;
+ expect(planning.attachmentInputs).toEqual([{kind:'attachment',revisionId:work.requirement.id,contentId:spec.id,digest:spec.digest}]);
+ expect(spec.digest).not.toBe(work.requirement.digest);
+ expect(planning.fieldContract.outputs).toMatch(/key.*artifactType.*template.*purpose/);
+ expect(planning.nodeReferences.instruction).toMatch(/dependsOn.*对象/);
+ expect(planning.fieldContract.access).toContain('非空字符串');
  expect(planning.fieldContract.validation).toMatch(/expected.*automaticTransientRetry.*onBusinessFailure/);
  expect(planning.fieldContract.review).toContain('独立审核任务的节点引用');
  expect(JSON.parse(inputs.bodies[ref]!.toString('utf8'))).toEqual([selector]);
  expect(Object.keys(inputs.bodies)).not.toContain('attachment:'+work.requirement.attachments[0]!.content.id);
  const candidate=await f.call(lead,'wy_work_submit_plan',{workId:work.id,clientRequestId:randomUUID(),document:f.doc(work,[f.task(work,f.author,{
+  inputs:[{kind:'requirement',revisionId:work.requirement.id,digest:work.requirement.digest},...planning.attachmentInputs],
   access:{...contract.access,policyRef:'confirmed-implementation',paths:[{path:'entry.mjs',operation:'write'}]},
   outputs:[{key:'out',artifactType:'implementation',template:contract.outputTemplate,purpose:'deliverable'}],
   validation:[{key:selector.check.key,criterionIds:selector.criterionIds,expected:'Current implementation returns 17'}],

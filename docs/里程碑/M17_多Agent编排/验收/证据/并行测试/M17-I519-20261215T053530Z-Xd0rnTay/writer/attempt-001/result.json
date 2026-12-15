@@ -1,0 +1,51 @@
+{
+  "runId": "M17-I519-20261215T053530Z-Xd0rnTay",
+  "updatedAt": "2026-12-15T05:36:27.816857+00:00",
+  "case": "M17-A059",
+  "state": "partial",
+  "newPasses": [],
+  "system": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+  "base": "1281d1f422509a978d8e8a8fd0399534aa5293ef",
+  "realPackage": "b50c4859f8490f8bb527489de3b4c892da64d08d24ec79be4984963c2c9df2f8",
+  "planRowsOrdinalStateAttachmentCountRequirementDigestMatches": [
+    [
+      1,
+      "rejected",
+      6,
+      6
+    ],
+    [
+      2,
+      "rejected",
+      6,
+      6
+    ],
+    [
+      3,
+      "sealed",
+      6,
+      0
+    ]
+  ],
+  "proofs": {
+    "actual-native-combined-candidate": "634114a596344ee2cbeeb4374d96c1076c525a8f859238af78cfe4f22b2d48f3",
+    "actual-a059-one-work-accepted": "d64ba369e662079813e3b476d1026ec740dbd9dd07626b09c6ac5ce855ce1e2d",
+    "actual-a059-launch-preflight": "f6c13b33b2615ed3e487896ae0057b66b91860473217948a407a101d69411710"
+  },
+  "sources": {
+    "context-runtime.ts": "55ef99d55a3525468f4013d15a8140925df9b346c10fc16d3e44b3caa3e17ffb",
+    "missing-output-supplement-regression.test.ts": "fd69b66d46031f9f7b5218b3dfb54b8093fcc4a61442304256a6cf2ad1e71a80"
+  },
+  "commands": [
+    "node_modules/.bin/vitest run --no-cache src/main/core/bots/missing-output-supplement-regression.test.ts -t 'A097 exposes'",
+    "node_modules/.bin/vitest run --no-cache src/main/core/bots/missing-output-supplement-regression.test.ts src/main/core/bots/plan-service.test.ts",
+    "WILLYOU_PROJECT_TEXT_NATIVE=1 node_modules/.bin/vitest run --no-cache src/main/core/bots/plan-service.test.ts -t 'DEV118|recovers the same real OS-confined candidate'",
+    "node_modules/.bin/tsc --noEmit --project tsconfig.node.json --composite false"
+  ],
+  "logs": {
+    "red": "38f767d73f1119e95b9e429d8ddd0a28a57302fb72e9fafe0239e786e7392bee",
+    "green": "bf691d87d6110d1ce09cc0d84854a4427ac1a879cec68e0d102e08a261b4507e",
+    "native": "3f992186f87b938a11ef5195cbe1b038296ba65f9c92615b36fbbdea50ef9919",
+    "types": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
