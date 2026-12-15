@@ -1,0 +1,37 @@
+{
+  "case": "M17-A059",
+  "layer": "I",
+  "state": "partial",
+  "base": "8714e79c1b62b998910f71a4857fa170bf9758a5",
+  "branch": "feature/0.1.8",
+  "env": "macOS arm64 Node 26.5.0 Vitest 4.1.11",
+  "inputs": {
+    "src/main/core/bots/budget-service.ts": "bef7b4c0116d1886b34ec24c532edac9aecd2494f1bbd90c81bffab0c945c191",
+    "src/main/core/bots/plan-service.test.ts": "d58533c3094ea230042e8c0b40e98092e64f36c0c664c095dde654df71dff57a",
+    "src/main/core/bots/work-runtime.ts": "eecfab57b51417d41fb5a8da46a8c5c892817e68707ef29549ed2b377d542c22"
+  },
+  "red": "R33/R09 原中断回合缺 interruptedTurnCapacity 核验",
+  "tests": "node_modules/.bin/vitest run --no-cache src/main/core/bots/plan-service.test.ts -t 'R33|A027/A038 prepares|budget|A065|A066|continue|interrupted|restart'",
+  "green": "24 passed 165 filtered, 19.12s; pnpm typecheck exit 0",
+  "original": {
+    "capacity": {
+      "operationId": "895f7b63-5563-4064-a2f2-f5daf4000bec",
+      "usageDigest": "cb795c112f3e933cf32ef0baa5fcbe2f179686e51d9a7cd163862bca7ee495ef",
+      "policyDigest": "40770aa78c52f299f4c57891a415475d728155b49125d627d97c960f8292d7e7",
+      "used": 4,
+      "reserved": 0,
+      "limit": null
+    },
+    "unknown": 1,
+    "conflicts": 0,
+    "pairs": {
+      "n": 7,
+      "uniq": 7,
+      "matched": 7
+    },
+    "wrongRunRejected": true,
+    "unchanged": true
+  },
+  "check": "原 R496 数据库只读事务，按原 Work、原准入及原回合核验。7 个唯一操作各有一个后续同键同方法 native-terminal。未用操作终态推断命令成功、文件结果或旧回合成功。",
+  "remaining": "保留原未知结果。未授权新派发，仍须核准物理排空、实际效果、原生历史、FIFO 和交付。"
+}

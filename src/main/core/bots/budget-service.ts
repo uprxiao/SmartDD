@@ -111,6 +111,34 @@ export class BotBudgetService {
     const observedUsage={trackedOperations:tracked.length,clientEstimates:observedMoney('estimateMicros'),actualCharges:observedMoney('chargedMicros'),tokens};
     return {policy,usedManagedTurns:usedTurns,reservedManagedTurns:reservedTurns,estimate,hard,observedUsage,unknownOperations:counted.filter(o=>o.state==='unknown'||conflictIds.has(o.id)).length,conflictingOperations:[...conflictIds],operations};
   }
+  /** Count one interrupted dispatch against the current Work policy. This is
+   * not a reservation, a settlement, or permission to replay its key. */
+  interruptedTurnCapacity(prior:{workId:string;workRunId:string;attemptId:string;taskId:string;turnId:string;runId:string;budgetOperationId:string}){
+    const b=this.summary(prior.workId),policy=b.policy.policy,limit=policy.maxManagedTurns;
+    if(!this.authority||policy.estimateLimit||policy.hardMoneyLimit||b.conflictingOperations.length||
+      b.unknownOperations!==1||limit!==null&&b.usedManagedTurns+b.reservedManagedTurns>=limit)return null;
+    const op=b.operations.find(o=>o.id===prior.budgetOperationId);
+    if(!op||op.state!=='unknown'||op.issuedAt===null||op.settledAt!==null||op.usage?.outcome!=='unknown'||
+      op.workRunId!==prior.workRunId||op.attemptId!==prior.attemptId||op.input.taskId!==prior.taskId||op.input.turnId!==prior.turnId)return null;
+    const claim=this.db.prepare(`SELECT a.id FROM bot_admissions a JOIN agent_turns t ON t.turn_id=a.turn_id AND t.task_id=a.task_id AND t.run_id=a.run_id
+      WHERE a.budget_operation_id=? AND a.work_id=? AND a.work_run_id=? AND a.attempt_id=? AND a.task_id=? AND a.turn_id=? AND a.run_id=?
+        AND a.state='unknown' AND a.intent_digest=? AND t.status='unknown' AND t.error_code='HOST_RESTARTED'
+        AND t.source_kind='delegation' AND t.native_turn_id IS NOT NULL AND t.started_at IS NOT NULL`).pluck()
+      .all(op.id,prior.workId,prior.workRunId,prior.attemptId,prior.taskId,prior.turnId,prior.runId,botCanonicalDigest(op.input));
+    if(claim.length!==1)return null;
+    const events=this.db.prepare(`SELECT kind,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=? AND authority='host'
+      AND ((causation_id=? AND kind IN ('budget-issued','budget-actual-receipt')) OR
+           (causation_id=? AND kind='native-turn-issue-authorized')) ORDER BY seq LIMIT 4`)
+      .all(prior.workId,prior.workRunId,op.id,claim[0]) as {kind:string;payload_json:string}[];
+    if(events.length!==3||events[0].kind!=='budget-issued'||events[1].kind!=='native-turn-issue-authorized'||
+      events[2].kind!=='budget-actual-receipt')return null;
+    const usageDigest=botCanonicalDigest(op.usage),operationKey=op.operationKey;
+    if(botCanonicalDigest(JSON.parse(events[0].payload_json))!==botCanonicalDigest({operationKey})||
+      botCanonicalDigest(JSON.parse(events[1].payload_json))!==botCanonicalDigest({actualRunId:prior.runId,actualTurnId:prior.turnId})||
+      botCanonicalDigest(JSON.parse(events[2].payload_json))!==botCanonicalDigest({operationKey,state:'unknown',usageDigest})||
+      botCanonicalDigest(this.authority.usage(op,op.usage.originalReceiptId))!==usageDigest)return null;
+    return {operationId:op.id,usageDigest,policyDigest:b.policy.digest,used:b.usedManagedTurns,reserved:b.reservedManagedTurns,limit};
+  }
   preview(rawInput:BotAdmissionRequest){
     const input=botAdmissionRequestSchema.parse(rawInput),summary=this.summary(input.workId),policy=summary.policy.policy;
     const quote=this.authority?botBudgetQuoteSchema.parse(this.authority.quote(input,policy)):botBudgetQuoteSchema.parse({currency:null,estimateMicros:null,hardMaximumMicros:null,hardEnforcement:null,source:'未配置可核实际金额，不承诺硬限'});

@@ -172,11 +172,14 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
         const a=pending[0];
         if(inspectWriter&&pending.length===1&&a.resource?.kind==='isolated-worktree'&&a.runId&&a.ownerEpoch&&
           a.input.attemptId&&a.input.workRunId===runId&&a.input.workId===current.run.work_id){
-          const observed=this.d.runs.observePreviousWriterProcesses({workId:a.input.workId,workRunId:runId,
-            attemptId:a.input.attemptId,taskId:a.input.taskId,turnId:a.input.turnId,runId:a.runId},a.ownerEpoch);
-          return {ready:false as const,reason:observed?
-            '已记录的作者进程均已停止，原操作结果和预算仍待核实，不能续发':
-            '尚未确认原作者执行器及其后代均已退出，不能续发'};
+          const prior={workId:a.input.workId,workRunId:runId,attemptId:a.input.attemptId,
+            taskId:a.input.taskId,turnId:a.input.turnId,runId:a.runId};
+          if(!this.d.runs.observePreviousWriterProcesses(prior,a.ownerEpoch))
+            return {ready:false as const,reason:'尚未确认原作者执行器及其后代均已退出，不能续发'};
+          const capacity=a.budgetOperationId&&this.d.budget.interruptedTurnCapacity({...prior,budgetOperationId:a.budgetOperationId});
+          return {ready:false as const,reason:capacity?
+            '原回合已计入派发次数，原操作结果仍待核实，不能续发':
+            '已记录的作者进程均已停止，原操作结果和预算仍待核实，不能续发'};
         }
         return {ready:false as const,reason:'原成员占用待按原键核实，不能续发'};
       }

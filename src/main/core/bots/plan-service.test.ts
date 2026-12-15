@@ -3034,7 +3034,7 @@ describe('DEV10 real local original document, admission and authority boundaries
     const runs=new AgentRunService({store:f.store,drivers:new Map(),host:{instanceId:'replacement',pid:process.pid,startedAt:null},
       processes:{read:()=>null,ownedGroup:()=>{observations++;return {state:'stopped',processes:[]};},
         state:p=>p.pid===descendant.pid&&!childStopped?'running':'stopped'}});
-    const runtime=new BotHostWorkRuntime({store:f.store,runs,plans:f.plans,admissions} as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+    const runtime=new BotHostWorkRuntime({store:f.store,runs,plans:f.plans,admissions,budget:new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store))} as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
     try{
       expect(()=>f.db.transaction(()=>{
         const birth='darwin-proc-v1:1234:1';
@@ -4608,6 +4608,43 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
     expect(original.turn.status).toBe('unknown');
     budget.settle(op,original.receiptId);
     expect(f.attempts.settleTerminal(a.id).state).toBe('unknown');
+    const prior={workId:f.work.id,workRunId:f.runId,attemptId:a.id,taskId,turnId:turn.turn_id,runId,budgetOperationId:op};
+    const beforeCheck=budget.summary(f.work.id);
+    expect(budget.interruptedTurnCapacity(prior)).toMatchObject({used:1,reserved:0,limit:null,operationId:op});
+    expect(budget.interruptedTurnCapacity({...prior,runId:randomUUID()})).toBeNull();
+    expect(budget.interruptedTurnCapacity({...prior,turnId:randomUUID()})).toBeNull();
+    expect(budget.interruptedTurnCapacity({...prior,attemptId:randomUUID()})).toBeNull();
+    const rollbackCapacity=Error('restore original budget');
+    for(const limit of [1,2]){
+      expect(()=>f.db.transaction(()=>{
+        budget.savePolicy({workId:f.work.id,projectId:f.work.projectId,teamId:f.work.teamId,origin:f.work.origin,
+          expectedRevisionId:null,policy:{maxManagedTurns:limit,estimateLimit:null,hardMoneyLimit:null},reason:'Recheck the interrupted turn'});
+        if(limit===1)expect(budget.interruptedTurnCapacity(prior)).toBeNull();
+        else expect(budget.interruptedTurnCapacity(prior)).toMatchObject({used:1,limit:2});
+        throw rollbackCapacity;
+      })()).toThrow(rollbackCapacity);
+    }
+    for(const kind of ['budget-issued','budget-actual-receipt','native-turn-issue-authorized']){
+      expect(()=>f.db.transaction(()=>{
+        expect(f.db.prepare('DELETE FROM bot_work_events WHERE work_id=? AND kind=?').run(f.work.id,kind).changes).toBe(1);
+        expect(budget.interruptedTurnCapacity(prior)).toBeNull();
+        throw rollbackCapacity;
+      })()).toThrow(rollbackCapacity);
+    }
+    expect(()=>f.db.transaction(()=>{
+      budget.savePolicy({workId:f.work.id,projectId:f.work.projectId,teamId:f.work.teamId,origin:f.work.origin,
+        expectedRevisionId:null,policy:{maxManagedTurns:null,estimateLimit:{currency:'USD',maxMicros:60},hardMoneyLimit:null},
+        reason:'Unknown amounts cannot be treated as zero'});
+      expect(budget.interruptedTurnCapacity(prior)).toBeNull();
+      throw rollbackCapacity;
+    })()).toThrow(rollbackCapacity);
+    expect(()=>f.db.transaction(()=>{
+      f.db.prepare("INSERT INTO bot_work_events(id,work_id,work_run_id,kind,authority,causation_id,payload_json,persisted_at) VALUES(?,?,?,'budget-receipt-conflict','host',?,'{}',?)")
+        .run(randomUUID(),f.work.id,f.runId,op,timestamp);
+      expect(budget.interruptedTurnCapacity(prior)).toBeNull();
+      throw rollbackCapacity;
+    })()).toThrow(rollbackCapacity);
+    expect(budget.summary(f.work.id)).toEqual(beforeCheck);
     expect(()=>restored.release(taskId,turn.turn_id,original.receiptId)).toThrow('尚未核证排空');
     groupStopped=true;bridgeState='unknown';
     expect(()=>restored.release(taskId,turn.turn_id,original.receiptId)).toThrow('尚未核证排空');
