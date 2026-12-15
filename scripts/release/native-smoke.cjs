@@ -9,7 +9,13 @@ assert(process.versions.electron, 'Must run under packaged Electron');
 assert.equal(process.arch, expectedArch, 'Packaged Electron architecture');
 const asar = path.join(resources, 'app.asar');
 const packagedRequire = createRequire(path.join(asar, 'package.json'));
-assert.equal(packagedRequire('./package.json').version, expectedVersion);
+const packagedManifest = packagedRequire('./package.json');
+assert.equal(packagedManifest.version, expectedVersion);
+// Module resolution can fall back to the build workspace and hide an incomplete archive.
+const missingDependencies = Object.keys(packagedManifest.dependencies ?? {}).filter(
+  name => !fs.existsSync(path.join(asar, 'node_modules', name, 'package.json')),
+);
+assert.equal(missingDependencies.length, 0, `Missing packaged dependency: ${missingDependencies.join(', ')}`);
 for (const file of ['out/main/index.js', 'out/preload/index.js', 'out/renderer/index.html', 'NOTICE', 'licenses/Yoda-Apache-2.0.txt']) {
   assert(fs.existsSync(path.join(asar, file)), `Missing packaged resource: ${file}`);
 }

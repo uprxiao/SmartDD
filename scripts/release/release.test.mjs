@@ -74,6 +74,21 @@ test('packaging refuses another OS before rebuilding or producing installers', (
   assert(!result.stdout.includes('Building WillYou'));
 });
 
+test('packaged smoke rejects a missing direct dependency even when available outside app.asar', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'willyou-missing-ws-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, 'app.asar'));
+  mkdirSync(join(dir, 'node_modules/ws'), { recursive: true });
+  writeFileSync(join(dir, 'node_modules/ws/index.js'), 'module.exports = {}');
+  writeFileSync(join(dir, 'app.asar/package.json'), JSON.stringify({ version: '0.0.2', dependencies: { ws: '^8.22.1' } }));
+  const result = spawnSync(process.execPath, ['-e',
+    "Object.defineProperty(process.versions, 'electron', {value:'fixture'});require(process.argv[1])",
+    join(root, 'scripts/release/native-smoke.cjs'), dir, '0.0.2', process.arch], { encoding: 'utf8', timeout: 12000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Missing packaged dependency: ws/);
+});
+
 test('native probe finishes after PTY exit even if a worker handle remains open', (t) => {
   // Reproduce the Windows ConPTY lifecycle without requiring a Windows host.
   // Every native module below is an explicit lifecycle fixture; real SQLite/PTY/
