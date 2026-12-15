@@ -2017,6 +2017,31 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(()=>f.results.observe(a.id,{...key,resultRevision:2})).toThrow('尚无');
     expect(f.results.list(f.runId)).toHaveLength(1);
   });
+  it.each(['FAIL','BLOCKED','PASS'] as const)('A099: engineering PASS cannot replace the business verdict (%s)',business=>{
+    const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),art=f.publish(a.id,author);
+    f.validation(a.id,author,art.ref);f.finish(a.id,author);
+    const r=f.reserve('review'),reviewer=f.childFor(r.id,f.reviewer),report=f.publish(r.id,reviewer,'report','review');
+    f.validation(r.id,reviewer,report.ref);
+    const proof=f.record(r.id,reviewer,[
+      {kind:'review-observation',key:'技术',status:'pass',target:art.ref,changeFact:null,detail:'Implementation builds'},
+      {kind:'review-observation',key:'业务',status:business==='FAIL'?'fail':business==='BLOCKED'?'blocked':'pass',
+        target:art.ref,changeFact:null,detail:business==='BLOCKED'?'AC2 sample unavailable':'AC2 output comparison'},
+    ]);
+    const submit=(dimensions:unknown[])=>f.quality.submitReview(f.source(reviewer),{
+      attemptId:r.id,clientRequestId:randomUUID(),target:art.ref,binding:f.binding,report:report.ref,dimensions});
+    const engineering={name:'技术',verdict:'PASS',evidenceIds:[proof.id],findings:[]};
+    expect(()=>submit([engineering])).toThrow('缺少冻结复核维度');
+    expect(()=>f.reserve('after')).toThrow('前置');
+    const spec={name:'业务',verdict:business,evidenceIds:[proof.id],findings:business==='FAIL'?
+      [{id:'SPEC-2',location:'AC2',description:'Unexpected output for the second case'}]:[]};
+    if(business!=='PASS')expect(()=>submit([engineering,{...spec,verdict:'PASS',findings:[]}]))
+      .toThrow(business==='FAIL'?'已知明确失败':'通过维度包含失败');
+    expect(submit([engineering,spec]).verdict).toBe(business);
+    f.finish(r.id,reviewer);
+    expect(f.quality.refreshNode(f.runId,'one').status).toBe(business);
+    if(business==='PASS')expect(f.reserve('after').id).toBeTruthy();
+    else expect(()=>f.reserve('after')).toThrow('前置');
+  });
   it('R08/R13: missing original retained evidence cannot pass or let a stored completed status grant new work',()=>{
     const f=executionFixture(),a=f.reserve('one'),author=f.childFor(a.id,f.author),art=f.publish(a.id,author);
     f.validation(a.id,author,art.ref);f.finish(a.id,author);
