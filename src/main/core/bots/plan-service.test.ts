@@ -4345,6 +4345,9 @@ exec git "$@"
     expect(authorGuide.instruction).toContain('终端命令即使只读，也消耗当前读取回执');
     expect(authorGuide.instruction).toContain('每条命令或直接文件写入前');
     expect(authorGuide.instruction).toContain('wy_work_reuse_input');
+    expect(runtime.current(author).inputs).toContainEqual(expect.objectContaining({ref:authorGuide.ref,fullReadRequired:true}));
+    expect(authorGuide.instruction).toMatch(/fullReadRequired=true.*git-author:.*禁止复用.*wy_work_input/);
+    expect(authorGuide.instruction).toContain('未读齐前不得执行命令或写入');
     nativeGit.authorInput.mockReturnValue({...gitInput,softwareRuntime:{command:'node',digest:'3'.repeat(64)}});
     expect(authorMaterial().selfTestEvidence).toMatchObject({
       list:'wy_work_operation_receipts',section:'selftest',register:'wy_work_register_evidence',

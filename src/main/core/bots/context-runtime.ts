@@ -455,7 +455,9 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
         ...(actor.nodeKey!==null?{handoffTargets:this.host.attempts.handoffTargets(actor)}:{}),
         ...(task.integration?{integration:{...task.integration,instruction:'全文读取本回合所需前置成果，再用 wy_work_integrate_git 请求集成。开启新读取周期，把返回的 gitCandidate 传给 wy_work_submit_artifact 提交集成成果。实际验证另行执行并登记。'}}:{}),
         ...(authorRef?{authorGit:{ref:authorRef,
-          instruction:'全文读取本轮 Git 作者资料。终端命令即使只读，也消耗当前读取回执。每条命令或直接文件写入前，开启一次新的 wy_work_context 读取周期，完成当前 required 输入。原绑定、版本和授权均相同且已有完整读取回执时，可逐项调用 wy_work_reuse_input；其余按当前清单完整读取。读齐后直接执行本次动作。'+
+          instruction:'全文读取本轮 Git 作者资料。终端命令即使只读，也消耗当前读取回执。每条命令或直接文件写入前，开启一次新的 wy_work_context 读取周期，完成当前 required 输入。'+
+            '标记 fullReadRequired=true 的输入（包括 git-author: 作者资料）禁止复用，每轮必须调用 wy_work_input 从 offset=0 按 nextOffset 读到末页。'+
+            '仅其余输入在原绑定、版本和授权均相同且已有完整读取回执时，可逐项调用 wy_work_reuse_input。无法复用时按当前清单完整读取，未读齐前不得执行命令或写入。直接写入时每次只写一个文件，核对回执后再开始下一轮。'+
             '只编辑获准文件。以 privateGit 为 Git 命令的 workdir，在独立对象库中用绝对路径读取获准文件、按项目相对路径更新私有索引。保留所有未改动的基线条目，以 git write-tree --missing-ok 写树，让未授权读取的原对象保持原引用。再创建单父提交并把 SHA 写入 candidateFile。按 toolInput 原样执行固定命令，再把候选 SHA 和该命令的原生操作回执提交给 wy_work_submit_artifact。用本次提交返回的版本执行本票作者自测。',
           ...(authorGit?.softwareRuntime?{selfTestEvidence:{
             attemptId:attempt.row.id,list:'wy_work_operation_receipts',section:'selftest',
