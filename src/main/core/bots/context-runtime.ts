@@ -9,7 +9,7 @@ import type { AgentStore } from '../agent/agent-store';
 import type { AgentRunService } from '../agent/agent-run-service';
 import type {botPlanRefSchema} from '@shared/bot-work';
 import {botReferenceIdSchema} from '@shared/bot-config';
-import {botMarkdownTemplateKinds,botPlanNodeKey,botPlanOutputKey,type BotPlanActor} from '@shared/bot-plan';
+import {botMarkdownTemplateKinds,botOutputContractSchema,botPlanNodeKey,botPlanOutputKey,type BotPlanActor} from '@shared/bot-plan';
 import type { BotActorService,ActualBotActor } from './actor-service';
 import type { BotTeamService } from './team-service';
 import type { BotWorkService } from './work-service';
@@ -572,7 +572,7 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
             stages:'stages 每个阶段只填 id 和 title。goal 填在任务上，不填在阶段上。',
             task:'顶层任务使用 kind=task，填写 id、stageId、ownerInstanceId、roleKey、goal、dependsOn、acceptanceCriteriaIds、inputs、outputs、access、methods、validation 和 failurePolicy。ownerInstanceId 和 roleKey 使用当前团队材料中选中的成员和角色。',
             inputs:'输入 kind 使用 requirement、attachment 或 output。requirement 使用当前需求的 revisionId 和 digest。附件从 attachmentInputs 选取并原样引用，digest 是附件自身摘要。output 使用 source 的准确节点和产出键，并填 artifactType 与 versionPolicy=current。',
-            outputs:'每项只填 key、artifactType、template 和 purpose。template 填写 kind 和 version。不要加 title。',
+            outputs:`每项只填 key、artifactType、template 和 purpose。template 填写 kind 和 version=1。不要加 title。purpose 只能取 ${botOutputContractSchema.shape.purpose.options.join('、')}。最终交付用 deliverable，中间成果用 support，审核和测试证据分别用 review-evidence 和 test-evidence。`,
             access:'填写 mode、workspace、policyRef 和 paths。policyRef 必须是非空字符串，实际权限由宿主核验。paths 每项填写相对 path 及 operation，operation 取 read 或 write。',
             validation:'每项 validation 填写 key、criterionIds 和可判定的 expected。需要确定性文档核对时加 documentCheck。failurePolicy 填写 automaticTransientRetry（0 或 1）及 onBusinessFailure（rework 或 block）。',
             review:'checks 每项填写 binding、target、reviewer 和 dimensions。reviewer 使用独立审核任务的节点引用。成员复核的 binding 使用 kind=member-review 和实际作者的 authorInstanceId。',
