@@ -253,3 +253,41 @@ it('A66: the actual installer materializes a local dependency inside the new wor
   expect(JSON.parse(created!.workspace.deps_result!).state).toBe('installed');expect(readFileSync(join(created!.cwd,'node_modules/tiny-fixture/index.js'),'utf8')).toContain('LOCAL_DEPENDENCY');
  }finally{for(const name of names)if(old[name]===undefined)delete process.env[name];else process.env[name]=old[name];}
 },30_000);
+
+it.each([
+  {scenario:'transient interruption',codes:[-1],checks:2,error:null},
+  {scenario:'persistent interruption',codes:[-1,-1],checks:2,error:/祖先关系未核实.*-1/},
+  {scenario:'Git failure',codes:[128],checks:1,error:/祖先关系未核实.*128/},
+  {scenario:'unrelated history',codes:[],checks:1,error:/无法从原基线快进/},
+  {scenario:'cancelled',codes:[-1],checks:1,error:/cancelled/},
+  {scenario:'authorization withdrawn',codes:[-1],checks:1,error:/withdrawn/},
+])('A037 ancestry check handles $scenario before any integration write',async({scenario,codes,checks,error})=>{
+  const f=await fixture(),before=await f.g('rev-parse','HEAD'),{workspace}=(await f.create())!;
+  f.db.prepare(`INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,target_json,access,request_key,delivery_state,created_at,updated_at)
+    VALUES(?,?,?,?,'write',?,'running',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`).run(randomUUID(),f.parent,f.child,JSON.stringify({managed:true}),randomUUID());
+  if(scenario==='unrelated history')await f.g('checkout','--orphan','other');
+  for(const label of ['first','second']){
+    writeFileSync(join(f.root,'a.txt'),label);
+    await f.g('commit','-qam',label);
+  }
+  const after=await f.g('rev-parse','HEAD'),controller=new AbortController(),writes:string[]=[];
+  let count=0;
+  const service=new GitWorkspaces({store:f.store,home:f.home,command:async(cwd,command,args,timeout,options)=>{
+    if(args.includes('merge-base')){
+      expect(args.slice(-3)).toEqual(['--is-ancestor',before,after]);
+      const code=codes[count++];
+      if(scenario==='cancelled')controller.abort(Error('cancelled'));
+      if(code!==undefined)return {code,stdout:'',stderr:'fixture error'};
+    }
+    for(const op of ['read-tree','update-ref'])if(args.includes(op))writes.push(op);
+    return runWorkspaceCommand(cwd,command,args,timeout,options);
+  }});
+  const result=service.applyManagedFastForward({taskId:f.child,workspaceId:workspace.workspace_id,before,after,
+    operationId:randomUUID(),signal:controller.signal,authorize:()=>{if(scenario==='authorization withdrawn')throw Error('withdrawn');}});
+  if(error)await expect(result).rejects.toThrow(error);
+  else await expect(result).resolves.toMatchObject({before,after});
+  expect(count).toBe(checks);
+  expect(writes).toEqual(error?[]:['read-tree','update-ref']);
+  expect(await f.g('-C',workspace.path,'rev-parse','HEAD')).toBe(error?before:after);
+  expect(readFileSync(join(workspace.path,'a.txt'),'utf8')).toBe(error?'base\n':'second');
+});
