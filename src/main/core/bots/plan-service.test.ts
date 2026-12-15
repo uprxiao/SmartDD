@@ -4761,7 +4761,7 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
       expect(restored.tryClaim(taskId,turn.turn_id).granted).toBe(false);
     }finally{await delegations.close();await runs.closeAll();}
   });
-  it('R33/R09: a recovered private native slot can drain while the exact issued result and budget remain unknown',()=>{
+  it.each([true,false])('R33/R09: recovered native slot can drain with original result unknown (resume writer %s)',resumeWriter=>{
     const {f,a,owner,newOwner,queue,privateRoot,workspace,taskId,turn,budget}=acceptedDelegation();
     let groupStopped=false,bridgeState:'running'|'stopped'|'unknown'='stopped';
     const root={pid:12345,startedAt:'darwin-proc-v1:12345:1'},bridge={pid:12346,startedAt:'darwin-proc-v1:12346:2'};
@@ -4849,7 +4849,7 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
     // A059 controlled Git resource and draft authority, real recovery events,
     // receipt file, release transaction, owner checks and original budget.
     const rollbackWriter=Error('restore private document scenario');
-    expect(()=>f.db.transaction(()=>{
+    const checkWriter=()=>{
       const resource={...claimed.admission!.resource,kind:'isolated-worktree',resourceIdentity:identity};
       f.db.prepare('UPDATE bot_admissions SET resource_proof_json=?,resource_proof_digest=? WHERE turn_id=?')
         .run(JSON.stringify(resource),botCanonicalDigest(resource),turn.turn_id);
@@ -4861,7 +4861,7 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
       const {dev,ino}=lstatSync(file,{bigint:true}),receipt={directory,dev:String(dev),ino:String(ino)};
       const writer={pid:12347,startedAt:'darwin-proc-v1:12347:1'},child={pid:12348,startedAt:'darwin-proc-v1:12348:1'};
       const event=(kind:string,data:unknown)=>workEvent(f.db,f.work.id,f.attempts.row(a.id).work_run_id,'native-git-author-worker-'+kind,'host',a.id,data,Date.now());
-      event('armed',launch);event('attached',{...launch,root:writer,receipt});event('descendants',{...launch,root:writer,descendants:[]});
+      f.db.transaction(()=>{event('armed',launch);event('attached',{...launch,root:writer,receipt});event('descendants',{...launch,root:writer,descendants:[]});})();
       const release=()=>restored.release(taskId,turn.turn_id,original.receiptId);
       expect(release).toThrow('原作者缺独立退出回执');
       writeFileSync(file,JSON.stringify({schema:1,exitCode:0,root:writer,descendants:[child]})+'\n');
@@ -4894,6 +4894,47 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
         historyDigest='e'.repeat(64);
         expect(preflight()).toMatchObject({ready:false,reason:expect.stringContaining('无法与退出记录核对')});
         historyDigest='a'.repeat(64);
+        if(resumeWriter){
+          const host=new BotHostWorkRuntime(deps as RuntimeDeps,{canContinue:()=>({ready:true,proof:{receiptId:'controlled-native',digest:'f'.repeat(64)}}),
+            verifyCancellation:()=>null,verifyDelivery:()=>null});
+          try{
+            const control=new BotWorkControl(f.works,f.plans,restored,f.quality,host,()=>timestamp);
+            const decision={projectId:'project',teamId:f.team.id,workId:f.work.id,workRunId:f.runId,clientRequestId:'resume-Y',
+              expectedVersion:f.plans.hostRun(f.runId).run.version,action:'continue',reason:'Continue with the retained draft'};
+            const pending=host.canContinue(f.runId,false,true);
+            if(!pending.ready||!('reserveWriter' in pending))throw Error('Expected controlled writer approval');
+            expect(()=>pending.reserveWriter(randomUUID())).toThrow('原作者的继续决定');
+            const receipt=control.decide(decision);
+            historyDigest='e'.repeat(64);
+            expect(()=>pending.reserveWriter(receipt.id)).toThrow('原草稿已变化');
+            historyDigest='a'.repeat(64);
+            expect(()=>f.db.transaction(()=>{
+              budget.savePolicy({workId:f.work.id,projectId:f.work.projectId,teamId:f.work.teamId,origin:f.work.origin,
+                expectedRevisionId:null,policy:{maxManagedTurns:1,estimateLimit:null,hardMoneyLimit:null},reason:'No room to resume'});
+              pending.reserveWriter(receipt.id);
+            })()).toThrow('原作者的权限或预算已变化');
+            const stale=Error('restore current decision');
+            expect(()=>f.db.transaction(()=>{
+              control.decide({...decision,action:'pause',expectedVersion:receipt.version,clientRequestId:'pause-resume-Y'});
+              expect(()=>pending.reserveWriter(receipt.id)).toThrow('原作者的继续决定');
+              throw stale;
+            })()).toThrow(stale);
+            expect(f.attempts.latestForNode(f.runId,'one')?.id).toBe(a.id);
+            // Simulate a missed first listener. Re-reading the same committed
+            // decision must recover exactly once, without starting a model.
+            control.attachDecisionListener(r=>host.decision(r));
+            expect(control.decide(decision)).toEqual(receipt);
+            expect(control.decide(decision)).toEqual(receipt);
+            const old=f.attempts.row(a.id),next=f.attempts.latestForNode(f.runId,old.node_key)!;
+            expect(next).toMatchObject({reason:'verified-resume',state:'prepared',previous_attempt_id:a.id,ordinal:old.ordinal+1,
+              contract_digest:old.contract_digest,input_digest:old.input_digest,member_id:old.member_id});
+            expect(next.request_key).not.toBe(old.request_key);
+            expect(f.attempts.settleTerminal(a.id).state).toBe('unknown');
+            expect(f.plans.hostNode(f.runId,old.node_key).node.row.state).toBe('claimed');
+            expect(f.attempts.row(a.id).settled_at).toBeNull();
+            expect(f.db.prepare("SELECT count(*) FROM bot_execution_attempts WHERE previous_attempt_id=?").pluck().get(a.id)).toBe(1);
+          }finally{void host.close();}
+        }
       }finally{void runtime.close();}
       expect(restored.conflictsWithIdentity('other-task',identity)).toBe(true);
       expect(budget.interruptedTurnCapacity(prior)).toMatchObject({used:1,reserved:0,operationId:op});
@@ -4906,8 +4947,10 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
       expect(budget.summary(f.work.id)).toEqual(beforeCheck);
       expect(f.store.turn(turn.turn_id)?.status).toBe('unknown');
       expect(restored.tryClaim(taskId,turn.turn_id).granted).toBe(false);
-      throw rollbackWriter;
-    })()).toThrow(rollbackWriter);
+      if(!resumeWriter)throw rollbackWriter;
+    };
+    if(resumeWriter)return checkWriter();
+    expect(()=>f.db.transaction(checkWriter)()).toThrow(rollbackWriter);
     const released=restored.release(taskId,turn.turn_id,original.receiptId);
     expect(released).toMatchObject({state:'released',reason:'actual-drain-verified-original-result-unknown',drain:{unknownPrivateDrain:{runId,taskId,ownerInstanceId:owner,root,groupState:'stopped'}}});
     expect(restored.activeForMember(f.author.id)).toBeNull();

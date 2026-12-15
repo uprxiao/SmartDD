@@ -197,10 +197,25 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
           if(!draft?.history||draft.history.runId!==a.runId||draft.history.turnId!==a.input.turnId||
             draft.workspaceId!==writer.workspaceId||draft.resourceIdentity!==writer.resourceIdentity||botCanonicalDigest(draft)!==writer.draftDigest)
             return {ready:false as const,reason:'原作者的工作副本、草稿或原生会话历史无法与退出记录核对，不能续发'};
-          const capacity=this.d.budget.interruptedTurnCapacity({workId:current.run.work_id,workRunId:runId,attemptId:a.input.attemptId,
-            taskId:a.input.taskId,turnId:a.input.turnId,runId:a.runId,budgetOperationId:a.budgetOperationId});
+          const prior={workId:current.run.work_id,workRunId:runId,attemptId:a.input.attemptId,
+            taskId:a.input.taskId,turnId:a.input.turnId,runId:a.runId,budgetOperationId:a.budgetOperationId};
+          const capacity=this.d.budget.interruptedTurnCapacity(prior);
           if(!capacity)return {ready:false as const,reason:'原回合费用未知、预算不足或原派发凭据不完整，不能续发'};
-          return {ready:false as const,reason:'已核对原作者的工作副本和本地会话历史，仍需核实原生会话续接与新尝试授权'};
+          const native=this.native?.canContinue(runId,recheckRequiredMethod);
+          if(!native?.ready)return native??{ready:false as const,reason:'已核对原作者的工作副本和本地会话历史，仍需核实原生会话续接与新尝试授权'};
+          if(requiredMethodBlock(this.db,current.run.work_id,current.run.id)&&(!recheckRequiredMethod||this.d.admissions.activeForRun(runId).length))
+            return {ready:false as const,reason:'原必需方法尚待核验'};
+          const attemptId=a.input.attemptId,drainDigest=botCanonicalDigest(a.drain);
+          const proof={receiptId:native.proof.receiptId,digest:botCanonicalDigest({native:native.proof,attemptId,drainDigest,capacity})};
+          return {ready:true as const,proof,reserveWriter:(decisionId:string)=>{
+            const fresh=this.d.nativeGit?.interruptedDraft(attemptId,writer.workerId);
+            if(!fresh||botCanonicalDigest(fresh)!==writer.draftDigest)throw Error('原草稿已变化');
+            const approval=this.native?.canContinue(runId,false);
+            if(!approval?.ready||botCanonicalDigest(approval.proof)!==botCanonicalDigest(native.proof)||
+              botCanonicalDigest(this.d.budget.interruptedTurnCapacity(prior))!==botCanonicalDigest(capacity))
+              throw Error('原作者的权限或预算已变化');
+            this.d.attempts.reserveInterruptedWriter(attemptId,{decisionId,drainDigest,proof});
+          }};
         }
         return {ready:false as const,reason:'原独立资源已排空，但原实际结果和预算仍待按原键核实，不能续发'};
       }
@@ -388,7 +403,13 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     if(this.closed||receipt.action==='missing-output-supplement')return; // An explicit supplement grant only records authority; it never wakes or issues work.
     if(receipt.action==='continue'||receipt.action==='review-recovery'){
       try{const current=this.d.plans.hostRun(receipt.workRunId).run;if(current.state==='running'&&current.version===receipt.version){
-        const proof=this.canContinue(receipt.workRunId);
+        const proof=this.canContinue(receipt.workRunId,false,receipt.action==='continue');
+        // Handoff content staging needs its own transaction. Re-read the
+        // committed decision and sealed draft before creating a fresh key.
+        if(proof.ready&&'reserveWriter' in proof){
+          proof.reserveWriter(receipt.id);
+          return;
+        }
         // A durable user continue remains the sole source; the next exact
         // native turn is independently checked against current admission.
         if(proof.ready){

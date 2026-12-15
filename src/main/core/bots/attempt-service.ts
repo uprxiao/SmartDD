@@ -29,6 +29,7 @@ const handoffRow=z.object({id:botHandoffIdSchema,attempt_id:botAttemptIdSchema,w
   content_id:botContentRefSchema.shape.id,content_ref_json:z.string(),relative_path:z.string(),digest:botDigestSchema,created_at:z.number().int()});
 export type ExecutionAttemptRow=z.infer<typeof rowSchema>;
 export type AttemptAction='read-handoff'|'submit-artifact'|'integrate-git'|'propose-handoff'|'register-evidence'|'submit-review'|'observe-code-review'|'verify-document'|'verify-software'|'create-project-candidate';
+type WriterDecision={decisionId:string;drainDigest:string;proof:{receiptId:string;digest:string}};
 type DispatchOrigin=Pick<ActualBotActor,'bindingId'|'taskId'|'turnId'|'runId'|'nodeKey'>;
 export interface AttemptAuthority {
   hostReviewAllowed?(runId:string,nodeKey:string,leadTaskId:string):boolean;
@@ -384,8 +385,42 @@ export class BotAttemptService {
     }
     return this.prepare(actor,d,current,frozen,null,'initial');
   }
+  // Host only. The original lead is provenance, never a replacement live actor.
+  private writerOrigin(previous:ExecutionAttemptRow,decision:WriterDecision){
+    const {work_run_id:runId,node_key:key}=previous,current=this.plans.hostNode(runId,key);
+    const {node,run,work}=current,frozen=this.actors.snapshot(runId,previous.work_id);
+    const lead=this.actors.hostBindingForTask(previous.source_task_id)?.binding;
+    const grant=this.db.prepare(`SELECT e.payload_json FROM bot_work_decisions d
+      JOIN bot_work_events e ON e.causation_id=d.id AND e.work_run_id=d.work_run_id AND e.work_id=?
+      JOIN bot_admissions a ON a.work_run_id=d.work_run_id AND a.work_id=e.work_id AND a.attempt_id=?
+      JOIN agent_turns t ON t.turn_id=a.turn_id AND t.task_id=a.task_id AND t.run_id=a.run_id
+      WHERE d.work_run_id=? AND d.id=? AND d.action='continue' AND json_extract(d.receipt_json,'$.version')=?
+        AND d.id=(SELECT id FROM bot_work_decisions WHERE work_run_id=d.work_run_id ORDER BY rowid DESC LIMIT 1)
+        AND e.kind='work-user-decision' AND e.authority='local-user'
+        AND a.state='released' AND a.drain_proof_digest=? AND a.task_id=? AND a.turn_id=? AND a.run_id=?
+        AND t.status='unknown' AND t.source_kind='delegation'
+        AND json_extract(a.drain_proof_json,'$.unknownPrivateDrain.writer.workerId') IS NOT NULL`).pluck()
+      .get(previous.work_id,previous.id,runId,decision.decisionId,run.version,decision.drainDigest,previous.agent_task_id,previous.agent_turn_id,previous.agent_run_id);
+    if(typeof grant!=='string'||botCanonicalDigest(JSON.parse(grant).proof)!==botCanonicalDigest(decision.proof)||
+       run.state!=='running'||work.row.state!=='accepted'||!work.confirmation||previous.state!=='unknown'||previous.settled_at!==null||
+       !previous.delegation_id||!previous.agent_attempt_id||previous.plan_revision_id!==run.current_plan_revision_id||
+       node.row.state!=='unknown'||node.row.contract_digest!==previous.contract_digest||node.row.instance_id!==previous.member_id||
+       !frozen.team.allMemberBindings.some(m=>m.id===previous.member_id&&m.revisionId===previous.member_revision_id&&m.state==='active')||
+       !lead||lead.id!==previous.source_actor_id||lead.work_run_id!==runId||lead.node_key!==null||lead.instance_id!==frozen.team.leadInstanceId||
+       this.latest(runId,key)?.id!==previous.id||botCanonicalDigest(this.resolveInputs(runId,key))!==previous.input_digest||
+       node.contract.dependencies.some(dep=>!this.dependencyReady(runId,key,dep)))throw Error('原作者的继续决定、排空或冻结合同已变化');
+    this.artifacts.assertInputsCurrent(runId,this.inputs(previous));
+    const origin={bindingId:lead.id,taskId:lead.task_id,runId:previous.source_run_id,turnId:previous.source_turn_id,nodeKey:null};
+    return {current,frozen,origin};
+  }
+  reserveInterruptedWriter(previousId:string,decision:WriterDecision){
+    const previous=this.row(previousId),{current,frozen,origin}=this.writerOrigin(previous,decision);
+    const input=botReserveAttemptSchema.parse({workRunId:previous.work_run_id,node:current.node.contract.ref,
+      contractDigest:previous.contract_digest,instruction:previous.instruction});
+    return this.prepare(origin,input,current,frozen,previous,'verified-resume',undefined,undefined,decision);
+  }
   private prepare(actor:DispatchOrigin,d:z.infer<typeof botReserveAttemptSchema>,current:ReturnType<BotPlanService['hostNode']>,frozen:ReturnType<BotActorService['snapshot']>,
-    previous:ExecutionAttemptRow|null,reason:z.infer<typeof botAttemptReasonSchema>,upstreamRework?:BotUpstreamRework,reviewAuthors?:string[]){
+    previous:ExecutionAttemptRow|null,reason:z.infer<typeof botAttemptReasonSchema>,upstreamRework?:BotUpstreamRework,reviewAuthors?:string[],writerDecision?:WriterDecision){
     const key=botPlanNodeKey(d.node);
     if(!['running','waiting','needs-user'].includes(current.run.state)||current.run.ended_at!==null)throw new Error('工作暂未允许新派发');
     if(current.plan.requirementRevisionId!==current.work.requirement.id||this.works.hasPendingAcceptedChange({projectId:current.run.project_id,teamId:current.run.team_id,workId:current.run.work_id}))
@@ -414,7 +449,8 @@ export class BotAttemptService {
         const review=reviewAuthors?this.reviewOrigin(d.workRunId,key):null;
         if(reviewAuthors&&(!review||previous||reason!=='initial'||botCanonicalDigest(review.authors)!==botCanonicalDigest(reviewAuthors)||
            botCanonicalDigest(review.origin)!==botCanonicalDigest(actor)))throw Error('原独审依据已变化');
-        const fresh=review??this.checkSource(this.actors.resolve({taskId:actor.taskId,runId:actor.runId,turnId:actor.turnId}),d.workRunId,key);
+        const writer=writerDecision&&previous&&reason==='verified-resume'?this.writerOrigin(this.row(previous.id),writerDecision):null;
+        const fresh=writer??review??this.checkSource(this.actors.resolve({taskId:actor.taskId,runId:actor.runId,turnId:actor.turnId}),d.workRunId,key);
         const latest=this.latest(d.workRunId,key);
         if(latest?.id!==previous?.id){
           if(!previous&&latest&&latest.contract_digest===d.contractDigest&&latest.instruction===d.instruction)return this.view(latest);
@@ -426,7 +462,7 @@ export class BotAttemptService {
         if(botCanonicalDigest(currentMemberHandoffs(this.db,this.artifacts,this.actors,fresh.current,fresh.frozen,inputs,id=>this.row(id),(run,node)=>this.latest(run,node)))!==botCanonicalDigest(proposals))
           throw Error('准备交接时真实成员提案已变化');
         if(!previous&&fresh.current.node.row.state!=='pending')throw new Error('节点已被其他实际申请拥有');
-        if(previous&&(!this.authority?.authorizeReattempt?.(previous,reason)||this.reattemptValidator?.(previous,reason,upstreamRework)!==true||previous.settled_at===null))throw new Error('原尝试未取得安全新尝试凭据');
+        if(previous&&!writer&&(!this.authority?.authorizeReattempt?.(previous,reason)||this.reattemptValidator?.(previous,reason,upstreamRework)!==true||previous.settled_at===null))throw new Error('原尝试未取得安全新尝试凭据');
         if(previous&&reason==='missing-output-supplement')this.assertMissingOutputSource(this.actors.resolve({taskId:actor.taskId,runId:actor.runId,turnId:actor.turnId}),d,previous);
         this.content.register(prepared);const ref=prepared.objects[0].ref;
         this.db.prepare('INSERT INTO bot_execution_attempts(id,work_id,work_run_id,plan_revision_id,node_key,ordinal,reason,previous_attempt_id,member_id,member_revision_id,contract_digest,input_digest,inputs_json,instruction,request_key,intent_digest,source_actor_id,source_task_id,source_run_id,source_turn_id,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -435,7 +471,9 @@ export class BotAttemptService {
         this.db.prepare('INSERT INTO bot_handoffs(id,attempt_id,work_id,content_id,content_ref_json,relative_path,digest,created_at) VALUES(?,?,?,?,?,?,?,?)')
           .run(handoffId,id,current.run.work_id,ref.id,JSON.stringify(ref),handoffPath(handoffId),ref.digest,time);
         this.changeNode(d.workRunId,key,'claimed',d.contractDigest);
-        if(previous)this.reattemptReserved?.(previous,this.row(id),upstreamRework);
+        if(writer)workEvent(this.db,current.run.work_id,d.workRunId,'host-writer-resume-reserved','host',id,
+          {...writerDecision,previousAttemptId:previous!.id,handoffId,inputDigest},time);
+        else if(previous)this.reattemptReserved?.(previous,this.row(id),upstreamRework);
         linkMemberHandoffs(this.db,current.run.work_id,d.workRunId,id,handoffId,proposals,time);
         workEvent(this.db,current.run.work_id,d.workRunId,'handoff-prepared','host',id,{
           handoffId,requestKey:originalKey,inputDigest,contractDigest:d.contractDigest,ordinal,reason,...(upstreamRework?{upstreamRework}:{}),
@@ -757,7 +795,9 @@ export class BotAttemptService {
         const node=this.plans.hostNode(row.work_run_id,row.node_key).node.row;
         if(node.contract_digest!==row.contract_digest)throw Error('原未知尝试与当前合同不符');
         if(row.state!=='unknown')this.db.prepare("UPDATE bot_execution_attempts SET state='unknown' WHERE id=?").run(row.id);
-        if(node.state!=='unknown')this.changeNode(row.work_run_id,row.node_key,'unknown',row.contract_digest);
+        // A later authorized attempt owns the node, even when reconciliation
+        // observes the original unknown turn again.
+        if(node.state!=='unknown'&&this.latest(row.work_run_id,row.node_key)?.id===row.id)this.changeNode(row.work_run_id,row.node_key,'unknown',row.contract_digest);
         return this.view(this.row(row.id));
       }
       if(!['completed','failed','canceled','interrupted'].includes(turn.status)||!this.authority?.verifyTerminal(row,turn))throw new Error('原活动/实际资源收尾仍不可核');
