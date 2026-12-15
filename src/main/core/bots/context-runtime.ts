@@ -439,7 +439,9 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
         ...(checks.length?{reviewSubmissionInstruction:'按照 reviewChecks 的当前准确目标和绑定，分别取得各维判断所需的观察。软件实际复测用 wy_work_verify_software，使用冻结的 actual-test 绑定和维度。将验证或专业观察返回的 operationRef 原样登记。用登记响应的 id 填各维 evidenceIds，再以本人本轮报告、当前目标和冻结绑定显式调用 wy_work_submit_review。本人报告的文档核对另行登记。'}:{}),
         ...(baselineChecks.length?{softwareBaseline:{checks:baselineChecks,instruction:'用原 attemptId、baselineTarget 和 check 调用 wy_work_verify_software 复现受理时的缺陷。用 wy_work_software_report 按原 operationRef 读取真实输出，登记证据并提交缺陷报告。结果未知时只查询同一请求键。'}}:{}),
         ...(codeReviews.length?{gitReview:codeReviews.map(({ref})=>({target:ref,ref:reviewInputRef(ref.versionId)})),
-          reviewEvidence:'提交本回合独立报告后，用 wy_work_observe_code_review 记录各维度判断。'+gitReviewExcerptInstruction+'用返回的原操作引用登记证据，再提交判决。'}:{}),
+          reviewEvidence:'需要核对同版自验时，报告独立于必读输入。先用本次 attemptId 和 gitReview 中的准确 target 调用 wy_work_software_report 查询列表。'
+            +'保留这两个参数，带上对应报告的 operationRef 从 offset=0 读取，按 nextOffset 续读至 nextOffset 为 null，核对完整输出。缺少所需证据时如实报告受阻。'
+            +'提交本回合独立报告后，用 wy_work_observe_code_review 记录各维度判断。'+gitReviewExcerptInstruction+'用返回的原操作引用登记证据，再提交判决。'}:{}),
         ...(bugImpact.length?{ordinaryBugImpact:{targets:bugImpact.map(({ref,impact})=>({target:ref,ref:reviewInputRef(ref.versionId),writePaths:impact})),
           dimensions:ordinaryBugImpactDimensions,instruction:'全文读取当前候选差异，按各维度判断实际影响。在本轮覆盖报告记录结论，用 wy_work_observe_code_review 提交 kind=ordinary-bug-impact。'+gitReviewExcerptInstruction+'登记返回的原操作引用。'}}:{}),
         ...(supplement?{missingOutputSupplement:{resultId:supplement.resultId,proofDigest:supplement.proofDigest,

@@ -4024,8 +4024,13 @@ exec git "$@"
     expect(()=>runtime.current(identity)).toThrow('完整 Git 差异');
     const current=await runtime.readCurrent(identity,signal);
     expect(current.inputs.find(i=>i.ref===gitRef)).toMatchObject({ref:gitRef,fullReadRequired:true,mime:'application/json'});
-    expect(JSON.parse(current.markdown.split('\n\n')[1]).metadata.reviewEvidence)
-      .toContain('单个变更段正文内的连续原文');
+    const reviewInstructions=JSON.parse(current.markdown.split('\n\n')[1]).metadata.reviewEvidence;
+    expect(reviewInstructions).toContain('单个变更段正文内的连续原文');
+    // A053: a completed required-input list does not include the separately stored self-test report.
+    expect(reviewInstructions).toContain('wy_work_software_report');
+    expect(reviewInstructions).toContain('gitReview 中的准确 target');
+    expect(reviewInstructions).toContain('operationRef');
+    expect(reviewInstructions).toContain('nextOffset 为 null');
     const leadIdentity=runtime.identity({taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId});
     expect((await runtime.readCurrent(leadIdentity,signal)).inputs.some(i=>i.ref===gitRef)).toBe(false);
     expect(()=>gate.readInput(leadIdentity,gitRef)).toThrow('不属于当前合同');
