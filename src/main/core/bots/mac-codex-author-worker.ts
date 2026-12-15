@@ -1,3 +1,4 @@
+import {readWriterExit} from '../agent/interrupted-writer';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {closeSync,constants,fstatSync,lstatSync,mkdirSync,mkdtempSync,openSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
@@ -17,7 +18,6 @@ import {projectNativeGitAuthorPolicy} from './native-git-author-policy';
 import type {BotNativeGitRegistration} from './native-git-registration';
 
 const limit=256;
-const seatbelt='/usr/bin/sandbox-exec';
 const systemReads=['/System/Library','/System/Volumes/Preboot/Cryptexes/OS','/usr/bin','/usr/lib','/usr/libexec','/usr/share','/bin','/sbin'];
 const systemFiles=['/','/dev/null','/dev/urandom'];
 const codexPackageDigest='b15508376eb3e35db3175654a4b50233a49c56e9ac07e7035cb76cfd6caf9c57';
@@ -36,12 +36,20 @@ const unverified=(custody:WorkerCustody,failure:Parameters<WorkerCustody['record
 };
 
 export function observeMacCodexWriterDrain(exited:Promise<WorkerExit>,root:ProcessIdentity,
-  descendants:readonly ProcessIdentity[],processes:ProcessIdentityReader,custody:WorkerCustody):Promise<boolean>{
+  descendants:readonly ProcessIdentity[],processes:ProcessIdentityReader,custody:WorkerCustody,
+  finalSnapshot?:()=>readonly ProcessIdentity[]|null):Promise<boolean>{
   // The caller has a bounded wait, but the same child may still exit later.
   // Keep its original exit observation and require the same physical proof.
   const observed=exited.then(async outcome=>{
     if(outcome.code!==0||outcome.signal!==null)
       return unverified(custody,{reason:'worker-exit-unverified',exitCode:outcome.code,signal:outcome.signal});
+    if(finalSnapshot){
+      const last=finalSnapshot();
+      if(!last)return unverified(custody,{reason:'process-tree-unverified'});
+      const combined=new Map([...descendants,...last].map(p=>[p.pid+':'+p.startedAt,p]));
+      if(combined.size>limit)return unverified(custody,{reason:'process-tree-unverified'});
+      descendants=[...combined.values()];
+    }
     const until=Date.now()+3000;
     do{
       const states=processes.states?.(descendants)??descendants.map(process=>processes.state(process));
@@ -109,7 +117,7 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
   const {observation,prepared,scope,processes}=input,checkout=prepared.checkout.path;
   if(process.platform!=='darwin'||process.arch!=='arm64'||observation.driverId!=='codex-app-server'||
     observation.version!==codexManagedMcpCatalogVersion||observation.executableDigest!==nativeCommandExecutableDigest||
-    !processes.ownedGroup||!processes.ownedTree||!scope.permit.codex||observation.cwd.path!==checkout)throw missing();
+    !processes.writerSupervisor||!processes.ownedGroup||!processes.ownedTree||!scope.permit.codex||observation.cwd.path!==checkout)throw missing();
   assertManagedExecutableCurrent(observation);
   assertManagedNativeGitCheckout(prepared,checkout);
   const expected=projectNativeGitAuthorPolicy({workspaceId:prepared.workspaceId,checkout,writerGit:dirname(prepared.objects.path),
@@ -131,10 +139,19 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
   const path=prepared.softwareNode?dirname(prepared.softwareNode.path)+':/usr/bin:/bin':'/usr/bin:/bin';
   const env:Record<string,string>={HOME:home,CODEX_HOME:state,TMPDIR:tmp,PATH:path,LANG:'C.UTF-8',GIT_ATTR_NOSYSTEM:'1'};
   restrictWorkGit(env);
-  const child=spawn(seatbelt,['-f',profile,observation.executablePath,'exec-server','--listen','stdio'],{
-    cwd:checkout,env,detached:true,stdio:['pipe','pipe','ignore'],
-  });
-  child.stdin.on('error',()=>{});
+  const fd=openSync(join(directory,'exit.json'),'wx',0o600);
+  const supervisor=processes.writerSupervisor;
+  const {child,receipt}=(()=>{
+    try{
+      const {dev,ino}=fstatSync(fd,{bigint:true});
+      const receipt={directory:directory.slice(input.root.length+1),dev:String(dev),ino:String(ino)};
+      const child=spawn(supervisor,[profile,observation.executablePath],{
+        cwd:checkout,env,detached:true,stdio:['pipe','pipe','ignore',fd],
+      });
+      return {child,receipt};
+    }finally{closeSync(fd);}
+  })();
+  child.stdin!.on('error',()=>{});
   const attached=new Promise<void>((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject);});
   const exited=new Promise<WorkerExit>(resolve=>{
     child.once('exit',(code,signal)=>resolve({code,signal}));child.once('error',()=>resolve({code:null,signal:null}));
@@ -160,12 +177,13 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
     if(revoked)return;
     revoked=true;clearInterval(poll);
     const original=identity,observed=inspect();
-    child.stdin.end();
+    child.stdin!.end();
     if(!original){
       finishDrain(child.pid===undefined?false:unverified(custody,{reason:'worker-identity-unverified'}));return;
     }
     if(!observed){finishDrain(unverified(custody,{reason:'process-tree-unverified'}));return;}
-    void observeMacCodexWriterDrain(exited,original,[...descendants.values()],processes,custody).then(finishDrain);
+    void observeMacCodexWriterDrain(exited,original,[...descendants.values()],processes,custody,
+      ()=>readWriterExit(input.root,receipt,original)).then(finishDrain);
   };
   try{
     await attached;
@@ -174,7 +192,7 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
     if(!identity||processes.ownedGroup(identity)?.state!=='running')throw missing();
     assertManagedExecutableCurrent(observation);
     assertManagedNativeGitCheckout(prepared,checkout);
-    custody.attach(identity);
+    custody.attach(identity,receipt);
     if(!inspect())throw missing();
     poll=setInterval(inspect,200);poll.unref();
   }catch(error){
@@ -183,7 +201,7 @@ export async function startMacCodexAuthorWorker(input:{root:string;processes:Pro
     throw error;
   }
   const original=identity;
-  return {input:child.stdin,output:child.stdout,outerSandbox:true,canRead:policy.canRead,revoke,drained,
+  return {input:child.stdin!,output:child.stdout!,outerSandbox:true,canRead:policy.canRead,revoke,drained,
     assertCurrent:()=>{
       if(revoked||observationFailed||descendants.size>limit||child.exitCode!==null||child.signalCode!==null||processes.state(original)!=='running')throw missing();
       custody.assertCurrent();

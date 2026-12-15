@@ -21,6 +21,7 @@ module.exports = {
       { from: 'out/native/willyou-files', to: 'native/willyou-files' },
       { from: 'out/native/willyou-foxmail', to: 'native/willyou-foxmail' },
       { from: 'out/native/willyou-process-identity', to: 'native/willyou-process-identity' },
+      { from: 'out/native/willyou-writer-supervisor', to: 'native/willyou-writer-supervisor' },
       { from: 'out/native/willyou-app', to: 'native/willyou-app' },
       { from: 'out/agent-browser', to: 'agent-browser', filter: ['SOURCE.json', 'LICENSE', '${arch}/agent-browser'] },
       { from: 'resources/browser-runner', to: 'browser-runner', filter: ['worker.mjs'] },
@@ -31,7 +32,7 @@ module.exports = {
       { from: 'out/native/libreoffice', to: 'native/libreoffice' },
       { from: 'out/native/software-node', to: 'native/software-node', filter: ['${arch}/node', '${arch}/LICENSE'] },
     ],
-    binaries: ['Contents/Resources/native/smartdd-voice', 'Contents/Resources/native/willyou-files', 'Contents/Resources/native/willyou-foxmail', 'Contents/Resources/native/willyou-process-identity', 'Contents/Resources/native/willyou-app', 'Contents/Resources/native/tex/tectonic', 'Contents/Resources/native/office/jre/bin/java'],
+    binaries: ['Contents/Resources/native/smartdd-voice', 'Contents/Resources/native/willyou-files', 'Contents/Resources/native/willyou-foxmail', 'Contents/Resources/native/willyou-process-identity', 'Contents/Resources/native/willyou-writer-supervisor', 'Contents/Resources/native/willyou-app', 'Contents/Resources/native/tex/tectonic', 'Contents/Resources/native/office/jre/bin/java'],
     // Preserve the complete vendor-signed LibreOffice bundle, including its
     // nested launch constraints. The enclosing WillYou signature still seals
     // this resource, and runtime verification checks both seals and file hashes.

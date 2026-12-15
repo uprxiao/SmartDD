@@ -492,11 +492,11 @@ export class BotNativeGitRegistration {
     const identityKey=(identity:ProcessIdentity)=>identity.pid+':'+identity.startedAt;
     return {
       assertCurrent:()=>{if(closed||!root)throw Error('独立作者执行器未绑定实际进程');assertCurrent();},
-      attach:(identity:ProcessIdentity)=>{
+      attach:(identity:ProcessIdentity,receipt?:import('../agent/interrupted-writer').WriterReceipt)=>{
         const exact=workerIdentity.parse(identity);
         this.db.transaction(()=>{
           assertCurrent();if(closed||root)throw Error('独立作者执行器进程身份已固定');
-          workEvent(this.db,row.work_id,row.work_run_id,'native-git-author-worker-attached','host',row.id,{...metadata,root:exact},Date.now());
+          workEvent(this.db,row.work_id,row.work_run_id,'native-git-author-worker-attached','host',row.id,{...metadata,root:exact,receipt},Date.now());
         }).immediate();
         root=exact;
       },

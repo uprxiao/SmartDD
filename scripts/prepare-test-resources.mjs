@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {buildFileBroker} from './files/build.mjs';
-import {buildProcessIdentity,buildApplicationCli} from './applications/build.mjs';
+import {buildProcessIdentity,buildWriterSupervisor,buildApplicationCli} from './applications/build.mjs';
 import {buildApplicationRuntime} from './applications/build-runtime.mjs';
 import {buildZentaoPlugin} from './plugins/build-zentao.mjs';
 
@@ -13,6 +13,7 @@ const output=resolve(process.argv[2]??'out');
 execFileSync(process.execPath,['scripts/applications/generate-module-metadata.mjs','--write'],{stdio:'inherit'});
 buildFileBroker({output:join(output,'native/willyou-files')});
 const identityHelper=buildProcessIdentity({output:join(output,'native/willyou-process-identity')});
+buildWriterSupervisor({output:join(output,'native/willyou-writer-supervisor')});
 const applicationCli=buildApplicationCli({output:join(output,'native/willyou-app')});
 if(applicationCli){const help=JSON.parse(execFileSync(applicationCli,['--help'],{encoding:'utf8',timeout:5000}));assert.equal(help.command,'willyou-app');}
 let nativeProbe=null;

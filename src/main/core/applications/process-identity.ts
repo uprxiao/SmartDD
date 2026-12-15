@@ -1,3 +1,4 @@
+import {dirname,join} from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { z } from 'zod';
 export interface ProcessIdentity { pid: number;startedAt: string }
@@ -5,6 +6,7 @@ export interface NativeSqliteFile { path:string;dev:string;ino:string }
 export interface OwnedNativeProcess extends ProcessIdentity { root:ProcessIdentity;executable:string }
 export type ProcessState = 'running' | 'stopped' | 'unknown';
 export interface ProcessIdentityReader {
+  readonly writerSupervisor?:string;
   read(pid: number): ProcessIdentity | null;
   state(identity: ProcessIdentity): ProcessState;
   /** Fresh bounded observations of explicit host-owned identities in input order.
@@ -33,6 +35,7 @@ const childResponse=z.object({schema:z.literal(4),state:z.literal('running'),roo
 /** Only probes a PID obtained from our own launch/lease record; never enumerates processes. */
 export class MacProcessIdentityReader implements ProcessIdentityReader {
   constructor(private readonly helper: string) {}
+  get writerSupervisor(){return join(dirname(this.helper),'willyou-writer-supervisor');}
   private inspect(pid: number): z.infer<typeof response> {
     if (process.platform !== 'darwin' || !Number.isSafeInteger(pid) || pid < 1 || pid > 2147483647) return { schema: 1,state: 'unknown' };
     try { return response.parse(JSON.parse(execFileSync(this.helper,[String(pid)],{ timeout: 2000,maxBuffer: 4096,encoding: 'utf8',windowsHide: true,stdio: ['ignore','pipe','ignore'] }))); }

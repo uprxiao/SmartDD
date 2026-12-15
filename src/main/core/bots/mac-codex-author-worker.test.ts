@@ -11,12 +11,12 @@ afterEach(()=>vi.useRealTimers());
 const root={pid:27,startedAt:'darwin-proc-v1:1000:1'};
 const descendant={pid:28,startedAt:'darwin-proc-v1:1000:2'};
 
-function fixture(group:ReturnType<NonNullable<ProcessIdentityReader['ownedGroup']>>){
+function fixture(group:ReturnType<NonNullable<ProcessIdentityReader['ownedGroup']>>,last?:()=>typeof descendant[]|null){
   let exit!:(result:{code:number|null;signal:NodeJS.Signals|null})=>void;
   const exited=new Promise<{code:number|null;signal:NodeJS.Signals|null}>(resolve=>{exit=resolve;});
   const processes:ProcessIdentityReader={read:vi.fn(()=>null),state:vi.fn(()=> 'stopped' as const),ownedGroup:vi.fn(()=>group)};
   const custody={recordDrainFailure:vi.fn(),close:vi.fn()};
-  const drain=observeMacCodexWriterDrain(exited,root,[descendant],processes,custody);
+  const drain=observeMacCodexWriterDrain(exited,root,[descendant],processes,custody,last);
   return {exit,drain,processes,custody};
 }
 
@@ -56,4 +56,17 @@ it('does not turn a late killed worker into a clean drain',async()=>{
   expect(f.processes.ownedGroup).not.toHaveBeenCalled();
   expect(f.custody.close).not.toHaveBeenCalled();
   expect(f.custody.recordDrainFailure).toHaveBeenLastCalledWith({reason:'worker-exit-unverified',exitCode:null,signal:'SIGTERM'});
+});
+
+it('A059 includes the last child seen at EOF and rejects missing supervisor evidence',async()=>{
+  const last={pid:29,startedAt:'darwin-proc-v1:1000:3'};
+  const f=fixture({state:'stopped',processes:[]},()=>[descendant,last]);
+  f.exit({code:0,signal:null});
+  expect(await f.drain).toBe(true);
+  expect(f.processes.state).toHaveBeenCalledWith(last);
+  expect(f.custody.close).toHaveBeenCalledWith({kind:'drained',root,descendants:[descendant,last]});
+  const absent=fixture({state:'stopped',processes:[]},()=>null);
+  absent.exit({code:0,signal:null});
+  expect(await absent.drain).toBe(false);
+  expect(absent.custody.close).not.toHaveBeenCalled();
 });
