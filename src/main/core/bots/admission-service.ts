@@ -404,7 +404,16 @@ export class BotAdmissionService {
       if(!row||row.state!=='claimed'||row.owner_epoch!==this.ownerEpoch||!row.budget_operation_id)throw new Error('真实回合尚无完整成员准入');
       if(row.run_id!==null)throw new Error('原回合已有发行意图；只能核原键');
       const input=this.input(row),proof=this.proof(row);
-      if(!proof||!this.resources?.verifyCurrent(input,proof)||!this.workAllowsNewAction(input)||!this.budget.reservationCurrent(row.budget_operation_id))throw new Error('实际资源/权限/预算或 Work 在原生动作前已变化');
+      if(!proof||!this.resources?.verifyCurrent(input,proof)||!this.workAllowsNewAction(input)||!this.budget.reservationCurrent(row.budget_operation_id)){
+        // A pause or cancellation can arrive while the claimed turn is opening its driver.
+        const decision=input.workRunId&&this.db.prepare(`SELECT d.action FROM bot_work_runs r
+          JOIN bot_work_decisions d ON d.work_run_id=r.id
+          WHERE r.id=? AND r.work_id=? AND r.state='paused' AND r.ended_at IS NULL
+          ORDER BY d.rowid DESC LIMIT 1`).pluck().get(input.workRunId,input.workId);
+        if(decision==='pause')throw new Error('工作已暂停，本次输入未发送给模型');
+        if(decision==='cancel')throw new Error('工作正在取消，本次输入未发送给模型');
+        throw new Error('实际资源/权限/预算或 Work 在原生动作前已变化');
+      }
       if(choice&&(choice.model!==input.model||(choice.effort??null)!==input.effort))throw new Error('实际选档与冻结成员模型不符，不允许降级或静默切换');
       const run=this.db.prepare("SELECT binding_id,generation FROM capability_runs WHERE run_id=? AND task_id=? AND owner_instance_id=? AND state='active' AND ended_at IS NULL AND binding_id IS NOT NULL").get(runId,taskId,this.ownerEpoch) as {binding_id:string;generation:number}|undefined;
       if(!run)

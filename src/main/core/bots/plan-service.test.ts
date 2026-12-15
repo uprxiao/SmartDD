@@ -2632,6 +2632,25 @@ describe('DEV10 real local original document, admission and authority boundaries
     const turn=f.store.acceptTurn({taskId:f.actor.taskId,clientInputId:randomUUID(),text:'Preserve the exact original accepted fixture input',sourceKind:'system'}).turn;
     f.policies.set(f.actor.taskId,{kind:'private-documents',ready});return f.store.inputForTurn(turn.turn_id)!;
   }
+  it('A053 names a pause between claiming a lead turn and issuing it, without recording an issue',()=>{
+    const f=admissionFixture(),turn=originalPending(f,true);
+    const claim=f.admissions.tryClaim(turn.task_id,turn.turn_id);
+    expect(claim.granted).toBe(true);
+    const decide=(action:'pause'|'continue'|'cancel')=>f.control.decide({
+      projectId:'project',teamId:f.team.id,workId:f.work.id,workRunId:f.runId,
+      clientRequestId:randomUUID(),expectedVersion:f.plans.hostRun(f.runId).run.version,action,reason:'A053 coordinate independent reviews',
+    });
+    expect(decide('pause').state).toBe('paused');
+    const issue=()=>f.admissions.beforeNativeIssue(turn.task_id,turn.turn_id,randomUUID(),{model:'sample',effort:'high',tier:'ask'});
+    expect(issue).toThrow('工作已暂停，本次输入未发送给模型');
+    expect(f.store.turn(turn.turn_id)?.status).toBe('accepted');
+    expect(f.budget.summary(f.work.id)).toMatchObject({usedManagedTurns:0,reservedManagedTurns:1});
+    expect(decide('continue').state).toBe('running');
+    expect(issue).toThrow('实际原生 Run 归属不符');
+    expect(decide('cancel').pendingDrain).toBe(true);
+    expect(issue).toThrow('工作正在取消，本次输入未发送给模型');
+    expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE kind='native-turn-issue-authorized' AND causation_id=?").pluck().get(claim.admission!.id)).toBe(0);
+  });
   it('A068/B043 surfaces an unissued prepared attempt at the cap before any admission exists',()=>{
     const f=executionFixture({withReview:false}),budget=new BotBudgetService(f.works),read=()=>f.works.getWork(f.originScope).run!;
     const policy={maxManagedTurns:1,estimateLimit:null,hardMoneyLimit:null};
