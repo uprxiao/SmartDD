@@ -72,6 +72,20 @@ beforeEach(()=>{
 });
 afterEach(()=>{cleanup();client?.clear();});
 describe('Bot renderer uses explicit, original scoped IPC inputs (synthetic RPC boundary)',()=>{
+  it('B043 keeps a capped work under needs attention without misclassifying a waiting peer',async()=>{
+    const user=userEvent.setup(),blocked={...confirmed,state:'accepted',run:{id:id(58),state:'waiting',version:3,turnLimitBlock:{used:4,limit:4,pending:1}}};
+    const peer={...blocked,id:id(61),requirement:{...requirement,title:'独立排队任务'},run:{id:id(62),state:'waiting',version:1}};
+    m.works.mockResolvedValue([blocked,peer]);
+    mount(<BotGroupWorkspace projectId={project.id} teamId={team.id}/>);
+    await screen.findByText('独立排队任务');
+    await user.click(screen.getByRole('tab',{name:'需要你'}));
+    expect(screen.queryByText('独立排队任务')).toBeNull();
+    expect(screen.getByText('待办提醒',{selector:'strong'})).toBeTruthy();
+    expect(screen.getByText(/待处理 · 模型预算限制/).textContent).toContain('4/4');
+    await user.click(screen.getByRole('button',{name:'查看工作预算'}));
+    expect(await screen.findByText('调整预算')).toBeTruthy();
+    expect(m.decide).not.toHaveBeenCalled();
+  });
   it('B061 shows the frozen method block under needs attention and rechecks only after an explicit continue',async()=>{
     const user=userEvent.setup(),runId=id(58),packageDigest='b'.repeat(64);
     const blocked={...confirmed,state:'accepted',run:{id:runId,state:'needs-user',version:3,

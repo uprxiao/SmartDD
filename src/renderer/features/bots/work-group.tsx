@@ -622,8 +622,12 @@ function WorkOverview({work,project,team,readOnly,onUpdate}:{work:BotWork;projec
   const [supplementing,setSupplementing]=useState<string|null>(null),[supplementReason,setSupplementReason]=useState('');
   const supplements=useQuery({queryKey:['bots','missing-output-supplements',work.run?.id],queryFn:()=>rpc.botExecution.missingOutputSupplements(runScope(work)),
     enabled:!!work.run&&typeof rpc.botExecution?.missingOutputSupplements==='function',refetchInterval:2000,retry:false});
-  const methodBlock=work.run?.requiredMethodBlock;
+  const methodBlock=work.run?.requiredMethodBlock,turnLimit=work.run?.turnLimitBlock;
   return <div className="wy-bot-work-detail"><div className="wy-bot-detail-head"><div><h2>{work.requirement.title}</h2><p>Work {work.id.slice(0,12)} · 原需求 V{work.requirement.number}</p></div><Status value={workStatus(work)}/><Button variant="ghost" size="icon-sm" aria-label="工作信息" title="工作信息" aria-expanded={info} onClick={()=>setInfo(v=>!v)}><Ellipsis aria-hidden="true"/></Button></div>
+    {turnLimit&&<div className="wy-bot-card">
+      <Notice error>待处理 · 模型预算限制。本工作已发行回合 {turnLimit.used}/{turnLimit.limit}，有 {turnLimit.pending} 项派发等待额度。</Notice>
+      <Button size="sm" variant="outline" onClick={()=>setInfo(true)}>查看工作预算</Button>
+    </div>}
     {methodBlock&&<div className="wy-bot-card">
       <Notice error>{methodBlock.nodeKey} 的必需方法包暂不可用。修复原版本后重新核验，当前工作暂停发行新动作。</Notice>
       <small>方法 {methodBlock.capabilityId} · 冻结包摘要 {methodBlock.packageDigest}</small>
@@ -688,7 +692,7 @@ export const BotGroupWorkspace=observer(function BotGroupWorkspace({projectId,te
   const onSaved=(work:BotWork)=>focus(work.id);
   if(!team.data||!project.data)return <section className="wy-bot-group"><Loading/><ErrorLine error={team.error?.message||project.error?.message}/></section>;
   const t=team.data,p=project.data;
-  const visible=(works.data??[]).filter(w=>filter==='all'||filter==='needs'?(filter==='all'||w.state==='draft'||w.run?.state==='needs-user'||!!w.run?.requiredMethodBlock):!['cancelled','delivered','failed'].includes(workStatus(w)));
+  const visible=(works.data??[]).filter(w=>filter==='all'||filter==='needs'?(filter==='all'||w.state==='draft'||w.run?.state==='needs-user'||!!w.run?.requiredMethodBlock||!!w.run?.turnLimitBlock):!['cancelled','delivered','failed'].includes(workStatus(w)));
   return <section className="wy-bot-group" data-testid="bot-group"><header className="wy-bot-page-head"><div><h1><MessageCircle size={23}/> {t.name}</h1><p>{p.name} · 长期团队群</p></div>
     <Button size="sm" variant="outline" onClick={()=>navigation.openProject(projectId,'bots')}><Settings2 size={15}/>管理团队</Button>{!readonly&&<Button size="sm" onClick={()=>{closeOtherAttachment(null);setCreate(true);}}><Plus size={15}/>新建 Work</Button>}</header>
     <div className="wy-bot-group-split"><aside className="wy-bot-work-list"><h3>团队工作</h3>{typeof rpc.botGroup?.list==='function'&&<Button size="sm" variant={allMessages?'default':'outline'} onClick={showAll}>全部消息</Button>}<NavTabs items={[{id:'all',label:'全部'},{id:'active',label:'进行中'},{id:'needs',label:'需要你'}]} current={filter} select={setFilter} label="工作状态筛选"/>

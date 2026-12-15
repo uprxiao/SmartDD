@@ -5,7 +5,7 @@ import { botWorkIdSchema,botWorkRunIdSchema,botWorkOriginScopeSchema } from '@sh
 import { botAttemptIdSchema } from '@shared/bot-execution';
 import { botAdmissionRequestSchema,botBudgetOperationIdSchema,botBudgetRevisionIdSchema,botBudgetPolicySchema,botBudgetQuoteSchema,botBudgetUsageProofSchema,botBudgetSaveSchema,
   type BotAdmissionRequest,type BotBudgetPolicy,type BotBudgetQuote,type BotBudgetUsageProof } from '@shared/bot-admission';
-import { BotWorkService } from './work-service';
+import type { BotWorkService } from './work-service';
 import { botCanonicalDigest } from './content-store';
 import { workEvent } from './work-ledger';
 
@@ -15,6 +15,7 @@ const opRow=z.object({id:botBudgetOperationIdSchema,work_id:botWorkIdSchema,work
   budget_revision_id:botBudgetRevisionIdSchema.nullable(),quote_json:z.string(),quote_digest:botDigestSchema,state:z.enum(['reserved','issued','settled','unknown','cancelled']),
   usage_json:z.string().nullable(),usage_digest:botDigestSchema.nullable(),created_at:z.number().int(),issued_at:z.number().int().nullable(),settled_at:z.number().int().nullable()});
 type OpRow=z.infer<typeof opRow>;
+const managedTurnLimitReason='宿主可控制的启动/派发次数已到限';
 const emptyPolicy:BotBudgetPolicy={maxManagedTurns:null,estimateLimit:null,hardMoneyLimit:null};
 const stableKey=(input:BotAdmissionRequest)=>'turn:'+botCanonicalDigest({taskId:input.taskId,turnId:input.turnId});
 const moneyAdd=(a:number,b:number)=>{const result=a+b;if(!Number.isSafeInteger(result))throw new Error('计量溢出，不能准入');return result;};
@@ -139,11 +140,22 @@ export class BotBudgetService {
       botCanonicalDigest(this.authority.usage(op,op.usage.originalReceiptId))!==usageDigest)return null;
     return {operationId:op.id,usageDigest,policyDigest:b.policy.digest,used:b.usedManagedTurns,reserved:b.reservedManagedTurns,limit};
   }
+  // Only a real pending dispatch can need a decision. A fully reserved
+  // budget may still free up, and the last wait can predate a policy edit.
+  turnLimitBlock(workId:string,runId:string){
+    const pending=this.db.prepare(`SELECT count(*) FROM bot_admissions
+      WHERE work_id=? AND work_run_id=? AND state='queued' AND reason=?`).pluck().get(workId,runId,managedTurnLimitReason) as number;
+    if(!pending)return null;
+    const limit=this.current(workId).policy.maxManagedTurns;
+    // Uncertain holds alone do not establish that the user must raise the cap.
+    const used=this.rows(workId).filter(op=>op.state!=='cancelled'&&op.issuedAt!==null).length;
+    return limit!==null&&used>=limit?{used,limit,pending}:null;
+  }
   preview(rawInput:BotAdmissionRequest){
     const input=botAdmissionRequestSchema.parse(rawInput),summary=this.summary(input.workId),policy=summary.policy.policy;
     const quote=this.authority?botBudgetQuoteSchema.parse(this.authority.quote(input,policy)):botBudgetQuoteSchema.parse({currency:null,estimateMicros:null,hardMaximumMicros:null,hardEnforcement:null,source:'未配置可核实际金额，不承诺硬限'});
     const blocked=(reason:string)=>({ready:false as const,reason,quote,summary});
-    if(policy.maxManagedTurns!==null&&summary.usedManagedTurns+summary.reservedManagedTurns>=policy.maxManagedTurns)return blocked('宿主可控制的启动/派发次数已到限');
+    if(policy.maxManagedTurns!==null&&summary.usedManagedTurns+summary.reservedManagedTurns>=policy.maxManagedTurns)return blocked(managedTurnLimitReason);
     if(policy.estimateLimit&&(summary.estimate?.unknown||quote.estimateMicros===null||quote.currency!==policy.estimateLimit.currency||
       moneyAdd(summary.estimate?.knownMicros??0,quote.estimateMicros)>policy.estimateLimit.maxMicros))return blocked('客户端估算额度或在途余额不可核／到限，非硬费用保证');
     if(policy.hardMoneyLimit&&(summary.hard?.unknown||quote.hardMaximumMicros===null||quote.currency!==policy.hardMoneyLimit.currency||!quote.hardEnforcement||

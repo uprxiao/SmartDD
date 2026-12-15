@@ -2590,6 +2590,21 @@ describe('DEV10 real local original document, admission and authority boundaries
     const turn=f.store.acceptTurn({taskId:f.actor.taskId,clientInputId:randomUUID(),text:'Preserve the exact original accepted fixture input',sourceKind:'system'}).turn;
     f.policies.set(f.actor.taskId,{kind:'private-documents',ready});return f.store.inputForTurn(turn.turn_id)!;
   }
+  it('B043 reports only a queued dispatch blocked by spent turns and clears it after an explicit increase',()=>{
+    const f=admissionFixture(),turn=originalPending(f,true),policy={maxManagedTurns:1,estimateLimit:null,hardMoneyLimit:null};
+    const saved=f.budget.savePolicy({...f.originScope,expectedRevisionId:null,policy,reason:'Controlled work ceiling'});
+    const prior=f.store.tx(()=>f.budget.reserve({workId:f.work.id,workRunId:f.works.getWork(f.originScope).run!.id,attemptId:null,memberId:f.leader.id,
+      taskId:f.actor.taskId,turnId:f.actor.turnId,profileId:'profile',model:'sample',effort:'high'}));
+    const read=()=>f.works.getWork(f.originScope).run!;
+    expect(f.admissions.tryClaim(turn.task_id,turn.turn_id).admission?.reason).toContain('到限');
+    expect(read().turnLimitBlock).toBeFalsy();
+    f.store.tx(()=>f.budget.markIssued(prior.id));
+    expect(read().turnLimitBlock).toEqual({used:1,limit:1,pending:1});
+    f.budget.savePolicy({...f.originScope,expectedRevisionId:saved.policy.id,policy:{...policy,maxManagedTurns:2},reason:'Explicit user choice'});
+    expect(read().turnLimitBlock).toBeFalsy();
+    expect(f.budget.summary(f.work.id).operations).toHaveLength(1);
+    expect(f.store.turn(turn.turn_id)?.run_id).toBeNull();
+  });
   it('A060 recover a positive original never-issued turn only after explicit continue, with stable ID and prior receipts retained',()=>{
     const f=admissionFixture(),turn=originalPending(f,true),grant=f.admissions.tryClaim(turn.task_id,turn.turn_id);expect(grant.granted).toBe(true);
     const budget=new BotBudgetService(f.works,new M14ManagedTurnBudget(f.store)),restored=new BotAdmissionService(f.store,f.queue,f.actors,f.plans,f.attempts,f.quality,budget,'actual-new-host',f.resource);

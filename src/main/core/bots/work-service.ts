@@ -1,3 +1,4 @@
+import { BotBudgetService } from './budget-service';
 import { createHash,randomUUID } from 'node:crypto';
 import {lstatSync} from 'node:fs';
 import {join} from 'node:path';
@@ -149,6 +150,7 @@ export class BotWorkService {
     if((row.state==='accepted')!==Boolean(run))throw new Error('Work 受理账不一致');
     return {id:row.id,projectId:row.project_id,teamId:row.team_id,origin:source(row),directoryId:row.directory_id,
       state:row.state,createdAt:row.created_at,requirement,confirmation,run:run?{id:run.id,state:run.state,version:run.version,
+        turnLimitBlock:run.ended_at===null?new BotBudgetService(this).turnLimitBlock(row.id,run.id):null,
         requiredMethodBlock:run.ended_at===null?requiredMethodBlock(this.sqlite,row.id,run.id):null}:null};
   }
   getWork(input:unknown){return this.view(this.authorized(checked(botWorkOriginScopeSchema,input)));}
