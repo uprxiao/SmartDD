@@ -18,7 +18,11 @@ interface FixedCandidateInputs {
 export const nativeCommandExecutableDigest='c1b28ffe0db1902e6b4e0c8c7df8c028cd0f4509e248ed13e0008bd3923df6f2';
 export const nativeGitAuthorExecutable=Object.freeze({
   path:'/Applications/Xcode.app/Contents/Developer/usr/bin/git',
-  digest:'775851091335fd0f0e3eba68e92667b95115208e57ad5ca312936d10edb9ffd3',
+  digests:Object.freeze([
+    '775851091335fd0f0e3eba68e92667b95115208e57ad5ca312936d10edb9ffd3',
+    // Xcode 27.3 (27C47), Apple Git-157, arm64.
+    '5a2701e55d3e440d1dea1ede8a5444eebdcd238fc620f205fe2b7b43269ddc65',
+  ]),
 });
 const sha=(value:string)=>createHash('sha256').update(value,'utf8').digest('hex');
 

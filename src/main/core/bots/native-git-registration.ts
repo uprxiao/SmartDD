@@ -339,7 +339,7 @@ export class BotNativeGitRegistration {
       fd=openSync(git.path,constants.O_RDONLY|(constants.O_NOFOLLOW??0));
       const before=fstatSync(fd,{bigint:true});
       if(!before.isFile()||before.mode&0o022n||before.size>32n*1024n*1024n||
-          createHash('sha256').update(readFileSync(fd)).digest('hex')!==git.digest||
+          !git.digests.includes(createHash('sha256').update(readFileSync(fd)).digest('hex'))||
           id(before)!==id(fstatSync(fd,{bigint:true}))||id(before)!==id(lstatSync(git.path,{bigint:true})))throw Error('identity');
     }catch{throw Error('固定 Git 实体可执行文件的路径或摘要不可核');}
     finally{if(fd!==undefined)closeSync(fd);}

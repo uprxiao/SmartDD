@@ -7,6 +7,18 @@ const input={platform:'darwin' as const,arch:'arm64',version:'0.173.0',gitExecut
   writerGit:'/private/tmp/author fixture/writer.git',checkout:'/private/tmp/checkout fixture',
   sourceHead:'744a6c9660214f6060905c23a4aa0c7d001a1fe7'};
 
+it('keeps the original and Apple Git-157 pins immutable and rejects unregistered digests',()=>{
+  const {digests}=nativeGitAuthorExecutable;
+  expect(Object.isFrozen(digests)).toBe(true);
+  for(const digest of [
+    '775851091335fd0f0e3eba68e92667b95115208e57ad5ca312936d10edb9ffd3',
+    '5a2701e55d3e440d1dea1ede8a5444eebdcd238fc620f205fe2b7b43269ddc65',
+  ]){
+    expect(digests).toContain(digest);
+    expect(digests).not.toContain(digest.slice(0,-1)+'0');
+  }
+});
+
 it('binds the pinned native command representation to the private Git directory and old parent',()=>{
   const prefix='/Applications/Xcode.app/Contents/Developer/usr/bin/git --no-optional-locks -c core.hooksPath=/dev/null --git-dir="/private/tmp/author fixture/writer.git" --work-tree="/private/tmp/checkout fixture"';
   const cmd=prefix+' update-ref HEAD "$(cat "/private/tmp/author fixture/writer.git/willyou-candidate")" 744a6c9660214f6060905c23a4aa0c7d001a1fe7 && '+prefix+' rev-parse HEAD';
