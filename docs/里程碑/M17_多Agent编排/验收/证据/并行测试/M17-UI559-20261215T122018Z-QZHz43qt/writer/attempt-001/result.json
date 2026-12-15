@@ -1,0 +1,132 @@
+{
+  "runId": "M17-UI559-20261215T122018Z-QZHz43qt",
+  "at": "2026-12-15T12:21:22.802865+00:00",
+  "branch": "feature/0.1.8",
+  "base": "83eccd91d",
+  "state": "partial",
+  "cases": [
+    "M17-A038"
+  ],
+  "baseline": {
+    "mode": "offline",
+    "build": {
+      "commit": "1a2afc1c237a0503bb38444f70f2b0dad3e2b4b1",
+      "asarSha256": "25a99723ee2764a53df556059493ea2083b10280631a17ab4e3f9f5484ff4452",
+      "executableSha256": "e4710727bfe1231569068704c0e3d003668cb5bc785fb22a836654be641ab7de",
+      "verificationSha256": "0b77d9fe6db57ff34fd787f1025416b7813d7bea68ce395dd088b43c69c32e3f"
+    },
+    "source": "/private/tmp/willyou-a053-r553.jNaKVwnH/frozen",
+    "project": {
+      "head": "033e1f98d7467191bf692eaf80ad2d2207f462b8",
+      "tree": "ab179d79f72f22afee3cd69b76d18117367507ee",
+      "status": "",
+      "top": "/private/tmp/willyou-f2-r559.QZHz43qt/project",
+      "remotes": ""
+    },
+    "CDPExpressions": 6,
+    "fixtureRecipe": "f2bae9bd40d570e7dd2ca232fabfb335b992fa1999861dade515a74325bee02d",
+    "actualAppStarted": false,
+    "providerCalls": 0,
+    "openedDatabase": false
+  },
+  "privateHashes": {
+    "/private/tmp/willyou-f2-r559.QZHz43qt/scenario.mjs": "212d82bcb72c72650e03f10271d3cc3afa62e4b90b8037d7baad1e1bbb8fa69c",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/offline.mjs": "952751b672057388df853c3136c0fb3c100138f69a6383fb1e565161421d001f",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/check-frozen.ts": "7baace0896db039b78bd4cd9c45fdadb4bf8bb15ec32f6ea44ec6c2a39df2266",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/prepare.py": "5fe4886e569600580d6decb42c297611a4d2561b40dfd2a611881859e2ae9cba",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/verify-sql.py": "ba6ff1d569e3af976db46ea18e9a2289172c7152c8482ec0faa47464e64be320",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/observe-a038.mjs": "9e8dcbc36e730b99515e849ee4d6939c664646b21ae32a7150b24c9f46ef9252",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/sql.log": "acd6c149260dfa62718af607e61795535859cbf32d2e7d95367803136c57fa9b",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/precheck.log": "101ed06b92cb3aeff88811eccea09d57cf92eb2e52773506789c2d9d8e161869",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/evidence/empty-oracle.json": "c4fef6ca6b2ceecde93f53f5f4b99b7cff9d03f4f38b40312fafcadd5b7b64fe",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/evidence/plan-precheck.json": "937c71d6e2555ee6f1d6af0693bc71deeb7bef75933bf054f1d9653f37d3c9c4",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/evidence/offline-r559.json": "b9329c43bf1ab90b6040896f474f63715d9eae791fbbadbd0976b2d462700af5",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/host-only/inputs.json": "c202d14f2b31a83d99ff5bb46285f7fe92b58da12fbf02bb59fbf861cfe0f562",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/host-only/plan.json": "408cbca3d03e3f933962c015efa01845553219dcf2fff331a0d82866d973db4b",
+    "/private/tmp/willyou-f2-r559.QZHz43qt/host-only/recipes.json": "337821593d40f9a902cf920f8bfa9e53a625add3b9c04fe7e3d715caceadbf19"
+  },
+  "negativeChecks": [
+    "missing final QA",
+    "dropped final case",
+    "review read-intent",
+    {
+      "label": "unlinked-dependent",
+      "reports": [
+        {
+          "code": "input-dependency",
+          "path": "entries.3.inputs.1",
+          "message": "引用的上游产出缺真实依赖"
+        }
+      ]
+    },
+    {
+      "label": "wrong-integration-source",
+      "reports": [
+        {
+          "code": "git-integration-contract",
+          "path": "entries.2.integration",
+          "message": "实际集成须是明确独立 Git 写入任务，准确前置实现源与自身集成实现产物齐备；不得以复核报告或任意标签豁免前置基线"
+        }
+      ]
+    },
+    {
+      "label": "narrow-integration-scope",
+      "reports": [
+        {
+          "code": "git-integration-scope",
+          "path": "entries.2.access.paths",
+          "message": "集成会实际涉及前置已声明写入范围，必须有明确当前访问请求；不会因集成标签自动扩大权限"
+        }
+      ]
+    }
+  ],
+  "approvals": [
+    {
+      "node": "domain",
+      "check": "author-self-test",
+      "target": "candidate",
+      "recipe": "python-container",
+      "cases": 1
+    },
+    {
+      "node": "integrate-domain",
+      "check": "author-self-test",
+      "target": "domain-ready",
+      "recipe": "python-container",
+      "cases": 1
+    },
+    {
+      "node": "dependent",
+      "check": "author-self-test",
+      "target": "validated",
+      "recipe": "python-container",
+      "cases": 1
+    },
+    {
+      "node": "final-integration",
+      "check": "author-self-test",
+      "target": "release",
+      "recipe": "python-container",
+      "cases": 1
+    },
+    {
+      "node": "qa",
+      "check": "actual-test",
+      "target": "release",
+      "recipe": "python-observer",
+      "cases": 28,
+      "runs": 2
+    }
+  ],
+  "blankOracle": {
+    "cases": 28,
+    "passed": 0,
+    "missingRepair": 28,
+    "exit": 1
+  },
+  "sql": {
+    "checks": 7,
+    "sha256": "eef8a3e238bd241c7a541146abbf0ebbadb3b29ada7d0e5ffad86ddbd231d5f8"
+  },
+  "formalPassDelta": 0
+}
