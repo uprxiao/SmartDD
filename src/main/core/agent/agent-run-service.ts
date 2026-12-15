@@ -1002,10 +1002,11 @@ export class AgentRunService {
       }
     }catch(error){
       nativePreparation?.discard();
-      if((writer||run.boundCodexSubscription)&&!(error instanceof DriverError&&error.code==='STATE')&&this.runs.get(runId)===run&&
+      const managedChild=run.managedContext&&original?.source_kind==='delegation';
+      if((writer||run.boundCodexSubscription||managedChild)&&!(error instanceof DriverError&&error.code==='STATE')&&this.runs.get(runId)===run&&
         !run.closing&&!run.turnId&&store.turn(turnId)?.status==='accepted'){
-        // A managed Codex carrier can be open before its turn is issued.
-        // Close that idle carrier on a definitive preparation failure.
+        // An unissued delegated turn cannot release its admission while the
+        // child carrier remains open. Normal shutdown supplies the exit proof.
         await this.close(runId).catch(()=>{});
       }
       throw error;

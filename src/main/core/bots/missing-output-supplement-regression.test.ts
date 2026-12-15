@@ -1596,6 +1596,48 @@ it.each(['active','finished','unverified','revoked','read-only'])('A029 enforces
  expect(f.count('bot_review_receipts')).toBe(0);
 },30000);
 
+it.each([false,true])('A057 releases an unissued managed child only after exit (delayed exit: %s)',async delayed=>{
+ const f=fixture();await f.qualify();
+ const draft=f.draft({title:'A057 pre-issue rejection',markdown:'Submit a checked Count: 17 document.'});
+ const lead=await f.start(draft),work=f.confirm(draft);
+ const plan=await f.submit(work,lead,f.doc(work));
+ const {runId}=await f.accepted(work,lead,plan);
+ await f.actualStarted(lead);
+ const parent=f.instance(lead);
+ await f.readAll(lead);
+ const attempt=await f.call(lead,'wy_work_prepare_attempt',reserveInput(f,runId,'one'));
+ await f.readAll(lead);
+ const verify=f.runtime.verifyIssue.bind(f.runtime);
+ const observed:ControlledClaude[]=[];
+ vi.spyOn(f.runtime,'verifyIssue').mockImplementation((taskId,id)=>{
+  if(taskId===lead)return verify(taskId,id);
+  const carrier=f.instance(taskId);
+  observed.push(carrier);
+  if(delayed)vi.spyOn(carrier,'close').mockResolvedValueOnce(undefined);
+  return false;
+ });
+ const {childTaskId}=await f.call(lead,'wy_work_dispatch',{attemptId:attempt.id});
+ const child=()=>f.admissions.listForWork(work.id).find(a=>a.input.taskId===childTaskId);
+ await wait(()=>expect(child()?.input.turnId).toBeTruthy());
+ const turn=child()!.input.turnId;
+ await wait(()=>expect(f.store.turn(turn)?.status).toBe('failed'));
+ expect(observed).toHaveLength(1);
+ expect(observed[0].turns).toHaveLength(0);
+ expect(f.store.turn(turn)).toMatchObject({native_turn_id:null,started_at:null,run_id:null});
+ if(delayed){
+  expect(observed[0].close).toHaveBeenCalledOnce();
+  expect(observed[0].exited).toBe(false);
+  f.hostRuntime.reconcile(work.id);
+  expect(child()?.state).toBe('claimed');
+  observed[0].exit();
+ }
+ expect(observed[0].exited).toBe(true);
+ await wait(()=>expect(child()?.state).toBe('released'));
+ expect(f.instance(lead)).toBe(parent);
+ expect(parent.exited).toBe(false);
+ expect(f.db.prepare('SELECT issued_at,state FROM bot_budget_operations WHERE turn_id=?').all(turn)).toEqual([{issued_at:null,state:'cancelled'}]);
+ expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE kind='native-turn-issue-authorized' AND json_extract(payload_json,'$.actualTurnId')=?").pluck().get(turn)).toBe(0);
+});
 it.each(['queued','failed','rollback','unknown'] as const)('A045 reconciles an exact managed result with the final lead receipt before delivery (%s)',async scenario=>{
  const f=fixture();await f.qualify();
  const draft=f.draft({title:'A045 delivery',markdown:'Submit a checked Count: 17 document.'});
