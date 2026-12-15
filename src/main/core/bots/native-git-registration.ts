@@ -431,12 +431,30 @@ export class BotNativeGitRegistration {
   }
 
   private requireKnownEffects(row:ExecutionAttemptRow){
-    const unresolved=this.db.prepare(`SELECT 1 FROM bot_work_events e WHERE e.work_id=? AND e.work_run_id=? AND e.authority='host'
-      AND e.causation_id=? AND e.kind=? AND NOT EXISTS (SELECT 1 FROM bot_work_events r WHERE r.work_id=e.work_id
-        AND r.work_run_id=e.work_run_id AND r.causation_id=e.causation_id AND r.authority='host' AND r.kind=?
-        AND json_extract(r.payload_json,'$.operation')=json_extract(e.payload_json,'$.operation')
-        AND json_extract(r.payload_json,'$.result')='native-terminal')`).get(row.work_id,row.work_run_id,row.id,eventKinds.effect,eventKinds.observation);
-    if(unresolved)throw Error('原作者动作结果待核实');
+    // beginEffect serializes issues. The only valid sequence per operation is
+    // issue -> [unknown] -> native-terminal with identical original metadata.
+    const events=this.db.prepare(`SELECT kind,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=?
+      AND authority='host' AND causation_id=? AND kind IN (?,?) ORDER BY seq`)
+      .iterate(row.work_id,row.work_run_id,row.id,eventKinds.effect,eventKinds.observation) as Iterable<{kind:string;payload_json:string}>;
+    const seen=new Set<string>();
+    let pending:string|undefined,unknown=false;
+    for(const event of events){
+      const payload=JSON.parse(event.payload_json);
+      if(event.kind===eventKinds.effect){
+        const operation=digest.parse(payload.operation);
+        if(pending||seen.has(operation))throw Error('原作者动作结果待核实');
+        seen.add(operation);
+        pending=botCanonicalDigest(payload);
+        unknown=false;
+      }else{
+        const {result,observationDigest,...original}=payload;
+        if(!pending||pending!==botCanonicalDigest(original)||!effectObservation.safeParse({result,observationDigest}).success||
+          unknown&&result==='unknown')throw Error('原作者动作结果待核实');
+        if(result==='native-terminal')pending=undefined;
+        else unknown=true;
+      }
+    }
+    if(pending)throw Error('原作者动作结果待核实');
   }
 
   /** Reserve the original process launch before fork. This is independent of

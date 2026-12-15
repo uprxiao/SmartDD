@@ -1,0 +1,18 @@
+{
+  "case": "M17-A059",
+  "layer": "I",
+  "state": "partial",
+  "base": "688b445169725bb802ca1a1bfbebf3df8a590937",
+  "branch": "feature/0.1.8",
+  "env": "macOS arm64 Vitest 4.1.11",
+  "inputs": {
+    "src/main/core/bots/native-git-registration.ts": "2839b8506f5523eda37cd847c80e59558a7e505f163863ab30f56cb373a717b3",
+    "src/main/core/bots/plan-service.test.ts": "8ae8d0c949fb4ded4432a978fcf6d14204359b9d439ba22ee635195765774cf5"
+  },
+  "red": "原逻辑仅核操作编号，错 turnId 的终态进入下一次材料读取，未按结果待核实拦截",
+  "tests": "node_modules/.bin/vitest run --no-cache src/main/core/bots/{plan-service,mac-codex-author-worker}.test.ts -t 'A027|A038|A059|R33|author|worker|candidate|supplement'",
+  "green": "114 passed 78 skipped 177.37s",
+  "final": "补重复发行与重复终态断言后 A027/A038 prepares 1 passed 188 filtered; pnpm typecheck exit 0",
+  "check": "独立 Python 生成预期和输入，Node 使用原私有候选文件字节复核。未写原库、工作树或作者分支。Git 提示 Darwin 临时目录未取得并使用 /tmp，命令退出均为 0。",
+  "remaining": "未执行原授权后的 system 输入、实际排队和交付。不将私有候选作为已提交版本。"
+}

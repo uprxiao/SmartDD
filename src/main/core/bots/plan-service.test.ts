@@ -3206,6 +3206,28 @@ describe('DEV10 real local original document, admission and authority boundaries
     const terminal={result:'native-terminal' as const,observationDigest:'6'.repeat(64)};
     observation.observe(terminal);observation.observe(terminal);
     expect(()=>observation.observe({...terminal,observationDigest:'7'.repeat(64)})).toThrow('收尾回执冲突');
+    // A terminal for the same operation number but a different turn or
+    // request must not unblock a subsequent command after reopening.
+    for(const field of ['turnId','requestDigest','targetDigest','readReceiptId','checkoutWrite.digest']){
+      const rollback=Error('restore original terminal');
+      expect(()=>f.db.transaction(()=>{
+        expect(f.db.prepare(`UPDATE bot_work_events SET payload_json=json_set(payload_json,?,?)
+          WHERE causation_id=? AND kind='native-git-author-effect-observed' AND json_extract(payload_json,'$.result')='native-terminal'`)
+          .run('$.'+field,'0'.repeat(64),row.id).changes).toBe(1);
+        expect(()=>restarted.beginEffect(actor,row,execution,command,reads)).toThrow('结果待核实');
+        throw rollback;
+      })()).toThrow(rollback);
+    }
+    for(const kind of ['native-git-author-effect-issued','native-git-author-effect-observed']){
+      const rollback=Error('restore unique effect history');
+      expect(()=>f.db.transaction(()=>{
+        const payload=f.db.prepare('SELECT payload_json FROM bot_work_events WHERE causation_id=? AND kind=? ORDER BY seq DESC LIMIT 1')
+          .pluck().get(row.id,kind);
+        workEvent(f.db,row.work_id,row.work_run_id,kind,'host',row.id,JSON.parse(String(payload)),Date.now());
+        expect(()=>restarted.beginEffect(actor,row,execution,command,reads)).toThrow('结果待核实');
+        throw rollback;
+      })()).toThrow(rollback);
+    }
     expect(()=>restarted.beginEffect(actor,row,execution,command,reads)).toThrow('重新读取当前交接');
     readCurrent();
     const next=restarted.beginEffect(actor,row,execution,command,reads);
