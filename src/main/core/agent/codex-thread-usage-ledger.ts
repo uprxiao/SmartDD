@@ -40,7 +40,23 @@ function runScope(db:DB,taskId:string,runId:string):Scope|null{
 }
 function originalIdentity(db:DB,turnId:string):Identity|null{
   const checked=rowIdentity.safeParse(db.prepare('SELECT * FROM agent_turns WHERE turn_id=?').get(turnId));
-  if(!checked.success)return null;const t=checked.data,scope=runScope(db,t.task_id,t.run_id);if(!scope)return null;
+  return checked.success?dispatchIdentity(db,checked.data):null;
+}
+// Reuse the dispatch chain without treating a restart as a metered terminal.
+export function interruptedCodexIdentity(db:DB,turnId:string){
+  const checked=rowIdentity.extend({status:z.literal('unknown'),error_code:z.literal('HOST_RESTARTED'),
+    source_kind:z.literal('delegation'),ended_at:key}).safeParse(db.prepare('SELECT * FROM agent_turns WHERE turn_id=?').get(turnId));
+  if(!checked.success)return null;
+  const identity=dispatchIdentity(db,checked.data);
+  if(!identity)return null;
+  const ended=oneEvent(db,identity.taskId,'turn.ended','turnId',turnId);
+  if(!ended||ended.seq<=identity.startedSeq)return null;
+  const end=JSON.parse(ended.payload);
+  if(end.status!=='unknown'||end.errorCode!=='HOST_RESTARTED')return null;
+  return {...identity,endSeq:ended.seq};
+}
+function dispatchIdentity(db:DB,t:Pick<z.infer<typeof rowIdentity>,'turn_id'|'task_id'|'run_id'|'native_turn_id'|'client_input_id'>):Identity|null{
+  const turnId=t.turn_id,scope=runScope(db,t.task_id,t.run_id);if(!scope)return null;
   // A native turn shared by steered, automatic or multiple host inputs has
   // no exact per-operation accounting identity.
   if(db.prepare('SELECT turn_id FROM agent_turns WHERE run_id=? AND native_turn_id=? LIMIT 2').all(t.run_id,t.native_turn_id).length!==1)return null;

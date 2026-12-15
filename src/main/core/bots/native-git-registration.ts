@@ -6,6 +6,7 @@ import {z} from 'zod';
 import {botProjectRelativePathSchema} from '@shared/bot-plan';
 import type {BotGitCandidate} from '@shared/bot-execution';
 import type {AgentStore} from '../agent/agent-store';
+import {interruptedWriterHistory} from '../agent/interrupted-writer';
 import {directoryIdentity} from '../agent/directory-queue';
 import type {NativeGitAuthorPermit} from '../agent/driver';
 import {hasUnclosedNativeGitWorker,type ManagedNativeGitLaunchPolicy,type ManagedNativeGitPreparation,type ManagedNativeGitResume} from '../agent/managed-work-boundary';
@@ -751,7 +752,12 @@ export class BotNativeGitRegistration {
           if(!st.isFile()||st.nlink!==1||st.size!==blob.length||!blob.equals(readFileSync(fd)))return null;
         }finally{closeSync(fd);}
       }
-      return {candidate,base,paths,workspaceId:scope.workspaceId,writeDigest:botCanonicalDigest(writes),
+      // Keep the physical slot drain independent from business continuity.
+      // The archived draft digest also seals the original native history (or
+      // its absence) so a different binding cannot be substituted on continue.
+      const history=interruptedWriterHistory(this.store,turn.task_id,prep.checkout.path,
+        {...scope.issued,preparedDigest:scope.author.preparedDigest});
+      return {candidate,base,paths,workspaceId:scope.workspaceId,writeDigest:botCanonicalDigest(writes),history,
         resourceIdentity:directoryIdentity(workspace.path,[workspace.path]).identity};
     }catch{return null;}
   }

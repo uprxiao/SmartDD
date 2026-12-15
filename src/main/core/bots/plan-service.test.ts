@@ -3427,7 +3427,7 @@ exec git "$@"
         expect(draft()).toBeNull();
         workEvent(f.db,eventRow.work_id,eventRow.work_run_id,'native-git-author-effect-observed','host',attempt.id,
           {...write,result:'native-terminal',observationDigest:sha('observed')},Date.now());
-        expect(draft()).toMatchObject({candidate:head,base,paths:['note.md']});
+        expect(draft()).toMatchObject({candidate:head,base,paths:['note.md'],history:null});
         expect(registrar.interruptedDraft(attempt.id,randomUUID())).toBeNull();
         writeFileSync(note,'different content\n');
         expect(draft()).toBeNull();
@@ -4768,13 +4768,15 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
     const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:p=>p.pid===root.pid?'stopped':bridgeState,
       ownedGroup:()=>groupStopped?{state:'stopped',processes:[]}:{state:'running',processes:[bridge]}},host:{instanceId:newOwner,pid:process.pid,startedAt:null}});
     const workerId=randomUUID(),workspaceId=randomUUID(),identity=directoryIdentity(workspace.path,[workspace.path]).identity;
-    let draftIdentity='';
+    let draftIdentity='',historyDigest='a'.repeat(64);
+    const draftGit={projectLaunch:()=>{throw Error('No clone');},interruptedDraft:(id:string,worker:string)=>id===a.id&&worker===workerId?
+          {workspaceId,resourceIdentity:draftIdentity,
+            history:{runId,turnId:turn.turn_id,bindingId,generation:1,historyDigest,preparedDigest:'c'.repeat(64),effectiveDigest:'d'.repeat(64)},base:'a'.repeat(40),candidate:'b'.repeat(40),paths:['note.md'],writeDigest:'c'.repeat(64)}:null};
     const native=new NativeDocumentWorkRuntime({store:f.store,runs,works:f.works,teams:f.teams,actors:f.actors,plans:f.plans,attempts:f.attempts,
       methods:new OfficialBotMethods(f.db,join(f.root,'methods')),budget,profiles:{profileProof:()=>null,status:()=>{throw Error('not used by drain');},capabilityForHostOnly:()=>null,verifyHostOnlyProjection:()=>false,currentHostOnlyRun:()=>null},
       privateLeads:new BotPrivateLeadWorkspace(join(realpathSync(f.root),'lead-private'),f.store),privateWorkspaces:privateRoot,businessBusy:()=>false,documentEvidence:f.documentEvidence,
       nativeAuthor:{profiles:{authorFileProof:()=>null,canRenewAuthorFileProof:()=>false,capabilityForGitAuthor:()=>null,currentGitAuthorRun:()=>null,verifyGitAuthorProjection:()=>false},
-        git:{projectLaunch:()=>{throw Error('No clone');},interruptedDraft:(id:string,worker:string)=>id===a.id&&worker===workerId?
-          {workspaceId,resourceIdentity:draftIdentity,base:'a'.repeat(40),candidate:'b'.repeat(40),paths:['note.md'],writeDigest:'c'.repeat(64)}:null},
+        git:draftGit,
         inputs:new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans}),
         approvals:new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment:()=>{throw Error('Not used');}})}});
     const policy=new M14BotResourceAuthority(f.store,queue,{
@@ -4882,6 +4884,17 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
       expect(release()).toEqual(verified);
       expect(hasUnclosedNativeGitWorker(f.db,{taskId})).toBe(false);
       expect(restored.activeForMember(f.author.id)).toBeNull();
+      type RuntimeDeps=ConstructorParameters<typeof BotHostWorkRuntime>[0];
+      const deps:Partial<RuntimeDeps>={store:f.store,runs,plans:f.plans,admissions:restored,budget,
+        attempts:f.attempts,quality:f.quality,results:f.results,nativeGit:draftGit};
+      const runtime=new BotHostWorkRuntime(deps as RuntimeDeps);
+      try{
+        const preflight=()=>runtime.canContinue(f.runId,false,true);
+        expect(preflight()).toMatchObject({ready:false,reason:expect.stringContaining('本地会话历史')});
+        historyDigest='e'.repeat(64);
+        expect(preflight()).toMatchObject({ready:false,reason:expect.stringContaining('无法与退出记录核对')});
+        historyDigest='a'.repeat(64);
+      }finally{void runtime.close();}
       expect(restored.conflictsWithIdentity('other-task',identity)).toBe(true);
       expect(budget.interruptedTurnCapacity(prior)).toMatchObject({used:1,reserved:0,operationId:op});
       const rollbackDigest=Error('restore exact drain');

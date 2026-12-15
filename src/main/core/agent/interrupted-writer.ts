@@ -1,3 +1,8 @@
+import type {AgentStore} from './agent-store';
+import type {ManagedNativeGitResume} from './managed-work-boundary';
+import {interruptedCodexIdentity} from './codex-thread-usage-ledger';
+import {managedContextTransportSchema} from './managed-context';
+import {createHash} from 'node:crypto';
 import {closeSync,constants,fstatSync,openSync,readFileSync,realpathSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import type Database from 'better-sqlite3';
@@ -78,5 +83,43 @@ export function observeInterruptedWriter(db:Database.Database,scope:InterruptedW
     const states=processes.states?.(all)??all.map(p=>processes.state(p));
     if(states.length!==all.length||!all.every((_,i)=>states[i]==='stopped'))return null;
     return {workerId:armed.workerId,root,descendants,verifiedExit:!!bound.receipt};
+  }catch{return null;}
+}
+
+// Local continuity only. A later authorized resume still needs the supplier
+// to confirm the exact thread and original turn before any fresh input.
+export function interruptedWriterHistory(store:AgentStore,taskId:string,checkout:string,anchor:ManagedNativeGitResume){
+  try{
+    const db=store.sqlite,original=interruptedCodexIdentity(db,anchor.turnId);
+    if(!original||original.taskId!==taskId||original.runId!==anchor.runId||
+      original.bindingId!==anchor.bindingId||original.generation!==anchor.generation)return null;
+    const task=store.task(taskId);
+    if(!task||task.archived_at!==null||task.cwd!==checkout)return null;
+    const selected=JSON.parse(task.selection_json);
+    if(selected.driverId!=='codex-app-server'||selected.profileId!==original.profileId||
+      selected.model!==original.model||(selected.effort??null)!==original.effort)return null;
+    const binding=store.binding(anchor.bindingId),run=store.run(anchor.runId);
+    if(!binding||binding.cwd_identity!==checkout||run?.state!=='stopped'||run.error_code!=='HOST_INTERRUPTED'||!run.ended_at||
+      db.prepare('SELECT 1 FROM capability_runs WHERE task_id=? AND rowid>(SELECT rowid FROM capability_runs WHERE run_id=?)').get(taskId,anchor.runId)||
+      db.prepare("SELECT 1 FROM agent_turns WHERE run_id=? AND rowid>(SELECT rowid FROM agent_turns WHERE turn_id=?)").get(anchor.runId,anchor.turnId)||
+      db.prepare("SELECT 1 FROM agent_events WHERE task_id=? AND event_type='binding.portable_reset' AND json_extract(payload,'$.bindingId')=?").get(taskId,anchor.bindingId))return null;
+    const events=db.prepare(`SELECT seq,event_type,payload FROM agent_events WHERE task_id=? AND json_extract(payload,'$.runId')=?
+      AND event_type IN ('managed_context.launch_observed','managed_context.transport') ORDER BY seq LIMIT 3`)
+      .all(taskId,anchor.runId) as {seq:number;event_type:string;payload:string}[];
+    if(events.length!==2||events[0].event_type!=='managed_context.launch_observed'||events[1].event_type!=='managed_context.transport'||
+      events[1].seq>=original.readySeq)return null;
+    const [launch,transport]=events.map(event=>JSON.parse(event.payload));
+    if([launch,transport].some(e=>e.driverId!=='codex-app-server'||e.bindingId!==original.bindingId||e.generation!==original.generation)||
+      launch.effectiveConfigurationDigest!==anchor.effectiveDigest||launch.writerResume?.schema!==1||
+      launch.writerResume.preparedDigest!==anchor.preparedDigest||transport.nativeConfirmed!==true||
+      transport.nativeId!==original.nativeThreadId||transport.capabilityProofId!==launch.capabilityProofId||
+      transport.capabilityProofDigest!==launch.capabilityProofDigest)return null;
+    managedContextTransportSchema.parse(transport.transport);
+    const item=db.prepare(`SELECT item_id,revision,type FROM agent_items WHERE task_id=? AND run_id=? AND turn_id=?
+      AND type IN ('assistant_message','file_change','command_execution','tool_call') AND terminal_state='completed'
+      AND native_key IS NOT NULL ORDER BY rowid DESC LIMIT 1`).get(taskId,anchor.runId,anchor.turnId);
+    if(!item)return null;
+    const historyDigest=createHash('sha256').update(JSON.stringify({original,checkout,stateRoot:binding.state_root,launch,transport,item})).digest('hex');
+    return {...anchor,historyDigest};
   }catch{return null;}
 }

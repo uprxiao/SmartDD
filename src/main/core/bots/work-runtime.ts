@@ -187,8 +187,23 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
         }
         return {ready:false as const,reason:'原成员占用待按原键核实，不能续发'};
       }
-      if(this.d.admissions.listForWork(current.run.work_id).some(a=>a.drain?.unknownPrivateDrain&&
-        this.d.store.turn(a.input.turnId)?.status==='unknown'))return {ready:false as const,reason:'原独立资源已排空，但原实际结果和预算仍待按原键核实，不能续发'};
+      const released=this.d.admissions.listForWork(current.run.work_id).filter(a=>a.drain?.unknownPrivateDrain&&
+        this.d.store.turn(a.input.turnId)?.status==='unknown');
+      if(released.length){
+        const a=released[0],writer=a.drain?.unknownPrivateDrain?.writer;
+        if(inspectWriter&&released.length===1&&writer&&a.state==='released'&&a.input.workRunId===runId&&
+          a.runId&&a.input.attemptId&&a.budgetOperationId&&a.resource?.resourceIdentity===writer.resourceIdentity){
+          const draft=this.d.nativeGit?.interruptedDraft(a.input.attemptId,writer.workerId);
+          if(!draft?.history||draft.history.runId!==a.runId||draft.history.turnId!==a.input.turnId||
+            draft.workspaceId!==writer.workspaceId||draft.resourceIdentity!==writer.resourceIdentity||botCanonicalDigest(draft)!==writer.draftDigest)
+            return {ready:false as const,reason:'原作者的工作副本、草稿或原生会话历史无法与退出记录核对，不能续发'};
+          const capacity=this.d.budget.interruptedTurnCapacity({workId:current.run.work_id,workRunId:runId,attemptId:a.input.attemptId,
+            taskId:a.input.taskId,turnId:a.input.turnId,runId:a.runId,budgetOperationId:a.budgetOperationId});
+          if(!capacity)return {ready:false as const,reason:'原回合费用未知、预算不足或原派发凭据不完整，不能续发'};
+          return {ready:false as const,reason:'已核对原作者的工作副本和本地会话历史，仍需核实原生会话续接与新尝试授权'};
+        }
+        return {ready:false as const,reason:'原独立资源已排空，但原实际结果和预算仍待按原键核实，不能续发'};
+      }
       if(requiredMethodBlock(this.db,current.run.work_id,current.run.id)){
         if(!recheckRequiredMethod)return {ready:false as const,reason:'必需方法需要本人从原 Work 重新核验'};
         if(this.d.admissions.activeForRun(runId).length)return {ready:false as const,reason:'原在途运行尚未安全收尾，暂不能核验恢复'};

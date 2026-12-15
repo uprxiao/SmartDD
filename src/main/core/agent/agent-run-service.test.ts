@@ -1,3 +1,4 @@
+import {interruptedWriterHistory} from './interrupted-writer';
 import { compileManagedContext,describeManagedTransport,ManagedContextController,type ManagedContextCapability } from './managed-context';
 import Database from 'better-sqlite3';
 import { mkdtempSync, rmSync, realpathSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
@@ -1064,7 +1065,7 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
       expect(instance.responses).toHaveLength(0);expect(f.store.request(req.request_id)?.status).toBe('pending');
     }finally{await f.service.close(second.runId);}
   });
-  it('A031 resumes the original Codex writer with a freshly qualified attempt permit',async()=>{
+  it.each(['A031 completed rework','A059 interrupted history'] as const)('%s verifies the original Codex writer before resume',async scenario=>{
     const f=setup();
     const selection:CodexSubscriptionBinding={schema:1,version:'0.173.0',profileId:f.base.profileId,
       scopeDigest:sha256('first attempt scope'),profileScopeDigest:sha256('same isolated profile'),accountDigest:sha256('same account'),
@@ -1091,9 +1092,10 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
     const firstInput=launch(selection,'first');
     const first=await f.service.open(firstInput);
     const {turn}=f.store.acceptTurn({taskId:f.taskId,clientInputId:'first-author-turn',text:'First version',sourceKind:'delegation'});
-    f.store.dispatchTurn(turn.turn_id,first.runId);
-    f.store.startTurn(turn.turn_id,'original-native-author-turn');
-    f.store.endTurn(turn.turn_id,'completed');
+    const interrupted=scenario==='A059 interrupted history';
+    f.store.dispatchTurn(turn.turn_id,first.runId,undefined,{clientInputId:turn.client_input_id,model:selection.model,effort:selection.effectiveEffort});
+    f.store.startTurn(turn.turn_id,'original-native-author-turn',{nativeThreadId:'native-1',clientInputId:turn.client_input_id});
+    f.store.endTurn(turn.turn_id,interrupted?'unknown':'completed',interrupted?'HOST_RESTARTED':null);
     await f.service.close(first.runId);
     const original=JSON.parse(f.db.prepare("SELECT payload FROM agent_events WHERE event_type='managed_context.launch_observed'").pluck().get() as string);
     const authorReworkResume={runId:first.runId,turnId:turn.turn_id,bindingId:first.bindingId,generation:first.generation,
@@ -1106,6 +1108,37 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
     await expectNotIssued({...retry,authorReworkResume:{...authorReworkResume,turnId:'wrong turn'}});
     await expectNotIssued({...launch({...next,accountDigest:sha256('other account')},'second'),authorReworkResume});
     await expectNotIssued({...retry,authorReworkResume:{...authorReworkResume,effectiveDigest:sha256('wrong original effect')}});
+    if(interrupted){
+      f.db.prepare("UPDATE capability_runs SET error_code='HOST_INTERRUPTED' WHERE run_id=?").run(first.runId);
+      const history=()=>interruptedWriterHistory(f.store,f.taskId,x.root,authorReworkResume);
+      expect(history()).toBeNull(); // thread acknowledgement and start alone do not suffice
+      f.store.upsertItem({taskId:f.taskId,turnId:turn.turn_id,runId:first.runId,nativeKey:'retained-action',
+        type:'command_execution',terminalState:'completed',payload:{text:'controlled operation'}});
+      const proof=history();
+      expect(proof).toMatchObject({bindingId:first.bindingId,generation:first.generation,turnId:turn.turn_id});
+      expect(interruptedWriterHistory(f.store,f.taskId,x.root,{...authorReworkResume,effectiveDigest:sha256('other')})).toBeNull();
+      expect(interruptedWriterHistory(f.store,f.taskId,x.root+'-other',authorReworkResume)).toBeNull();
+      const rollback=Error('restore interrupted history');
+      for(const query of [
+        "UPDATE agent_bindings SET native_id='wrong-thread'",
+        "UPDATE agent_turns SET client_input_id='other-key'",
+        "UPDATE agent_tasks SET selection_json=json_set(selection_json,'$.model','another-model')",
+        "UPDATE agent_events SET payload=json_set(payload,'$.codexUsageStart.nativeThreadId','other') WHERE event_type='turn.started'",
+        "UPDATE agent_events SET payload=json_set(payload,'$.generation',2) WHERE event_type='managed_context.transport'",
+        "UPDATE agent_events SET payload=json_set(payload,'$.errorCode','other') WHERE event_type='turn.ended'",
+        "UPDATE agent_items SET terminal_state='unconfirmed' WHERE type='command_execution'",
+      ]){
+        expect(()=>f.db.transaction(()=>{
+          expect(f.db.prepare(query).run().changes).toBe(1);
+          expect(history()).toBeNull();
+          throw rollback;
+        })()).toThrow(rollback);
+      }
+      expect(history()).toEqual(proof);
+      await expectNotIssued(retry); // local history alone is not an authorized new attempt
+      expect(f.store.turn(turn.turn_id)?.status).toBe('unknown');
+      return;
+    }
     const resumed=await f.service.open(retry,'resume-only',first.bindingId);
     expect(resumed).toMatchObject({bindingId:first.bindingId,generation:2});
     try{
