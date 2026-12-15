@@ -1205,7 +1205,7 @@ function deferredPlan(f:Pick<ReturnType<typeof fixture>,'task'|'doc'|'author'|'r
   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
 }
-function executionFixture({withReview=true,afterWithoutReview=false,bugImpactFlow=false,ordinaryBugReview=false,newChangeReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{withReview?:boolean;afterWithoutReview?:boolean;bugImpactFlow?:boolean|'with-baseline';ordinaryBugReview?:boolean;newChangeReview?:boolean;officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
+function executionFixture({withReview=true,afterWithoutReview=false,bugImpactFlow=false,ordinaryBugReview=false,newChangeReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{withReview?:boolean;afterWithoutReview?:boolean;bugImpactFlow?:boolean|'with-baseline';ordinaryBugReview?:boolean;newChangeReview?:boolean|'non-ordinary-bug';officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
   const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,singleLeadAccessMode,privateLead:privateLead||textCandidateFlow});
   const newChangeRuleId=newChangeReview?randomUUID():null;
   const coverageBinding={kind:'team-rule' as const,ruleId:randomUUID(),checkKey:'cover'};
@@ -1224,7 +1224,7 @@ function executionFixture({withReview=true,afterWithoutReview=false,bugImpactFlo
     f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
       rules:{ordinaryBugReview:ordinaryBugReview?{kind:'required',reviewerInstanceId:f.reviewer.id}:{kind:'default-skip'},
         rules:newChangeRuleId?[{id:newChangeRuleId,name:'New implementation review',enabled:true,
-          when:[{kind:'template-kind',value:'implementation'},{kind:'change-kind',value:'new'}],
+          when:[{kind:'template-kind',value:'implementation'},{kind:'change-kind',value:newChangeReview==='non-ordinary-bug'?'non-ordinary-bug':'new'}],
           checks:[{key:'implementation',kind:'review',memberId:f.reviewer.id,dimensions:['技术','业务'],independentOf:['author'],predecessorKeys:[]}]}]:[]}});
   }else if(withReview)f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
     config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
@@ -2082,6 +2082,7 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     ['ordinary Bug review',false,false],
     ['new change team review',true,false],
     ['new change team review with unclassified repair',true,true],
+    ['A099 unclassified implementation with an explicit independent failure','non-ordinary-bug',true],
   ] as const)('A102: a failed %s still needs the same reviewer on the next repair',(_reviewKind,newChangeReview,unclassifiedRepair)=>{
     const f=executionFixture({gitFlow:true,ordinaryBugReview:!newChangeReview,newChangeReview});
     const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['-C',cwd,...args],{encoding:'utf8',
@@ -2103,7 +2104,7 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
       git(tree,'add','local.txt');const commitOutput=git(tree,'commit','-m','Restore fixture');
       let operationRef:string|undefined;
       if(unclassifiedRepair&&changeFacts.length===0){
-        const nativeKey='a102-current-repair-commit';
+        const nativeKey='implementation-commit-'+actor.turnId;
         const [item]=new TimelineProjector('codex-app-server',Date.now,true,true).project({
           type:'item.completed',itemType:'commandExecution',nativeItemId:nativeKey,
           payload:{id:nativeKey,type:'commandExecution',cwd:tree,command:'git commit -m "Restore fixture"',
@@ -2122,12 +2123,22 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
       f.finish(id,actor);
       return artifact.ref;
     };
-    const v1=publish(first.id,author,'GOOD \n',newChangeReview?['new']:facts);
+    const v1=publish(first.id,author,'GOOD \n',newChangeReview==='non-ordinary-bug'?[]:newChangeReview?['new']:facts);
     const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),oldReport=f.publish(review.id,reviewer,'report','review');
     f.validation(review.id,reviewer,oldReport.ref);
     const old=f.reviewOutcome(review.id,reviewer,v1,oldReport.ref,'FAIL').receipt;
+    if(newChangeReview==='non-ordinary-bug'){
+      expect(f.quality.nodeGate(f.runId,'one').status).toBe('BLOCKED');
+      expect(()=>f.reserve('after')).toThrow('前置');
+    }
     f.finish(review.id,reviewer);
     expect(f.quality.nodeGate(f.runId,'one').status).toBe('FAIL');
+    if(newChangeReview==='non-ordinary-bug'){
+      expect(f.quality.artifactGates(f.runId,v1)).toContainEqual(expect.objectContaining({
+        key:reviewBindingKey(f.binding),status:'FAIL',applicability:'unknown',receiptId:old.id,
+      }));
+      expect(()=>f.reserve('after')).toThrow('前置');
+    }
     const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
     const rework=f.attempts.reserveReattempt(lead,f.input('one'),first.id,'business-rework');
     const v2=publish(rework.id,f.childFor(rework.id,f.author,author),'GOOD\n',unclassifiedRepair?[]:facts);

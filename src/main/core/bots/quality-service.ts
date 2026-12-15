@@ -500,11 +500,16 @@ export class BotQualityService {
   private checkOnArtifact(target:BotArtifactView,check:BotPlanQualityCheck,applicability:Applicability,applicabilityEvidence:string[]):GateEntry{
     const key=reviewBindingKey(check.binding);
     const base={key,applicability,receiptId:null,evidenceIds:applicabilityEvidence};
-    if(applicability!=='applicable')return {...base,status:checkGate(applicability,null),reason:applicability==='unknown'?'实际适用事实待核':'冻结规则与实际事实不适用'};
+    // Missing change facts cannot grant a pass or exemption. A verified
+    // independent failure on this exact implementation still requires rework.
+    const pending={...base,status:checkGate(applicability,null),reason:applicability==='unknown'?'实际适用事实待核':'冻结规则与实际事实不适用'};
+    if(applicability==='not-required'||(applicability==='unknown'&&target.template.kind!=='implementation'))return pending;
     const history=this.reviewHistory(target.artifactId,key),row=history.filter(r=>r.target_version_id===target.ref.versionId).at(-1);
+    if(applicability==='unknown'&&row?.verdict!=='FAIL')return pending;
     if(!row)return {...base,status:'NOT_EXECUTED',reason:'当前目标缺独立检查原收据'};
     try{
       const contract=this.checkContract(target.workRunId,target,check.binding),review=this.viewReview(row),attempt=this.attempts.row(row.attempt_id),report=this.reportFor(target.workRunId,row.report_version_id);
+      if(applicability==='unknown'&&(!contract.independent||contract.checkKind!=='review'||!this.attempts.terminalVerified(attempt)))return pending;
       if(row.target_digest!==target.ref.digest||row.reviewer_id!==contract.reviewer.row.instance_id||attempt.member_id!==row.reviewer_id||
         attempt.node_key!==contract.reviewer.row.node_key||report.attemptId!==attempt.id||report.authorId!==row.reviewer_id||
         !this.attempts.inputs(attempt).some(i=>i.kind==='artifact'&&sameRef(i.artifact,target.ref)))
@@ -517,7 +522,8 @@ export class BotQualityService {
       if(verdict==='BLOCKED')return {...exact,status:verdict,reason:blockedReasons.slice(0,3).join('、')||'实际证据或审核环境受阻',
         clearFailureCount:this.failureCycle(target.artifactId,key).count};
       return {...exact,status:verdict,reason:verdict==='PASS'?'当前目标、独立维度及真实终态均已核':'当前目标有明确独立失败'};
-    }catch(error){return {...base,receiptId:row.id,status:row.verdict==='FAIL'?'FAIL':'BLOCKED',reason:error instanceof Error?error.message:'原复核证据不可核'};}
+    }catch(error){if(applicability==='unknown')return pending;
+      return {...base,receiptId:row.id,status:row.verdict==='FAIL'?'FAIL':'BLOCKED',reason:error instanceof Error?error.message:'原复核证据不可核'};}
   }
   artifactGates(runId:string,ref:BotArtifactRef):GateEntry[]{
     const target=this.artifacts.exact(runId,ref,true),run=this.plans.hostRun(runId),frozen=this.actors.snapshot(runId,run.run.work_id),
