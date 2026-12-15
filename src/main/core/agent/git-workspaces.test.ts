@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import { randomUUID } from 'node:crypto';
 import { afterEach, expect, it } from 'vitest';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -56,6 +57,58 @@ it('serializes worktree creation across linked sources without blocking a differ
   expect(mutations).toEqual([firstId,otherId,linkedId]);
   expect(landed.map(workspace=>workspace?.workspace.state)).toEqual(['ready','ready','ready']);
 });
+it('A053 keeps a second linked integration out of read-tree until the first ref update finishes',async()=>{
+  const f=await fixture(),linked=join(f.base,'linked'),base=await f.g('rev-parse','HEAD');
+  await f.g('worktree','add','-qb','linked',linked,base);
+  const prepare=async(label:string,cwd:string)=>{
+    const parent=f.task('lead '+label),child=f.task('integrator '+label);
+    const {workspace}=(await f.service.create({parentTaskId:parent,childTaskId:child,cwd,title:label,projectId:label,projectName:label}))!;
+    f.db.prepare(`INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,target_json,access,request_key,delivery_state,created_at,updated_at)
+      VALUES(?,?,?,?,'write',?,'running',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`).run(randomUUID(),parent,child,JSON.stringify({managed:true}),randomUUID());
+    const file=label+'.txt';
+    writeFileSync(join(cwd,file),label);
+    await f.g('-C',cwd,'add',file);
+    await f.g('-C',cwd,'commit','-qm',label);
+    const after=await f.g('-C',cwd,'rev-parse','HEAD');
+    return {workspace,file,input:{taskId:child,workspaceId:workspace.workspace_id,before:base,after,operationId:randomUUID(),authorize:()=>{}}};
+  };
+  const a=await prepare('first',f.root),b=await prepare('second',linked);
+  expect(a.workspace.repo_root).not.toBe(b.workspace.repo_root);
+  let reached!:()=>void,resume!:()=>void;
+  const atRef=new Promise<void>(resolve=>{reached=resolve;});
+  const hold=new Promise<void>(resolve=>{resume=resolve;});
+  const trace:string[]=[];
+  const git=new GitWorkspaces({store:f.store,home:f.home,command:async(cwd,command,args,timeout,options)=>{
+    const first=cwd===a.workspace.path;
+    if(first&&args.includes('update-ref')){reached();await hold;}
+    if(!first&&args.includes('merge-base'))trace.push('second ancestry check');
+    if(!first&&args.includes('read-tree'))trace.push('second read-tree');
+    const result=await runWorkspaceCommand(cwd,command,args,timeout,options);
+    if(first&&args.includes('update-ref')&&result.code===0)trace.push('first ref updated');
+    return result;
+  }});
+  const first=git.applyManagedFastForward(a.input);
+  let second:ReturnType<typeof git.applyManagedFastForward>|undefined;
+  try{
+    await Promise.race([atRef,first.then(()=>{throw Error('first integration missed update-ref');})]);
+    second=git.applyManagedFastForward(b.input);
+    expect(await f.g('-C',b.workspace.path,'rev-parse','HEAD')).toBe(base);
+    expect(trace).toEqual([]);
+    expect(existsSync(join(b.workspace.path,b.file))).toBe(false);
+  }finally{
+    resume();
+    await Promise.allSettled([first,second]);
+  }
+  const [left,right]=await Promise.all([first,second]);
+  expect(right?.common).toEqual(left.common);
+  expect(trace).toEqual(['first ref updated','second ancestry check','second read-tree']);
+  for(const [own,other] of [[a,b],[b,a]] as const){
+    expect(await f.g('-C',own.workspace.path,'rev-parse','HEAD')).toBe(own.input.after);
+    expect(await f.g('-C',own.workspace.path,'status','--porcelain')).toBe('');
+    expect(existsSync(join(own.workspace.path,own.file))).toBe(true);
+    expect(existsSync(join(own.workspace.path,other.file))).toBe(false);
+  }
+},30_000);
 it('A047 only removes an explicitly confirmed clean synthetic registered checkout, retaining branch, commits and independent work',async()=>{
   const f=await fixture(),first=(await f.create('confirmed original'))!,second=(await f.create('independent original',f.root,f.task('other')))!;
   const a=first.workspace.path,b=second.workspace.path,gitAt=async(cwd:string,...args:string[])=>{
