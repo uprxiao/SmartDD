@@ -1,0 +1,136 @@
+{
+  "caseId": "M17-A037",
+  "runId": "M17-IES536-20261215T085456Z-E60lAuOV",
+  "sourceCommit": "3d0b51b5e",
+  "auditHead": "f8e38c60f",
+  "status": "partial",
+  "audit": {
+    "utc": "2026-12-15T08:54:56.125035+00:00",
+    "source": "515c8064a0f593185ee77a8e66f1e220868ae1b5ca17808c74988b56a4913a99",
+    "database": "11fc1f92f56e172c7150df45e68f12f5905223b4b7ad2febba0a29583dcdf300",
+    "seed": "79629ce47c88df513677d35f84f5a93b4c4afe440d6916048b33b8b51064afe5",
+    "sentinels": {
+      "indexSha": "1522e63802ec98a470746daaa60d3ace8ba97b9d2c033438b912c7f66f87dab1",
+      "status": "MM user-notes.txt\n?? untracked-user.txt",
+      "workingSha": "d442a4a2c5d1160d9184fe1a675b46ec2ba77d9d5053a2a6026fdf9de5be9e1c",
+      "untrackedSha": "e47b33f2e16711388165226690c4beed713d11c3e6a28481872c484aa23c2813",
+      "originalAlgorithmSha": "c3667fee51893fc9621cd7a4d3d255fbe4bedada1774d43f698b8451014abc33"
+    },
+    "head": "63c7f5373cbfc663e2469fb064204a9322ec860f",
+    "permissions": "0600 observed at audit",
+    "lanes": [
+      {
+        "work": "f2f07903-81f5-4973-9a85-fb045c40ef96",
+        "confirmation": "36c42dbf-0fed-4f09-8837-8c4975ec27f9",
+        "file": "p1.txt",
+        "commit": "03a9acb4a57f78ee4b4da131208ba09586f4125b",
+        "trees": [
+          {
+            "workspace": "500e2b85-fd93-45a9-8823-e5aee7d54083",
+            "branch": "main_willyou_p1-txt-p1-verified-output-git-node-verify-mjs-se",
+            "tree": "e848c4d301b275200dc7a989c5981bf149f81e66",
+            "output": "04ab8737c4cc7e8cc2ec530af6c07445baca9e6fa3aaf07f26adb64f669bd5e5"
+          },
+          {
+            "workspace": "706b17ce-e822-4236-8f24-25df7634b600",
+            "branch": "main_willyou_git-author-candidate-work-git-p1-txt-node-verify",
+            "tree": "e848c4d301b275200dc7a989c5981bf149f81e66",
+            "output": "04ab8737c4cc7e8cc2ec530af6c07445baca9e6fa3aaf07f26adb64f669bd5e5"
+          }
+        ],
+        "events": [
+          32,
+          66,
+          109,
+          143,
+          266,
+          403
+        ],
+        "workerClose": "drained",
+        "descendants": 5,
+        "checks": [
+          "pass",
+          "pass"
+        ]
+      },
+      {
+        "work": "3196e6b1-d3b9-482d-a422-678194a47acf",
+        "confirmation": "90454758-8d28-4e53-b35b-78156b779b5b",
+        "file": "p2.txt",
+        "commit": "d2e0b93a523d62bc3fbe636a5904d35d273c97a0",
+        "trees": [
+          {
+            "workspace": "d7086f83-77f2-4e16-b707-e19db6937488",
+            "branch": "main_willyou_git-p2-txt-p2-verified-output-work-self-node",
+            "tree": "0b7f702767be381ffb1e9b97b7424aa7ab3164d0",
+            "output": "0e1efffddc537d86b1d7d244ee3e0005f93ab86175b7ac0d2edfba558a5fc25a"
+          },
+          {
+            "workspace": "48864ef5-9fe9-4f02-8652-8493b10487a0",
+            "branch": "main_willyou_git-author-candidate-work-release-self-node-p2-t",
+            "tree": "0b7f702767be381ffb1e9b97b7424aa7ab3164d0",
+            "output": "0e1efffddc537d86b1d7d244ee3e0005f93ab86175b7ac0d2edfba558a5fc25a"
+          }
+        ],
+        "events": [
+          44,
+          87,
+          174,
+          190,
+          338,
+          435
+        ],
+        "workerClose": "drained",
+        "descendants": 9,
+        "checks": [
+          "pass",
+          "pass"
+        ]
+      }
+    ]
+  },
+  "crossChecks": [
+    {
+      "ref": "base",
+      "target": "p1",
+      "exit": 1,
+      "stdout": ""
+    },
+    {
+      "ref": "base",
+      "target": "p2",
+      "exit": 1,
+      "stdout": ""
+    },
+    {
+      "ref": "p1",
+      "target": "p1",
+      "exit": 0,
+      "stdout": "p1 verified"
+    },
+    {
+      "ref": "p1",
+      "target": "p2",
+      "exit": 1,
+      "stdout": ""
+    },
+    {
+      "ref": "p2",
+      "target": "p1",
+      "exit": 1,
+      "stdout": ""
+    },
+    {
+      "ref": "p2",
+      "target": "p2",
+      "exit": 0,
+      "stdout": "p2 verified"
+    }
+  ],
+  "files": {
+    "cross.py": "37dca51896479563aba32ba726eee10e7881760ddc3ebb6e74385d39f5de4a6c",
+    "audit.json": "ed4d8390e73daff5bec291e52bd5cc79740006b0a0d212230a0d97a92931b269",
+    "check.py": "532d248ce9fe36af3c47fad00b3aa8b054c96de024aeb3a9000cd8bd2f768e6e",
+    "cross.json": "6f721893831d4b62fba0f2573d36a6cb93f1889f57ffec95b76854e2feb7a10b"
+  }
+}
