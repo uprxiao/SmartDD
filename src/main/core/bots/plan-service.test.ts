@@ -1377,7 +1377,7 @@ function executionFixture({withReview=true,afterWithoutReview=false,bugImpactFlo
         {name:'业务',verdict:'PASS',evidenceIds:[fact.id],findings:[]}]};
     return {fact,input,receipt:quality.submitReview(source(child),input)};
   }
-  return {...f,runId,checked,content,repo,attempts,artifacts,evidence,additional,documentEvidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome,textCandidate,coverageBinding};
+  return {...f,runId,checked,content,repo,attempts,artifacts,evidence,additional,documentEvidence,quality,results,proofs,authority,resultState,binding,target,input,reserve,childFor,source,sections,publish,record,validation,finish,reviewOutcome,textCandidate,coverageBinding,qaBinding};
 }
 describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actual SQLite/files and M14 rows; explicit synthetic authority)',()=>{
   it('A100 lets the approved author take the exact reproduced defect before its sibling cases can be covered',()=>{
@@ -3820,7 +3820,8 @@ exec git "$@"
     const priorProof=authority.verifyGit(f.actors.resolve(f.source(child)),f.attempts.row(a.id),{workspaceId:workspace,commitSha:candidate});
     return {f,a,child,git,tree,workspace,base,candidate,sourceHead,authority,inputs,priorProof};
   }
-  it.each(['bounded','outside','impact','unknown'] as const)('R28 qualifies ordinary Bug scope only from the bound coverage member and real Git delta (%s)',async scenario=>{
+  it.each(['bounded','outside','impact','unknown','completed-without-qa'] as const)('R28 qualifies ordinary Bug scope only from the bound coverage member and real Git delta (%s)',async scenario=>{
+    const bounded=scenario==='bounded'||scenario==='completed-without-qa';
     const path=scenario==='outside'?'outside.txt':'local.txt';
     const {f,a,child,authority,priorProof,workspace,candidate,tree}=registeredGitCandidate(true,path);
     const writer=f.attempts.row(a.id),plan=f.plans.hostRun(f.runId).plan;
@@ -3837,7 +3838,7 @@ exec git "$@"
     const target=submission.submit(f.source(child),{attemptId:a.id,clientRequestId:'actual-scope-candidate',outputKey:'out',
       sections:f.sections('implementation'),gitCandidate:{workspaceId:workspace,commitSha:candidate}});
     writeFileSync(join(tree,path),'unsealed later working copy');
-    f.record(a.id,child,[{kind:'author-self-test',key:'check',target:target.ref,status:'pass',changeFact:null,detail:'controlled current author check'},
+    const selfTest=f.record(a.id,child,[{kind:'author-self-test',key:'check',target:target.ref,status:'pass',changeFact:null,detail:'controlled current author check'},
       ...(['ordinary-bug-reproduction','ordinary-bug-restoration','ordinary-bug-author-self-test'] as const).map(changeFact=>({
         kind:'change-fact' as const,key:changeFact,target:target.ref,status:'pass' as const,changeFact,detail:'controlled earlier exact evidence'}))]);
     f.finish(a.id,child);
@@ -3887,16 +3888,46 @@ exec git "$@"
     await expect(apply('observe-code-review',()=>authorityEvidence.observe(source,{...observation,dimensions:observation.dimensions.slice(1)}))).rejects.toThrow();
     const actual=await apply('observe-code-review',()=>authorityEvidence.observe(source,observation));
     expect(actual.proof.observations).toEqual([expect.objectContaining({changeFact:'ordinary-bug-bounded-diff',target:target.ref,
-      status:scenario==='bounded'?'pass':scenario==='unknown'?'blocked':'fail'})]);
+      status:bounded?'pass':scenario==='unknown'?'blocked':'fail'})]);
     await apply('register-evidence',()=>f.evidence.register(source,{attemptId:impact.id,operationRef:actual.operationRef}));
     expect(policy()).toBe('BLOCKED');
-    const covered=f.record(impact.id,member,[{kind:'review-observation',key:'业务覆盖',target:cases.ref,status:'pass',changeFact:null,detail:'controlled coverage judgment'}]);
+    const coverageRef=randomUUID();
+    const covered=f.record(impact.id,member,[{kind:'review-observation',key:'业务覆盖',target:cases.ref,status:'pass',changeFact:null,detail:'controlled coverage judgment'}],coverageRef);
+    expect(()=>f.reserve('after')).toThrow('前置');
     f.quality.submitReview(source,{attemptId:impact.id,clientRequestId:'coverage-approval',target:cases.ref,report:report.ref,binding:f.coverageBinding,
       dimensions:[{name:'业务覆盖',verdict:'PASS',findings:[],evidenceIds:[covered.id]}]});
     f.finish(impact.id,member);
-    if(scenario==='bounded'){
+    if(bounded){
       expect(policy()).toBe('NOT_REQUIRED');
-      expect(f.reserve('after').inputs).toEqual(expect.arrayContaining([expect.objectContaining({artifact:target.ref})]));
+      // A099: an implementation review exemption never exempts independent QA.
+      const test=f.reserve('after');
+      expect(test.inputs).toEqual(expect.arrayContaining([expect.objectContaining({artifact:target.ref}),expect.objectContaining({artifact:cases.ref})]));
+      const tester=f.childFor(test.id,f.tester),row=f.attempts.row(test.id);
+      const approvedCases=()=>f.quality.assertSoftwareTestAllowed(row,target,f.qaBinding,'实际验收');
+      const original=f.attempts.inputs(row);
+      const stale=original.map(input=>input.kind==='artifact'&&input.artifact.versionId===cases.ref.versionId?
+        {...input,artifact:botArtifactRefSchema.parse({...input.artifact,versionId:randomUUID()})}:input);
+      const inputs=vi.spyOn(f.attempts,'inputs').mockReturnValueOnce(stale);
+      try{expect(approvedCases).toThrow('缺本任务已领取用例的实际独立覆盖');}finally{inputs.mockRestore();}
+      const saved=f.proofs.get(coverageRef)!;
+      f.proofs.delete(coverageRef);
+      try{expect(approvedCases).toThrow('缺本任务已领取用例的实际独立覆盖');}finally{f.proofs.set(coverageRef,saved);}
+      expect(approvedCases().map(entry=>entry.artifact.ref)).toEqual([cases.ref]);
+      const result=f.publish(test.id,tester,'out','test-report');
+      const validation=f.validation(test.id,tester,result.ref);
+      const verdict=(id:string)=>f.quality.submitReview(f.source(tester),{attemptId:test.id,clientRequestId:randomUUID(),
+        target:target.ref,report:result.ref,binding:f.qaBinding,dimensions:[{name:'实际验收',verdict:'PASS',findings:[],evidenceIds:[id]}]});
+      const gateStatus=()=>f.quality.artifactGates(f.runId,target.ref).find(g=>g.key===reviewBindingKey(f.qaBinding))?.status;
+      expect(()=>verdict(selfTest.id)).toThrow('复核证据不属于实际独立尝试');
+      expect(()=>verdict(validation.id)).toThrow('缺对应维度及当前目标的真实证据');
+      expect(gateStatus()).toBe('NOT_EXECUTED');
+      if(scenario==='bounded'){
+        const actualTest=f.record(test.id,tester,[{kind:'actual-test',key:'实际验收',target:target.ref,status:'pass',changeFact:null,detail:'Independent test against the current fixture candidate'}]);
+        expect(verdict(actualTest.id).verdict).toBe('PASS');
+      }
+      f.finish(test.id,tester);
+      expect(f.attempts.row(test.id).state).toBe('completed');
+      expect(gateStatus()).toBe(scenario==='bounded'?'PASS':'NOT_EXECUTED');
     }else{
       expect(policy()).toBe('BLOCKED');
       expect(()=>f.reserve('after')).toThrow('前置');
