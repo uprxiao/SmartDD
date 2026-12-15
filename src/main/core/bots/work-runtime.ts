@@ -214,7 +214,22 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
             if(!approval?.ready||botCanonicalDigest(approval.proof)!==botCanonicalDigest(native.proof)||
               botCanonicalDigest(this.d.budget.interruptedTurnCapacity(prior))!==botCanonicalDigest(capacity))
               throw Error('原作者的权限或预算已变化');
-            this.d.attempts.reserveInterruptedWriter(attemptId,{decisionId,drainDigest,proof});
+            const old=this.d.attempts.row(attemptId),latest=this.d.attempts.latestForNode(runId,old.node_key);
+            if(latest?.id===old.id)this.d.attempts.reserveInterruptedWriter(attemptId,{decisionId,drainDigest,proof});
+            const next=this.d.attempts.latestForNode(runId,old.node_key);
+            if(!next||next.previous_attempt_id!==attemptId||next.reason!=='verified-resume'||next.state!=='prepared'||
+              !old.delegation_id||!old.agent_attempt_id||!this.d.budget.releasedWriterCapacity(current.run.work_id,runId))return;
+            this.d.delegations.resumeInterruptedWriter({delegationId:old.delegation_id,previousAttemptId:old.agent_attempt_id,
+              childTaskId:prior.taskId,previousTurnId:prior.turnId,sourceTaskId:old.source_task_id,parentRunId:old.source_run_id,
+              parentTurnId:old.source_turn_id,workspaceId:writer.workspaceId,requestKey:next.request_key,decisionId,
+              assertNoticeUnissued:id=>this.assertNoticeUnissued(id),bind:id=>{
+                this.d.attempts.bindInterruptedWriter(next.id,{decisionId,drainDigest,proof},id);
+                this.d.admissions.enqueueWriterContinuation(prior.taskId,id,next.id);
+              }});
+            for(const binding of this.bindings(runId)){
+              const [head]=this.d.store.queuedTurns(binding.task_id);
+              if(head?.source_kind==='delegation')this.d.tasks.wakeRearmedOriginal(binding.task_id,head.turn_id,decisionId);
+            }
           }};
         }
         return {ready:false as const,reason:'原独立资源已排空，但原实际结果和预算仍待按原键核实，不能续发'};

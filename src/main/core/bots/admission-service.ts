@@ -112,14 +112,25 @@ export class BotAdmissionService {
       {taskId,turnId,memberId:input.memberId,...(digest?{original:digest}:{})},time);
     return row;
   }
+  enqueueWriterContinuation(taskId:string,turnId:string,attemptId:string){
+    if(!this.db.inTransaction||this.store.turn(turnId)?.source_kind!=='system')throw Error('续接必须与系统输入一同入队');
+    const row=this.enqueue(taskId,turnId);
+    if(!row||row.state!=='queued'||row.attempt_id!==attemptId||!this.queuedDelegationDigest(row))
+      throw Error('原作者续接队列身份不符');
+  }
   // Bind the exact accepted bytes and both sequence numbers before a crash.
   // An admission that never acquired a slot has no release receipt to rearm.
   private queuedDelegationDigest(row:AdmissionRow){
     if(!row.attempt_id||!row.work_run_id)return null;
     const turn=this.store.inputForTurn(row.turn_id),order=managedMemberQueueSequence(this.db,row.member_id,'work',row.id);
-    if(!order.success||!turn||turn.source_kind!=='delegation'||turn.status!=='accepted'||turn.task_id!==row.task_id||
+    if(!order.success||!turn||turn.status!=='accepted'||turn.task_id!==row.task_id||
       turn.run_id!==null||turn.native_turn_id!==null||turn.started_at!==null||turn.ended_at!==null||turn.error_code!==null)return null;
     const attempt=this.attempts.row(row.attempt_id);
+    if(turn.source_kind!=='delegation'&&(turn.source_kind!=='system'||attempt.reason!=='verified-resume'||
+      !this.db.prepare(`SELECT 1 FROM bot_work_events e JOIN agent_delegation_attempts a ON a.child_turn_id=?
+        WHERE e.work_run_id=? AND e.kind='host-writer-resume-reserved' AND e.authority='host' AND e.causation_id=?
+          AND json_extract(e.payload_json,'$.decisionId')=json_extract(a.input_ref,'$.writerDecisionId')
+          AND json_extract(a.input_ref,'$.sourceKind')='system'`).get(turn.turn_id,row.work_run_id,attempt.id)))return null;
     if(attempt.state!=='dispatched'||attempt.agent_task_id!==row.task_id||attempt.agent_run_id||attempt.agent_turn_id||
       attempt.work_run_id!==row.work_run_id||attempt.work_id!==row.work_id||!attempt.agent_attempt_id||
       turn.client_input_id!=='delegate-'+attempt.agent_attempt_id||!this.db.prepare(`SELECT 1 FROM agent_delegation_attempts a

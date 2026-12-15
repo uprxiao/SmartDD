@@ -403,6 +403,50 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
     });
     this.schedule();return result;
   }
+  /** Host-only restart. Never reissue the interrupted input or construct
+   * a live parent Run from its historical assignment. */
+  resumeInterruptedWriter(input:{delegationId:string;previousAttemptId:string;previousTurnId:string;childTaskId:string;
+    sourceTaskId:string;parentRunId:string;parentTurnId:string;workspaceId:string;requestKey:string;decisionId:string;
+    assertNoticeUnissued:(id:string)=>void;bind:(turnId:string)=>void}){
+    const {store,runs,tasks,git}=this.d,id=input.childTaskId;
+    if(this.closed||!this.managedWork?.isManagedTask(id)||!this.managedWork.isManagedTask(input.sourceTaskId))
+      throw Error('原受管作者不可核');
+    store.tx(()=>{
+      const row=this.owned(input.sourceTaskId,id),old=this.attempt(row),target=JSON.parse(row.target_json) as Target;
+      const original=store.inputForTurn(input.previousTurnId),workspace=git.workspace(id),{task,selection}=this.selection(id);
+      if(row.delegation_id!==input.delegationId||row.delivery_state!=='failed'||row.access!=='write'||!target.managed||
+         target.strategy!=='git'||target.actualAccess!=='write'||old.attempt_id!==input.previousAttemptId||!old.notified_at||
+         old.child_turn_id!==input.previousTurnId||original?.task_id!==id||original.status!=='unknown'||original.error_code!=='HOST_RESTARTED'||
+         original.source_kind!=='delegation'||original.client_input_id!=='delegate-'+old.attempt_id||
+         !workspace||workspace.workspace_id!==input.workspaceId||workspace.state!=='ready'||workspace.task_id!==input.sourceTaskId||
+         git.worktreeCwd(workspace,target.parentCwd)!==task.cwd||task.parent_task_id!==input.sourceTaskId||
+         runs.runForTask(id)||runs.closingForTask(id)||tasks.isDispatching(id)||tasks.isSettlingTurn(id,original.turn_id)||
+         this.stopped(id)||this.blocked(id)||this.businessBusy(id)||store.pendingRequests(id).length||store.queuedTurns(id).length||
+         this.queue.forTask(id)?.state==='active'||this.hasUnfinishedChildren(id)||store.scheduledStopRequested(original.turn_id))
+        throw Error('原作者、工作副本或中断回合尚未核实');
+      const profile=this.requireCurrentProfile(target.profile.profileId,target.profile.revision,target.model,target);
+      if(profile.driverId!==target.profile.driverId||selection.profileId!==profile.profileId||selection.driverId!==profile.driverId||
+         selection.model!==target.model||(selection.effort??null)!==(target.effort??null)||selection.tier!==target.tier)
+        throw Error('原作者模型配置已变化');
+      const prior=store.turnByClientInput(row.parent_task_id,'result-'+old.attempt_id);
+      const notice=prior&&store.inputForTurn(prior.turn_id);
+      if(notice?.source_kind!=='notification'||notice.status!=='accepted')throw Error('原中断通知不再待发');
+      this.assertPendingNotice(notice);
+      input.assertNoticeUnissued(notice.turn_id);
+      store.endTurn(notice.turn_id,'canceled','BOT_RESULT_SUPERSEDED_BY_REWORK');
+      const attemptId=randomUUID(),text=this.childInput('读取当前宿主交接',target,'rework');
+      const ref={text,requestKey:input.requestKey,sourceKind:'system',sourceTaskId:row.parent_task_id,
+        parentRunId:input.parentRunId,parentTurnId:input.parentTurnId,writerDecisionId:input.decisionId};
+      const accepted=store.acceptTurn({taskId:id,clientInputId:'delegate-'+attemptId,text,sourceKind:'system'});
+      if(accepted.duplicate)throw Error('中断续接输入键冲突');
+      store.inheritScheduledOrigin(accepted.turn,original.turn_id);
+      store.sqlite.prepare("INSERT INTO agent_delegation_attempts(attempt_id,delegation_id,ordinal,kind,input_ref,child_turn_id,created_at) VALUES(?,?,?,'rework',?,?,?)")
+        .run(attemptId,row.delegation_id,old.ordinal+1,JSON.stringify(ref),accepted.turn.turn_id,at());
+      this.update(row,'queued',{...target,resultItemId:undefined});
+      input.bind(accepted.turn.turn_id);
+    });
+    this.schedule();
+  }
   /** Internal, private review of an already completed managed assignment.
    * The parent link records provenance. No historical Run is made active
    * and no bridge call can supply a review origin or its approval callback. */
@@ -946,7 +990,9 @@ export class DelegationService implements TaskCoordination, AgentHostTools {
       this.d.store.tx(()=>{
         this.update(current,'running');
         // Wake the EXISTING original accepted turn, not a second turn.
-        this.d.tasks.enqueueHost(row.child_task_id,`delegate-${attempt.attempt_id}`,this.childInput(text,target,attempt.kind),'delegation',true,turnId);
+        const ref=JSON.parse(attempt.input_ref);
+        const source=attempt.kind==='rework'&&ref.sourceKind==='system'&&ref.writerDecisionId?'system':'delegation';
+        this.d.tasks.enqueueHost(row.child_task_id,`delegate-${attempt.attempt_id}`,this.childInput(text,target,attempt.kind),source,true,turnId);
       });
       if(!childRun)this.d.tasks.kick(row.child_task_id);
       return;

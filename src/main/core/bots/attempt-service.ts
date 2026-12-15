@@ -419,6 +419,25 @@ export class BotAttemptService {
       contractDigest:previous.contract_digest,instruction:previous.instruction});
     return this.prepare(origin,input,current,frozen,previous,'verified-resume',undefined,undefined,decision);
   }
+  bindInterruptedWriter(id:string,{decisionId,drainDigest,proof}:WriterDecision,turnId:string){
+    const row=this.row(id);
+    if(!this.db.inTransaction||row.state!=='prepared'||row.reason!=='verified-resume'||!row.previous_attempt_id||
+       this.latest(row.work_run_id,row.node_key)?.id!==id||this.plans.hostNode(row.work_run_id,row.node_key).node.row.state!=='claimed'||
+       botCanonicalDigest(this.resolveInputs(row.work_run_id,row.node_key))!==row.input_digest||
+       !this.db.prepare(`SELECT 1 FROM bot_work_events WHERE work_run_id=? AND kind='host-writer-resume-reserved'
+         AND authority='host' AND causation_id=? AND json_extract(payload_json,'$.decisionId')=?
+         AND json_extract(payload_json,'$.drainDigest')=? AND json_extract(payload_json,'$.proof.digest')=?
+         AND json_extract(payload_json,'$.proof.receiptId')=?`).get(row.work_run_id,id,decisionId,drainDigest,proof.digest,proof.receiptId))
+      throw Error('原作者预留或输入已变化');
+    this.artifacts.assertInputsCurrent(row.work_run_id,this.inputs(row));
+    this.db.prepare("UPDATE bot_execution_attempts SET state='dispatching' WHERE id=?").run(id);
+    workEvent(this.db,row.work_id,row.work_run_id,'native-dispatch-intent','host',id,{direct:false,requestKey:row.request_key,decisionId},this.now());
+    this.reconcileDelegation(id);
+    const bound=this.row(id);
+    if(bound.state!=='dispatched'||!this.db.prepare(`SELECT 1 FROM agent_delegation_attempts a JOIN agent_turns t ON t.turn_id=a.child_turn_id
+      WHERE a.attempt_id=? AND t.task_id=? AND t.turn_id=? AND t.source_kind='system' AND t.status='accepted'`)
+        .get(bound.agent_attempt_id,bound.agent_task_id,turnId))throw Error('新系统回合未与原委派绑定');
+  }
   private prepare(actor:DispatchOrigin,d:z.infer<typeof botReserveAttemptSchema>,current:ReturnType<BotPlanService['hostNode']>,frozen:ReturnType<BotActorService['snapshot']>,
     previous:ExecutionAttemptRow|null,reason:z.infer<typeof botAttemptReasonSchema>,upstreamRework?:BotUpstreamRework,reviewAuthors?:string[],writerDecision?:WriterDecision){
     const key=botPlanNodeKey(d.node);

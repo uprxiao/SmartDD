@@ -4761,7 +4761,8 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
       expect(restored.tryClaim(taskId,turn.turn_id).granted).toBe(false);
     }finally{await delegations.close();await runs.closeAll();}
   });
-  it.each([true,false])('R33/R09: recovered native slot can drain with original result unknown (resume writer %s)',resumeWriter=>{
+  it.each([true,false])('R33/R09: recovered native slot can drain with original result unknown (resume writer %s)',async resumeWriter=>{
+    const schedulerChecks:Array<()=>Promise<void>>=[];
     const {f,a,owner,newOwner,queue,privateRoot,workspace,taskId,turn,budget}=acceptedDelegation();
     let groupStopped=false,bridgeState:'running'|'stopped'|'unknown'='stopped';
     const root={pid:12345,startedAt:'darwin-proc-v1:12345:1'},bridge={pid:12346,startedAt:'darwin-proc-v1:12346:2'};
@@ -4908,6 +4909,15 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
               checkBudget(op);
             })()).toThrow(field==='estimateLimit'?'客户端估算':'硬金额上限');
           }
+          const tasks=new AgentTaskService({store:f.store,runs,profileDriver:()=> 'codex-app-server',resolveLaunch:async()=>{throw Error('No provider');}});
+          const git=new GitWorkspaces({store:f.store,home:f.root,command:async()=>{throw Error('No Git commands');}});
+          const profile={profileId:'profile',driverId:'codex-app-server' as const,name:'Writer',revision:'r1',available:true,models:['sample']};
+          const delegations=new DelegationService({store:f.store,runs,tasks,git,roots:()=>[],profile:()=>profile,profiles:()=>[profile],project:()=>({id:'project',name:'Synthetic'})});
+          const claim=vi.fn((_task:string,_turn:string)=>false);
+          delegations.attachManagedWork({isManagedTask:id=>[taskId,f.actor.taskId].includes(id),isWorkOwnedTask:()=>true,
+            claim,hasCurrentClaim:()=>false,conflictsWithIdentity:()=>false,beforeNativeIssue:()=>false});
+          f.authority.lifecycle=new M14AttemptLifecycleAuthority(f.store,queue,restored);
+          deps.tasks=tasks;deps.delegations=delegations;
           const host=new BotHostWorkRuntime(deps as RuntimeDeps,{canContinue:(id,_recheck,_inspect,operationId)=>{
             try{
               const facts=checkBudget(operationId,id);
@@ -4967,7 +4977,65 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
             expect(f.plans.hostNode(f.runId,old.node_key).node.row.state).toBe('claimed');
             expect(f.attempts.row(a.id).settled_at).toBeNull();
             expect(f.db.prepare("SELECT count(*) FROM bot_execution_attempts WHERE previous_attempt_id=?").pluck().get(a.id)).toBe(1);
-          }finally{void host.close();}
+            // Complete the controlled Git relation after an initially missing
+            // notification. Only the same durable decision may finish binding.
+            const target={profile,managed:true,strategy:'git',requestedAccess:'write',actualAccess:'write',tier:'ask',model:'sample',
+              effort:'high',parentCwd:f.dir,title:'Recovered Y'};
+            f.db.prepare("UPDATE agent_delegations SET delivery_state='failed',target_json=? WHERE delegation_id=?")
+              .run(JSON.stringify(target),old.delegation_id);
+            f.db.prepare("UPDATE agent_delegation_attempts SET notified_at=? WHERE attempt_id=?").run('2026-12-08',old.agent_attempt_id);
+            const notice=f.store.acceptTurn({taskId:f.actor.taskId,clientInputId:'result-'+old.agent_attempt_id,text:'Original result',sourceKind:'notification'}).turn;
+            const original=f.store.inputForTurn(turn.turn_id);
+            profile.available=false;
+            expect(control.decide(decision)).toEqual(receipt);
+            expect(f.store.turn(notice.turn_id)?.status).toBe('accepted');
+            expect(f.store.queuedTurns(taskId)).toHaveLength(0);
+            profile.available=true;
+            const rollback=vi.spyOn(restored,'enqueueWriterContinuation').mockImplementationOnce(()=>{throw Error('Simulated queue failure');});
+            expect(control.decide(decision)).toEqual(receipt);
+            expect(rollback).toHaveBeenCalledOnce();
+            rollback.mockRestore();
+            expect(f.store.turn(notice.turn_id)?.status).toBe('accepted');
+            expect(f.store.queuedTurns(taskId)).toHaveLength(0);
+            expect(f.attempts.row(next.id).state).toBe('prepared');
+            expect(control.decide(decision)).toEqual(receipt);
+            const bound=f.attempts.row(next.id);
+            expect(bound).toMatchObject({state:'dispatched',agent_task_id:taskId,delegation_id:old.delegation_id});
+            expect(bound.agent_attempt_id).not.toBe(old.agent_attempt_id);
+            const pendingInputs=f.store.queuedTurns(taskId);
+            expect(pendingInputs).toHaveLength(1);
+            const fresh=pendingInputs[0];
+            expect(restored.listForWork(f.work.id).filter(item=>item.input.turnId===fresh.turn_id))
+              .toMatchObject([{state:'queued',input:{attemptId:next.id,taskId},budgetOperationId:null}]);
+            expect(f.store.inputForTurn(fresh.turn_id)).toMatchObject({source_kind:'system',client_input_id:'delegate-'+bound.agent_attempt_id,status:'accepted'});
+            expect(f.store.inputForTurn(turn.turn_id)).toEqual(original);
+            expect(f.store.turn(notice.turn_id)?.status).toBe('canceled');
+            expect(control.decide(decision)).toEqual(receipt);
+            expect(f.store.queuedTurns(taskId)).toEqual(pendingInputs);
+            expect(f.attempts.reconcileDelegation(next.id).state).toBe('dispatched');
+            for(const [field,value] of [['sourceKind','delegation'],['writerDecisionId',randomUUID()],['text','different body']]){
+              expect(()=>f.db.transaction(()=>{
+                f.db.prepare("UPDATE agent_delegation_attempts SET input_ref=json_set(input_ref,?,?) WHERE attempt_id=?")
+                  .run('$.'+field,value,bound.agent_attempt_id);
+                f.attempts.reconcileDelegation(next.id);
+              })()).toThrow('同源回执证据');
+            }
+            const enqueue=vi.spyOn(tasks,'enqueueHost');
+            vi.spyOn(tasks,'kick').mockImplementation(()=>{});
+            schedulerChecks.push(async()=>{
+              try{
+                await delegations['work']();
+                expect(claim).toHaveBeenCalledWith(taskId,fresh.turn_id);
+                expect(enqueue).not.toHaveBeenCalled();
+                claim.mockReturnValue(true);
+                await delegations['work']();
+                await vi.waitFor(()=>expect(enqueue).toHaveBeenCalledOnce(),{timeout:1500,interval:10});
+                expect(enqueue).toHaveBeenCalledWith(taskId,fresh.client_input_id,JSON.parse(fresh.input_ref).text,'system',true,fresh.turn_id);
+                expect(enqueue.mock.results[0].value).toMatchObject({duplicate:true,turn:{turn_id:fresh.turn_id}});
+                expect(f.store.queuedTurns(taskId)).toEqual(pendingInputs);
+              }finally{await delegations.close();}
+            });
+          }finally{void host.close();if(!schedulerChecks.length)void delegations.close();}
         }
       }finally{void runtime.close();}
       expect(restored.conflictsWithIdentity('other-task',identity)).toBe(true);
@@ -4983,7 +5051,11 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
       expect(restored.tryClaim(taskId,turn.turn_id).granted).toBe(false);
       if(!resumeWriter)throw rollbackWriter;
     };
-    if(resumeWriter)return checkWriter();
+    if(resumeWriter){
+      checkWriter();
+      expect(schedulerChecks).toHaveLength(1);
+      return schedulerChecks[0]();
+    }
     expect(()=>f.db.transaction(checkWriter)()).toThrow(rollbackWriter);
     const released=restored.release(taskId,turn.turn_id,original.receiptId);
     expect(released).toMatchObject({state:'released',reason:'actual-drain-verified-original-result-unknown',drain:{unknownPrivateDrain:{runId,taskId,ownerInstanceId:owner,root,groupState:'stopped'}}});

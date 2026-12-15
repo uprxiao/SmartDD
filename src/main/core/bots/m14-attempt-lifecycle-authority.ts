@@ -96,10 +96,17 @@ export class M14AttemptLifecycleAuthority {
         WHERE a.delegation_id=? AND a.attempt_id=?`).get(actual.delegationId,actual.agentAttemptId));
       if(!old?.notified_at||old.child_turn_id!==previous.agent_turn_id||!row||row.ordinal!==old.ordinal+1||row.ordinal!==actual.ordinal||
         row.parent_task_id!==next.source_task_id||row.child_task_id!==actual.childTaskId||JSON.parse(row.target_json).managed!==true)return false;
-      const input=z.object({sourceKind:z.literal('delegation'),requestKey:z.string(),sourceTaskId:z.string(),parentRunId:z.string(),parentTurnId:z.string(),text:z.string().min(1)}).parse(JSON.parse(row.input_ref)),
+      const resume=next.reason==='verified-resume'&&previous.state==='unknown';
+      const input=z.object({sourceKind:z.literal(resume?'system':'delegation'),writerDecisionId:z.string().optional(),requestKey:z.string(),sourceTaskId:z.string(),parentRunId:z.string(),parentTurnId:z.string(),text:z.string().min(1)}).parse(JSON.parse(row.input_ref)),
         turn=this.store.inputForTurn(row.child_turn_id);
+      if(resume){
+        if(!turn||!input.writerDecisionId||JSON.parse(turn.input_ref).text!==input.text||
+          !this.db.prepare(`SELECT 1 FROM bot_work_events WHERE work_run_id=? AND work_id=? AND authority='host'
+            AND kind='host-writer-resume-reserved' AND causation_id=? AND json_extract(payload_json,'$.decisionId')=?
+            AND json_extract(payload_json,'$.previousAttemptId')=?`).get(next.work_run_id,next.work_id,next.id,input.writerDecisionId,previous.id))return false;
+      }
       return input.requestKey===next.request_key&&input.sourceTaskId===next.source_task_id&&input.parentRunId===next.source_run_id&&input.parentTurnId===next.source_turn_id&&
-        !!turn&&turn.task_id===actual.childTaskId&&turn.source_kind==='delegation'&&turn.client_input_id==='delegate-'+actual.agentAttemptId&&
+        !!turn&&turn.task_id===actual.childTaskId&&turn.source_kind===input.sourceKind&&turn.client_input_id==='delegate-'+actual.agentAttemptId&&
         !!this.db.prepare("SELECT 1 FROM agent_tasks WHERE task_id=? AND parent_task_id=?").get(actual.childTaskId,next.source_task_id);
     }catch{return false;}
   };
