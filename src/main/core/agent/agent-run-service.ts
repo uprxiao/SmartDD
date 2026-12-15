@@ -2,6 +2,7 @@ import { assertManagedTransport,managedContextSpecSchema,managedContextCapabilit
 import {assertManagedCapabilityMatches,assertManagedLaunchUnchanged,observeManagedEffectiveLaunch,observeManagedNativeLaunch,type ManagedEffectiveLaunchObservation,type ManagedLaunchObservation,type ManagedRunLaunchContext} from './managed-launch';
 import {assertManagedGitSource,hasUnclosedNativeGitWorker,isPersistedWorkOwnedTask,type ManagedNativeGitResume,type ManagedTaskWorkDirectory} from './managed-work-boundary';
 import type { GoalInput } from '@shared/agent-goal';
+import {observeInterruptedWriter,type InterruptedWriter} from './interrupted-writer';
 // M14 运行服务（技术方案 T1.5 §3）：打开／恢复绑定、登记真实运行身份、提交输入、转发原生请求与回应。
 // 统一接口验证 task、binding、run、generation；客户端不得自报 PID、nativeId 或真人来源。
 import { randomUUID } from 'node:crypto';
@@ -1368,6 +1369,14 @@ export class AgentRunService {
     const row=this.deps.store.run(runId);
     if(row?.error_code!=='HOST_INTERRUPTED'||row.owner_instance_id===this.deps.host.instanceId)return null;
     return this.observeStoppedRunOwner(runId,taskId);
+  }
+  observePreviousWriterProcesses(input:Omit<InterruptedWriter,'bindingId'|'generation'>,owner:string){
+    const {store,processes}=this.deps,run=store.run(input.runId),turn=store.inputForTurn(input.turnId);
+    if(!run?.binding_id||run.driver_id!=='codex-app-server'||run.owner_instance_id!==owner||
+      turn?.task_id!==input.taskId||turn.run_id!==input.runId||turn.status!=='unknown'||
+      turn.error_code!=='HOST_RESTARTED'||turn.source_kind!=='delegation'||
+      !this.observeStoppedPreviousNativeOwner(input.runId,input.taskId))return null;
+    return observeInterruptedWriter(store.sqlite,{...input,bindingId:run.binding_id,generation:run.generation},processes);
   }
   observeStoppedUnissuedNativeCarrier(runId:string,taskId:string){
     const {store}=this.deps;

@@ -1,0 +1,29 @@
+{
+  "case": "M17-A059",
+  "layer": "I",
+  "status": "partial",
+  "environment": "macOS arm64 Node v26.5.0 Vitest 4.1.11",
+  "base": "434c13e52f4dcb92e24689c6d8fbe6015d3a4676",
+  "branch": "feature/0.1.8",
+  "sources": {
+    "src/main/core/agent/agent-run-service.ts": "9fac004a7833c4ca262e32c34d241591010e56e1a4baac84cb0599e6bd39a709",
+    "src/main/core/agent/interrupted-writer.ts": "14a0ab3f617d77a1820d652a75853c0ec648789b8121d1beaf15c88fd9173d50",
+    "src/main/core/bots/plan-service.test.ts": "5c0775811254c063b53c69995ebf1e698574e85d1d6a7bba13c701bb7346cb79",
+    "src/main/core/bots/work-control.ts": "e6a11493563848af7a1d5490eae6a5edc4d018e72eecfee0ddf43870b7a0082f",
+    "src/main/core/bots/work-runtime.ts": "9d1707be3f5aea336acfa491fa52f1f207022af9cbf137795bc1c1104aa967d7"
+  },
+  "failures": [
+    "首次导入模块尚未实现，未收集测试",
+    "夹具误用 attempt 数据库字段，改用原 Work 和 Run 后核验通过",
+    "TurnRow 缺 error_code，改读 inputForTurn"
+  ],
+  "command": "node_modules/.bin/vitest run --no-cache src/main/core/agent/agent-run-service.test.ts src/main/core/bots/{mac-codex-author-worker,plan-service}.test.ts -t 'A027/A038 prepares|R33|drain|worker|continue|interrupted|restart'",
+  "results": "3 files passed, 29 passed, 233 skipped by selection, 17.97s; pnpm typecheck exit 0",
+  "checks": [
+    "合成重启，后台不探测，仅显式继续核查原进程",
+    "原 owner 不符、无样本、根身份改变、记录过排空失败或后代仍活跃、状态不明、回执缺项时拒绝",
+    "全部已记录进程停止仍不释放准入，未新增发行"
+  ],
+  "prior": "R496 原隔离库只读复核，unknown delegation / HOST_RESTARTED，旧宿主 stopped / HOST_INTERRUPTED，原准入 unknown；2 次写和 5 次进程请求有对应数量的终态观察，缺后代样本。",
+  "remaining": "未用新包重做崩溃；采样不保证覆盖最后一轮之后的后代。实际效果、预算、续发、FIFO、交付仍待核实。"
+}

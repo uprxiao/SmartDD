@@ -48,6 +48,7 @@ import {TimelineProjector} from '../agent/timeline';
 import {M14GitArtifactAuthority} from './m14-git-artifact-authority';
 import {BotNativeGitRegistration} from './native-git-registration';
 import {hasUnclosedNativeGitWorker} from '../agent/managed-work-boundary';
+import {observeInterruptedWriter} from '../agent/interrupted-writer';
 import {exactWorkspaceDirectory} from '../agent/registered-workspace-cleanup';
 import {projectNativeGitAuthorPolicy} from './native-git-author-policy';
 import {fixedCandidateCommand,nativeCommandExecutableDigest,nativeGitAuthorExecutable} from './native-git-author-command';
@@ -2995,7 +2996,15 @@ describe('DEV10 real local original document, admission and authority boundaries
     expect(()=>registration.armWorker(prep,workerScope)).toThrow('原进程尚未收尾');
     expect(()=>worker.assertCurrent()).toThrow('未绑定实际进程');
     worker.attach(originalWorker);
+    const previous={workId:f.work.id,workRunId:f.runId,attemptId:attempt.id,
+      runId:child.runId,taskId:child.taskId,turnId:child.turnId,bindingId:child.bindingId,generation:1};
+    const inspectWriter=(states:('unknown'|'running'|'stopped')[]=['stopped','stopped'],group:'running'|'stopped'='stopped')=>
+      observeInterruptedWriter(f.db,previous,{state:()=> 'unknown',read:()=>null,
+        ownedGroup:root=>root.pid===originalWorker.pid?{state:group,processes:[]}:null,
+        states:ids=>states.slice(0,ids.length)});
+    expect(inspectWriter()).toBeNull();
     worker.observeDescendants([]);
+    expect(inspectWriter()).toMatchObject({root:originalWorker,descendants:[]});
     worker.observeDescendants([]);
     worker.observeDescendants([descendant]);
     worker.observeDescendants([]);
@@ -3008,6 +3017,44 @@ describe('DEV10 real local original document, admission and authority boundaries
       root:originalWorker,taskId:child.taskId,runId:child.runId,turnId:child.turnId,descendants:[descendant],
     })]);
     expect(hasUnclosedNativeGitWorker(f.db,{runId:child.runId})).toBe(true);
+    expect(inspectWriter()).toMatchObject({root:originalWorker,descendants:[descendant]});
+    expect(inspectWriter(['stopped','unknown'])).toBeNull();
+    expect(inspectWriter(['stopped','running'])).toBeNull();
+    expect(inspectWriter(['stopped'])).toBeNull();
+    expect(inspectWriter(undefined,'running')).toBeNull();
+    const restore=Error('rollback changed worker observation');
+    expect(()=>f.db.transaction(()=>{
+      f.db.prepare(`UPDATE bot_work_events SET payload_json=json_set(payload_json,'$.root.startedAt','darwin-proc-v1:999:1')
+        WHERE causation_id=? AND kind='native-git-author-worker-descendants'`).run(attempt.id);
+      expect(inspectWriter()).toBeNull();
+      throw restore;
+    })()).toThrow(restore);
+    // Isolate a synthetic interruption in the fixture. No actual process is inspected here.
+    let childStopped=false,observations=0;
+    const runs=new AgentRunService({store:f.store,drivers:new Map(),host:{instanceId:'replacement',pid:process.pid,startedAt:null},
+      processes:{read:()=>null,ownedGroup:()=>{observations++;return {state:'stopped',processes:[]};},
+        state:p=>p.pid===descendant.pid&&!childStopped?'running':'stopped'}});
+    const runtime=new BotHostWorkRuntime({store:f.store,runs,plans:f.plans,admissions} as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+    try{
+      expect(()=>f.db.transaction(()=>{
+        const birth='darwin-proc-v1:1234:1';
+        f.db.prepare("UPDATE capability_runs SET state='stopped',ended_at='2026-12-08',process_started_at=?,error_code='HOST_INTERRUPTED' WHERE run_id=?").run(birth,child.runId);
+        f.db.prepare("INSERT INTO capability_run_processes(process_id,run_id,kind,launch_key,state,pid,process_started_at,attached_at,ended_at) VALUES(?,?,'cli',?,'exited',1234,?,'2026-12-07','2026-12-08')")
+          .run(randomUUID(),child.runId,randomUUID(),birth);
+        f.db.prepare("UPDATE agent_turns SET status='unknown',run_id=?,source_kind='delegation',error_code='HOST_RESTARTED' WHERE turn_id=?").run(child.runId,child.turnId);
+        f.db.prepare("UPDATE bot_admissions SET state='unknown',run_id=? WHERE turn_id=?").run(child.runId,child.turnId);
+        const before=admissions.activeForRun(f.runId);
+        expect(runtime.canContinue(f.runId).ready).toBe(false);
+        expect(observations).toBe(0);
+        expect(runtime.canContinue(f.runId,false,true)).toMatchObject({ready:false,reason:expect.stringContaining('尚未确认原作者')});
+        childStopped=true;
+        expect(runs.observePreviousWriterProcesses(previous,'wrong-host')).toBeNull();
+        expect(runtime.canContinue(f.runId,false,true)).toMatchObject({ready:false,reason:expect.stringContaining('原操作结果和预算')});
+        expect(admissions.activeForRun(f.runId)).toEqual(before);
+        expect(issues()).toBe(0);
+        throw restore;
+      })()).toThrow(restore);
+    }finally{await runtime.close();}
     expect(()=>worker.close({kind:'drained',root:originalWorker,descendants:[]})).toThrow('缺少已观测的后代');
     expect(()=>worker.close({kind:'drained',root:originalWorker,descendants:[{...descendant,startedAt:'darwin-proc-v1:101:2'}]})).toThrow('缺少已观测的后代');
     expect(()=>worker.assertCurrent()).not.toThrow();
@@ -3017,6 +3064,7 @@ describe('DEV10 real local original document, admission and authority boundaries
       WHERE causation_id=? AND kind IN ('native-git-author-worker-drain-unverified','native-git-author-worker-closed') ORDER BY seq`)
       .all(attempt.id) as {kind:string;payload_json:string}[];
     worker.recordDrainFailure({reason:'process-tree-unverified'});
+    expect(inspectWriter()).toBeNull();
     worker.recordDrainFailure({reason:'worker-exit-unverified',exitCode:1,signal:null});
     const [unverified]=drainEvents();
     expect(drainEvents()).toHaveLength(1);

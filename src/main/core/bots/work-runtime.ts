@@ -160,12 +160,26 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     if(rows.length!==1)throw new Error('原正式负责人任务不可核');
     return {current,taskId:rows[0].task_id};
   }
-  canContinue(runId:string,recheckRequiredMethod=false){
+  canContinue(runId:string,recheckRequiredMethod=false,inspectWriter=false){
     try{
       const {current}=this.lead(runId);
       if(current.run.ended_at!==null||this.db.prepare("SELECT 1 FROM bot_work_decisions WHERE work_run_id=? AND action='cancel'").get(runId))
         return {ready:false as const,reason:'原工作已终结或原取消待收口'};
-      if(this.d.admissions.activeForRun(runId).some(a=>a.state==='unknown'))return {ready:false as const,reason:'原成员占用待按原键核实，不能续发'};
+      const pending=this.d.admissions.activeForRun(runId).filter(a=>a.state==='unknown');
+      if(pending.length){
+        // Only an explicit continue inspects the original detached writer.
+        // Background reconciliation never polls native identities here.
+        const a=pending[0];
+        if(inspectWriter&&pending.length===1&&a.resource?.kind==='isolated-worktree'&&a.runId&&a.ownerEpoch&&
+          a.input.attemptId&&a.input.workRunId===runId&&a.input.workId===current.run.work_id){
+          const observed=this.d.runs.observePreviousWriterProcesses({workId:a.input.workId,workRunId:runId,
+            attemptId:a.input.attemptId,taskId:a.input.taskId,turnId:a.input.turnId,runId:a.runId},a.ownerEpoch);
+          return {ready:false as const,reason:observed?
+            '已记录的作者进程均已停止，原操作结果和预算仍待核实，不能续发':
+            '尚未确认原作者执行器及其后代均已退出，不能续发'};
+        }
+        return {ready:false as const,reason:'原成员占用待按原键核实，不能续发'};
+      }
       if(this.d.admissions.listForWork(current.run.work_id).some(a=>a.drain?.unknownPrivateDrain&&
         this.d.store.turn(a.input.turnId)?.status==='unknown'))return {ready:false as const,reason:'原独立资源已排空，但原实际结果和预算仍待按原键核实，不能续发'};
       if(requiredMethodBlock(this.db,current.run.work_id,current.run.id)){

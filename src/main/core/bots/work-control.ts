@@ -22,7 +22,7 @@ const approvalProof=z.object({receiptId:botReferenceIdSchema,digest:botDigestSch
 const workContinueInputPrefix='bot-continue:';
 export const workContinueInputKey=(decisionId:string)=>workContinueInputPrefix+decisionId;
 export interface WorkControlAuthority {
-  canContinue(runId:string,recheckRequiredMethod?:boolean):{ready:true;proof:{receiptId:string;digest:string}}|{ready:false;reason:string};
+  canContinue(runId:string,recheckRequiredMethod?:boolean,inspectWriter?:boolean):{ready:true;proof:{receiptId:string;digest:string}}|{ready:false;reason:string};
   verifyCancellation(runId:string,originalDecisionId:string):{receiptId:string;digest:string}|null;
   verifyDelivery(runId:string):{receiptId:string;digest:string}|null;
   reconcileDelivery?(runId:string,receiptId:string):void;
@@ -81,7 +81,7 @@ export class BotWorkControl {
           throw Error('原继续请求仍在运行或唤醒待核；请查看原状态，不重复发行');
         methodBlockId=requiredMethodBlock(this.db,run.work_id,run.id)?.id;
         if(methodBlockId&&d.action==='missing-output-supplement')throw new Error('请先恢复原必需方法并重新核验');
-        const permitted=this.authority?.canContinue(run.id,!!methodBlockId);
+        const permitted=this.authority?.canContinue(run.id,!!methodBlockId,d.action==='continue');
         if(!permitted?.ready)throw new Error(permitted&&!permitted.ready?permitted.reason:'实际恢复权限及原收尾不可核');
         proof=approvalProof.parse(permitted.proof);if(d.action!=='missing-output-supplement')state='running';
       }
