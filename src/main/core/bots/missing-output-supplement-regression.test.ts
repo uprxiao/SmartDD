@@ -229,7 +229,19 @@ function fixture({allowOrdinary=false,startingTools,refreshWorkProfile,requiredA
  evidence.attachAuthority(composeM14Evidence(new M14EvidenceAuthority(store),qualification.evidence));
  const memoryAuthority=new BotMemoryRuntimeAuthority({actors,runtime,plans,artifacts:repo,attempts,evidence,quality});
  const memory=new BotMemoryService(db,join(root,'bot-memory-content'),memoryAuthority);
- const hostRuntime=new BotHostWorkRuntime({store,runs,tasks,delegations,plans,admissions,attempts,budget,quality,results,memory,memoryAuthority},qualification.control);
+ const makeHost=(admissions:BotAdmissionService)=>new BotHostWorkRuntime({store,runs,tasks,delegations,plans,admissions,attempts,budget,quality,results,memory,memoryAuthority},qualification.control);
+ const hostRuntime=makeHost(admissions);
+ const replaceHost=async(betweenHosts:()=>Promise<void>)=>{
+  await hostRuntime.close();
+  await betweenHosts();
+  const next=new BotAdmissionService(store,delegations.queue,actors,plans,attempts,quality,budget,randomUUID(),resource);
+  const host=makeHost(next);
+  const recovery=new BotWorkControl(works,plans,next,quality,host);
+  host.attachControl(recovery);
+  const summary=recovery.recoverAtStartup();
+  host.recover();
+  return {host,recovery,summary};
+ };
  const hostTools=new BotHostTools({actors,runs,runtime,plans,attempts,artifacts,evidence,quality,results,delegations,memory,workRuntime:hostRuntime,privateWorkspaces,documentEvidence,refreshWorkProfile});
  const control=new BotWorkControl(works,plans,admissions,quality,hostRuntime);
  hostRuntime.attachControl(control);control.attachDecisionListener(receipt=>hostRuntime.decision(receipt));
@@ -325,7 +337,7 @@ function fixture({allowOrdinary=false,startingTools,refreshWorkProfile,requiredA
   expect(prepared.state).toBe('prepared');const a=launches.acceptWork(settleInput(prepared,w));expect(a.state).toBe('accepted');
   return {input,prepared,a,runId:a.run!.id,original};
  }
- return {db,store,works,teams,team,author,hostRuntime,profileState,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,scope,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime,instance,privateLeads,preparation,projectDir,root,hostContext,hostTools,profiles,launches,launchInput,methods};
+ return {db,store,works,teams,team,author,hostRuntime,replaceHost,profileState,runs,tasks,actors,plans,attempts,repo,quality,budget,admissions,privateWorkspaces,results,control,qualify,draft,scope,confirm,task,doc,source,call,readAll,count,actualStarted,start,submit,finish,admission,accepted,native,runtime,instance,privateLeads,preparation,projectDir,root,hostContext,hostTools,profiles,launches,launchInput,methods};
 }
 function capabilityMatches(cap:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[5],o:Parameters<NativeProfileQualificationService['verifyHostOnlyProjection']>[6]){
  return cap.driverId===o.target.driverId&&cap.version===o.target.version&&cap.configurationDigest===o.target.configurationDigest&&cap.executableDigest===o.target.executableDigest;
@@ -1596,7 +1608,9 @@ it.each(['active','finished','unverified','revoked','read-only'])('A029 enforces
  expect(f.count('bot_review_receipts')).toBe(0);
 },30000);
 
-it.each([false,true])('A057 releases an unissued managed child only after exit (delayed exit: %s)',async delayed=>{
+it.each(['immediate','delayed','exit-before-recovery','exit-after-recovery'] as const)('A057 releases an unissued managed child only after exit (%s)',async scenario=>{
+ const delayed=scenario!=='immediate';
+ const recovering=scenario==='exit-before-recovery'||scenario==='exit-after-recovery';
  const f=fixture();await f.qualify();
  const draft=f.draft({title:'A057 pre-issue rejection',markdown:'Submit a checked Count: 17 document.'});
  const lead=await f.start(draft),work=f.confirm(draft);
@@ -1629,7 +1643,35 @@ it.each([false,true])('A057 releases an unissued managed child only after exit (
   expect(observed[0].exited).toBe(false);
   f.hostRuntime.reconcile(work.id);
   expect(child()?.state).toBe('claimed');
-  observed[0].exit();
+  expect(f.attempts.row(attempt.id).settled_at).toBeNull();
+  expect(events(f,runId,'native-not-issued-terminal-verified')).toHaveLength(0);
+  if(recovering){
+   const next=await f.replaceHost(async()=>{
+    if(scenario==='exit-before-recovery'){
+     observed[0].exit();
+     await wait(()=>expect(f.db.prepare('SELECT state FROM capability_runs WHERE task_id=?').pluck().get(childTaskId)).toBe('stopped'));
+     expect(child()?.state).toBe('claimed');
+    }
+   });
+   try{
+    expect(next.summary).toEqual({unknown:2,waiting:1});
+    if(scenario==='exit-after-recovery'){
+     expect(child()?.state).toBe('unknown');
+     next.host.reconcile(work.id);
+     expect(child()?.state).toBe('unknown');
+     expect(f.attempts.row(attempt.id).settled_at).toBeNull();
+     observed[0].exit();
+    }
+    await wait(()=>expect(child()?.state).toBe('released'));
+    await wait(()=>expect(f.attempts.row(attempt.id).state).toBe('failed'));
+    expect(next.recovery.recoverAtStartup()).toEqual({unknown:0,waiting:0});
+    next.host.recover();
+    next.host.reconcile(work.id);
+    expect(f.plans.hostRun(runId).run.state).toBe('awaiting-continue');
+    expect(events(f,runId,'work-waits-explicit-continue')).toHaveLength(1);
+    expect(observed[0].turns).toHaveLength(0);
+   }finally{await next.host.close();}
+  }else observed[0].exit();
  }
  expect(observed[0].exited).toBe(true);
  await wait(()=>expect(child()?.state).toBe('released'));
@@ -1637,7 +1679,19 @@ it.each([false,true])('A057 releases an unissued managed child only after exit (
  expect(parent.exited).toBe(false);
  expect(f.db.prepare('SELECT issued_at,state FROM bot_budget_operations WHERE turn_id=?').all(turn)).toEqual([{issued_at:null,state:'cancelled'}]);
  expect(f.db.prepare("SELECT count(*) FROM bot_work_events WHERE kind='native-turn-issue-authorized' AND json_extract(payload_json,'$.actualTurnId')=?").pluck().get(turn)).toBe(0);
-});
+ const settled=await waitSettled(f,work,attempt.id,'failed');
+ expect(f.attempts.verifySettledNeverIssued(attempt.id,childTaskId,turn)).toBe(true);
+ expect(JSON.parse(settled.terminal_json!)).toMatchObject({kind:'not-issued',status:'failed',task_id:childTaskId,turn_id:turn,run_id:null});
+ if(!recovering)f.hostRuntime.reconcile(work.id);
+ expect(f.attempts.row(attempt.id)).toEqual(settled);
+ expect(events(f,runId,'native-not-issued-terminal-verified')).toHaveLength(1);
+ expect(f.attempts.listInternal(runId)).toHaveLength(1);
+ expect(f.plans.hostNode(runId,'one').node.row.state).toBe('failed');
+ expect(f.db.prepare('SELECT delivery_state,result_revision FROM agent_delegations WHERE delegation_id=? AND child_task_id=? AND parent_task_id=?')
+  .all(settled.delegation_id,childTaskId,lead)).toEqual([{delivery_state:'failed',result_revision:1}]);
+ expect(f.db.prepare("SELECT count(*) FROM agent_turns WHERE task_id=? AND source_kind='notification' AND client_input_id=?")
+  .pluck().get(lead,'result-'+settled.agent_attempt_id)).toBe(1);
+},30000);
 it.each(['queued','failed','rollback','unknown'] as const)('A045 reconciles an exact managed result with the final lead receipt before delivery (%s)',async scenario=>{
  const f=fixture();await f.qualify();
  const draft=f.draft({title:'A045 delivery',markdown:'Submit a checked Count: 17 document.'});
