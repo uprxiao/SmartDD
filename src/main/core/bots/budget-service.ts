@@ -143,8 +143,16 @@ export class BotBudgetService {
   // Only a real pending dispatch can need a decision. A fully reserved
   // budget may still free up, and the last wait can predate a policy edit.
   turnLimitBlock(workId:string,runId:string){
-    const pending=this.db.prepare(`SELECT count(*) FROM bot_admissions
-      WHERE work_id=? AND work_run_id=? AND state='queued' AND reason=?`).pluck().get(workId,runId,managedTurnLimitReason) as number;
+    // Native preflight can refuse before an admission is created. Count
+    // only the current plan's prepared attempts and deduplicate by attempt.
+    const pending=this.db.prepare(`SELECT count(*) FROM (
+      SELECT COALESCE(attempt_id,id) FROM bot_admissions
+        WHERE work_id=? AND work_run_id=? AND state='queued' AND reason=?
+      UNION
+      SELECT a.id FROM bot_execution_attempts a JOIN bot_work_runs r ON r.id=a.work_run_id
+        WHERE a.work_id=? AND a.work_run_id=? AND a.plan_revision_id=r.current_plan_revision_id
+          AND a.state='prepared' AND a.agent_task_id IS NULL AND r.ended_at IS NULL
+    )`).pluck().get(workId,runId,managedTurnLimitReason,workId,runId) as number;
     if(!pending)return null;
     const limit=this.current(workId).policy.maxManagedTurns;
     // Uncertain holds alone do not establish that the user must raise the cap.

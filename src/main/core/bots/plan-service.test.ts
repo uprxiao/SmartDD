@@ -2590,6 +2590,24 @@ describe('DEV10 real local original document, admission and authority boundaries
     const turn=f.store.acceptTurn({taskId:f.actor.taskId,clientInputId:randomUUID(),text:'Preserve the exact original accepted fixture input',sourceKind:'system'}).turn;
     f.policies.set(f.actor.taskId,{kind:'private-documents',ready});return f.store.inputForTurn(turn.turn_id)!;
   }
+  it('A068/B043 surfaces an unissued prepared attempt at the cap before any admission exists',()=>{
+    const f=executionFixture({withReview:false}),budget=new BotBudgetService(f.works),read=()=>f.works.getWork(f.originScope).run!;
+    const policy={maxManagedTurns:1,estimateLimit:null,hardMoneyLimit:null};
+    const saved=budget.savePolicy({...f.originScope,expectedRevisionId:null,policy,reason:'Finite work budget'});
+    f.store.tx(()=>{
+      const prior=budget.reserve({workId:f.work.id,workRunId:read().id,attemptId:null,memberId:f.leader.id,
+        taskId:f.actor.taskId,turnId:f.actor.turnId,profileId:'profile',model:'sample',effort:'high'});
+      budget.markIssued(prior.id);
+    });
+    expect(read().turnLimitBlock).toBeNull();
+    const a=f.reserve('one');
+    expect(f.attempts.row(a.id).state).toBe('prepared');
+    expect(f.db.prepare('SELECT count(*) FROM bot_admissions WHERE work_id=?').pluck().get(f.work.id)).toBe(0);
+    expect(read().turnLimitBlock).toEqual({used:1,limit:1,pending:1});
+    budget.savePolicy({...f.originScope,expectedRevisionId:saved.policy.id,policy:{...policy,maxManagedTurns:2},reason:'Explicit revision'});
+    expect(read().turnLimitBlock).toBeNull();
+    expect(f.attempts.row(a.id).state).toBe('prepared');
+  });
   it('B043 reports only a queued dispatch blocked by spent turns and clears it after an explicit increase',()=>{
     const f=admissionFixture(),turn=originalPending(f,true),policy={maxManagedTurns:1,estimateLimit:null,hardMoneyLimit:null};
     const saved=f.budget.savePolicy({...f.originScope,expectedRevisionId:null,policy,reason:'Controlled work ceiling'});
