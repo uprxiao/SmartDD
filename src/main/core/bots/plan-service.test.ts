@@ -3831,10 +3831,14 @@ exec git "$@"
     const priorProof=authority.verifyGit(f.actors.resolve(f.source(child)),f.attempts.row(a.id),{workspaceId:workspace,commitSha:candidate});
     return {f,a,child,git,tree,workspace,base,candidate,sourceHead,authority,inputs,priorProof};
   }
-  it.each(['bounded','outside','impact','unknown','completed-without-qa'] as const)('R28 qualifies ordinary Bug scope only from the bound coverage member and real Git delta (%s)',async scenario=>{
-    const bounded=scenario==='bounded'||scenario==='completed-without-qa';
+  const scopeCases=['bounded','outside','impact','unknown','completed-without-qa'] as const;
+  it.each(scopeCases)('R28 qualifies ordinary Bug scope only from the bound coverage member and real Git delta (%s)',checkBugScope);
+  it('B058/B073 qa-failure requires original author repair, refreshed coverage and original QA on V2',
+    ()=>checkBugScope('qa-failure'),20_000);
+  async function checkBugScope(scenario:typeof scopeCases[number]|'qa-failure'){
+    const bounded=scenario==='bounded'||scenario==='completed-without-qa'||scenario==='qa-failure';
     const path=scenario==='outside'?'outside.txt':'local.txt';
-    const {f,a,child,authority,priorProof,workspace,candidate,tree}=registeredGitCandidate(true,path);
+    const {f,a,child,authority,priorProof,workspace,candidate,tree,git}=registeredGitCandidate(true,path);
     const writer=f.attempts.row(a.id),plan=f.plans.hostRun(f.runId).plan;
     const marker={workId:writer.work_id,projectId:f.scope.projectId,teamId:f.scope.teamId,confirmationId:f.work.confirmation!.id,
       planId:writer.plan_revision_id,planDigest:plan.digest,nodeKey:writer.node_key,memberId:writer.member_id,memberRevisionId:writer.member_revision_id,
@@ -3888,13 +3892,13 @@ exec git "$@"
       dimensions:ordinaryBugImpactDimensions.map((name,index)=>({name,verdict:index===1&&scenario==='impact'?'FAIL':index===1&&scenario==='unknown'?'BLOCKED':'PASS',
         excerpt:'+actual candidate fixture',analysis:'Independent expected judgment fixture for '+name}))};
     expect(()=>authorityEvidence.observe(source,observation)).toThrow('读取回执');
-    const apply=async<T>(action:string,operation:()=>T)=>{
-      const offered=await runtime.readCurrent(identity,new AbortController().signal);
+    const apply=async<T>(action:string,operation:()=>T,reader=identity)=>{
+      const offered=await runtime.readCurrent(reader,new AbortController().signal);
       for(const input of offered.inputs.filter(item=>item.required!==false)){
         let offset:number|null=0;
-        do{offset=gate.readInput(identity,input.ref,offset).nextOffset;}while(offset!==null);
+        do{offset=gate.readInput(reader,input.ref,offset).nextOffset;}while(offset!==null);
       }
-      return gate.withEffect(identity,action,operation);
+      return gate.withEffect(reader,action,operation);
     };
     await expect(apply('observe-code-review',()=>authorityEvidence.observe(source,{...observation,dimensions:observation.dimensions.slice(1)}))).rejects.toThrow();
     const actual=await apply('observe-code-review',()=>authorityEvidence.observe(source,observation));
@@ -3909,6 +3913,7 @@ exec git "$@"
       dimensions:[{name:'业务覆盖',verdict:'PASS',findings:[],evidenceIds:[covered.id]}]});
     f.finish(impact.id,member);
     if(bounded){
+      expect(f.quality.refreshNode(f.runId,'cases').status).toBe('PASS');
       expect(policy()).toBe('NOT_REQUIRED');
       // A099: an implementation review exemption never exempts independent QA.
       const test=f.reserve('after');
@@ -3932,6 +3937,77 @@ exec git "$@"
       expect(()=>verdict(selfTest.id)).toThrow('复核证据不属于实际独立尝试');
       expect(()=>verdict(validation.id)).toThrow('缺对应维度及当前目标的真实证据');
       expect(gateStatus()).toBe('NOT_EXECUTED');
+      if(scenario==='qa-failure'){
+        // B058/B073: controlled QA on the committed file, independently of the author's passing check.
+        const expected='corrected fixture';
+        const observed=git(tree,'show',candidate+':'+path);
+        expect(observed).not.toBe(expected);
+        const failure=f.record(test.id,tester,[{kind:'actual-test',key:'实际验收',target:target.ref,status:'fail',
+          changeFact:null,detail:'AC1 received '+observed+' instead of '+expected}]);
+        expect(()=>verdict(failure.id)).toThrow('已知明确失败不能改报通过或受阻');
+        const failed=f.quality.submitReview(f.source(tester),{attemptId:test.id,clientRequestId:'qa-rejects-v1',
+          target:target.ref,report:result.ref,binding:f.qaBinding,dimensions:[{name:'实际验收',verdict:'FAIL',
+            findings:[{id:'AC1',location:path,description:'Unexpected committed text'}],evidenceIds:[failure.id]}]});
+        expect(failed.verdict).toBe('FAIL');
+        f.finish(test.id,tester);
+        expect(gateStatus()).toBe('FAIL');
+        expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');
+        expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
+        const {taskId,runId,turnId}=f.actor;
+        const lead={taskId,runId,turnId};
+        expect(()=>f.attempts.reserveReattempt(lead,f.input('after'),test.id,'business-rework')).toThrow();
+        const second=f.attempts.reserveReattempt(lead,f.input('one'),a.id,'business-rework');
+        const author=f.childFor(second.id,f.author,child);
+        expect(author.taskId).toBe(child.taskId);
+        writeFileSync(join(tree,path),expected+'\n');
+        git(tree,'commit','-am','Repair AC1');
+        const revision=git(tree,'rev-parse','HEAD');
+        expect(git(tree,'show',revision+':'+path)).toBe(expected);
+        const repaired=new BotArtifactService(f.attempts,f.repo,authority,()=>timestamp);
+        repaired.attachGitInputs(()=>{});
+        const v2=repaired.submit(f.source(author),{attemptId:second.id,clientRequestId:'corrected-candidate',outputKey:'out',
+          sections:f.sections('implementation'),gitCandidate:{workspaceId:workspace,commitSha:revision}});
+        expect(v2.ref.ordinal).toBe(2);
+        const currentQa=()=>f.quality.artifactGates(f.runId,v2.ref).find(g=>g.key===reviewBindingKey(f.qaBinding));
+        expect(currentQa()).toMatchObject({status:'BLOCKED',receiptId:null,reason:expect.stringContaining('独立业务覆盖')});
+        f.record(second.id,author,[{kind:'author-self-test',key:'check',target:v2.ref,status:'pass',changeFact:null,detail:'Author self-test on corrected AC1'},
+          ...(['ordinary-bug-reproduction','ordinary-bug-restoration','ordinary-bug-author-self-test'] as const).map(changeFact=>({
+            kind:'change-fact' as const,key:changeFact,target:v2.ref,status:'pass' as const,changeFact,detail:'Controlled V2 observation'}))]);
+        f.finish(second.id,author);
+        const retry=()=>f.attempts.reserveReattempt(lead,f.input('after'),test.id,'business-rework');
+        expect(retry).toThrow();
+        const refreshed=f.attempts.reserveReattempt(lead,f.input('impact'),impact.id,'business-rework');
+        const product=f.childFor(refreshed.id,f.reviewer,member),nextSource=f.source(product);
+        const nextIdentity=runtime.identity(nextSource),nextReport=f.publish(refreshed.id,product,'report','review');
+        f.validation(refreshed.id,product,nextReport.ref);
+        const nextObservation={...observation,attemptId:refreshed.id,target:v2.ref,report:nextReport.ref,
+          dimensions:observation.dimensions.map(d=>({...d,excerpt:'+'+expected}))};
+        const reviewed=await apply('observe-code-review',()=>authorityEvidence.observe(nextSource,nextObservation),nextIdentity);
+        await apply('register-evidence',()=>f.evidence.register(nextSource,{attemptId:refreshed.id,operationRef:reviewed.operationRef}),nextIdentity);
+        const currentCoverage=f.record(refreshed.id,product,[{kind:'review-observation',key:'业务覆盖',target:cases.ref,
+          status:'pass',changeFact:null,detail:'Coverage confirmed against V2'}]);
+        f.quality.submitReview(nextSource,{attemptId:refreshed.id,clientRequestId:'v2-coverage',target:cases.ref,report:nextReport.ref,
+          binding:f.coverageBinding,dimensions:[{name:'业务覆盖',verdict:'PASS',findings:[],evidenceIds:[currentCoverage.id]}]});
+        f.finish(refreshed.id,product);
+        expect(currentQa()).toMatchObject({status:'NOT_EXECUTED',receiptId:null});
+        expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
+        const again=retry(),sameQa=f.childFor(again.id,f.tester,tester);
+        expect(sameQa.taskId).toBe(tester.taskId);
+        expect(again.inputs).toContainEqual(expect.objectContaining({artifact:v2.ref}));
+        const report2=f.publish(again.id,sameQa,'out','test-report');
+        f.validation(again.id,sameQa,report2.ref);
+        const accept=(id:string)=>f.quality.submitReview(f.source(sameQa),{attemptId:again.id,clientRequestId:randomUUID(),
+          target:v2.ref,report:report2.ref,binding:f.qaBinding,dimensions:[{name:'实际验收',verdict:'PASS',findings:[],evidenceIds:[id]}]});
+        expect(()=>accept(failure.id)).toThrow('复核证据不属于实际独立尝试');
+        expect(git(tree,'show',revision+':'+path)).toBe(expected);
+        const verified=f.record(again.id,sameQa,[{kind:'actual-test',key:'实际验收',target:v2.ref,status:'pass',changeFact:null,detail:'AC1 verified on V2'}]);
+        const passed=accept(verified.id);
+        f.finish(again.id,sameQa);
+        expect(currentQa()).toMatchObject({status:'PASS',receiptId:passed.id});
+        expect(f.quality.deliveryReadiness(f.runId)).toMatchObject({ready:true,artifacts:[{artifact:v2.ref}]});
+        expect(f.quality.recordedReviewsForArtifact(f.runId,target.ref)).toContainEqual(expect.objectContaining({id:failed.id,verdict:'FAIL'}));
+        return;
+      }
       if(scenario==='bounded'){
         const actualTest=f.record(test.id,tester,[{kind:'actual-test',key:'实际验收',target:target.ref,status:'pass',changeFact:null,detail:'Independent test against the current fixture candidate'}]);
         expect(verdict(actualTest.id).verdict).toBe('PASS');
@@ -3943,7 +4019,7 @@ exec git "$@"
       expect(policy()).toBe('BLOCKED');
       expect(()=>f.reserve('after')).toThrow('前置');
     }
-  });
+  }
   it('A061: a recovered fast-forward needs the original ref move and clean checkout, even at the same SHA',()=>{
     const {f,a,git,tree,workspace,base,candidate,authority,priorProof}=registeredGitCandidate();
     const operation=randomUUID(),branch='refs/heads/candidate-operation';
