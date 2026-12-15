@@ -23,7 +23,7 @@ import { BotAttemptService,type AttemptAuthority,type ExecutionAttemptRow } from
 import {createBotControlController} from './control-controller';
 import {registerRPCRouter} from '@shared/ipc/rpc';
 import {createBotExecutionController} from './execution-controller';
-import {missingOutputSupplementInstruction} from '@shared/bot-execution';
+import {botAttemptIdSchema,missingOutputSupplementInstruction} from '@shared/bot-execution';
 import { BotEvidenceService } from './evidence-service';
 import { BotQualityService, reviewBindingKey } from './quality-service';
 import { BotResultService } from './result-service';
@@ -47,6 +47,8 @@ import {M14EvidenceAuthority,composeM14Evidence} from './m14-evidence-authority'
 import {TimelineProjector} from '../agent/timeline';
 import {M14GitArtifactAuthority} from './m14-git-artifact-authority';
 import {BotNativeGitRegistration} from './native-git-registration';
+import {claimedWriterContinuation} from '../agent/interrupted-writer';
+import * as interruptedWriters from '../agent/interrupted-writer';
 import {hasUnclosedNativeGitWorker} from '../agent/managed-work-boundary';
 import {observeInterruptedWriter} from '../agent/interrupted-writer';
 import {exactWorkspaceDirectory} from '../agent/registered-workspace-cleanup';
@@ -3429,6 +3431,32 @@ exec git "$@"
           {...write,result:'native-terminal',observationDigest:sha('observed')},Date.now());
         expect(draft()).toMatchObject({candidate:head,base,paths:['note.md'],history:null});
         expect(registrar.interruptedDraft(attempt.id,randomUUID())).toBeNull();
+        // Actual worktree and private Git objects; control only the admission
+        // and history already exercised independently by the restart tests.
+        const next={...eventRow,id:botAttemptIdSchema.parse(randomUUID()),state:'dispatched' as const,reason:'verified-resume' as const,previous_attempt_id:attempt.id};
+        const fresh={...prepInput,attempt:next,turnId:randomUUID()};
+        const resumed=new BotNativeGitRegistration(f.store,root,{row:id=>id===next.id?next:f.attempts.row(id)});
+        expect(()=>resumed.prepare(fresh)).toThrow('领取证明');
+        const history=vi.spyOn(interruptedWriters,'interruptedWriterHistory').mockImplementation((_store,_task,_cwd,anchor)=>({...anchor,historyDigest:sha('history')}));
+        const claim=vi.spyOn(interruptedWriters,'claimedWriterContinuation').mockReturnValue({attemptId:next.id,previousId:attempt.id,
+          previousRun:child.runId,previousTurn:child.turnId,owner:'controlled',drain:'{}',drainDigest:sha('drain'),draftDigest:botCanonicalDigest(draft()),
+          workspaceId,workerId:worker.workerId,preparedDigest:null});
+        try{
+          expect(()=>resumed.prepare(fresh)).toThrow('核实退出');
+          custody('closed',{...worker,kind:'drained',recovered:true});
+          expect(()=>resumed.prepare({...fresh,writeRoots:['restricted.md']})).toThrow('工作范围');
+          const prepared=resumed.prepare(fresh);
+          expect(prepared.authorReworkResume).toMatchObject({runId:child.runId,turnId:child.turnId,bindingId:child.bindingId,
+            interrupted:{nextTurnId:fresh.turnId,historyDigest:sha('history')}});
+          expect(prepared.objects.path).not.toBe(originalPreparation!.objects.path);
+          expect(git(tree,'rev-parse','HEAD')).toBe(base);
+          const extra=join(tree,'later-file.txt');
+          writeFileSync(extra,'not part of the draft');
+          try{expect(()=>resumed.prepare(fresh)).toThrow('草稿');}finally{rmSync(extra);}
+          writeFileSync(note,'different content\n');
+          try{expect(()=>resumed.prepare(fresh)).toThrow('草稿');}finally{writeFileSync(note,bytes);}
+          expect(resumed.prepare(fresh)).toEqual(prepared);
+        }finally{claim.mockRestore();history.mockRestore();}
         writeFileSync(note,'different content\n');
         expect(draft()).toBeNull();
         writeFileSync(note,bytes);
@@ -5020,6 +5048,28 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
                 f.attempts.reconcileDelegation(next.id);
               })()).toThrow('同源回执证据');
             }
+            const continuation=()=>claimedWriterContinuation(f.store,taskId,fresh.turn_id);
+            expect(continuation()).toBeNull();
+            const undo=Error('restore queued writer');
+            expect(()=>f.db.transaction(()=>{
+              const granted=restored.tryClaim(taskId,fresh.turn_id);
+              expect(granted.granted).toBe(true);
+              expect(continuation()).toMatchObject({attemptId:next.id,previousId:a.id,workerId,workspaceId});
+              for(const query of [
+                "UPDATE bot_work_events SET payload_json=json_set(payload_json,'$.drainDigest','bad') WHERE kind='host-writer-resume-reserved'",
+                "UPDATE bot_work_decisions SET action='pause' WHERE action='continue'",
+                "UPDATE agent_turns SET source_kind='delegation' WHERE source_kind='system' AND status='accepted'",
+                "UPDATE bot_admissions SET state='unknown' WHERE state='claimed'",
+              ]){
+                const revert=Error('restore current claim');
+                expect(()=>f.db.transaction(()=>{
+                  expect(f.db.prepare(query).run().changes).toBe(1);
+                  expect(continuation()).toBeNull();
+                  throw revert;
+                })()).toThrow(revert);
+              }
+              throw undo;
+            })()).toThrow(undo);
             const enqueue=vi.spyOn(tasks,'enqueueHost');
             vi.spyOn(tasks,'kick').mockImplementation(()=>{});
             schedulerChecks.push(async()=>{

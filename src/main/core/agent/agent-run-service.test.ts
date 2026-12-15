@@ -1,4 +1,5 @@
 import {interruptedWriterHistory} from './interrupted-writer';
+import * as interruptedWriters from './interrupted-writer';
 import { compileManagedContext,describeManagedTransport,ManagedContextController,type ManagedContextCapability } from './managed-context';
 import Database from 'better-sqlite3';
 import { mkdtempSync, rmSync, realpathSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
@@ -1101,7 +1102,7 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
     const authorReworkResume={runId:first.runId,turnId:turn.turn_id,bindingId:first.bindingId,generation:first.generation,
       effectiveDigest:original.effectiveConfigurationDigest,preparedDigest:firstInput.managedContext.nativeGitAuthor.receiptDigest};
     const next={...selection,scopeDigest:sha256('fresh rework scope')},retry={...launch(next,'second'),authorReworkResume};
-    const expectNotIssued=async (input:typeof retry)=>{
+    const expectNotIssued=async (input:OpenRunInput)=>{
       await expect(f.service.open(input,'resume-only',first.bindingId)).resolves.toBeUndefined();
       expect(f.instances).toHaveLength(1);
     };
@@ -1137,6 +1138,31 @@ describe('DEV-04B AgentRunService managed transport (scripted native driver only
       expect(history()).toEqual(proof);
       await expectNotIssued(retry); // local history alone is not an authorized new attempt
       expect(f.store.turn(turn.turn_id)?.status).toBe('unknown');
+      const nextTurnId=f.store.acceptTurn({taskId:f.taskId,clientInputId:'delegate-next',text:'Current handoff',sourceKind:'system'}).turn.turn_id;
+      const interrupted={nextTurnId,draftDigest:sha256('controlled draft'),historyDigest:proof!.historyDigest};
+      const continuation={...retry,authorReworkResume:{...authorReworkResume,interrupted}};
+      await expectNotIssued(continuation);
+      // The real durable grant query is tested with the admission service.
+      // Here only the claim is controlled, preserving the real Run history.
+      const claim=vi.spyOn(interruptedWriters,'claimedWriterContinuation').mockReturnValue({attemptId:'next',previousId:'first',
+        previousRun:first.runId,previousTurn:turn.turn_id,owner:'host-1',drain:'{}',drainDigest:sha256('drain'),
+        draftDigest:interrupted.draftDigest,workspaceId:'controlled',workerId:'controlled',
+        preparedDigest:retry.managedContext.nativeGitAuthor.receiptDigest});
+      try{
+        for(const key of ['historyDigest','draftDigest']){
+          await expectNotIssued({...retry,authorReworkResume:{...authorReworkResume,interrupted:{...interrupted,[key]:sha256('different')}}});
+        }
+        const resumed=await f.service.open(continuation,'resume-only',first.bindingId);
+        expect(resumed).toMatchObject({bindingId:first.bindingId,generation:2});
+        try{
+          expect(f.instances[1].opened).toMatchObject({resumeNativeId:'native-1',managedResumeTurnId:'original-native-author-turn'});
+          expect(history()).toBeNull();
+          expect(interruptedWriterHistory(f.store,f.taskId,x.root,authorReworkResume,'host-1')).toEqual(proof);
+          expect(interruptedWriterHistory(f.store,f.taskId,x.root,authorReworkResume,'another-host')).toBeNull();
+          expect(f.store.turn(turn.turn_id)?.status).toBe('unknown');
+          expect(f.store.turn(nextTurnId)?.status).toBe('accepted');
+        }finally{if(resumed)await f.service.close(resumed.runId);}
+      }finally{claim.mockRestore();}
       return;
     }
     const resumed=await f.service.open(retry,'resume-only',first.bindingId);

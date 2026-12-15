@@ -2,7 +2,7 @@ import { assertManagedTransport,managedContextSpecSchema,managedContextCapabilit
 import {assertManagedCapabilityMatches,assertManagedLaunchUnchanged,observeManagedEffectiveLaunch,observeManagedNativeLaunch,type ManagedEffectiveLaunchObservation,type ManagedLaunchObservation,type ManagedRunLaunchContext} from './managed-launch';
 import {assertManagedGitSource,hasUnclosedNativeGitWorker,isPersistedWorkOwnedTask,type ManagedNativeGitResume,type ManagedTaskWorkDirectory} from './managed-work-boundary';
 import type { GoalInput } from '@shared/agent-goal';
-import {observeInterruptedWriter,type InterruptedWriter} from './interrupted-writer';
+import {claimedWriterContinuation,interruptedWriterHistory,observeInterruptedWriter,type InterruptedWriter} from './interrupted-writer';
 // M14 运行服务（技术方案 T1.5 §3）：打开／恢复绑定、登记真实运行身份、提交输入、转发原生请求与回应。
 // 统一接口验证 task、binding、run、generation；客户端不得自报 PID、nativeId 或真人来源。
 import { randomUUID } from 'node:crypto';
@@ -175,8 +175,15 @@ export class AgentRunService {
     if(!binding?.native_id||!binding.native_confirmed_at||binding.task_id!==input.taskId||binding.driver_id!==input.driverId||
       binding.profile_id!==input.profileId||binding.cwd_identity!==cwd||binding.state_root!==stateRoot||
       !run?.ended_at||run.state!=='stopped'||run.task_id!==input.taskId||run.binding_id!==binding.binding_id||run.generation!==anchor.generation||
-      !turn?.ended_at||turn.status!=='completed'||turn.run_id!==anchor.runId||turn.task_id!==input.taskId||!turn.native_turn_id)
+      !turn?.ended_at||turn.status!==(anchor.interrupted?'unknown':'completed')||turn.run_id!==anchor.runId||turn.task_id!==input.taskId||!turn.native_turn_id)
       return;
+    if(anchor.interrupted){
+      const {nextTurnId,historyDigest,draftDigest}=anchor.interrupted;
+      const grant=claimedWriterContinuation(store,input.taskId,nextTurnId);
+      if(!grant||grant.owner!==this.deps.host.instanceId||grant.previousTurn!==anchor.turnId||grant.previousRun!==anchor.runId||
+         grant.draftDigest!==draftDigest||grant.preparedDigest!==context.nativeGitAuthor.receiptDigest||
+         interruptedWriterHistory(store,input.taskId,cwd,anchor)?.historyDigest!==historyDigest)return;
+    }
     const latest=store.latestDispatchedTurnForBinding(input.taskId,binding.binding_id);
     if(latest?.native_turn_id!==turn.native_turn_id||latest.status!==turn.status)return;
 
@@ -262,7 +269,10 @@ export class AgentRunService {
     let managedResumeTurnId: string | undefined;
     if (managedContext && input.driverId === 'codex-app-server' && existing && resumeNativeId) {
       const previous = store.latestDispatchedTurnForBinding(input.taskId, existing.binding_id);
-      if (!previous?.native_turn_id || !['completed', 'failed', 'interrupted'].includes(previous.status))
+      // An interrupted writer can reach this point only through the exact
+      // claimed successor verified by originalWriterBinding above.
+      const verifiedRestart=previous?.status==='unknown'&&!!input.authorReworkResume?.interrupted;
+      if (!previous?.native_turn_id || (!verifiedRestart&&!['completed', 'failed', 'interrupted'].includes(previous.status)))
         throw new DriverError('REJECTED', '原受管 Codex 回合未核实，不能恢复原生历史');
       managedResumeTurnId = previous.native_turn_id;
     }

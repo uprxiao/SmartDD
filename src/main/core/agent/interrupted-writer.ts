@@ -1,3 +1,4 @@
+import {botCanonicalDigest} from '../bots/content-store';
 import type {AgentStore} from './agent-store';
 import type {ManagedNativeGitResume} from './managed-work-boundary';
 import {interruptedCodexIdentity} from './codex-thread-usage-ledger';
@@ -88,7 +89,7 @@ export function observeInterruptedWriter(db:Database.Database,scope:InterruptedW
 
 // Local continuity only. A later authorized resume still needs the supplier
 // to confirm the exact thread and original turn before any fresh input.
-export function interruptedWriterHistory(store:AgentStore,taskId:string,checkout:string,anchor:ManagedNativeGitResume){
+export function interruptedWriterHistory(store:AgentStore,taskId:string,checkout:string,anchor:ManagedNativeGitResume,successorOwner?:string){
   try{
     const db=store.sqlite,original=interruptedCodexIdentity(db,anchor.turnId);
     if(!original||original.taskId!==taskId||original.runId!==anchor.runId||
@@ -99,8 +100,14 @@ export function interruptedWriterHistory(store:AgentStore,taskId:string,checkout
     if(selected.driverId!=='codex-app-server'||selected.profileId!==original.profileId||
       selected.model!==original.model||(selected.effort??null)!==original.effort)return null;
     const binding=store.binding(anchor.bindingId),run=store.run(anchor.runId);
+    const newer=db.prepare('SELECT * FROM capability_runs WHERE task_id=? AND rowid>(SELECT rowid FROM capability_runs WHERE run_id=?) LIMIT 2')
+      .all(taskId,anchor.runId) as NonNullable<ReturnType<AgentStore['run']>>[];
+    // Revalidation during worker start and turn issue sees the just-opened
+    // successor. No unrelated, ended or additional Run may intervene.
+    if(newer.length&&(!successorOwner||newer.length!==1||newer[0].owner_instance_id!==successorOwner||
+      newer[0].binding_id!==anchor.bindingId||newer[0].generation!==anchor.generation+1||
+      !['preparing','prepared','active'].includes(newer[0].state)||newer[0].ended_at!==null||newer[0].revocation_state!=='open'))return null;
     if(!binding||binding.cwd_identity!==checkout||run?.state!=='stopped'||run.error_code!=='HOST_INTERRUPTED'||!run.ended_at||
-      db.prepare('SELECT 1 FROM capability_runs WHERE task_id=? AND rowid>(SELECT rowid FROM capability_runs WHERE run_id=?)').get(taskId,anchor.runId)||
       db.prepare("SELECT 1 FROM agent_turns WHERE run_id=? AND rowid>(SELECT rowid FROM agent_turns WHERE turn_id=?)").get(anchor.runId,anchor.turnId)||
       db.prepare("SELECT 1 FROM agent_events WHERE task_id=? AND event_type='binding.portable_reset' AND json_extract(payload,'$.bindingId')=?").get(taskId,anchor.bindingId))return null;
     const events=db.prepare(`SELECT seq,event_type,payload FROM agent_events WHERE task_id=? AND json_extract(payload,'$.runId')=?
@@ -122,4 +129,48 @@ export function interruptedWriterHistory(store:AgentStore,taskId:string,checkout
     const historyDigest=createHash('sha256').update(JSON.stringify({original,checkout,stateRoot:binding.state_root,launch,transport,item})).digest('hex');
     return {...anchor,historyDigest};
   }catch{return null;}
+}
+
+// A queued system input alone is not permission to reuse an interrupted
+// author. Resolve the durable chain again while its new slot is claimed.
+export function claimedWriterContinuation(store:AgentStore,taskId:string,turnId:string){
+  const rows=store.sqlite.prepare(`SELECT n.id AS attemptId,o.id AS previousId,o.agent_turn_id AS previousTurn,
+    o.agent_run_id AS previousRun,a.drain_proof_json AS drain,a.drain_proof_digest AS drainDigest,
+    q.owner_epoch AS owner, json_extract(a.drain_proof_json,'$.unknownPrivateDrain.writer.workerId') AS workerId,
+    json_extract(a.drain_proof_json,'$.unknownPrivateDrain.writer.workspaceId') AS workspaceId,
+    json_extract(a.drain_proof_json,'$.unknownPrivateDrain.writer.draftDigest') AS draftDigest
+    FROM bot_admissions q JOIN agent_turns t ON t.task_id=q.task_id AND t.turn_id=q.turn_id
+    JOIN bot_execution_attempts n ON n.id=q.attempt_id AND n.work_run_id=q.work_run_id AND n.work_id=q.work_id
+    JOIN bot_execution_attempts o ON o.id=n.previous_attempt_id AND o.work_run_id=n.work_run_id
+    JOIN bot_work_runs r ON r.id=n.work_run_id AND r.current_plan_revision_id=n.plan_revision_id
+    JOIN agent_delegation_attempts m ON m.attempt_id=n.agent_attempt_id AND m.child_turn_id=t.turn_id AND m.delegation_id=n.delegation_id
+    JOIN bot_admissions a ON a.attempt_id=o.id AND a.task_id=q.task_id AND a.turn_id=o.agent_turn_id AND a.run_id=o.agent_run_id
+    JOIN bot_work_events e ON e.work_run_id=r.id AND e.causation_id=n.id AND e.kind='host-writer-resume-reserved' AND e.authority='host'
+    JOIN bot_work_decisions d ON d.work_run_id=r.id AND d.id=json_extract(e.payload_json,'$.decisionId')
+    JOIN bot_work_events u ON u.work_run_id=r.id AND u.causation_id=d.id AND u.kind='work-user-decision' AND u.authority='local-user'
+    WHERE q.task_id=? AND q.turn_id=? AND q.state='claimed' AND q.run_id IS NULL AND q.budget_operation_id IS NOT NULL
+      AND r.state='running' AND r.ended_at IS NULL AND t.source_kind='system' AND t.status IN ('accepted','dispatching')
+      AND t.client_input_id='delegate-'||m.attempt_id AND m.kind='rework' AND m.notified_at IS NULL
+      AND json_extract(m.input_ref,'$.writerDecisionId')=d.id AND json_extract(m.input_ref,'$.requestKey')=n.request_key
+      AND json_extract(m.input_ref,'$.text')=json_extract(t.input_ref,'$.text')
+      AND n.state='dispatched' AND n.reason='verified-resume' AND n.agent_task_id=q.task_id AND n.member_id=q.member_id
+      AND o.state='unknown' AND o.settled_at IS NULL AND o.agent_task_id=q.task_id AND o.delegation_id=n.delegation_id
+      AND o.node_key=n.node_key AND o.member_id=n.member_id AND o.member_revision_id=n.member_revision_id
+      AND o.plan_revision_id=n.plan_revision_id AND o.contract_digest=n.contract_digest AND o.input_digest=n.input_digest
+      AND a.state='released' AND a.work_run_id=r.id AND a.drain_proof_digest=json_extract(e.payload_json,'$.drainDigest')
+      AND o.id=json_extract(e.payload_json,'$.previousAttemptId') AND u.seq<e.seq
+      AND json_extract(u.payload_json,'$.proof.digest')=json_extract(e.payload_json,'$.proof.digest')
+      AND d.action='continue' AND d.id=(SELECT id FROM bot_work_decisions WHERE work_run_id=r.id ORDER BY rowid DESC LIMIT 1)
+    LIMIT 2`).all(taskId,turnId);
+  if(rows.length!==1)return null;
+  const parsed=z.object({attemptId:z.string(),previousId:z.string(),previousTurn:z.string(),previousRun:z.string(),
+    drain:z.string(),drainDigest:z.string(),owner:z.string(),workerId:z.string().uuid(),workspaceId:z.string(),
+    draftDigest:z.string().regex(/^[a-f0-9]{64}$/)}).safeParse(rows[0]);
+  if(!parsed.success||botCanonicalDigest(JSON.parse(parsed.data.drain))!==parsed.data.drainDigest)return null;
+  const preparations=store.sqlite.prepare(`SELECT payload_json FROM bot_work_events WHERE authority='host'
+    AND kind='native-git-registration-prepared' AND causation_id=? LIMIT 2`).pluck().all(parsed.data.attemptId);
+  if(preparations.length>1)return null;
+  const prepared=preparations.length?JSON.parse(String(preparations[0])):null;
+  if(prepared&&(prepared.taskId!==taskId||prepared.turnId!==turnId||prepared.workspaceId!==parsed.data.workspaceId))return null;
+  return {...parsed.data,preparedDigest:prepared?botCanonicalDigest(prepared):null};
 }

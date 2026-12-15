@@ -55,6 +55,7 @@ type NativeGitDirectory=Readonly<Pick<ManagedPrivateWorkspace,'path'|'device'|'i
 /** The exact issued writer being continued by the current host attempt. */
 export type ManagedNativeGitResume=Readonly<{
   runId:string;turnId:string;bindingId:string;generation:number;effectiveDigest:string;preparedDigest:string;
+  interrupted?:Readonly<{nextTurnId:string;historyDigest:string;draftDigest:string}>;
 }>;
 /** Host-only worktree and object identities from the claimed author turn. */
 export type ManagedNativeGitPreparation=Readonly<{

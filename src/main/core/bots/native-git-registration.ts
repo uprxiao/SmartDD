@@ -6,7 +6,7 @@ import {z} from 'zod';
 import {botProjectRelativePathSchema} from '@shared/bot-plan';
 import type {BotGitCandidate} from '@shared/bot-execution';
 import type {AgentStore} from '../agent/agent-store';
-import {interruptedWriterHistory} from '../agent/interrupted-writer';
+import {claimedWriterContinuation,interruptedWriterHistory} from '../agent/interrupted-writer';
 import {directoryIdentity} from '../agent/directory-queue';
 import type {NativeGitAuthorPermit} from '../agent/driver';
 import {hasUnclosedNativeGitWorker,type ManagedNativeGitLaunchPolicy,type ManagedNativeGitPreparation,type ManagedNativeGitResume} from '../agent/managed-work-boundary';
@@ -210,6 +210,32 @@ export class BotNativeGitRegistration {
       throw Error('原执行工作副本已有实际改动，不能准备或签发原生作者');
   }
 
+  private verifyStartingTree(row:ExecutionAttemptRow,current:Pick<z.infer<typeof preparedSchema>,
+    'workspaceId'|'taskId'|'turnId'|'sourceHead'|'checkout'|'readRoots'|'writeRoots'|'softwareNode'>):ManagedNativeGitResume|undefined{
+    if(row.reason!=='verified-resume'||!row.previous_attempt_id){
+      this.assertCleanCheckout(current.checkout.path);
+      return;
+    }
+    const previous=this.attempts.row(row.previous_attempt_id);
+    if(previous.state!=='unknown'){
+      this.assertCleanCheckout(current.checkout.path);
+      return;
+    }
+    const grant=claimedWriterContinuation(this.store,current.taskId,current.turnId);
+    if(!grant||grant.attemptId!==row.id||grant.previousId!==previous.id||grant.workspaceId!==current.workspaceId)
+      throw Error('中断作者缺当前系统回合的领取证明');
+    const prepared=this.readEvent(previous,eventKinds.prepared,preparedSchema);
+    const draft=this.interruptedDraft(previous.id,grant.workerId,grant.owner);
+    if(!prepared||!draft?.history||botCanonicalDigest(draft)!==grant.draftDigest||
+       draft.workspaceId!==current.workspaceId||draft.base!==current.sourceHead||draft.history.runId!==grant.previousRun||
+       draft.history.turnId!==grant.previousTurn||!matches(prepared.checkout,current.checkout)||
+       !matches(prepared.readRoots,current.readRoots)||!matches(prepared.writeRoots,current.writeRoots)||
+       !matches(prepared.softwareNode??null,current.softwareNode??null))throw Error('原作者草稿、历史或工作范围已变化');
+    this.requireAuthorDrain(previous,grant.workerId);
+    const {historyDigest,...anchor}=draft.history;
+    return Object.freeze({...anchor,interrupted:Object.freeze({nextTurnId:current.turnId,historyDigest,draftDigest:grant.draftDigest})});
+  }
+
   prepare(input:NativeGitPreparationRequest){
     const {attempt:row,taskId,turnId}=input;
     if(this.readEvent(row,eventKinds.prepared,preparedSchema))return this.prepared(input);
@@ -220,7 +246,7 @@ export class BotNativeGitRegistration {
     const base={workspaceId:workspace.workspace_id,taskId,contractDigest:row.contract_digest,sourceHead,
       writeRoots:[...input.writeRoots],readRoots:[...input.readRoots],turnId};
     const checkout=this.boundCheckout(this.boundWorkspace(base,row),base);
-    this.assertCleanCheckout(checkout.checkout.path);
+    this.verifyStartingTree(row,{...base,checkout:checkout.checkout,softwareNode});
     exactWorkspaceDirectory(dirname(this.root));
     mkdirSync(this.root,{mode:0o700,recursive:true});
     const capsule=exactWorkspaceDirectory(this.root),dir=join(capsule.path,z.string().uuid().parse(row.id));
@@ -290,8 +316,7 @@ export class BotNativeGitRegistration {
         this.text(workspace.path,'--git-dir='+writer,'rev-parse','--verify','HEAD^{commit}')!==value.sourceHead||
         this.objectContents(value.objects)!==value.objectContents)
       throw Error('原作者工作副本、基线或私有对象库在签发前已变化');
-    this.assertCleanCheckout(checkout.checkout.path);
-    const authorReworkResume=this.originalWriterResume(row,value);
+    const authorReworkResume=this.verifyStartingTree(row,value)??this.originalWriterResume(row,value);
     return Object.freeze({taskId,turnId,attemptId:row.id,workRunId:row.work_run_id,contractDigest:row.contract_digest,
       receiptDigest:botCanonicalDigest(value),workspaceId:value.workspaceId,checkout:Object.freeze(value.checkout),objects:Object.freeze(value.objects),
       sourceHead:value.sourceHead,sharedGit:Object.freeze(checkout.common),writeRoots:Object.freeze(value.writeRoots),readRoots:Object.freeze(value.readRoots),
@@ -712,7 +737,7 @@ export class BotNativeGitRegistration {
 
   /** A pre-publication marker is only evidence of preserved draft bytes.
    * Never move a ref, manufacture a command receipt or settle the old turn. */
-  interruptedDraft(attemptId:string,workerId:string){
+  interruptedDraft(attemptId:string,workerId:string,successorOwner?:string){
     try{
       const row=this.attempts.row(attemptId);
       if(row.state!=='unknown'||!row.agent_turn_id||!row.agent_task_id||!row.agent_run_id)return null;
@@ -756,7 +781,7 @@ export class BotNativeGitRegistration {
       // The archived draft digest also seals the original native history (or
       // its absence) so a different binding cannot be substituted on continue.
       const history=interruptedWriterHistory(this.store,turn.task_id,prep.checkout.path,
-        {...scope.issued,preparedDigest:scope.author.preparedDigest});
+        {...scope.issued,preparedDigest:scope.author.preparedDigest},successorOwner);
       return {candidate,base,paths,workspaceId:scope.workspaceId,writeDigest:botCanonicalDigest(writes),history,
         resourceIdentity:directoryIdentity(workspace.path,[workspace.path]).identity};
     }catch{return null;}
