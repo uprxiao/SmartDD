@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { botDigestSchema,botReferenceIdSchema } from '@shared/bot-config';
 import { botWorkIdSchema,botWorkRunIdSchema,botWorkOriginScopeSchema } from '@shared/bot-work';
 import { botAttemptIdSchema } from '@shared/bot-execution';
-import { botAdmissionRequestSchema,botBudgetOperationIdSchema,botBudgetRevisionIdSchema,botBudgetPolicySchema,botBudgetQuoteSchema,botBudgetUsageProofSchema,botBudgetSaveSchema,
+import { botAdmissionDrainSchema,botAdmissionRequestSchema,botBudgetOperationIdSchema,botBudgetRevisionIdSchema,botBudgetPolicySchema,botBudgetQuoteSchema,botBudgetUsageProofSchema,botBudgetSaveSchema,
   type BotAdmissionRequest,type BotBudgetPolicy,type BotBudgetQuote,type BotBudgetUsageProof } from '@shared/bot-admission';
 import type { BotWorkService } from './work-service';
 import { botCanonicalDigest } from './content-store';
@@ -121,16 +121,29 @@ export class BotBudgetService {
     const op=b.operations.find(o=>o.id===prior.budgetOperationId);
     if(!op||op.state!=='unknown'||op.issuedAt===null||op.settledAt!==null||op.usage?.outcome!=='unknown'||
       op.workRunId!==prior.workRunId||op.attemptId!==prior.attemptId||op.input.taskId!==prior.taskId||op.input.turnId!==prior.turnId)return null;
-    const claim=this.db.prepare(`SELECT a.id FROM bot_admissions a JOIN agent_turns t ON t.turn_id=a.turn_id AND t.task_id=a.task_id AND t.run_id=a.run_id
+    const claim=this.db.prepare(`SELECT a.id,a.state,a.owner_epoch,a.drain_proof_json,a.drain_proof_digest FROM bot_admissions a JOIN agent_turns t ON t.turn_id=a.turn_id AND t.task_id=a.task_id AND t.run_id=a.run_id
       WHERE a.budget_operation_id=? AND a.work_id=? AND a.work_run_id=? AND a.attempt_id=? AND a.task_id=? AND a.turn_id=? AND a.run_id=?
-        AND a.state='unknown' AND a.intent_digest=? AND t.status='unknown' AND t.error_code='HOST_RESTARTED'
-        AND t.source_kind='delegation' AND t.native_turn_id IS NOT NULL AND t.started_at IS NOT NULL`).pluck()
-      .all(op.id,prior.workId,prior.workRunId,prior.attemptId,prior.taskId,prior.turnId,prior.runId,botCanonicalDigest(op.input));
+        AND a.state IN ('unknown','released') AND a.intent_digest=? AND t.status='unknown' AND t.error_code='HOST_RESTARTED'
+        AND t.source_kind='delegation' AND t.native_turn_id IS NOT NULL AND t.started_at IS NOT NULL`)
+      .all(op.id,prior.workId,prior.workRunId,prior.attemptId,prior.taskId,prior.turnId,prior.runId,botCanonicalDigest(op.input)) as
+        {id:string;state:string;owner_epoch:string;drain_proof_json:string|null;drain_proof_digest:string|null}[];
     if(claim.length!==1)return null;
+    const slot=claim[0];
+    if(slot.state==='released'){
+      if(!slot.drain_proof_json)return null;
+      const drain=botAdmissionDrainSchema.parse(JSON.parse(slot.drain_proof_json)),owner=drain.unknownPrivateDrain;
+      if(!owner?.writer||owner.taskId!==prior.taskId||owner.runId!==prior.runId||owner.ownerInstanceId!==slot.owner_epoch||
+        drain.originalReceiptId!==op.usage.originalReceiptId||botCanonicalDigest(drain)!==slot.drain_proof_digest||
+        !drain.nativeSafe||!drain.descendantsSafe||!drain.actualQueueReleased||!drain.admissionFrozen||!drain.businessSafe)return null;
+      const releases=this.db.prepare(`SELECT payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=?
+        AND causation_id=? AND kind='member-admission-released' AND authority='host' LIMIT 2`)
+        .pluck().all(prior.workId,prior.workRunId,slot.id);
+      if(releases.length!==1||typeof releases[0]!=='string'||botCanonicalDigest(JSON.parse(releases[0]))!==botCanonicalDigest({drain}))return null;
+    }
     const events=this.db.prepare(`SELECT kind,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=? AND authority='host'
       AND ((causation_id=? AND kind IN ('budget-issued','budget-actual-receipt')) OR
            (causation_id=? AND kind='native-turn-issue-authorized')) ORDER BY seq LIMIT 4`)
-      .all(prior.workId,prior.workRunId,op.id,claim[0]) as {kind:string;payload_json:string}[];
+      .all(prior.workId,prior.workRunId,op.id,slot.id) as {kind:string;payload_json:string}[];
     if(events.length!==3||events[0].kind!=='budget-issued'||events[1].kind!=='native-turn-issue-authorized'||
       events[2].kind!=='budget-actual-receipt')return null;
     const usageDigest=botCanonicalDigest(op.usage),operationKey=op.operationKey;

@@ -7,7 +7,7 @@ import { botAdmissionRequestSchema,botAdmissionIdSchema,botAdmissionStateSchema,
   type BotAdmissionRequest,type BotAdmissionProof,type BotAdmissionDrain } from '@shared/bot-admission';
 import { AgentStore } from '../agent/agent-store';
 import { DirectoryQueue,overlappingIdentity } from '../agent/directory-queue';
-import type {ManagedNativeGitPreparation} from '../agent/managed-work-boundary';
+import {hasUnclosedNativeGitWorker,type ManagedNativeGitPreparation} from '../agent/managed-work-boundary';
 import { BotActorService } from './actor-service';
 import { BotPlanService } from './plan-service';
 import { BotAttemptService } from './attempt-service';
@@ -15,7 +15,7 @@ import { BotQualityService } from './quality-service';
 import { BotBudgetService } from './budget-service';
 import { botCanonicalDigest } from './content-store';
 import {managedMemberQueueOrderComplete,managedMemberQueueSequence} from './member-queue-order';
-import { requiredMethodBlock,workEvent } from './work-ledger';
+import { otherWorkspaceClaimsSql,requiredMethodBlock,workEvent } from './work-ledger';
 import type {NativeGitPreparationRequest} from './native-git-registration';
 
 const rowSchema=z.object({
@@ -299,7 +299,7 @@ export class BotAdmissionService {
   /** Only actual claimed exclusive resource identities block another task.
    * A model name, unrelated project, or pending request does not serialize it. */
   conflictsWithIdentity(taskId:string,identity:string){
-    const rows=z.array(rowSchema).parse(this.db.prepare("SELECT * FROM bot_admissions WHERE state IN ('claimed','unknown') AND task_id<>?").all(taskId));
+    const rows=z.array(rowSchema).parse(this.db.prepare(`SELECT * FROM bot_admissions WHERE ${otherWorkspaceClaimsSql}`).all(taskId));
     return rows.some(row=>{const proof=this.proof(row);return !!proof?.resourceIdentity&&['shared-write','isolated-worktree'].includes(proof.kind)&&overlappingIdentity(identity,proof.resourceIdentity);});
   }
   activeForRun(runId:string){
@@ -374,10 +374,25 @@ export class BotAdmissionService {
         throw new Error('原真实活动、后代、业务或资源仍未安全收口');
       if(drain.unknownPrivateDrain){
         const d=drain.unknownPrivateDrain,turn=this.store.inputForTurn(turnId);
-        if(row.state!=='unknown'||proof.kind!=='private-documents'||proof.actualQueueId||proof.resourceIdentity||!row.attempt_id||
+        const matchingResource=d.writer?proof.kind==='isolated-worktree'&&proof.resourceIdentity===d.writer.resourceIdentity:
+          proof.kind==='private-documents'&&!proof.resourceIdentity;
+        if(row.state!=='unknown'||!matchingResource||proof.actualQueueId||!row.attempt_id||
           d.runId!==row.run_id||d.taskId!==row.task_id||d.ownerInstanceId!==row.owner_epoch||!turn||turn.task_id!==taskId||
           turn.run_id!==row.run_id||turn.status!=='unknown'||turn.error_code!=='HOST_RESTARTED')
           throw Error('原未知私有资源排空与实际归属不符');
+        if(d.writer){
+          const writer=d.writer;
+          const launch=this.db.prepare(`SELECT payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=?
+            AND causation_id=? AND authority='host' AND kind='native-git-author-worker-armed'
+            AND json_extract(payload_json,'$.workerId')=? AND json_extract(payload_json,'$.turnId')=?
+            AND json_extract(payload_json,'$.taskId')=? AND json_extract(payload_json,'$.runId')=?`)
+            .pluck().get(row.work_id,row.work_run_id,row.attempt_id,writer.workerId,turnId,taskId,row.run_id);
+          if(typeof launch!=='string')throw Error('原作者执行器与收尾回执不符');
+          workEvent(this.db,row.work_id,row.work_run_id,'native-git-author-worker-closed','host',row.attempt_id,
+            {...JSON.parse(launch),kind:'drained',root:writer.root,descendants:writer.descendants,recovered:true},this.now());
+          if(hasUnclosedNativeGitWorker(this.db,{taskId}))throw Error('仍有未收尾的原作者执行器');
+          emit(taskId,'run.native_git_worker_closed',{runId:d.runId,turnId,workerId:writer.workerId});
+        }
       }
       if(proof.actualQueueId){
         const q=this.queue.get(proof.actualQueueId);if(!q||q.task_id!==taskId||q.state!=='released')throw new Error('原 M14 实际目录资格尚未释放');

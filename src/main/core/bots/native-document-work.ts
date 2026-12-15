@@ -3,7 +3,7 @@ import {z} from 'zod';
 import {botModelBindingSchema,botDigestSchema,botInstanceIdSchema,botInstanceRevisionIdSchema} from '@shared/bot-config';
 import {botLaunchCheckKeys,botWorkIdSchema,botWorkRunIdSchema,type BotLaunchCheck,type BotPreflightProof,type BotWorkSource} from '@shared/bot-work';
 import {botPlanDeferredFinalTests,botPlanNodeKey,type BotPlanDocument,type BotPlanTask,type BotPlanTicket} from '@shared/bot-plan';
-import {botBudgetUsageProofSchema,type BotAdmissionRequest,type BotAdmissionProof} from '@shared/bot-admission';
+import {botBudgetUsageProofSchema,type BotAdmissionDrain,type BotAdmissionRequest,type BotAdmissionProof} from '@shared/bot-admission';
 import type {AgentStore} from '../agent/agent-store';
 import type {AgentRunService} from '../agent/agent-run-service';
 import {assertManagedNativeGitCheckout,hasUnclosedNativeGitWorker,type ManagedNativeGitPreparation,type ManagedTaskWorkDirectory} from '../agent/managed-work-boundary';
@@ -81,7 +81,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     privateLeads:BotPrivateLeadWorkspace;privateWorkspaces:BotPrivateWorkspaceService;businessBusy:(taskId:string)=>boolean;documentEvidence:DocumentEvidenceAuthority;
     softwareEvidence?:SoftwareEvidenceAuthority;projectInputs?:BotProjectSnapshotInputs;
     nativeAuthor?:{profiles:NativeAuthorProfile;git:Pick<BotNativeGitRegistration,'projectLaunch'> &
-      Partial<Pick<BotNativeGitRegistration,'retainedCandidate'|'supplementCandidate'>>;
+      Partial<Pick<BotNativeGitRegistration,'retainedCandidate'|'supplementCandidate'|'interruptedDraft'>>;
       inputs:Pick<M14GitInputAuthority,'sourceBeforeLaunch'|'assertAuthorBase'|'softwareBaseline'>;approvals:Pick<SoftwareVerificationApprovals,'checkPlanContract'>}},private readonly now=Date.now){}
   private get db(){return this.d.store.sqlite;}
   private profile(model:Model){
@@ -699,9 +699,10 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
   };
   private drained(input:BotAdmissionRequest,proof:BotAdmissionProof,runId:string|null,receiptId:string){
     const none=runId===null,terminal=originalM14TurnTerminal(this.d.store,input.taskId,input.turnId)??(none?originalM14NeverIssued(this.d.store,input.taskId,input.turnId):null);
-    const writer=proof.kind==='isolated-worktree';
+    const writer=proof.kind==='isolated-worktree',interrupted=writer&&terminal?.turn.status==='unknown';
     if(!terminal||terminal.receiptId!==receiptId||terminal.turn.run_id!==runId||(!writer&&proof.kind!=='private-documents')||proof.actualQueueId||
-      writer!==!!proof.resourceIdentity||writer&&!input.attemptId||hasUnclosedNativeGitWorker(this.db,{taskId:input.taskId}))
+      writer!==!!proof.resourceIdentity||writer&&!input.attemptId||
+      (!interrupted&&hasUnclosedNativeGitWorker(this.db,{taskId:input.taskId})))
       throw Error('原 M14 回合或专用工作区排空收据不可核');
     const admission=z.object({id:z.string(),budget_operation_id:z.string(),resource_proof_digest:botDigestSchema,owner_epoch:z.string()}).parse(this.db.prepare("SELECT id,budget_operation_id,resource_proof_digest,owner_epoch FROM bot_admissions WHERE task_id=? AND turn_id=? AND work_id=? AND member_id=? AND run_id IS ? AND state IN ('claimed','unknown')").get(input.taskId,input.turnId,input.workId,input.memberId,runId));
     if(admission.resource_proof_digest!==botCanonicalDigest(proof)||this.d.store.pendingRequests(input.taskId).length||this.d.businessBusy(input.taskId))
@@ -726,7 +727,9 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     if(!none&&actual.length!==1)throw Error('原实际运行不存在');
     for(const r of actual){
       const active=this.d.runs.active(r.run_id),processes=z.array(z.object({kind:z.string(),state:z.string()})).parse(this.db.prepare('SELECT kind,state FROM capability_run_processes WHERE run_id=?').all(r.run_id));
-      if(this.d.runs.nativeBusy(r.run_id)||this.db.prepare("SELECT 1 FROM capability_run_activities WHERE run_id=? AND state='active'").get(r.run_id)||
+      // nativeBusy includes the very worker whose final receipt we must
+      // verify below. No in-memory run can participate in restart recovery.
+      if((interrupted?!!active:this.d.runs.nativeBusy(r.run_id))||this.db.prepare("SELECT 1 FROM capability_run_activities WHERE run_id=? AND state='active'").get(r.run_id)||
         this.db.prepare("SELECT 1 FROM application_invocations WHERE run_id=? AND ended_at IS NULL").get(r.run_id))throw Error('原实际原生或业务活动仍在途');
       if(active){
         if(!['preparing','prepared','active'].includes(r.state)||input.attemptId||active.taskId!==input.taskId||active.closing||active.turnId||!active.readOnly||!active.managedContext||!active.managedEffectiveLaunch||
@@ -736,12 +739,12 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     // Orphan active activities/processes in earlier runs are not ignored.
     if(this.db.prepare("SELECT 1 FROM capability_run_processes p JOIN capability_runs r ON r.run_id=p.run_id WHERE r.task_id=? AND r.ended_at IS NOT NULL AND p.state NOT IN ('canceled','exited')").get(input.taskId)||
       this.db.prepare("SELECT 1 FROM capability_run_activities a JOIN capability_runs r ON r.run_id=a.run_id WHERE r.task_id=? AND a.state='active'").get(input.taskId))throw Error('原任务仍有未核的历史活动');
-    let unknownPrivateDrain:NonNullable<ReturnType<AgentRunService['observeStoppedPreviousNativeOwner']>>|undefined;
+    let unknownPrivateDrain:BotAdmissionDrain['unknownPrivateDrain'];
     if(terminal.turn.status==='unknown'){
       // An unresolved issued result stays unresolved. Only an exact previous
       // delegated private actor, positively drained by the native owner
       // observer, can relinquish its physical slot for independent work.
-      if(writer||!runId||!input.attemptId||!input.workRunId||terminal.turn.source_kind!=='delegation'||terminal.turn.error_code!=='HOST_RESTARTED')throw Error('原实际结果仍未知，暂无可核私有排空');
+      if(!runId||!input.attemptId||!input.workRunId||terminal.turn.source_kind!=='delegation'||terminal.turn.error_code!=='HOST_RESTARTED')throw Error('原实际结果仍未知，暂无可核私有排空');
       const attempt=this.d.attempts.row(input.attemptId);
       if(attempt.work_id!==input.workId||attempt.work_run_id!==input.workRunId||attempt.member_id!==input.memberId||attempt.agent_task_id!==input.taskId||
         (attempt.agent_run_id!==null&&attempt.agent_run_id!==runId)||(attempt.agent_turn_id!==null&&attempt.agent_turn_id!==input.turnId)||
@@ -755,6 +758,22 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
       const observed=this.d.runs.observeStoppedPreviousNativeOwner(runId,input.taskId);
       if(!observed||observed.ownerInstanceId!==admission.owner_epoch)throw Error('原未知结果的实际进程/独立资源尚未核证排空');
       unknownPrivateDrain=observed;
+      if(writer){
+        // Only the supervisor's original exit and a complete unpublished
+        // draft permit relinquishing the member. Never replay this turn.
+        if(!this.db.prepare(`SELECT 1 FROM bot_work_events WHERE work_id=? AND work_run_id=? AND causation_id=?
+          AND authority='host' AND kind='native-git-author-worker-attached' AND json_type(payload_json,'$.receipt')='object'`)
+          .get(input.workId,input.workRunId,input.attemptId))throw Error('旧作者缺独立退出凭据');
+        const stopped=this.d.runs.observePreviousWriterProcesses({workId:input.workId,workRunId:input.workRunId,
+          taskId:input.taskId,turnId:input.turnId,runId,attemptId:input.attemptId},admission.owner_epoch);
+        if(!stopped?.verifiedExit)throw Error('原作者缺独立退出回执或仍有活动进程');
+        const draft=this.d.nativeAuthor?.git.interruptedDraft?.(input.attemptId,stopped.workerId);
+        if(!draft||draft.resourceIdentity!==proof.resourceIdentity||
+          !this.db.prepare("SELECT 1 FROM agent_workspaces WHERE workspace_id=? AND child_task_id=? AND kind='git_worktree' AND state='ready'")
+            .get(draft.workspaceId,input.taskId))throw Error('原作者工作副本或未发布草稿不一致');
+        unknownPrivateDrain={...observed,writer:{workerId:stopped.workerId,workspaceId:draft.workspaceId,
+          resourceIdentity:draft.resourceIdentity,draftDigest:botCanonicalDigest(draft),root:stopped.root,descendants:stopped.descendants}};
+      }
     }
     return {originalReceiptId:receiptId,originalDigest:botCanonicalDigest({terminal:terminal.digest,admission:admission.id,resource:proof,actual,none,...(unknownPrivateDrain?{unknownPrivateDrain}: {})}),actualQueueReleased:true,nativeSafe:true,descendantsSafe:true,businessSafe:true,admissionFrozen:true,
       ...(unknownPrivateDrain?{unknownPrivateDrain}: {})};

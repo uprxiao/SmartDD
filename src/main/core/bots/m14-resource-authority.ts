@@ -5,6 +5,7 @@ import { botPlanTaskSchema,botPlanTicketSchema } from '@shared/bot-plan';
 import { botAdmissionProofSchema,botAdmissionDrainSchema,botAdmissionRequestSchema,type BotAdmissionRequest,type BotAdmissionProof,type BotAdmissionDrain } from '@shared/bot-admission';
 import type { AgentStore } from '../agent/agent-store';
 import { DirectoryQueue,directoryIdentity,overlappingIdentity } from '../agent/directory-queue';
+import {otherWorkspaceClaimsSql} from './work-ledger';
 import type { AdmissionResourceAuthority } from './admission-service';
 import { botCanonicalDigest } from './content-store';
 import { isProjectTextCandidateRegistration } from '../agent/host-artifact-workspace';
@@ -222,7 +223,7 @@ export class M14BotResourceAuthority implements AdmissionResourceAuthority {
       try{if(overlappingIdentity(identity,directoryIdentity(terminal.initialCwd,[terminal.initialCwd]).identity))return 'user-terminal-resource-conflict';}
       catch{if(terminal.projectId===observed.projectId)return 'user-terminal-resource-unverified';}
     }
-    const claims=z.array(z.object({resource_proof_json:z.string(),resource_proof_digest:botDigestSchema})).parse(this.db.prepare("SELECT resource_proof_json,resource_proof_digest FROM bot_admissions WHERE task_id<>? AND state IN ('claimed','unknown')").all(input.taskId));
+    const claims=z.array(z.object({resource_proof_json:z.string(),resource_proof_digest:botDigestSchema})).parse(this.db.prepare(`SELECT resource_proof_json,resource_proof_digest FROM bot_admissions WHERE ${otherWorkspaceClaimsSql}`).all(input.taskId));
     for(const row of claims){
       const proof=botAdmissionProofSchema.parse(JSON.parse(row.resource_proof_json));
       if(botCanonicalDigest(proof)!==row.resource_proof_digest)return 'other-managed-owner-unverified';

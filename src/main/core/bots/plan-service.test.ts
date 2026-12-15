@@ -4705,9 +4705,16 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
     const root={pid:12345,startedAt:'darwin-proc-v1:12345:1'},bridge={pid:12346,startedAt:'darwin-proc-v1:12346:2'};
     const runs=new AgentRunService({store:f.store,drivers:new Map(),processes:{read:()=>null,state:p=>p.pid===root.pid?'stopped':bridgeState,
       ownedGroup:()=>groupStopped?{state:'stopped',processes:[]}:{state:'running',processes:[bridge]}},host:{instanceId:newOwner,pid:process.pid,startedAt:null}});
+    const workerId=randomUUID(),workspaceId=randomUUID(),identity=directoryIdentity(workspace.path,[workspace.path]).identity;
+    let draftIdentity='';
     const native=new NativeDocumentWorkRuntime({store:f.store,runs,works:f.works,teams:f.teams,actors:f.actors,plans:f.plans,attempts:f.attempts,
       methods:new OfficialBotMethods(f.db,join(f.root,'methods')),budget,profiles:{profileProof:()=>null,status:()=>{throw Error('not used by drain');},capabilityForHostOnly:()=>null,verifyHostOnlyProjection:()=>false,currentHostOnlyRun:()=>null},
-      privateLeads:new BotPrivateLeadWorkspace(join(realpathSync(f.root),'lead-private'),f.store),privateWorkspaces:privateRoot,businessBusy:()=>false,documentEvidence:f.documentEvidence});
+      privateLeads:new BotPrivateLeadWorkspace(join(realpathSync(f.root),'lead-private'),f.store),privateWorkspaces:privateRoot,businessBusy:()=>false,documentEvidence:f.documentEvidence,
+      nativeAuthor:{profiles:{authorFileProof:()=>null,canRenewAuthorFileProof:()=>false,capabilityForGitAuthor:()=>null,currentGitAuthorRun:()=>null,verifyGitAuthorProjection:()=>false},
+        git:{projectLaunch:()=>{throw Error('No clone');},interruptedDraft:(id:string,worker:string)=>id===a.id&&worker===workerId?
+          {workspaceId,resourceIdentity:draftIdentity,base:'a'.repeat(40),candidate:'b'.repeat(40),paths:['note.md'],writeDigest:'c'.repeat(64)}:null},
+        inputs:new M14GitInputAuthority({store:f.store,attempts:f.attempts,artifacts:f.repo,plans:f.plans}),
+        approvals:new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment:()=>{throw Error('Not used');}})}});
     const policy=new M14BotResourceAuthority(f.store,queue,{
       inspect:(input,observed)=>({ready:true,proof:{id:'controlled-private-policy',digest:botCanonicalDigest([input.taskId,observed.cwd]),kind:'private-documents',allowedIdentity:directoryIdentity(observed.cwd,[observed.cwd]).identity,immutableInputs:true}}),
       drain:native.resources.drain,
@@ -4775,6 +4782,57 @@ describe('DEV12 exact original group communication and M14 lifecycle boundaries'
     expect(()=>restored.release(taskId,turn.turn_id,original.receiptId)).toThrow('尚未核证排空');
     expect(restored.activeForMember(f.author.id)?.state).toBe('unknown');
     bridgeState='stopped';
+    // A059 controlled Git resource and draft authority, real recovery events,
+    // receipt file, release transaction, owner checks and original budget.
+    const rollbackWriter=Error('restore private document scenario');
+    expect(()=>f.db.transaction(()=>{
+      const resource={...claimed.admission!.resource,kind:'isolated-worktree',resourceIdentity:identity};
+      f.db.prepare('UPDATE bot_admissions SET resource_proof_json=?,resource_proof_digest=? WHERE turn_id=?')
+        .run(JSON.stringify(resource),botCanonicalDigest(resource),turn.turn_id);
+      f.db.prepare("INSERT INTO agent_workspaces(workspace_id,task_id,child_task_id,kind,repo_root,path,branch,base_commit,state,created_at,updated_at) VALUES(?,?,?,'git_worktree',?,?,?,?, 'ready',?,?)")
+        .run(workspaceId,f.actor.taskId,taskId,f.dir,workspace.path,'candidate','a'.repeat(40),'2026-12-08','2026-12-08');
+      const launch={workerId,runId,taskId,turnId:turn.turn_id,bindingId,generation:1,preparation:'a'.repeat(64),permitDigest:'b'.repeat(64)};
+      const directory='turn-Abc123',folder=join(f.root,'bot-native-workers',directory),file=join(folder,'exit.json');
+      mkdirSync(folder,{recursive:true,mode:0o700});writeFileSync(file,'',{mode:0o600});
+      const {dev,ino}=lstatSync(file,{bigint:true}),receipt={directory,dev:String(dev),ino:String(ino)};
+      const writer={pid:12347,startedAt:'darwin-proc-v1:12347:1'},child={pid:12348,startedAt:'darwin-proc-v1:12348:1'};
+      const event=(kind:string,data:unknown)=>workEvent(f.db,f.work.id,f.attempts.row(a.id).work_run_id,'native-git-author-worker-'+kind,'host',a.id,data,Date.now());
+      event('armed',launch);event('attached',{...launch,root:writer,receipt});event('descendants',{...launch,root:writer,descendants:[]});
+      const release=()=>restored.release(taskId,turn.turn_id,original.receiptId);
+      expect(release).toThrow('原作者缺独立退出回执');
+      writeFileSync(file,JSON.stringify({schema:1,exitCode:0,root:writer,descendants:[child]})+'\n');
+      expect(release).toThrow('原作者工作副本或未发布草稿不一致');
+      expect(hasUnclosedNativeGitWorker(f.db,{taskId})).toBe(true);
+      expect(restored.activeForMember(f.author.id)?.state).toBe('unknown');
+      draftIdentity=identity;
+      // A second unmatched launch rolls back the close event and the slot release.
+      const another=Error('restore unique writer');
+      expect(()=>f.db.transaction(()=>{
+        workEvent(f.db,f.work.id,f.attempts.row(a.id).work_run_id,'native-git-author-worker-armed','host',randomUUID(),
+          {...launch,workerId:randomUUID()},Date.now());
+        expect(release).toThrow('仍有未收尾');
+        expect(f.db.prepare("SELECT 1 FROM bot_work_events WHERE kind='native-git-author-worker-closed' AND causation_id=?").get(a.id)).toBeUndefined();
+        expect(restored.activeForMember(f.author.id)?.state).toBe('unknown');
+        throw another;
+      })()).toThrow(another);
+      const verified=release();
+      expect(verified).toMatchObject({state:'released',drain:{unknownPrivateDrain:{writer:{workerId,workspaceId,resourceIdentity:identity}}}});
+      expect(release()).toEqual(verified);
+      expect(hasUnclosedNativeGitWorker(f.db,{taskId})).toBe(false);
+      expect(restored.activeForMember(f.author.id)).toBeNull();
+      expect(restored.conflictsWithIdentity('other-task',identity)).toBe(true);
+      expect(budget.interruptedTurnCapacity(prior)).toMatchObject({used:1,reserved:0,operationId:op});
+      const rollbackDigest=Error('restore exact drain');
+      expect(()=>f.db.transaction(()=>{
+        f.db.prepare('UPDATE bot_admissions SET drain_proof_digest=? WHERE turn_id=?').run('0'.repeat(64),turn.turn_id);
+        expect(budget.interruptedTurnCapacity(prior)).toBeNull();
+        throw rollbackDigest;
+      })()).toThrow(rollbackDigest);
+      expect(budget.summary(f.work.id)).toEqual(beforeCheck);
+      expect(f.store.turn(turn.turn_id)?.status).toBe('unknown');
+      expect(restored.tryClaim(taskId,turn.turn_id).granted).toBe(false);
+      throw rollbackWriter;
+    })()).toThrow(rollbackWriter);
     const released=restored.release(taskId,turn.turn_id,original.receiptId);
     expect(released).toMatchObject({state:'released',reason:'actual-drain-verified-original-result-unknown',drain:{unknownPrivateDrain:{runId,taskId,ownerInstanceId:owner,root,groupState:'stopped'}}});
     expect(restored.activeForMember(f.author.id)).toBeNull();

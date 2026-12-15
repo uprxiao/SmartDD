@@ -52,7 +52,12 @@ export const botAdmissionProofSchema=z.object({
   evidenceId:botReferenceIdSchema,evidenceDigest:botDigestSchema,kind:z.enum(['shared-write','proven-read','isolated-worktree','private-documents']),
 }).strict();
 const nativeProcessIdentitySchema=z.object({pid:z.number().int().positive().max(2147483647),startedAt:z.string().min(1).max(256)}).strict();
+const interruptedWriterDrain=z.object({
+  workerId:z.string().uuid(),workspaceId:botReferenceIdSchema,resourceIdentity:z.string().min(1).max(8192),
+  draftDigest:botDigestSchema,root:nativeProcessIdentitySchema,descendants:z.array(nativeProcessIdentitySchema).min(1).max(256),
+}).strict();
 const unknownPrivateDrainSchema=z.object({
+  writer:interruptedWriterDrain.optional(),
   runId:botReferenceIdSchema,taskId:botReferenceIdSchema,ownerInstanceId:botReferenceIdSchema,root:nativeProcessIdentitySchema,
   groupState:z.literal('stopped'),processes:z.array(nativeProcessIdentitySchema.extend({kind:z.enum(['cli','bridge'])}).strict()).min(1).max(64),
 }).strict();

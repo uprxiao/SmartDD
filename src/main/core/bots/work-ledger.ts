@@ -5,6 +5,11 @@ import { botDigestSchema,botReferenceIdSchema } from '@shared/bot-config';
 import { botWorkIdSchema,botWorkRunIdSchema,botPrepareIdSchema,botLaunchReceiptIdSchema, type BotWorkId,type BotWorkRunId,type BotLaunchRejectReason,type BotLaunchCheck } from '@shared/bot-work';
 import type { LaunchClockSample } from './launch-clock';
 
+// An interrupted Git draft still owns its original directory after the
+// physical member slot drains. Other tasks cannot claim overlapping paths.
+export const otherWorkspaceClaimsSql=`task_id<>? AND (state IN ('claimed','unknown') OR
+  (state='released' AND json_extract(drain_proof_json,'$.unknownPrivateDrain.writer') IS NOT NULL))`;
+
 export const directDocumentCompletionKey='bot-direct-document-completed:';
 
 export function workEvent(db:Database.Database,workId:BotWorkId,workRunId:BotWorkRunId|null,kind:string,

@@ -488,7 +488,14 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     for(const a of admissions.filter(a=>['claimed','unknown'].includes(a.state))){
       const actual=originalM14TurnTerminal(this.d.store,a.input.taskId,a.input.turnId)??(a.state==='unknown'?originalM14NeverIssued(this.d.store,a.input.taskId,a.input.turnId):null);if(!actual)continue;
       try{if(a.budgetOperationId)this.d.budget.settle(a.budgetOperationId,actual.receiptId);}catch{/* Money and unresolved issue are not zero. */}
-      if(actual.turn.status==='unknown')this.d.admissions.markUnknown(a.input.taskId,a.input.turnId,'原实际回合终态待核');
+      if(actual.turn.status==='unknown'){
+        this.d.admissions.markUnknown(a.input.taskId,a.input.turnId,'原实际回合终态待核');
+        // Draft verification reads the persisted attempt state. Record the
+        // original unknown before the first release check, even on a quiet restart.
+        if(a.resource?.kind==='isolated-worktree'&&a.input.attemptId){
+          try{this.d.attempts.settleTerminal(a.input.attemptId);}catch{continue;}
+        }
+      }
       try{this.d.admissions.release(a.input.taskId,a.input.turnId,actual.receiptId);}catch{/* Hold original owner until actual provider/physical drain. */}
     }
     const runId=z.string().optional().parse(this.db.prepare('SELECT id FROM bot_work_runs WHERE work_id=?').pluck().get(workId));

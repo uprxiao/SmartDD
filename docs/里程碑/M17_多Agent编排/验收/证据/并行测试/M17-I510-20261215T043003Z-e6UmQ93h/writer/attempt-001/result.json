@@ -1,0 +1,40 @@
+{
+  "case": "M17-A059",
+  "time": "2026-12-15T04:34:50.622253+00:00",
+  "os": "macOS-26.6.1-arm64-arm-64bit-Mach-O",
+  "branch": "feature/0.1.8",
+  "base": "8b27b7d0cfc5b85bbb87d0ce05e2ef26cca14d0b",
+  "source": {
+    "src/main/core/bots/admission-service.ts": "7e2f43948de700891002c8000ec11f81376aff75a7b545e7d26a0ab148f5fa16",
+    "src/main/core/bots/budget-service.ts": "74267892cda5e8b0664d66f5d759e9d7822e966d1c5580e6809fa84551037b11",
+    "src/main/core/bots/m14-resource-authority.ts": "3b83dbc960391f19c7b64c2078fad421618584460d737b14cb7b473b8c343c44",
+    "src/main/core/bots/native-document-work.ts": "9338eeb5597a985664a4ef828c56d01b76b2156002aa336a730802356242bc32",
+    "src/main/core/bots/plan-service.test.ts": "94613cd9b37f459b991e5a8fccc0379d9df85f6a3885dff2d19aa74ac8dfe5ee",
+    "src/main/core/bots/work-ledger.ts": "0cc7f6ee2b22a82006c3ece6946b75a703823b2e598e75fcc2d159498f8133da",
+    "src/main/core/bots/work-runtime.ts": "f53241932a36ab39ee324fb0a683e8d3b5b4a2004f973fd8e169c38fbbe68a98",
+    "src/shared/bot-admission.ts": "966f85b9c159fab011dad9cc58087eb3c9595b2ac9563d9ef93ee9403d0e18fc"
+  },
+  "red": [
+    "原 M14 回合或专用工作区排空收据不可核",
+    "原实际原生或业务活动仍在途",
+    "released admission: interruptedTurnCapacity returned null"
+  ],
+  "batches": [
+    {
+      "command": "NODE_OPTIONS=--no-experimental-webstorage node_modules/.bin/vitest run --no-cache src/main/core/bots/plan-service.test.ts src/main/core/agent/interrupted-writer.test.ts src/main/core/bots/mac-codex-author-worker.test.ts src/renderer/features/bots/bots-workspace.test.tsx -t 'R33|A059|A027/A038 prepares|admission|drain|released private physical slot|original budget|worker|member queue'",
+      "passed": 78,
+      "filtered": 168,
+      "seconds": 147.52,
+      "scope": "before final budget and startup changes"
+    },
+    {
+      "command": "NODE_OPTIONS=--no-experimental-webstorage node_modules/.bin/vitest run --no-cache src/main/core/bots/plan-service.test.ts src/main/core/agent/interrupted-writer.test.ts src/main/core/bots/mac-codex-author-worker.test.ts src/renderer/features/bots/bots-workspace.test.tsx -t 'A059|R33/R09|R33:|R09:|released private physical slot|original budget|B043'",
+      "passed": 17,
+      "filtered": 229,
+      "seconds": 9.16,
+      "scope": "final"
+    }
+  ],
+  "typecheck": "passed",
+  "newPasses": []
+}
