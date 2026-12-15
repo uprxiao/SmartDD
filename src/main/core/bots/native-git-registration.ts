@@ -771,7 +771,11 @@ export class BotNativeGitRegistration {
       const writer=dirname(scope.objects.path),refs=exactWorkspaceDirectory(join(writer,'refs','heads'));
       const marker=join(writer,'willyou-candidate');
       const base=scope.sourceHead,candidate=lstatSync(marker,{throwIfNoEntry:false})?this.readCandidateId(marker):null;
-      if(this.readCandidateId(join(refs.path,'willyou-author'))!==base||candidate===base)return null;
+      // The pinned command updates only the private HEAD. A crash may land
+      // after that update but before registration. Seal this distinction in
+      // the draft digest without treating it as a submission or a receipt.
+      const privateHead=this.readCandidateId(join(refs.path,'willyou-author'));
+      if(candidate===base||(privateHead!==base&&privateHead!==candidate))return null;
       const writes=this.observedCheckoutWrites(row,{taskId:turn.task_id,turnId:turn.turn_id,runId:turn.run_id,
         bindingId:scope.issued.bindingId,generation:scope.issued.generation,driverId:'codex-app-server',
         nativeTurnId:turn.native_turn_id},workspace.path,Number.MAX_SAFE_INTEGER);
@@ -799,7 +803,7 @@ export class BotNativeGitRegistration {
       // its absence) so a different binding cannot be substituted on continue.
       const history=interruptedWriterHistory(this.store,turn.task_id,prep.checkout.path,
         {...scope.issued,preparedDigest:scope.author.preparedDigest},successorOwner);
-      return {candidate,base,paths,workspaceId:scope.workspaceId,writeDigest:botCanonicalDigest(writes),history,
+      return {candidate,base,...(privateHead!==base?{privateHead}:{}),paths,workspaceId:scope.workspaceId,writeDigest:botCanonicalDigest(writes),history,
         resourceIdentity:directoryIdentity(workspace.path,[workspace.path]).identity};
     }catch{return null;}
   }

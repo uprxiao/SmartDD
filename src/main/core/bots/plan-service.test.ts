@@ -3431,7 +3431,25 @@ exec git "$@"
         workEvent(f.db,eventRow.work_id,eventRow.work_run_id,'native-git-author-effect-observed','host',attempt.id,
           {...write,result:'native-terminal',observationDigest:sha('observed')},Date.now());
         expect(draft()).toMatchObject({candidate:beforeCommit?null:head,base,paths:['note.md'],history:null});
-        if(beforeCommit){
+        if(!beforeCommit){
+          // The native command advances the private ref before structured submission.
+          const staged=draft();
+          git(tree,...privateGit,'update-ref','HEAD',head,base);
+          try{
+            const committed=draft();
+            expect(committed).toMatchObject({candidate:head,base,paths:['note.md'],history:null});
+            expect(botCanonicalDigest(committed)).not.toBe(botCanonicalDigest(staged));
+            expect(git(tree,'rev-parse','HEAD')).toBe(base);
+            expect(events('intent')).toBe(0);
+            expect(events('done')).toBe(0);
+            const other=git(tree,...privateGit,'commit-tree',objectTree!,'-p',base,'-m','other private head');
+            git(tree,...privateGit,'update-ref','HEAD',other,head);
+            expect(draft()).toBeNull();
+            git(tree,...privateGit,'update-ref','HEAD',head,other);
+            expect(draft()).toEqual(committed);
+          }finally{git(tree,...privateGit,'update-ref','HEAD',base,head);}
+          expect(draft()).toEqual(staged);
+        }else{
           expect(existsSync(marker)).toBe(false);
           expect(git(tree,'status','--porcelain')).toBe('?? note.md');
           writeFileSync(join(tree,'restricted.md'),'changed');
