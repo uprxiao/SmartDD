@@ -145,6 +145,8 @@ export class BotBudgetService {
   turnLimitBlock(workId:string,runId:string){
     // Native preflight can refuse before an admission is created. Count
     // only the current plan's prepared attempts and deduplicate by attempt.
+    const policy=this.current(workId),limit=policy.policy.maxManagedTurns;
+    if(limit===null||!policy.id)return null;
     const pending=this.db.prepare(`SELECT count(*) FROM (
       SELECT COALESCE(attempt_id,id) FROM bot_admissions
         WHERE work_id=? AND work_run_id=? AND state='queued' AND reason=?
@@ -152,12 +154,17 @@ export class BotBudgetService {
       SELECT a.id FROM bot_execution_attempts a JOIN bot_work_runs r ON r.id=a.work_run_id
         WHERE a.work_id=? AND a.work_run_id=? AND a.plan_revision_id=r.current_plan_revision_id
           AND a.state='prepared' AND a.agent_task_id IS NULL AND r.ended_at IS NULL
-    )`).pluck().get(workId,runId,managedTurnLimitReason,workId,runId) as number;
+      UNION
+      SELECT 'review:'||n.node_key FROM bot_plan_nodes n JOIN bot_work_runs r ON r.id=n.work_run_id
+        WHERE r.work_id=? AND r.id=? AND n.plan_revision_id=r.current_plan_revision_id AND n.state='pending'
+          AND EXISTS (SELECT 1 FROM bot_work_events e WHERE e.work_run_id=r.id AND e.authority='host'
+            AND e.kind='review-turn-limit' AND json_extract(e.payload_json,'$.plan')=n.plan_revision_id
+            AND json_extract(e.payload_json,'$.key')=n.node_key AND json_extract(e.payload_json,'$.revision')=?)
+    )`).pluck().get(workId,runId,managedTurnLimitReason,workId,runId,workId,runId,policy.id) as number;
     if(!pending)return null;
-    const limit=this.current(workId).policy.maxManagedTurns;
     // Uncertain holds alone do not establish that the user must raise the cap.
     const used=this.rows(workId).filter(op=>op.state!=='cancelled'&&op.issuedAt!==null).length;
-    return limit!==null&&used>=limit?{used,limit,pending}:null;
+    return used>=limit?{used,limit,pending}:null;
   }
   preview(rawInput:BotAdmissionRequest){
     const input=botAdmissionRequestSchema.parse(rawInput),summary=this.summary(input.workId),policy=summary.policy.policy;
