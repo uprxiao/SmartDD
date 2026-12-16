@@ -744,6 +744,46 @@ it('gives the preparation lead the required base after a rejected proposal',asyn
  expect(f.count('bot_execution_attempts')).toBe(0);
 },20000);
 
+it.each([
+ ['software-target-missing',{schema:1,recipes:[{node:{itemId:'one'},roleKey:'author',target:{node:{itemId:'one'},outputKey:'absent'},
+  criterionIds:['AC1'],check:{kind:'author-self-test',key:'check'},
+  recipe:{runtime:'bundled-node',entry:'entry.mjs',cases:[{id:'AC1',stdin:'',args:[],expectedStdout:'17',expectedExitCode:0}]}}]}],
+ ['software-manifest-invalid',{schema:1,recipes:[]}],
+] as const)('A038 returns %s before an unusable confirmed recipe can become the candidate',async(code,verificationManifest)=>{
+ const f=fixture();await f.qualify();
+ const draft=f.draft({verificationManifest}),lead=await f.start(draft),work=f.confirm(draft);
+ const rejected=await f.submit(work,lead,f.doc(work));
+ expect(rejected.state).toBe('rejected');
+ expect(rejected.diagnostics).toContainEqual(expect.objectContaining({code}));
+ expect(f.count('bot_work_runs')).toBe(0);
+},20000);
+
+it('A038 rejects an integration document at a confirmed software target before launch and accepts the corrected revision',async()=>{
+ const f=fixture();await f.qualify();
+ const node={itemId:'one'},target={node,outputKey:'out'};
+ const draft=f.draft({verificationManifest:{schema:1,recipes:[{
+  node,target,roleKey:f.author.revision.config.roleKeys[0],criterionIds:['AC1'],check:{kind:'author-self-test',key:'check'},
+  recipe:{runtime:'bundled-node',entry:'entry.mjs',cases:[{id:'AC1',stdin:'',args:[],expectedStdout:'17',expectedExitCode:0}]},
+ }]}});
+ const lead=await f.start(draft),work=f.confirm(draft);
+ const task=(kind:'implementation'|'integration')=>f.task(work,f.author,{
+  access:{workspace:'isolated-worktree',mode:'write',policyRef:'confirmed-implementation',paths:[{path:'entry.mjs',operation:'write'}]},
+  outputs:[{key:'out',artifactType:'implementation',template:{kind,version:1},purpose:'deliverable'}],
+  validation:[{key:'check',criterionIds:['AC1'],expected:'Current implementation returns 17'}],
+ });
+ const rejected=await f.submit(work,lead,f.doc(work,[task('integration')]));
+ expect(rejected.state).toBe('rejected');
+ expect(rejected.diagnostics).toContainEqual(expect.objectContaining({code:'software-target-template',
+  path:'entries.0.outputs.0.template.kind',message:expect.stringMatching(/one.*out.*implementation/)}));
+ const planning=metadata((await f.readAll(lead)).current).candidatePlanning;
+ expect(planning.softwareImplementation.integrationInstruction).toMatch(/implementation.*integration.*sources/);
+ const revised=await f.call(lead,'wy_work_submit_plan',{workId:work.id,clientRequestId:randomUUID(),document:f.doc(work,[task('implementation')],{
+  baseRevisionId:planning.baseRevisionId,revisionReason:'Bind the software target to its implementation.',
+ })});
+ expect(revised).toMatchObject({state:'validated',baseRevisionId:rejected.id});
+ expect(f.count('bot_work_runs')).toBe(0);
+},20000);
+
 it('A097 exposes the confirmed software contract and recipe selectors to the original planning lead',async()=>{
  const f=fixture();await f.qualify();
  const target={node:{itemId:'one'},outputKey:'out'},roleKey=f.author.revision.config.roleKeys[0];

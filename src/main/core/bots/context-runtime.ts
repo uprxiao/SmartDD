@@ -590,6 +590,7 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
             reviewInstruction:'独立代码复核任务的 access 使用 reviewAccess 原值。输出用途填写 review-evidence，输入 source 包含 node 和 outputKey，指向当前代码成果。复核任务的每项 validation 需要可执行证据。核对复核报告时填写 documentCheck，使用 kind=section-text、原报告 outputKey、reviewSections 中的实际 section、match=equals 或 contains，以及确认稿中可确定的 text。已绑定正式最终集成验证的项目沿用该验证键。独立技术和业务判决仍按实际证据分别提交。',
             reviewSections:markdownTemplate('review').sections,
             outputTemplate:{kind:'implementation',version:1},
+            integrationInstruction:'实际 Git 集成的输出也使用 implementation 模板。任务的 integration 填写 outputKey 和 sources，列出所有实际读取的前置实现引用，并在 inputs 领取当前版本、dependsOn 声明依赖。integration 文档模板只记录说明，不能提交集成代码。',
             outputSections:markdownTemplate('implementation').sections,
             instruction:'确认稿要求代码实现时，用 implementation 产物安排实际作者，将 outputTemplate 填入产出的 template。outputSections 是提交成果正文时使用的模板段落。在独立 Git 工作树申请确认范围内所需的明确相对路径，分别安排作者自测及适用的独立复核和实际验收。宿主在启动预检核对原权限、实际执行资格和验证环境。',
             ...(verificationSelectors?{verificationSelectors,verificationInstruction:'读取已确认验证配方中的节点、职责、目标、检查键和验收编号。若包含 ordinary-bug-baseline，由同一独立 QA 在私有只读任务复现并提交缺陷，研发依赖该输出。由原独立业务覆盖责任者领取当前实现和 QA 用例，核实际影响。已核且适用的用例覆盖可沿用。原 QA 随后复测修复版。'}:{}),

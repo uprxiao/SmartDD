@@ -1,0 +1,169 @@
+{
+  "case": "M17-A038",
+  "base": "6efa3e20f9b25875ee67c2ae2b252468333a31dd",
+  "build": {
+    "verificationSha256": "9fbbed2978c77d14d2a9e69e6719fdc8cd315d4d61ae9488b6a3461e90d35213",
+    "asarSha256": "7f9f3f74f0143fb5188de1ea16b913799145e8a4b6b79705b9f57ea9680c76b7",
+    "mainSha256": "0550b916791544245d4e584fa4e4177564aa4734b739729855f2da39c25091ef"
+  },
+  "native": {
+    "version": "0.1.7",
+    "platform": "darwin",
+    "arch": "arm64",
+    "sqlite": "passed",
+    "pty": "passed",
+    "voiceBridge": "passed",
+    "fileBroker": "passed",
+    "officeRenderer": "passed",
+    "fileWatcher": "passed"
+  },
+  "work": "a703534d-2f34-496c-ac4b-b13ccd53e727",
+  "plan": {
+    "id": "6c9d1327-68ec-4ba8-9d56-f571dc1236d0",
+    "digest": "123dc23c1858c8a5aa006cd3d525c7e764df7b71e8f92c7ce3c5e340cde511f9"
+  },
+  "state": "validated",
+  "outputs": [
+    {
+      "id": "integrate-domain",
+      "roleKey": "integration",
+      "outputs": [
+        {
+          "key": "domain-ready",
+          "artifactType": "implementation",
+          "template": {
+            "kind": "integration",
+            "version": 1
+          },
+          "purpose": "support"
+        }
+      ]
+    },
+    {
+      "id": "final-integration",
+      "roleKey": "integration",
+      "outputs": [
+        {
+          "key": "release",
+          "artifactType": "d21-final-git",
+          "template": {
+            "kind": "integration",
+            "version": 1
+          },
+          "purpose": "deliverable"
+        }
+      ]
+    }
+  ],
+  "receipt": {
+    "id": "99bfe7ef-9cdc-4bd8-9e6c-465178bfda80",
+    "state": "rejected",
+    "settledAt": 1797381076915,
+    "reason": "preflight-blocked",
+    "workRunId": null
+  },
+  "firstBlock": {
+    "key": "profile-and-model",
+    "state": "blocked",
+    "expected": "当前实际宿主专用文档权限与合同",
+    "actual": "当前计划缺原作者或独立 QA 的获准软件验证配方",
+    "evidence": []
+  },
+  "exit": {
+    "exit": {
+      "pid": 89112,
+      "code": 0,
+      "signal": null
+    },
+    "stopped": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "port": "ECONNREFUSED",
+    "ports": {
+      "63159": "ECONNREFUSED",
+      "63162": "ECONNREFUSED"
+    },
+    "stoppedNative": [
+      {
+        "pid": 91752,
+        "birth": "darwin-proc-v1:1797380965:365390",
+        "after": {
+          "schema": 1,
+          "state": "stopped"
+        }
+      }
+    ],
+    "quitAcknowledged": true,
+    "wal": false,
+    "shm": false
+  },
+  "integrity_check": "ok",
+  "offline": {
+    "ds": [
+      {
+        "code": "software-target-template",
+        "path": "entries.2.outputs.0.template.kind",
+        "message": "已确认的软件验证目标 integrate-domain:domain-ready 必须使用 implementation 模板。实际 Git 集成还需在任务的 integration 中声明 outputKey 和 sources。"
+      },
+      {
+        "code": "software-target-template",
+        "path": "entries.5.outputs.0.template.kind",
+        "message": "已确认的软件验证目标 final-integration:release 必须使用 implementation 模板。实际 Git 集成还需在任务的 integration 中声明 outputKey 和 sources。"
+      }
+    ],
+    "after": []
+  },
+  "tests": {
+    "red.log": [
+      " Test Files  1 failed (1)",
+      "      Tests  1 failed | 36 skipped (37)",
+      "   Start at  08:32:28",
+      "   Duration  2.57s (transform 928ms, setup 0ms, import 1.31s, tests 1.19s, environment 0ms)",
+      ""
+    ],
+    "green.log": [
+      " Test Files  1 passed (1)",
+      "      Tests  1 passed | 36 skipped (37)",
+      "   Start at  08:32:50",
+      "   Duration  2.81s (transform 915ms, setup 0ms, import 1.23s, tests 1.52s, environment 0ms)",
+      ""
+    ],
+    "suite.log": [
+      " Test Files  9 passed (9)",
+      "      Tests  299 passed | 11 skipped (310)",
+      "   Start at  08:33:12",
+      "   Duration  250.36s (transform 1.99s, setup 0ms, import 3.26s, tests 345.28s, environment 0ms)",
+      ""
+    ],
+    "native.log": [
+      " Test Files  1 passed (1)",
+      "      Tests  13 passed | 190 skipped (203)",
+      "   Start at  08:36:02",
+      "   Duration  40.65s (transform 1.05s, setup 0ms, import 1.46s, tests 39.12s, environment 0ms)",
+      ""
+    ],
+    "replay.log": [
+      " Test Files  1 passed (1)",
+      "      Tests  1 passed (1)",
+      "   Start at  08:33:30",
+      "   Duration  324ms (transform 186ms, setup 0ms, import 243ms, tests 14ms, environment 0ms)",
+      ""
+    ]
+  },
+  "drivers": {
+    "authority.mjs": "ee6c51e9b8c763b23e81b1d065929d136e0a1f23c8356153c4ebbb36e8386d7e",
+    "capture-history.mjs": "6368cde281e51eda533bbaaadd5ed1547c487923ee973c6c6512cba34f6d7528",
+    "feature-fixture.mjs": "94c71e32b728483fbfcf6ba7a15f4c23e122cf561198c530f2ac875738891d1e",
+    "geometry.mjs": "fee8564f6f26493999d690898355ed283c88df44a2cb3eecc8dee08c4fc3e2e7",
+    "independent-completion-logic.mjs": "4532361985688bc1c6c97811d9c963ffd4ae4d7a24b7a92594dd07a9ddb102f0",
+    "observe-a038.mjs": "9e8dcbc36e730b99515e849ee4d6939c664646b21ae32a7150b24c9f46ef9252",
+    "owner.mjs": "ce189c4c0128eee0fe02bafd9b20d12dd192e497a81b7526756c0dcb810ecb4b",
+    "package-binding.mjs": "bf352f893eae708431ff50feeeb77731689bb7028caee93d02e1cdc7cde4ec23",
+    "proposal.mjs": "491a8cf53504c17cc5f54c42783e4eb68287de3643c81f4c4c2ab0f23a30766d",
+    "replay.test.ts": "9f8fa207ae96b9a0bc3d2ad7e31626316ba925e8a836a93e3092b77e655b4f7d",
+    "run-feature-checked-graph.mjs": "f2519aeab1a41d1e0b5f57ff475cae02faef6227dcc12192e2bc153157e43a7e",
+    "scenario.mjs": "a49f223875da5601cb5c21b0904293599e5b7e3155c7950df637d03624ffc44d",
+    "signed-binding.mjs": "d04025d882c9c53b467cd8540a36fd805aabaca70357defe979978efb823831f"
+  }
+}

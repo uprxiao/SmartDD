@@ -10,6 +10,7 @@ import { BotWorkService } from './work-service';
 import { BotTeamService } from './team-service';
 import { BotActorService,type ActualBotActor } from './actor-service';
 import { validateBotPlan,type PlanValidationContext } from './plan-validation';
+import { verificationManifestPlanKeys } from './software-verification-manifest';
 import { botCanonicalDigest } from './content-store';
 import { workEvent } from './work-ledger';
 import type { BotPreflightContext } from './launch-service';
@@ -188,6 +189,15 @@ export class BotPlanService {
         if(document.baseRevisionId!==expectedBase)diagnostics.push({code:'plan-base',path:'baseRevisionId',message:'计划修订未引用准确的原修订'});
         if(expectedBase!==null&&!document.revisionReason)diagnostics.push({code:'plan-reason',path:'revisionReason',message:'修订必须记录缘由及范围'});
         if(expectedBase===null&&document.revisionReason)diagnostics.push({code:'plan-reason',path:'revisionReason',message:'首稿不应冒充旧版修订'});
+        if(!state.run&&state.work.confirmation&&state.work.requirement.attachments.some(a=>a.access==='verification-recipe')){
+          try{
+            const selectors=verificationManifestPlanKeys(this.works,{projectId:actor.projectId,teamId:actor.teamId,
+              workId:actor.workId,origin:state.work.origin});
+            state.context.softwareTargets=selectors?.map(s=>s.target);
+          }catch{
+            diagnostics.push({code:'software-manifest-invalid',path:'requirement',message:'当前确认稿的软件验证配方无法核对，请检查原配方附件。'});
+          }
+        }
         const result=this.contracts(document,state.context);diagnostics.push(...result.diagnostics);
         if(state.run)diagnostics.push(...this.revisionDiagnostics(state.run,result));
         digest=planDigest(document,state.work.requirement.id,state.work.requirement.digest,state.configDigest);

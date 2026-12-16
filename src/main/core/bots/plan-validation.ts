@@ -10,6 +10,7 @@ import {documentWorkPolicyId} from './private-lead-workspace';
 
 export type PlanValidationContext={
   requirement:ReturnType<BotWorkService['current']>;
+  softwareTargets?:readonly BotPlanOutputRef[];
   verifyMethod?:(capabilityId:string,packageDigest:string)=>string|null;
   team:{members:readonly {
     id:ReturnType<BotTeamService['getTeam']>['members'][number]['id'];
@@ -132,6 +133,20 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
   }
   const isBefore=(before:string,after:string)=>before!==after&&ancestors(after).has(before);
   function outputAt(ref:BotPlanOutputRef){const contract=tasks.get(botPlanNodeKey(ref.node));const output=contract?.task.outputs.find(o=>o.key===ref.outputKey);return contract&&output?{contract,output}:null;}
+  const checkedTargets=new Set<string>();
+  for(const ref of context.softwareTargets??[]){
+    const key=botPlanOutputKey(ref);
+    if(checkedTargets.has(key))continue;
+    checkedTargets.add(key);
+    const match=outputAt(ref);
+    if(!match){
+      issue('software-target-missing','entries','已确认的软件验证配方缺少对应产出：'+key);
+    }else if(match.output.template.kind!=='implementation'){
+      const index=match.contract.task.outputs.indexOf(match.output);
+      issue('software-target-template',match.contract.path+'.outputs.'+index+'.template.kind',
+        '已确认的软件验证目标 '+key+' 必须使用 implementation 模板。实际 Git 集成还需在任务的 integration 中声明 outputKey 和 sources。');
+    }
+  }
   const members=new Map(context.team.members.map(member=>[member.id,member])),participants=new Set<string>();
   const covered=new Set<string>();
   for(const [id,{task,path}] of tasks){
