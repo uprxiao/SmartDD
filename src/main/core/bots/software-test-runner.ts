@@ -74,10 +74,13 @@ export function softwareVerificationEnvironmentReceipt(recipe:ApprovedRuntime,ob
 }
 
 export const softwareVerificationBlockedReasonSchema=z.enum([
+  'python-image-unavailable','python-image-mismatch',
   'platform-unsupported','candidate-files-missing','sandbox-unavailable','runtime-dependency-missing','isolation-not-proven','private-scratch-unavailable',
 ]);
 type BlockedReason=z.infer<typeof softwareVerificationBlockedReasonSchema>;
 export const softwareVerificationBlockedMessages:Record<BlockedReason,string>={
+  'python-image-unavailable':'无法确认已锁定的 Python 容器镜像，请检查 Docker 服务及本机镜像摘要',
+  'python-image-mismatch':'Python 容器镜像与批准的运行环境不符，请核对摘要、平台和默认挂载',
   'platform-unsupported':'当前平台缺已核 macOS 软件隔离执行能力',
   'candidate-files-missing':'当前已封存的软件验证入口或必要文件不存在',
   'sandbox-unavailable':'系统拒绝加载隔离策略',

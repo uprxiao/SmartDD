@@ -1,0 +1,324 @@
+{
+  "case": "M17-A038",
+  "baseline": "936d855fb9373d6dba7174e714dbc5d63900405c",
+  "build": {
+    "verificationSha256": "023580e204ca758082b8b120b43f0044652d3dda70f9a6fa0989151e044e1cce",
+    "asarSha256": "590a609e2f1ecf8995733cfe950101cea7e45fd5ee8b33e83820a2bfa2991f90",
+    "mainSha256": "e898270f830d3a0dc19a4854e525a8999e6e66c1e009cb8cd3117c50d72ac066"
+  },
+  "native": {
+    "version": "0.1.7",
+    "platform": "darwin",
+    "arch": "arm64",
+    "sqlite": "passed",
+    "pty": "passed",
+    "voiceBridge": "passed",
+    "fileBroker": "passed",
+    "officeRenderer": "passed",
+    "fileWatcher": "passed"
+  },
+  "precheck": {
+    "planSha256": "98518737f1be97274a08d14961f92c0c52b3c629a344b75b3e247b2da875de72",
+    "recipeSha256": "d7e544d16c5e0708d629a767ef4fcf2ecff58a1e95aa03609ebce8e15276e264",
+    "newHead": "91a5e5fc41417d5bfeafd781266754629c31e1e6",
+    "nodeCount": 7,
+    "checks": [
+      {
+        "node": "domain",
+        "check": "author-self-test",
+        "target": "candidate",
+        "recipe": "python-container",
+        "cases": 1
+      },
+      {
+        "node": "integrate-domain",
+        "check": "author-self-test",
+        "target": "domain-ready",
+        "recipe": "python-container",
+        "cases": 1
+      },
+      {
+        "node": "dependent",
+        "check": "author-self-test",
+        "target": "validated",
+        "recipe": "python-container",
+        "cases": 1
+      },
+      {
+        "node": "final-integration",
+        "check": "author-self-test",
+        "target": "release",
+        "recipe": "python-container",
+        "cases": 1
+      },
+      {
+        "node": "qa",
+        "check": "actual-test",
+        "target": "release",
+        "recipe": "python-observer",
+        "cases": 28,
+        "runs": 2
+      }
+    ]
+  },
+  "empty": {
+    "selected": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06",
+      "AC07",
+      "AC08",
+      "AC09",
+      "AC10",
+      "AC11",
+      "AC12",
+      "AC13",
+      "AC14",
+      "AC15",
+      "AC16",
+      "AC17",
+      "AC18",
+      "AC19",
+      "AC20",
+      "AC21",
+      "AC22",
+      "AC23",
+      "AC24",
+      "AC25",
+      "AC26",
+      "AC27",
+      "AC28"
+    ],
+    "cases": 28,
+    "passed": 0
+  },
+  "negative": [
+    "missing final QA",
+    "dropped final case",
+    "review read-intent",
+    "unlinked-dependent",
+    "wrong-integration-source",
+    "narrow-integration-scope"
+  ],
+  "container": {
+    "author": {
+      "version": "v3.12.8",
+      "policyDigest": "06c7b5ecc0217f03408edddd787d738cbe46d87bf8a79a83cdd789b9dc6db6f5",
+      "isolation": {
+        "snapshotWritable": false,
+        "originalReadable": false,
+        "scratchRoundTrip": true,
+        "isolatedLoopback": true
+      }
+    },
+    "observer": {
+      "version": "v3.12.8",
+      "policyDigest": "61c98a8f825346b5919e1631d206863563c7169aaeefff4ae0dba016977ba688",
+      "isolation": {
+        "snapshotWritable": false,
+        "originalReadable": false,
+        "scratchRoundTrip": true,
+        "isolatedLoopback": true,
+        "independentObserver": true
+      }
+    }
+  },
+  "verifiedEntries": 755,
+  "sql": [
+    "0ae96879800d1584890acdedb6b7912c7279721441b1a8a5afe14878df286c47",
+    "166a826fb6398ab1696f7663eb87214615d93f4738d9613ae3a8f6bbb2bb00a2",
+    "15f19222570f72145c5a5f409f0cea571954f910179c4f0672cca4e12dbcf5a2",
+    "472ef02c00486a0815b4b304462015fa134d510aa3a6c3edc70e0054911a72ad",
+    "2c07efa8544489824dba4bfe8d6c099dde76e597216b93bf4918d94944286611",
+    "a9a9399e721218359cb45df2356811b91027c94dfcc54339691839ec86152c79",
+    "737bdcd1c24810c398dfa8229546c9f8b848f7d2ae03621e71ac4ba92de7e402"
+  ],
+  "driver": {
+    "authority.mjs": "ee6c51e9b8c763b23e81b1d065929d136e0a1f23c8356153c4ebbb36e8386d7e",
+    "capture-history.mjs": "6368cde281e51eda533bbaaadd5ed1547c487923ee973c6c6512cba34f6d7528",
+    "feature-fixture.mjs": "796e4240518498afa920ebfe12e5a52bc1c4057aeaf2c9ed83346dcf606c5f42",
+    "geometry.mjs": "fee8564f6f26493999d690898355ed283c88df44a2cb3eecc8dee08c4fc3e2e7",
+    "independent-completion-logic.mjs": "4532361985688bc1c6c97811d9c963ffd4ae4d7a24b7a92594dd07a9ddb102f0",
+    "observe-a038.mjs": "9e8dcbc36e730b99515e849ee4d6939c664646b21ae32a7150b24c9f46ef9252",
+    "owner.mjs": "bb032a58885eed86bd1b3876c3128edca279e2b8723af1448bfd2e016b9d685b",
+    "package-binding.mjs": "49b845eec8b1cef98faafd01da29018857dc025ba94b7b833cfe55c3b74e25f9",
+    "proposal.mjs": "491a8cf53504c17cc5f54c42783e4eb68287de3643c81f4c4c2ab0f23a30766d",
+    "run-feature-checked-graph.mjs": "f2519aeab1a41d1e0b5f57ff475cae02faef6227dcc12192e2bc153157e43a7e",
+    "scenario.mjs": "f76376a6a88c4671bedf11b86a75038c8c74239f942a450f8b788b656c3c2bd2",
+    "signed-binding.mjs": "b8e334bc18a902155afc164c05db13e617a18a037ab6df01079f9fa9192d14c8"
+  },
+  "live": {
+    "reader": {
+      "state": "verified",
+      "detail": "真实原生角色/自然及手动压缩/当前读取/冻结恢复已核；仅允许已核宿主专用作用域，项目执行权限另核",
+      "updatedAt": 1797380316105,
+      "requestId": "1d185aba-7b86-4b95-8773-0aaa918fb038"
+    },
+    "writer": {
+      "state": "verified",
+      "detail": "实际 Codex 文件写入、拒绝及独立执行器排空已核；正式 Work 写权限仍按原任务核对",
+      "updatedAt": 1797380359928,
+      "requestId": "1b21d109-1df3-4430-ba56-6c3062f16b63"
+    }
+  },
+  "confirmed": {
+    "scope": {
+      "projectId": "ceae4a0a-f062-44b4-8acd-19dd07ff586d",
+      "teamId": "e5da0e21-6815-4e6c-a3a6-4c924baa2cca",
+      "origin": {
+        "kind": "group",
+        "groupId": "d7af7bb7-2a68-45d0-a227-56501f46e65e"
+      },
+      "workId": "647d4461-d43c-4dfb-b953-01f6cf0463e1"
+    },
+    "baseline": "91a5e5fc41417d5bfeafd781266754629c31e1e6",
+    "confirmationId": "7bef08bc-8370-45b2-be31-e8eea79d1bed",
+    "requirementId": "b42cabf4-b6e7-4aa2-94e1-a1c4ea7f5cf4",
+    "requirementDigest": "d0dad2bf05588a574f63536374bf58b28b3faf3de579c731edefb3c05e51e55a",
+    "recipeDigest": "a77155c62764f6bed084e1804bb7a0daf9ff85fad8498ec6d24533a544b6f980"
+  },
+  "preflight": {
+    "plan": {
+      "id": "b37624fa-9a01-4923-b214-ab3e73e8b157",
+      "digest": "9757f4990cbb9d8e48e5ea4f4cc94386c3325acb3c7fa05946ff97c4f84112a4"
+    },
+    "state": "rejected",
+    "receipt": {
+      "id": "3a291999-58f0-42dc-88ab-95f451716320",
+      "state": "rejected",
+      "settledAt": 1797380454992,
+      "reason": "preflight-blocked",
+      "workRunId": null
+    }
+  },
+  "checks": [
+    {
+      "key": "goal-and-plan",
+      "state": "verified",
+      "actual": "宿主结构核验已通过，尚非正式派发"
+    },
+    {
+      "key": "profile-and-model",
+      "state": "verified",
+      "actual": "本计划具体成员的当前真实 Profile、模型、档位及已核运行内核"
+    },
+    {
+      "key": "required-methods",
+      "state": "not-required",
+      "actual": "已核计划未申请必要方法；不因模板推荐自动注入其他能力"
+    },
+    {
+      "key": "authorization",
+      "state": "verified",
+      "actual": "同一用户确认稿、冻结成员和验证配方均已核对；每票仍须取得当前派发授权；当前确认稿已绑定 5 项软件验证配方"
+    },
+    {
+      "key": "enforced-access",
+      "state": "blocked",
+      "actual": "已冻结的执行环境缺少原生库"
+    },
+    {
+      "key": "resources",
+      "state": "verified",
+      "actual": "原登记目录已核且实际准备任务持有独立私有物理 cwd；子尝试各自实际目录另核"
+    },
+    {
+      "key": "independent-review",
+      "state": "verified",
+      "actual": "本计划相应文档核对判据、具体独立成员及原冻结规则结构已核；结果另验"
+    },
+    {
+      "key": "handoff",
+      "state": "verified",
+      "actual": "原候选来源真实完成回合及原读取门已核；实际子交接和核对判据各自发行时校验"
+    },
+    {
+      "key": "role-continuity",
+      "state": "verified",
+      "actual": "原生系统通道及自然/手动压缩、宿主输入回执、原生冻结恢复资格；各任务实际角色及最终投影逐次核对"
+    },
+    {
+      "key": "budget",
+      "state": "verified",
+      "actual": "仅可证宿主管理回合预算；未承诺供应商计量/金额硬限"
+    }
+  ],
+  "exit": {
+    "exit": {
+      "pid": 78305,
+      "code": 0,
+      "signal": null
+    },
+    "stopped": {
+      "schema": 1,
+      "state": "stopped"
+    },
+    "port": "ECONNREFUSED",
+    "ports": {
+      "62025": "ECONNREFUSED",
+      "62027": "ECONNREFUSED"
+    },
+    "stoppedNative": [
+      {
+        "pid": 81112,
+        "birth": "darwin-proc-v1:1797380366:106200",
+        "after": {
+          "schema": 1,
+          "state": "stopped"
+        }
+      }
+    ],
+    "quitAcknowledged": true,
+    "wal": false,
+    "shm": false
+  },
+  "integrity": "ok",
+  "postFix": {
+    "replayedFirstMissThenRealId": {
+      "refs": [
+        "python@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+        "sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0"
+      ],
+      "id": "sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+      "arch": "arm64"
+    },
+    "author": {
+      "version": "v3.12.8",
+      "policyDigest": "06c7b5ecc0217f03408edddd787d738cbe46d87bf8a79a83cdd789b9dc6db6f5",
+      "isolation": {
+        "snapshotWritable": false,
+        "originalReadable": false,
+        "scratchRoundTrip": true,
+        "isolatedLoopback": true
+      }
+    },
+    "qa": {
+      "version": "v3.12.8",
+      "policyDigest": "61c98a8f825346b5919e1631d206863563c7169aaeefff4ae0dba016977ba688",
+      "isolation": {
+        "snapshotWritable": false,
+        "originalReadable": false,
+        "scratchRoundTrip": true,
+        "isolatedLoopback": true,
+        "independentObserver": true
+      }
+    },
+    "red": [
+      " Test Files  1 failed (1)",
+      "      Tests  7 failed (7)",
+      "   Start at  08:22:12",
+      "   Duration  161ms (transform 55ms, setup 0ms, import 92ms, tests 6ms, environment 0ms)",
+      ""
+    ],
+    "green": [
+      " Test Files  7 passed (7)",
+      "      Tests  68 passed (68)",
+      "   Start at  08:22:28",
+      "   Duration  761ms (transform 165ms, setup 0ms, import 467ms, tests 611ms, environment 0ms)",
+      ""
+    ]
+  }
+}

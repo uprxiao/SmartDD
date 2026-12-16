@@ -231,7 +231,8 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
           const { intent, end } = this.operation(row, z.uuid().parse(ref.slice(prefix.length)));
           const check = intent.input.check;
           if ('baselineTarget' in intent.input || end?.status !== 'blocked' || !end.blockedReason ||
-            !['sandbox-unavailable','runtime-dependency-missing','isolation-not-proven','private-scratch-unavailable'].includes(end.blockedReason) ||
+            !['sandbox-unavailable','runtime-dependency-missing','isolation-not-proven','private-scratch-unavailable',
+              'python-image-unavailable','python-image-mismatch'].includes(end.blockedReason) ||
             intent.input.attemptId !== row.id || intent.contractDigest !== row.contract_digest ||
             !same(intent.source, receipt.source) || !same(intent.input.target, target) ||
             check.kind !== 'actual-test' || check.dimension !== dimension || !same(check.binding, binding) ||
@@ -241,6 +242,7 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
           if (approval.id !== intent.approvalId || approval.digest !== intent.approvalDigest ||
             !same(approval.caseCoverage, intent.caseCoverage ?? []) || botCanonicalDigest(original) !== intent.gitSourceDigest) return false;
           const needsPrivateCwd=softwareVerificationRequiresPrivateCwd(approval.recipe);
+          if(end.blockedReason.startsWith('python-image-')&&!('runtime' in approval.recipe))return false;
           if(end.blockedReason==='private-scratch-unavailable'&&!needsPrivateCwd)return false;
           const environment=approval.environment;
           if(!environment||intent.environmentDigest!==undefined&&intent.environmentDigest!==environment.digest)return false;

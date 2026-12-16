@@ -87,6 +87,28 @@ function privateDirectory(root:string){
   return stat;
 }
 
+type InspectImage=(reference:string)=>{status:number|null;stdout:Buffer;stderr:Buffer|null};
+const imageDetails=z.object({Id:z.string().regex(/^sha256:[a-f0-9]{64}$/),Os:z.literal('linux'),Architecture:z.literal('arm64'),
+  RepoDigests:z.array(z.string()),Config:z.object({Volumes:z.record(z.string(),z.unknown()).nullable().optional()})});
+
+export function inspectPythonImage(inspect:InspectImage){
+  let result=inspect(image);
+  const digest=image.slice(image.indexOf('@')+1);
+  // Some local stores expose the pinned digest as an image ID while the
+  // repository lookup misses. Never select by tag or accept another ID here.
+  const byId=result.status===1&&result.stderr?.toString('utf8').trim()==='Error response from daemon: No such image: '+image;
+  if(byId)result=inspect(digest);
+  if(result.status!==0)throw new SoftwareVerificationBlocked('python-image-unavailable');
+  try{
+    const actual=imageDetails.parse(JSON.parse(result.stdout.toString('utf8')));
+    if((!byId||actual.Id===digest)&&actual.RepoDigests.some(item=>item===image||item==='docker.io/library/'+image)&&
+      !Object.keys(actual.Config.Volumes??{}).length)return actual;
+  }catch{
+    // Do not include untrusted daemon output in the verification receipt.
+  }
+  throw new SoftwareVerificationBlocked('python-image-mismatch');
+}
+
 function transport(root:string){
   if(process.platform!=='darwin'||process.arch!=='arm64')throw new SoftwareVerificationBlocked('platform-unsupported');
   try{
@@ -109,12 +131,7 @@ function transport(root:string){
       assertCurrent();
       return spawnSync(docker,[...args,...argv],{cwd:root,env,timeout,maxBuffer:256*1024,killSignal:'SIGKILL',encoding:'buffer'});
     }
-    const inspected=command(['image','inspect','--format','{{json .}}',image]);
-    if(inspected.status!==0)throw new SoftwareVerificationBlocked('runtime-dependency-missing');
-    const actual=z.object({Id:z.string().regex(/^sha256:[a-f0-9]{64}$/),Os:z.literal('linux'),Architecture:z.literal('arm64'),
-      RepoDigests:z.array(z.string()),Config:z.object({Volumes:z.record(z.string(),z.unknown()).nullable().optional()})}).parse(JSON.parse(inspected.stdout.toString('utf8')));
-    if(!actual.RepoDigests.some(item=>item===image||item==='docker.io/library/'+image)||Object.keys(actual.Config.Volumes??{}).length)
-      throw Error('Python 镜像签名引用或默认挂载不符');
+    const actual=inspectPythonImage(reference=>command(['image','inspect','--format','{{json .}}',reference]));
     const runtimeDigest=botCanonicalDigest({image,imageId:actual.Id,docker:hash(readFileSync(docker)),device:String(st.dev),inode:String(st.ino)});
     assertCurrent();
     return {args,env,command,imageId:actual.Id,runtimeDigest,assertCurrent};
