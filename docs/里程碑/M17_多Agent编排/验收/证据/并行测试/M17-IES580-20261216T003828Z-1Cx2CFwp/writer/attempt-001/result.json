@@ -1,0 +1,225 @@
+{
+  "work": {
+    "projectId": "951b7cb4-2dd3-4e00-bef1-05bf8a762997",
+    "teamId": "129b7ca9-4480-4e9f-b29f-7e72a5ce272f",
+    "origin": {
+      "kind": "group",
+      "groupId": "676bf5c0-3366-41e3-8b90-e76a13af7080"
+    },
+    "workId": "6a205731-ec0d-4bfb-91c4-bd5b5a3a053d",
+    "workRunId": "6ed56afa-1225-4171-b08d-691913c2368b"
+  },
+  "planId": "68effda0-8228-4dd6-8c55-d1271a327bd9",
+  "baseline": "02127bbdc595a1bf4af5e44292cb7377a1f4a4ae",
+  "build": {
+    "verificationSha256": "73784a7a1d0896f991104e87f05057c15def5a4c654d79941915b1580135947b",
+    "asarSha256": "dfe0265fbc7a8bb0d560139604b3e058e50078f899665bb4ecefddf41853e47d",
+    "mainSha256": "8456e13d6df97ae0895487518f4c59d2f7bcb3f0cc69dc9492a4591aae09ee17"
+  },
+  "checks": {
+    "goal-and-plan": "verified",
+    "profile-and-model": "verified",
+    "required-methods": "not-required",
+    "authorization": "verified",
+    "enforced-access": "verified",
+    "resources": "verified",
+    "independent-review": "verified",
+    "handoff": "verified",
+    "role-continuity": "verified",
+    "budget": "verified"
+  },
+  "accepted": true,
+  "integrations": {
+    "integrate-domain": {
+      "outputKey": "domain-ready",
+      "sources": [
+        {
+          "node": {
+            "itemId": "domain"
+          },
+          "outputKey": "candidate"
+        }
+      ]
+    },
+    "final-integration": {
+      "outputKey": "release",
+      "sources": [
+        {
+          "node": {
+            "itemId": "integrate-domain"
+          },
+          "outputKey": "domain-ready"
+        },
+        {
+          "node": {
+            "itemId": "dependent"
+          },
+          "outputKey": "validated"
+        }
+      ]
+    }
+  },
+  "attempts": [
+    [
+      "domain",
+      "completed"
+    ]
+  ],
+  "gates": [
+    [
+      33,
+      "dependent",
+      "NOT_EXECUTED",
+      "尚无实际尝试"
+    ],
+    [
+      34,
+      "domain",
+      "WAITING",
+      "原真实运行/安全收尾尚未全部通过"
+    ],
+    [
+      35,
+      "final-integration",
+      "NOT_EXECUTED",
+      "尚无实际尝试"
+    ],
+    [
+      36,
+      "integrate-domain",
+      "NOT_EXECUTED",
+      "尚无实际尝试"
+    ],
+    [
+      37,
+      "qa",
+      "NOT_EXECUTED",
+      "尚无实际尝试"
+    ],
+    [
+      38,
+      "review-dependent",
+      "NOT_EXECUTED",
+      "尚无实际尝试"
+    ],
+    [
+      39,
+      "review-domain",
+      "NOT_EXECUTED",
+      "尚无实际尝试"
+    ],
+    [
+      69,
+      "domain",
+      "BLOCKED",
+      "缺当前实际尝试的约定产物 candidate"
+    ]
+  ],
+  "turns": [
+    [
+      "completed",
+      4
+    ]
+  ],
+  "admissions": [
+    [
+      "released",
+      4
+    ]
+  ],
+  "integrity": "ok",
+  "dbSha256": "a35256268c463cd583dd7a10adb20cafc1982264660d99bc113ff1bf039465b7",
+  "drivers": {
+    "capture-history.mjs": "6368cde281e51eda533bbaaadd5ed1547c487923ee973c6c6512cba34f6d7528",
+    "proposal.mjs": "491a8cf53504c17cc5f54c42783e4eb68287de3643c81f4c4c2ab0f23a30766d",
+    "geometry.mjs": "fee8564f6f26493999d690898355ed283c88df44a2cb3eecc8dee08c4fc3e2e7",
+    "independent-completion-logic.mjs": "4532361985688bc1c6c97811d9c963ffd4ae4d7a24b7a92594dd07a9ddb102f0",
+    "signed-binding.mjs": "6299691f4359287c2f971bc55b195412380e6733e6700ed80d1aedf14443b654",
+    "owner.mjs": "842268b7a4226792c886edfad1de718c2246d13accc15b3d4ba5f3a2e96e0989",
+    "feature-fixture.mjs": "f0835bc93cb82ab4a53f863d02572ff47ced3cfbc9f7c3b3be0b4b7741d691f9",
+    "normal-close.mjs": "dee4ca14b46700c62de2875e705d6c39927469dffcd95ed68b4ea932fbdf74f7",
+    "observe-a038.mjs": "9e8dcbc36e730b99515e849ee4d6939c664646b21ae32a7150b24c9f46ef9252",
+    "run-feature-checked-graph.mjs": "1090ddfc7588639926ebc58e30e242a3b0ed0719f704016793e562887219777d",
+    "scenario.mjs": "c5807b6fbf7c8e02b7d2cac25374c8775b151e625f80200b249e82868cb327a4",
+    "package-binding.mjs": "cb49f3e69e2ee7e6192b3cbc3c0f6ea939ed7d1e84231a2918da76dd60d1fca4",
+    "authority.mjs": "ee6c51e9b8c763b23e81b1d065929d136e0a1f23c8356153c4ebbb36e8386d7e"
+  },
+  "close": {
+    "identity": {
+      "schema": 1,
+      "state": "running",
+      "pid": 82657,
+      "startedAt": "darwin-proc-v1:1797381508:218738"
+    },
+    "ports": [
+      64543,
+      64539
+    ],
+    "dataIdentity": {
+      "device": 16777234,
+      "inode": 134539157
+    },
+    "databaseSha256": "a35256268c463cd583dd7a10adb20cafc1982264660d99bc113ff1bf039465b7",
+    "nativeProcesses": [
+      {
+        "pid": 95825,
+        "birth": "darwin-proc-v1:1797382083:175017"
+      }
+    ],
+    "stopped": true
+  },
+  "early": {
+    "at": "2026-12-16T00:45:24.710122+00:00",
+    "run": "6ed56afa-1225-4171-b08d-691913c2368b",
+    "attempts": [
+      {
+        "id": "5a0f6bbb-825b-4aab-83f2-68b54063b063",
+        "node_key": "domain",
+        "state": "dispatched",
+        "agent_task_id": "f487a048-3940-42c4-88c5-30bcba24d77d",
+        "turn_id": "faaac834-a51d-42ac-a627-101cbe5082fb",
+        "started_at": "2026-12-16T00:45:07.315Z",
+        "native_turn_id": "01a27c4f-6364-7900-a9cb-a19e9f35095c",
+        "status": "started",
+        "base_commit": "02127bbdc595a1bf4af5e44292cb7377a1f4a4ae",
+        "workspace_id": "9c13c7c5-f4f3-4227-b64d-25e75d0d5d58"
+      }
+    ],
+    "nodes": [
+      {
+        "node_key": "domain",
+        "state": "in-flight"
+      },
+      {
+        "node_key": "review-domain",
+        "state": "pending"
+      },
+      {
+        "node_key": "integrate-domain",
+        "state": "pending"
+      },
+      {
+        "node_key": "dependent",
+        "state": "pending"
+      },
+      {
+        "node_key": "review-dependent",
+        "state": "pending"
+      },
+      {
+        "node_key": "final-integration",
+        "state": "pending"
+      },
+      {
+        "node_key": "qa",
+        "state": "pending"
+      }
+    ],
+    "artifacts": []
+  },
+  "waiting": {
+    "node_key": "dependent",
+    "state": "pending",
+    "contract_digest": "9c8ae4976b72cb0e0e2c3d83e1cd85d776bb27747c53dda446d37df36f24db7f"
+  }
+}
