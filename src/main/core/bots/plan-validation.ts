@@ -302,7 +302,10 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
           const a=botPlanNodeKey(other.reviewer),b=botPlanNodeKey(actual.reviewer);
           if(a===b||!isBefore(a,b))issue('required-check-order',where,'当前检查必须等待独立前置检查完成');
         }
-        if(required.waitForKinds?.includes('coverage')){
+        // assertSoftwareTestAllowed requires covered cases even for custom
+        // implementation test rules without an explicit coverage dependency.
+        const softwareTest=required.kind==='test'&&output.template.kind==='implementation';
+        if(softwareTest||required.waitForKinds?.includes('coverage')){
           // Coverage normally targets a different output (the independently
           // prepared test cases), not the implementation itself. A QA task
           // must actually consume the exact covered output, and wait for its
@@ -318,6 +321,12 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
           })??[];
           if(!coveredInputs.length)issue('required-coverage-input',where,'当前实际测试缺已受独立业务覆盖检查的用例输入；不能通过漏排用例省略必要关卡');
           for(const covered of coveredInputs){
+            if(softwareTest&&covered.candidate.output.template.kind!=='test-cases')
+              issue('required-coverage-input',where,'软件实际测试的覆盖检查必须对应测试用例产物');
+            if(softwareTest&&covered.gates.some(g=>{
+              const owner=reviewerTask(g)?.task.ownerInstanceId;
+              return owner===checking?.task.ownerInstanceId||owner===covered.candidate.contract.task.ownerInstanceId;
+            }))issue('independent-coverage-reviewer',where,'覆盖审核必须独立于用例作者和实际测试执行人');
             if(output.template.kind==='implementation'&&covered.candidate.output.template.kind==='test-cases'&&covered.candidate.contract.task.ownerInstanceId===task.ownerInstanceId)
               issue('independent-case-author',where,'需独立覆盖的用例不能由当前实现作者代替独立测试职责');
             const destination=botPlanNodeKey(actual.reviewer);

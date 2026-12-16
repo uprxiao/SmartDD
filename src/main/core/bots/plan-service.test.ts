@@ -270,6 +270,43 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     expect(budget.summary(f.work.id)).toEqual(saved);expect(f.count('bot_work_runs')).toBe(0);expect(f.count('bot_plan_nodes')).toBe(0);
     expect(f.count('agent_tasks')).toBe(1);expect(f.db.prepare('SELECT count(*) FROM bot_execution_attempts').pluck().get()).toBe(0);
   });
+  it.each([
+    ['missing','required-coverage-input'],
+    ['wrong-template','required-coverage-input'],
+    ['same-tester','independent-coverage-reviewer'],
+    ['independent',null],
+  ] as const)('A044 software QA requires independently covered cases without explicit waitForKinds (%s)',(variant,expected)=>{
+    const coverageId=randomUUID();
+    const f=fixture(),ruleId=randomUUID(),team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.scope.teamId});
+    const reviewer=variant==='same-tester'?f.tester:f.reviewer;
+    f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
+      rules:{ordinaryBugReview:{kind:'default-skip'},rules:[{id:coverageId,name:'Independent coverage',enabled:true,
+        when:[{kind:'artifact-type',value:'cases'}],checks:[{key:'cover',kind:'coverage',memberId:reviewer.id,
+          dimensions:['scope'],independentOf:['author'],predecessorKeys:[]}]},{id:ruleId,name:'Frozen business oracle',enabled:true,when:[{kind:'artifact-type',value:'release'}],
+        checks:[{key:'oracle',kind:'test',memberId:f.tester.id,dimensions:['full-28'],independentOf:['author'],predecessorKeys:[]}]}]}});
+    const target={node:{itemId:'one'},outputKey:'out'};
+    const release=f.task('one',f.author,{outputs:[output('out','release',{kind:'implementation',version:1})],
+      access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-git-scope',paths:[{path:'src',operation:'write'}]}});
+    const qa=f.task('qa',f.tester,{dependsOn:[target.node],inputs:[{kind:'output',source:target,artifactType:'release',versionPolicy:'current'}],
+      outputs:[output('report','test-report',{kind:'test-report',version:1},'test-evidence')]});
+    const entries=[release,qa],checks:PlanInput['checks']=[{binding:{kind:'team-rule',ruleId,checkKey:'oracle'},target,reviewer:{itemId:'qa'},dimensions:['full-28']}];
+    if(variant!=='missing'){
+      const source={node:{itemId:'cases'},outputKey:'out'},input={kind:'output' as const,source,artifactType:'cases',versionPolicy:'current' as const};
+      const cases=f.task('cases',variant==='same-tester'?f.reviewer:f.tester,{
+        outputs:[output('out','cases',variant==='wrong-template'?md:{kind:'test-cases',version:1})]});
+      const review=f.task('coverage',reviewer,{inputs:[input],dependsOn:[source.node],
+        outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')]});
+      entries.splice(1,0,cases,review);
+      qa.inputs.push(input);
+      qa.dependsOn.push(source.node,{itemId:'coverage'});
+      checks.push({binding:{kind:'team-rule',ruleId:coverageId,checkKey:'cover'},target:source,reviewer:{itemId:'coverage'},dimensions:['scope']});
+    }
+    const document=f.doc(entries,{delivery:[target],checks});
+    const plan=f.submit(document);
+    expect(plan.diagnostics.map(d=>d.code)).toEqual(expected?[expected]:[]);
+    expect(plan.state).toBe(expected?'rejected':'validated');
+    expect(f.count('bot_work_runs')).toBe(0);
+  });
   it('A041 preflight requires separate author verification coverage for each implementation output',()=>{
     const f=fixture(),task=f.task('one',f.author,{
       outputs:[output('first','implementation',{kind:'implementation',version:1}),output('second','implementation',{kind:'implementation',version:1})],
@@ -636,6 +673,7 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
   });
   it('R28 freezes an independent baseline defect before the author and pairs it with the same QA detector',()=>{
     const target={node:{itemId:'one'},outputKey:'out'},baselineNode={itemId:'baseline'},qaNode={itemId:'fixed'},ruleId=randomUUID();
+    const coverageId=randomUUID();
     const binding={kind:'team-rule',ruleId,checkKey:'test'} as const;
     const cases=(outcome:string,exit:number)=>['AC1','AC2'].map(id=>({id,stdin:'',args:[id],expectedStdout:outcome,expectedExitCode:exit}));
     const recipe=(expected:string,exit:number)=>({runtime:'bundled-node',entry:'check.mjs',cases:cases(expected,exit)});
@@ -647,7 +685,9 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     ]}});
     const team=f.teams.getTeam({projectId:f.scope.projectId,teamId:f.team.id});
     f.teams.saveRules({projectId:team.projectId,teamId:team.id,expectedTeamRevision:team.configRevision,expectedRuleRevisionId:team.ruleRevision.id,
-      rules:{ordinaryBugReview:{kind:'default-skip'},rules:[{id:ruleId,name:'Exact QA scope',enabled:true,
+      rules:{ordinaryBugReview:{kind:'default-skip'},rules:[{id:coverageId,name:'Case scope',enabled:true,
+        when:[{kind:'template-kind',value:'test-cases'}],checks:[{key:'coverage',kind:'coverage',memberId:f.reviewer.id,
+          dimensions:['scope'],independentOf:['author'],predecessorKeys:[]}]},{id:ruleId,name:'Exact QA scope',enabled:true,
         when:[{kind:'template-kind',value:'implementation'}],checks:[{key:'test',kind:'test',memberId:f.tester.id,
           dimensions:['correctness'],independentOf:['author'],predecessorKeys:[]}]}]}});
     const access={mode:'enforced-read-only',workspace:'private-work-documents',policyRef:'willyou-host-private-documents-v1',paths:[]} as const;
@@ -656,12 +696,25 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
       inputs:[{kind:'output',source:{node:baselineNode,outputKey:'defect'},artifactType:'defect',versionPolicy:'current'}],
       access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-git-scope',paths:[{path:'sample.txt',operation:'write'}]},
       outputs:[output('out','implementation',{kind:'implementation',version:1})]});
-    const fixed=f.task(qaNode.itemId,f.tester,{access:{...access,paths:[]},dependsOn:[target.node],
-      inputs:[{kind:'output',source:target,artifactType:'implementation',versionPolicy:'current'}],
+    // The QA detector needs reviewed cases. Keep the coverage reviewer
+    // independent of the implementation so it cannot certify bug impact.
+    const caseTarget={node:{itemId:'cases'},outputKey:'out'};
+    const input={kind:'output' as const,source:caseTarget,artifactType:'test-cases',versionPolicy:'current' as const};
+    const scopeCheck={kind:'section-text' as const,outputKey:'out',section:'coverage',match:'contains' as const,text:'AC1'};
+    const testCases=f.task('cases',f.tester,{access:{...access,paths:[]},
+      validation:[{key:'scope',criterionIds:criteria,expected:'Cases map acceptance criteria',documentCheck:scopeCheck}],outputs:[output('out','test-cases',{kind:'test-cases',version:1})]});
+    const coverage=f.task('coverage',f.reviewer,{access:{...access,paths:[]},dependsOn:[caseTarget.node],inputs:[input],
+      validation:[{key:'report',criterionIds:criteria,expected:'Coverage report records findings',
+        documentCheck:{...scopeCheck,section:'verdict',text:'PASS'}}],
+      outputs:[output('out','review-report',{kind:'review',version:1},'review-evidence')]});
+    const fixed=f.task(qaNode.itemId,f.tester,{access:{...access,paths:[]},dependsOn:[target.node,caseTarget.node,{itemId:'coverage'}],
+      inputs:[input,{kind:'output',source:target,artifactType:'implementation',versionPolicy:'current'}],
       validation:[{key:'check',criterionIds:criteria,expected:'QA report records its conclusion',
         documentCheck:{kind:'section-text',outputKey:'out',section:'results',match:'contains',text:'PASS'}}],
       outputs:[output('out','test-report',{kind:'test-report',version:1},'test-evidence')]});
-    const document=botPlanDocumentSchema.parse(f.doc([baseline,author,fixed],{checks:[{binding,target,reviewer:qaNode,dimensions:['correctness']}]}));
+    const document=botPlanDocumentSchema.parse(f.doc([baseline,author,testCases,coverage,fixed],{checks:[
+      {binding:{kind:'team-rule',ruleId:coverageId,checkKey:'coverage'},target:caseTarget,reviewer:{itemId:'coverage'},dimensions:['scope']},
+      {binding,target,reviewer:qaNode,dimensions:['correctness']}]}));
     const plan=f.submit(document);
     expect(plan.diagnostics).toEqual([]);
     const manifest=new SoftwareVerificationManifest(f.works,()=>({node:'/fixed-fixture/node',executableDigest:'a'.repeat(64),libraries:[]}));
@@ -691,13 +744,13 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
       expect(native['supportedPlan'](document,rules,false,baselineKeys)).toEqual([]);
       const extraValidation=botPlanDocumentSchema.parse({...document,entries:[{
         ...baseline,validation:[...baseline.validation,{key:'unapproved',criterionIds:criteria,expected:'Require separate approved evidence'}],
-      },author,fixed]});
+      },author,testCases,coverage,fixed]});
       expect(()=>native['supportedPlan'](extraValidation,rules,false,baselineKeys)).toThrow('原版复现批准');
       const [original,writer,recheck]=recipes;
       expect(()=>approvals.checkPlanContract(context,document,[{...original,recipe:recheck.recipe},writer,recheck])).toThrow('同一检测器');
       expect(()=>approvals.checkPlanContract(context,document,[{...original,recipe:{...original.recipe,entry:'different.mjs'}},writer,recheck])).toThrow('同一检测器');
       expect(()=>approvals.checkPlanContract(context,document,[{...original,memberId:writer.memberId,memberRevisionId:writer.memberRevisionId},writer,recheck])).toThrow('具体成员');
-      const withoutDefect=botPlanDocumentSchema.parse({...document,entries:[baseline,{...author,inputs:baseline.inputs},fixed]});
+      const withoutDefect=botPlanDocumentSchema.parse({...document,entries:[baseline,{...author,inputs:baseline.inputs},testCases,coverage,fixed]});
       expect(()=>approvals.checkPlanContract(context,withoutDefect,recipes)).toThrow('在研发前');
       expect(()=>approvals.checkPlanContract(context,document,[original,{...writer,ordinaryBugSelfTest:true},recheck])).toThrow('独立业务覆盖任务');
       const evidence=recipes.map(softwareVerificationApprovalEvidence);
