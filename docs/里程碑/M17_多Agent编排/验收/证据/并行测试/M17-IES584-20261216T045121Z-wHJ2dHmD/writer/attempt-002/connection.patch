@@ -1,0 +1,32 @@
+--- a/launcher/domain.py
++++ b/launcher/domain.py
+@@ -35,4 +35,6 @@
+     from repair.storage import Storage
+     from repair.service import RepairService
++    import sqlite3
++    connections={}
+     lock=threading.Lock()
+     barrier=threading.Barrier(2,timeout=5)
+@@ -46,5 +48,7 @@
+             with lock:
+                 handle=len(owners)
+-                connection=str(id(store._connection))
++                db_conn,=(v for v in vars(store).values() if isinstance(v,sqlite3.Connection))
++                connections[handle]=db_conn
++                connection=str(id(db_conn))
+                 held_stamp=[clock]
+                 owners[handle]=(RepairService(store,lambda:held_stamp[0]),held_stamp,connection)
+@@ -56,5 +60,5 @@
+                     connection_trace.append({'handle':handle,'connectionIdentity':connection,'thread':threading.get_ident(),
+                      'monotonicNs':monotonic_ns(),'action':verb,'immediate':sql=='BEGIN IMMEDIATE'})
+-            store._connection.set_trace_callback(trace)
++            db_conn.set_trace_callback(trace)
+             return {'handle':handle,'path':str(db),'db':opened[handle]['db']}
+         def apply(op,kw):
+@@ -138,5 +142,5 @@
+             controller.shutdown();controller.server_close();runner.join(timeout=2)
+             assert not runner.is_alive()
+-            for service,_,_ in owners.values():service.store._connection.close()
++            for connection in connections.values():connection.close()
+     print(json.dumps({'stopped':True,'databaseGone':not db.exists(),'callbacks':callback_log,'dbConnections':opened,
+        'databaseStatements':connection_trace,'actualConcurrency':parallel}),flush=True)
