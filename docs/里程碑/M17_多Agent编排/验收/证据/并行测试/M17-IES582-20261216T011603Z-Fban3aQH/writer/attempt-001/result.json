@@ -1,0 +1,863 @@
+{
+  "case": "M17-A038",
+  "source": "7fe1f987a43b2a6702bc7e3db29fd839a54c9c2c",
+  "os": "macOS arm64",
+  "build": {
+    "verificationSha256": "73784a7a1d0896f991104e87f05057c15def5a4c654d79941915b1580135947b",
+    "asarSha256": "dfe0265fbc7a8bb0d560139604b3e058e50078f899665bb4ecefddf41853e47d",
+    "mainSha256": "8456e13d6df97ae0895487518f4c59d2f7bcb3f0cc69dc9492a4591aae09ee17"
+  },
+  "originalObserver": {
+    "stage": "a038-accepted-original-feature-once",
+    "message": "Error: Electron Target.getTargetInfo timed out"
+  },
+  "owner": {
+    "schema": 1,
+    "state": "running",
+    "pid": 35267,
+    "startedAt": "darwin-proc-v1:1797383763:643233"
+  },
+  "accepted": {
+    "scope": {
+      "projectId": "17efc38f-b034-4713-872f-0748ef6fad23",
+      "teamId": "b5802790-fb91-464b-b577-d7a14f32bdfc",
+      "origin": {
+        "kind": "group",
+        "groupId": "a97618e6-e7b6-4ca0-bdf1-bdf538779929"
+      },
+      "workId": "1f628363-3791-4687-8d36-129985ba9b23",
+      "workRunId": "5346f673-e319-4c69-bf7f-955f5d51ebce"
+    },
+    "planId": "b0e802e2-78e4-40f1-80f2-65fae8283ba7",
+    "planDigest": "66a16c8dbbeebbd03926647f94fdf911dc3fa9f346e835170bb25494871905b5",
+    "baseline": "f94c8edc7192f9a98352ce6fd073831755ca010e",
+    "ids": {
+      "lead": "dbe78713-42ce-4cfc-816b-23ec42c65bec",
+      "domain-author": "ee201108-3e00-4dfa-ae46-bbc61584e422",
+      "reviewer": "9b47971d-a416-4d7e-8a1d-5c46835d011f",
+      "integration": "c61aac4f-30c0-4a64-baa8-bc469d76301c",
+      "downstream-author": "7ee31283-0712-4aca-afe6-bfc0e36ccc49",
+      "qa": "4a2396f8-aa25-48c8-96a4-e9dc49805562",
+      "qaRule": "c0de51db-8621-4aad-9404-d7a9313d2df5"
+    }
+  },
+  "checks": [
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "ee201108-3e00-4dfa-ae46-bbc61584e422"
+      },
+      "target": {
+        "node": {
+          "itemId": "domain"
+        },
+        "outputKey": "candidate"
+      },
+      "reviewer": {
+        "itemId": "review-domain"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "c61aac4f-30c0-4a64-baa8-bc469d76301c"
+      },
+      "target": {
+        "node": {
+          "itemId": "integrate-domain"
+        },
+        "outputKey": "domain-ready"
+      },
+      "reviewer": {
+        "itemId": "review-integrated"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "7ee31283-0712-4aca-afe6-bfc0e36ccc49"
+      },
+      "target": {
+        "node": {
+          "itemId": "dependent"
+        },
+        "outputKey": "validated"
+      },
+      "reviewer": {
+        "itemId": "review-dependent"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "c61aac4f-30c0-4a64-baa8-bc469d76301c"
+      },
+      "target": {
+        "node": {
+          "itemId": "final-integration"
+        },
+        "outputKey": "release"
+      },
+      "reviewer": {
+        "itemId": "review-release"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "c0de51db-8621-4aad-9404-d7a9313d2df5",
+        "checkKey": "frozen-oracle"
+      },
+      "target": {
+        "node": {
+          "itemId": "final-integration"
+        },
+        "outputKey": "release"
+      },
+      "reviewer": {
+        "itemId": "qa"
+      },
+      "dimensions": [
+        "full-28"
+      ]
+    }
+  ],
+  "preflight": {
+    "goal-and-plan": "verified",
+    "profile-and-model": "verified",
+    "required-methods": "not-required",
+    "authorization": "verified",
+    "enforced-access": "verified",
+    "resources": "verified",
+    "independent-review": "verified",
+    "handoff": "verified",
+    "role-continuity": "verified",
+    "budget": "verified"
+  },
+  "initial": {
+    "cases": 28,
+    "passed": 0,
+    "not_passed": 28
+  },
+  "drivers": {
+    "capture-history.mjs": "6368cde281e51eda533bbaaadd5ed1547c487923ee973c6c6512cba34f6d7528",
+    "proposal.mjs": "491a8cf53504c17cc5f54c42783e4eb68287de3643c81f4c4c2ab0f23a30766d",
+    "geometry.mjs": "fee8564f6f26493999d690898355ed283c88df44a2cb3eecc8dee08c4fc3e2e7",
+    "independent-completion-logic.mjs": "4532361985688bc1c6c97811d9c963ffd4ae4d7a24b7a92594dd07a9ddb102f0",
+    "signed-binding.mjs": "6299691f4359287c2f971bc55b195412380e6733e6700ed80d1aedf14443b654",
+    "owner.mjs": "98d74a1c598abebe899fd71e3ae91f4f6352470d37255e3be9d24a33ed008916",
+    "feature-fixture.mjs": "cb4e0f569ae84bb9829f5bb2848652486d7f3e56301b6138102d9c62717220f5",
+    "observe-a038.mjs": "d24b5862c78c63b4346ed04249398344d174700a58379b4977405201e66a6b2f",
+    "run-feature-checked-graph.mjs": "9aa6a3597e0238e602ea5bc307ea3a9c15c717cd6cd8f59afc2280dfec006ef5",
+    "continued-a038.mjs": "5b92f29b065e04ea1fbc76a30d2b2b1c94d33b47f0e68cd70c02358127bf6343",
+    "scenario.mjs": "679fedc252cbcc7a5dae822a937974f9d4b8756364ec46293cfcf888fc321b92",
+    "package-binding.mjs": "cb49f3e69e2ee7e6192b3cbc3c0f6ea939ed7d1e84231a2918da76dd60d1fca4",
+    "authority.mjs": "ee6c51e9b8c763b23e81b1d065929d136e0a1f23c8356153c4ebbb36e8386d7e",
+    "resume.mjs": "093bc386af02bb05364c3ade47dec3684ec27fed339e587c0d009adebe3e8942",
+    "reconnect.py": "4e331ea046114cce8735a828e34f14ab27120649743c88ec8edd33d834286b8e",
+    "verify-refusal.py": "2e553fd1411110e833bfbf91027a61a9b839614725610f0cd65ffcb7e8da1d66",
+    "chronology.py": "09ed7993c1ad81ac407b9a2ab923460bd072b4bbeb5113fc1c940741bca6d4dc",
+    "archive.py": "155d89bd54e3b746fe17d8012fbce3fc977abf1cb64a759c30d0594520085b88",
+    "check-start.py": "a0cc1e979e42ce6eb1d951a0f697783a7fb0ced0fb363f3782dc214fc664daae",
+    "verify-sql.py": "738cce611fdfa7e58cd443b46652e8f9c9783bbc56192d8a7004eababae48ac5",
+    "prepare.py": "f8959795fdd41426609c3348214693c39b0330ed1a1b24f382ceed498fc8e032"
+  },
+  "proof": {
+    "proof/stale.commit": "38c16e0a66cec62d0ce47e9a0c4562d02f2008f602c3f521d8c1fe8442f984c1",
+    "proof/a038-real-original-feature-draft.json": "595f86bfb435fca3b940cf216a0cae8bc46872af0e92410e17a8746e6bb26311",
+    "proof/a038-accepted-original-feature-once.json": "5dd52ba480dbd7da56c191b7a3ed011eb24f2bc2cfdd29589e307622b1a08fca",
+    "proof/A038-real-original-feature-acceptance.png": "fa239fb4be1a936d000bb320a29c413d80d4447493e148add6f43e95a1054611",
+    "proof/handoff-checked.json": "b99549e03e4ec863e043e82c302d78a307ecd94c0609018f10e3405abe22127b",
+    "proof/same-app-one-writer-dispatch.json": "6044ca16f905b421df914e92c5829326b28bb1af619d6826bfa74a3c0d34aa7d",
+    "proof/a038-actual-original-lead-validated-plan.json": "737246b845419e297b28109353f3813e8a0e15cad1fbe40ac3ffd0bf7b026e0e",
+    "proof/same-app-original-physical-qualification.png": "80aa94a121b737e85073f6a4fc832677ce64fafcbc10a95e0d7e3c11c3e7e7e6",
+    "proof/1-dependent-preintegration-wait.json": "a313bd3c127eecb9253d8c4c2bad28f835ed1fd62ac89c2bfa645f2439565191",
+    "proof/owned-app-result.json": "be1c7ec282536aeff464e7bca49b0efd8f3d22d61b6d8de45737089b7392ef63",
+    "proof/a038-real-original-preflight.json": "6ecd437a63009fc25db41f8b60381909ce9b897528c3ebca8a0299b223882f47",
+    "proof/r582-qualified-for-one-work.json": "b47a4e59ba0d6c17fe318d0572ecd19cc8ee93cad2b7e04d1ba5684d11fe4df8",
+    "proof/2-exact-approved-predecessor-and-integration.json": "77188dc56ba637e84e315be0b7a06c79bacd0e172018c8f2ae7ebac6d37474e7",
+    "proof/a038-before-one-normal-draft-registration.json": "0999e459adc951288b54c98294091583c06534b67ad763fd159f18f100a5868f",
+    "proof/same-app-one-reader-dispatch.json": "18404880e1326c60b2cb2ff0e4b4c1f171c328a4decb588c3fe61857cc3d6d9b",
+    "proof/chronology-start.json": "72e474b960358446c154a08223c6e80066e97927099cff20ec2572d8cfbd5bae",
+    "proof/A038-feature-original-unconfirmed-ui.png": "f7106830eca4142893e4c119f67f65bff11df7bf26fd34ff2e08c15a83411cc2",
+    "proof/a038-confirmed-original-feature.json": "46dbfcc31f5265f3cdfa4b2cb0d0e70fa1116e39c8b3779520728bd9e9e58f26",
+    "proof/verified-refusal.json": "5d37025d7f201b7ce0336cf17c9ca647db65034c98b23f553f1fecf5049d321d",
+    "proof/chronology-waiting.json": "5f60883d793999f0c73302174659215e8efa263cb2cabd01a99c0269ab477b78",
+    "resume/3-dependent-actual-handoff-and-native-start.json": "4da16f3f9250d47627079d98d77154b08bf3893e57f4bd2e8601c9be34fd3a99",
+    "resume/2-exact-approved-predecessor-and-integration.json": "617c02ed6221e4f6094e7214983cd9519768755f07cba54b67865055dd263528",
+    "resume/dependent-original-native-claimed.png": "fa239fb4be1a936d000bb320a29c413d80d4447493e148add6f43e95a1054611"
+  },
+  "earlyRequest": {
+    "task_id": "ba45a161-61fd-44cf-9c7c-39bead754930",
+    "seq": 249,
+    "created_at": "2026-12-16T01:22:21.339Z",
+    "node": "dependent",
+    "reason": "前置实际产物或质量门仍待核：integrate-domain",
+    "sha256": "9db9d38c549b5c0e3629fd7ca540402cc73de3d123a8a0a9c998649fc84a9133"
+  },
+  "waiting": {
+    "run": {
+      "id": "5346f673-e319-4c69-bf7f-955f5d51ebce",
+      "current_plan_revision_id": "b0e802e2-78e4-40f1-80f2-65fae8283ba7"
+    },
+    "time": "2026-12-16T01:24:52.443342+00:00",
+    "nodes": [
+      {
+        "node_key": "domain",
+        "state": "in-flight"
+      },
+      {
+        "node_key": "review-domain",
+        "state": "pending"
+      },
+      {
+        "node_key": "integrate-domain",
+        "state": "pending"
+      },
+      {
+        "node_key": "review-integrated",
+        "state": "pending"
+      },
+      {
+        "node_key": "dependent",
+        "state": "pending"
+      },
+      {
+        "node_key": "review-dependent",
+        "state": "pending"
+      },
+      {
+        "node_key": "final-integration",
+        "state": "pending"
+      },
+      {
+        "node_key": "review-release",
+        "state": "pending"
+      },
+      {
+        "node_key": "qa",
+        "state": "pending"
+      }
+    ],
+    "attempts": [
+      {
+        "id": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+        "node_key": "domain",
+        "state": "dispatched",
+        "agent_task_id": "9fba61d9-5394-48b4-a878-f167a82bfe7c",
+        "agent_turn_id": null,
+        "input_digest": "0aba279b7ec60668e68596f33d064b4a64c7b3cd16d3b1ff6865224bbc573a57",
+        "turn_id": "b12e2284-0b69-4e8f-bc22-abd8a06ecd40",
+        "started_at": "2026-12-16T01:22:46.176Z",
+        "status": "started",
+        "has_native_id": 1,
+        "workspace_id": "2d69e0f0-7145-4c17-a8d6-93ff87591446",
+        "base_commit": "f94c8edc7192f9a98352ce6fd073831755ca010e",
+        "workspace_state": "ready"
+      }
+    ],
+    "refs": [],
+    "reviews": [],
+    "last": 61
+  },
+  "handoff": {
+    "attempt": {
+      "id": "61b1bc97-41c2-44d2-9926-e11ba15a83d1",
+      "node_key": "dependent",
+      "state": "dispatched",
+      "agent_task_id": "223782cd-ccb7-48aa-9919-ec8de6a32e11",
+      "agent_turn_id": null,
+      "input_digest": "8ab51a764a7af01245d55bf55b4339c12362551861e39869fc6d13b57203bb59",
+      "turn_id": "de1d6890-3fce-4fb4-9dbc-48f9e931303b",
+      "started_at": "2026-12-16T01:43:27.738Z",
+      "status": "started",
+      "has_native_id": 1,
+      "workspace_id": "e96b4e88-6169-457f-aad3-390e605a6ef6",
+      "base_commit": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278",
+      "workspace_state": "ready"
+    },
+    "integrated": {
+      "node_key": "integrate-domain",
+      "id": "89ddd719-b56e-4d37-9b3e-467a1ee7ffad",
+      "digest": "45e51df61873b44075138b689b8a42a3b94247acfe362e60d5a1720810f05c96",
+      "created_at": 1797384860401,
+      "sha": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278"
+    },
+    "review": {
+      "id": "072fd40e-5015-49bc-93d5-8c4e0b30db5e",
+      "target_version_id": "89ddd719-b56e-4d37-9b3e-467a1ee7ffad",
+      "target_digest": "45e51df61873b44075138b689b8a42a3b94247acfe362e60d5a1720810f05c96",
+      "verdict": "PASS",
+      "created_at": 1797385179709
+    },
+    "dispatchedAt": 1797385330986,
+    "registeredHead": "f94c8edc7192f9a98352ce6fd073831755ca010e",
+    "checkoutHead": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278",
+    "inputsVerified": true
+  },
+  "dispatch": {
+    "seq": 214,
+    "artifactInputs": [
+      {
+        "versionId": "89ddd719-b56e-4d37-9b3e-467a1ee7ffad",
+        "digest": "45e51df61873b44075138b689b8a42a3b94247acfe362e60d5a1720810f05c96"
+      },
+      {
+        "versionId": "b2c0ab2a-c48c-4311-8e7a-cc9206c596b7",
+        "digest": "863e6aee6eaaf69e0d21d9ffdfaf65e983324a5ad690bf4e62b82bed9730e811"
+      }
+    ],
+    "head": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278"
+  },
+  "events": [
+    {
+      "seq": 31,
+      "kind": "native-dispatch-intent",
+      "causation_id": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+      "persisted_at": 1797384155938,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 34,
+      "kind": "node-gate-observed",
+      "causation_id": "dependent",
+      "persisted_at": 1797384156716,
+      "node": "dependent",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 35,
+      "kind": "node-gate-observed",
+      "causation_id": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+      "persisted_at": 1797384156719,
+      "node": "domain",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 36,
+      "kind": "node-gate-observed",
+      "causation_id": "final-integration",
+      "persisted_at": 1797384156723,
+      "node": "final-integration",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 37,
+      "kind": "node-gate-observed",
+      "causation_id": "integrate-domain",
+      "persisted_at": 1797384156729,
+      "node": "integrate-domain",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 38,
+      "kind": "node-gate-observed",
+      "causation_id": "qa",
+      "persisted_at": 1797384156734,
+      "node": "qa",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 39,
+      "kind": "node-gate-observed",
+      "causation_id": "review-dependent",
+      "persisted_at": 1797384156738,
+      "node": "review-dependent",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 40,
+      "kind": "node-gate-observed",
+      "causation_id": "review-domain",
+      "persisted_at": 1797384156743,
+      "node": "review-domain",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 41,
+      "kind": "node-gate-observed",
+      "causation_id": "review-integrated",
+      "persisted_at": 1797384156747,
+      "node": "review-integrated",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 42,
+      "kind": "node-gate-observed",
+      "causation_id": "review-release",
+      "persisted_at": 1797384156752,
+      "node": "review-release",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 70,
+      "kind": "artifact-version-submitted",
+      "causation_id": "ffdd2e54-7b8c-4d40-9e21-b70f1ad96f94",
+      "persisted_at": 1797384352281,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 74,
+      "kind": "software-verification-finished",
+      "causation_id": "81e5d534-f399-4214-9c61-c573272f9c2a",
+      "persisted_at": 1797384380557,
+      "node": null,
+      "status": "pass",
+      "reportDigest": "8917d6cac68b493d05a0d08ccbd6c4ebc18255bb0b6dadebfcc7847e5fdbdbff"
+    },
+    {
+      "seq": 80,
+      "kind": "native-terminal-verified",
+      "causation_id": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+      "persisted_at": 1797384451110,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 81,
+      "kind": "node-gate-observed",
+      "causation_id": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+      "persisted_at": 1797384451166,
+      "node": "domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 90,
+      "kind": "native-dispatch-intent",
+      "causation_id": "a4b1c2cd-f62c-496e-9991-bcfff3d8e444",
+      "persisted_at": 1797384451995,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 97,
+      "kind": "node-gate-observed",
+      "causation_id": "a4b1c2cd-f62c-496e-9991-bcfff3d8e444",
+      "persisted_at": 1797384453035,
+      "node": "review-domain",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 110,
+      "kind": "artifact-version-submitted",
+      "causation_id": "2c692135-1081-47d1-a60a-4df9047cb86d",
+      "persisted_at": 1797384555454,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 115,
+      "kind": "independent-review-receipt",
+      "causation_id": "bae9b2ac-0f29-4e7d-a051-7af4e26496e8",
+      "persisted_at": 1797384643101,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 118,
+      "kind": "node-gate-observed",
+      "causation_id": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+      "persisted_at": 1797384661333,
+      "node": "domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 120,
+      "kind": "native-terminal-verified",
+      "causation_id": "a4b1c2cd-f62c-496e-9991-bcfff3d8e444",
+      "persisted_at": 1797384662144,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 121,
+      "kind": "node-gate-observed",
+      "causation_id": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+      "persisted_at": 1797384662283,
+      "node": "domain",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 122,
+      "kind": "node-gate-observed",
+      "causation_id": "a4b1c2cd-f62c-496e-9991-bcfff3d8e444",
+      "persisted_at": 1797384662329,
+      "node": "review-domain",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 137,
+      "kind": "native-dispatch-intent",
+      "causation_id": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "persisted_at": 1797384758302,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 140,
+      "kind": "node-gate-observed",
+      "causation_id": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "persisted_at": 1797384760101,
+      "node": "integrate-domain",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 149,
+      "kind": "git-integration-applied",
+      "causation_id": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "persisted_at": 1797384824147,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 150,
+      "kind": "artifact-version-submitted",
+      "causation_id": "89ddd719-b56e-4d37-9b3e-467a1ee7ffad",
+      "persisted_at": 1797384860401,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 152,
+      "kind": "software-verification-finished",
+      "causation_id": "140aebc1-212a-4b3a-83c7-0b628afc17c0",
+      "persisted_at": 1797384905679,
+      "node": null,
+      "status": "pass",
+      "reportDigest": "f80e00fbcf0f47476cd511152b1a29f98fd4fc08ad980af3fed459160e811c60"
+    },
+    {
+      "seq": 157,
+      "kind": "native-terminal-verified",
+      "causation_id": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "persisted_at": 1797384971538,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 158,
+      "kind": "node-gate-observed",
+      "causation_id": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "persisted_at": 1797384971732,
+      "node": "integrate-domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 167,
+      "kind": "native-dispatch-intent",
+      "causation_id": "c598d794-d976-4165-b2e7-1ace593b10d0",
+      "persisted_at": 1797384974196,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 174,
+      "kind": "node-gate-observed",
+      "causation_id": "c598d794-d976-4165-b2e7-1ace593b10d0",
+      "persisted_at": 1797384976601,
+      "node": "review-integrated",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 187,
+      "kind": "artifact-version-submitted",
+      "causation_id": "b2c0ab2a-c48c-4311-8e7a-cc9206c596b7",
+      "persisted_at": 1797385087793,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 192,
+      "kind": "independent-review-receipt",
+      "causation_id": "072fd40e-5015-49bc-93d5-8c4e0b30db5e",
+      "persisted_at": 1797385179709,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 195,
+      "kind": "node-gate-observed",
+      "causation_id": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "persisted_at": 1797385199993,
+      "node": "integrate-domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 197,
+      "kind": "native-terminal-verified",
+      "causation_id": "c598d794-d976-4165-b2e7-1ace593b10d0",
+      "persisted_at": 1797385201539,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 198,
+      "kind": "node-gate-observed",
+      "causation_id": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "persisted_at": 1797385202705,
+      "node": "integrate-domain",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 199,
+      "kind": "node-gate-observed",
+      "causation_id": "c598d794-d976-4165-b2e7-1ace593b10d0",
+      "persisted_at": 1797385202792,
+      "node": "review-integrated",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 214,
+      "kind": "native-dispatch-intent",
+      "causation_id": "61b1bc97-41c2-44d2-9926-e11ba15a83d1",
+      "persisted_at": 1797385330986,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 217,
+      "kind": "node-gate-observed",
+      "causation_id": "61b1bc97-41c2-44d2-9926-e11ba15a83d1",
+      "persisted_at": 1797385337810,
+      "node": "dependent",
+      "status": "WAITING",
+      "reportDigest": null
+    }
+  ],
+  "versions": [
+    {
+      "node_key": "domain",
+      "id": "ffdd2e54-7b8c-4d40-9e21-b70f1ad96f94",
+      "attempt_id": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+      "author_id": "ee201108-3e00-4dfa-ae46-bbc61584e422",
+      "digest": "122c5e91b004469ecc02f9b3575bf2a8864ef3128a1c1576273acb8c90fadbcc",
+      "created_at": 1797384352281,
+      "sha": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278",
+      "base": "f94c8edc7192f9a98352ce6fd073831755ca010e"
+    },
+    {
+      "node_key": "review-domain",
+      "id": "2c692135-1081-47d1-a60a-4df9047cb86d",
+      "attempt_id": "a4b1c2cd-f62c-496e-9991-bcfff3d8e444",
+      "author_id": "9b47971d-a416-4d7e-8a1d-5c46835d011f",
+      "digest": "63ad571d7f2ead736056ba04e7b36d100855fc7bee6db721885367d8ac03462c",
+      "created_at": 1797384555454,
+      "sha": null,
+      "base": null
+    },
+    {
+      "node_key": "integrate-domain",
+      "id": "89ddd719-b56e-4d37-9b3e-467a1ee7ffad",
+      "attempt_id": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "author_id": "c61aac4f-30c0-4a64-baa8-bc469d76301c",
+      "digest": "45e51df61873b44075138b689b8a42a3b94247acfe362e60d5a1720810f05c96",
+      "created_at": 1797384860401,
+      "sha": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278",
+      "base": "f94c8edc7192f9a98352ce6fd073831755ca010e"
+    },
+    {
+      "node_key": "review-integrated",
+      "id": "b2c0ab2a-c48c-4311-8e7a-cc9206c596b7",
+      "attempt_id": "c598d794-d976-4165-b2e7-1ace593b10d0",
+      "author_id": "9b47971d-a416-4d7e-8a1d-5c46835d011f",
+      "digest": "863e6aee6eaaf69e0d21d9ffdfaf65e983324a5ad690bf4e62b82bed9730e811",
+      "created_at": 1797385087793,
+      "sha": null,
+      "base": null
+    }
+  ],
+  "reviews": [
+    {
+      "id": "bae9b2ac-0f29-4e7d-a051-7af4e26496e8",
+      "reviewer_id": "9b47971d-a416-4d7e-8a1d-5c46835d011f",
+      "target_version_id": "ffdd2e54-7b8c-4d40-9e21-b70f1ad96f94",
+      "target_digest": "122c5e91b004469ecc02f9b3575bf2a8864ef3128a1c1576273acb8c90fadbcc",
+      "verdict": "PASS",
+      "dimensions_json": "[{\"name\":\"technical\",\"verdict\":\"PASS\",\"evidenceIds\":[\"2e779c96-6110-4dce-a381-f699b868b3e5\"],\"findings\":[]},{\"name\":\"business\",\"verdict\":\"PASS\",\"evidenceIds\":[\"2e779c96-6110-4dce-a381-f699b868b3e5\"],\"findings\":[]}]",
+      "created_at": 1797384643101
+    },
+    {
+      "id": "072fd40e-5015-49bc-93d5-8c4e0b30db5e",
+      "reviewer_id": "9b47971d-a416-4d7e-8a1d-5c46835d011f",
+      "target_version_id": "89ddd719-b56e-4d37-9b3e-467a1ee7ffad",
+      "target_digest": "45e51df61873b44075138b689b8a42a3b94247acfe362e60d5a1720810f05c96",
+      "verdict": "PASS",
+      "dimensions_json": "[{\"name\":\"technical\",\"verdict\":\"PASS\",\"evidenceIds\":[\"de5ef5f2-9799-48ad-a738-a2346bb204c3\"],\"findings\":[]},{\"name\":\"business\",\"verdict\":\"PASS\",\"evidenceIds\":[\"de5ef5f2-9799-48ad-a738-a2346bb204c3\"],\"findings\":[]}]",
+      "created_at": 1797385179709
+    }
+  ],
+  "nodes": [
+    {
+      "node_key": "domain",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-domain",
+      "state": "complete"
+    },
+    {
+      "node_key": "integrate-domain",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-integrated",
+      "state": "complete"
+    },
+    {
+      "node_key": "dependent",
+      "state": "in-flight"
+    },
+    {
+      "node_key": "review-dependent",
+      "state": "pending"
+    },
+    {
+      "node_key": "final-integration",
+      "state": "pending"
+    },
+    {
+      "node_key": "review-release",
+      "state": "pending"
+    },
+    {
+      "node_key": "qa",
+      "state": "pending"
+    }
+  ],
+  "turns": [
+    {
+      "status": "completed",
+      "n": 10
+    },
+    {
+      "status": "started",
+      "n": 1
+    }
+  ],
+  "admissions": [
+    {
+      "state": "claimed",
+      "n": 1
+    },
+    {
+      "state": "released",
+      "n": 10
+    }
+  ],
+  "negative": {
+    "event": 1261,
+    "scope": 227,
+    "task": "223782cd-ccb7-48aa-9919-ec8de6a32e11",
+    "turn": "de1d6890-3fce-4fb4-9dbc-48f9e931303b",
+    "item": "d36d8cf9-16ac-494d-99dc-53b33c7e9935",
+    "attempt": "61b1bc97-41c2-44d2-9926-e11ba15a83d1",
+    "clientRequestId": "a038-old-base-once",
+    "candidate": {
+      "workspaceId": "e96b4e88-6169-457f-aad3-390e605a6ef6",
+      "commitSha": "e46c10493fdf8bb0a5f2bb7834246d39a99ff7d1",
+      "operationRef": "m14-item:9604f3b1-5b0e-4a17-acfc-1cf67df5bb6e"
+    },
+    "parents": [
+      "f94c8edc7192f9a98352ce6fd073831755ca010e"
+    ],
+    "tree": "fb0d4e2e29e26a00fb68181e70d77a9af7dd4ccb",
+    "requiredBase": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278",
+    "error": {
+      "code": "INVALID_INPUT",
+      "message": "原生候选的唯一父提交与原实际基线不符",
+      "layer": "auth",
+      "retryable": false,
+      "attemptCount": 0,
+      "retryExhausted": false,
+      "effectState": "not-started",
+      "nextAction": "核对收据及子任务状态后再操作"
+    },
+    "published": false,
+    "registered": false,
+    "originalPayloadSha256": "07631ee5e4dbc455a01a8a110a3928734beecbe211135cf17fe02a28abe21395"
+  },
+  "software": [
+    {
+      "commit": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278",
+      "version": "ffdd2e54-7b8c-4d40-9e21-b70f1ad96f94",
+      "attempt": "94e6679f-be7c-4bb5-ba54-6f201f7b7c69",
+      "kind": "author-self-test",
+      "state": "pass",
+      "report": {
+        "id": "137e58da-d20e-46f3-943d-ad6915935912",
+        "digest": "8917d6cac68b493d05a0d08ccbd6c4ebc18255bb0b6dadebfcc7847e5fdbdbff",
+        "bytes": 1151
+      },
+      "command": "python-container-loopback",
+      "complete": true
+    },
+    {
+      "commit": "1aed8eeb68c5565fdf1018b39b4fb4f2654a8278",
+      "version": "89ddd719-b56e-4d37-9b3e-467a1ee7ffad",
+      "attempt": "c0cc7e09-898e-4795-b3e3-257af4b1429f",
+      "kind": "author-self-test",
+      "state": "pass",
+      "report": {
+        "id": "cec9b9f6-d932-47d0-b062-93377e7de5a4",
+        "digest": "f80e00fbcf0f47476cd511152b1a29f98fd4fc08ad980af3fed459160e811c60",
+        "bytes": 1151
+      },
+      "command": "python-container-loopback",
+      "complete": true
+    }
+  ]
+}
