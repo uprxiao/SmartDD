@@ -37,7 +37,7 @@ test('CLI builds pinned application bundles from an escaped native path with com
     assert.equal(index.runtimes[0].hash, definition.runtime.hash, 'Original pinned runtime is unchanged');
     const app = index.apps.find(item => item.appId === definition.appId);
     const manifest = JSON.parse(readFileSync(join(bundles, app.path, 'manifest.json'), 'utf8'));
-    const expectedVersions = { mail: '1.1.1', zentao: '1.1.1', browser: '0.1.6', 'sample-kv': '1.0.1' };
+    const expectedVersions = { mail: '1.1.2', zentao: '1.1.2', browser: '0.1.7', 'sample-kv': '1.0.2' };
     assert.equal(manifest.version, expectedVersions[definition.appId]);
     assert.equal(manifest.runtime.hash, index.runtimes[0].hash);
     assert(manifest.files.some(file => file.path.startsWith('skills/') && file.path.endsWith('/SKILL.md')));
