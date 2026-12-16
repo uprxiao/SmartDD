@@ -27,6 +27,7 @@ type Decision=ReturnType<BotWorkControl['decide']>;
 export class BotHostWorkRuntime implements WorkControlAuthority{
   private readonly pending=new Set<string>();private scheduled=false;private closed=false;private control?:BotWorkControl;
   private readonly liveDirectCompletions=new Map<string,string>();
+  private readonly launchWaits=new Map<string,ReturnType<typeof setTimeout>>();
   private readonly operations=new Set<Promise<void>>();
   private readonly unsubscribe:()=>void;
   private reviewDispatcher?:(runId:string,key:string)=>Promise<void>;
@@ -53,6 +54,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
         }
       }
       for(const b of bindings){
+        if(e.type==='delegation.changed'&&this.isConsumedNotificationStart(e,b.work_id))continue;
         this.queue(b.work_id);
         if(e.type==='bot.admission.released'){
           const queued=z.array(z.string()).parse(this.db.prepare("SELECT DISTINCT task_id FROM bot_admissions WHERE member_id=? AND state='queued'").pluck().all(b.instance_id));
@@ -74,6 +76,30 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       AND EXISTS (SELECT 1 FROM bot_work_decisions d WHERE d.work_run_id=r.id AND d.action='cancel')
     `).pluck().all(e.taskId));
     for(const workId of works)this.queue(workId);
+  }
+  // M14 publishes both ends of a delivered delegation synchronously at
+  // notification startup. A committed, consumed result needs no second
+  // full graph scan on that stack while another member is opening. The
+  // notification terminal event still reconciles the Work as usual.
+  private isConsumedNotificationStart(e:StoredEvent,workId:string){
+    const event=z.object({state:z.literal('delivered'),delegationId:z.string().optional(),childTaskId:z.string().optional()}).safeParse(e.payload);
+    if(!event.success)return false;
+    const {delegationId,childTaskId}=event.data;
+    if((delegationId===undefined)!==(childTaskId===undefined))return false;
+    return !!this.db.prepare(`
+      SELECT 1 FROM agent_delegations d
+      JOIN agent_delegation_attempts a ON a.delegation_id=d.delegation_id AND a.notified_at IS NOT NULL
+      JOIN agent_turns n ON n.task_id=d.parent_task_id AND n.client_input_id='result-'||a.attempt_id
+        AND n.source_kind='notification' AND n.status='started'
+      JOIN bot_execution_attempts x ON x.delegation_id=d.delegation_id AND x.agent_attempt_id=a.attempt_id
+        AND x.agent_task_id=d.child_task_id AND x.agent_turn_id=a.child_turn_id
+      JOIN bot_work_runs w ON w.id=x.work_run_id AND w.state='running' AND w.ended_at IS NULL
+      JOIN bot_actual_results r ON r.work_run_id=w.id AND r.attempt_id=x.id AND r.actual_attempt_id=a.attempt_id
+        AND r.task_id=d.child_task_id AND r.result_revision=d.result_revision
+      WHERE w.work_id=? AND d.child_task_id=? AND d.delivery_state='delivered' AND json_extract(d.target_json,'$.managed')=1
+        AND (? IS NULL OR (d.delegation_id=? AND d.parent_task_id=?))
+        AND x.state='completed' AND x.settled_at IS NOT NULL AND r.state='consumed' AND r.consumer_receipt_id IS NOT NULL
+    `).get(workId,childTaskId??e.taskId,delegationId??null,delegationId??null,e.taskId);
   }
   private queueCommittedDelegationResult(e:StoredEvent){
     // AgentStore notifies only after the outer result transaction commits.
@@ -149,7 +175,12 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     });
   }
   attachControl(control:BotWorkControl){if(this.control)throw new Error('实际工作处置已经接线');this.control=control;}
-  async close(){this.closed=true;this.unsubscribe();this.liveDirectCompletions.clear();await Promise.allSettled([...this.operations]);}
+  async close(){
+    this.closed=true;this.unsubscribe();this.liveDirectCompletions.clear();
+    for(const timer of this.launchWaits.values())clearTimeout(timer);
+    this.launchWaits.clear();
+    await Promise.allSettled([...this.operations]);
+  }
   private workId(runId:string){return this.d.plans.hostRun(runId).run.work_id;}
   private bindings(runId:string){
     const {run}=this.d.plans.hostRun(runId);
@@ -465,15 +496,37 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     }
     this.queue(run.work_id);
   }
-  private queue(workId:string){
+  // A full graph refresh can block the Electron event loop for longer than a
+  // peer's startup RPC. Coalesce only background wakes for this Work while
+  // its claimed turn has a live carrier but has not yet issued. Never delay
+  // explicit reconciliation, change a launch timeout or retry a turn.
+  private refreshWhenReady(workId:string,deadline:number){
     if(this.closed)return;
+    try{
+      if(Date.now()<deadline&&this.db.prepare(`
+        SELECT 1 FROM bot_admissions a JOIN agent_turns t ON t.task_id=a.task_id AND t.turn_id=a.turn_id
+        JOIN capability_runs r ON r.task_id=t.task_id AND r.ended_at IS NULL
+        WHERE a.work_id=? AND a.state='claimed' AND t.status='accepted' AND t.started_at IS NULL
+        LIMIT 1
+      `).get(workId)){
+        this.launchWaits.set(workId,setTimeout(()=>{
+          this.launchWaits.delete(workId);
+          this.refreshWhenReady(workId,deadline);
+        },100));
+        return;
+      }
+    }catch{/* A missing scheduling hint must not prevent the original checks. */}
+    try{this.reconcile(workId);}catch{/* Missing original facts remain pending. */}
+  }
+  private queue(workId:string){
+    if(this.closed||this.launchWaits.has(workId))return;
     this.pending.add(workId);if(this.scheduled)return;
     this.scheduled=true;queueMicrotask(()=>{
       this.scheduled=false;
       if(this.closed){this.pending.clear();return;}
       for(const id of [...this.pending]){
         this.pending.delete(id);
-        try{this.reconcile(id);}catch{/* Missing original facts remain pending. */}
+        this.refreshWhenReady(id,Date.now()+5000);
       }
     });
   }
@@ -596,7 +649,10 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
         }
       }
       this.d.memoryAuthority.captureReady(runId,this.d.memory);
-      if(this.d.quality.deliveryReadiness(runId).ready){
+      // A delivery cannot be finalized without the original lead's request.
+      // Avoid re-evaluating the whole graph during unrelated member startup.
+      if(this.db.prepare("SELECT 1 FROM bot_work_events WHERE work_run_id=? AND kind='work-delivery-requested' LIMIT 1").get(runId)
+        &&this.d.quality.deliveryReadiness(runId).ready){
         // Buffer M14 events until both delivery ledgers have committed.
         try{this.d.store.tx(()=>this.control?.finalizeDelivery(runId));}catch{/* Explicit original lead and real delivery proof still required. */}
       }

@@ -6511,6 +6511,84 @@ describe('A005 single original private document completion',()=>{
 });
 
 describe('M17 A036 original committed delegation result wake',()=>{
+  it.each(['started','deadline','closed'] as const)('A044: coalesces graph scans while a peer launch is opening (%s)',async mode=>{
+    const f=admissionFixture(),work=f.makeWork(),peer=f.pending(work,f.author),other=f.pending(f.makeWork(),f.tester);
+    expect(f.claim(peer).granted).toBe(true);
+    const binding=f.store.createBinding({task_id:peer.taskId,driver_id:'codex-app-server',profile_id:'profile',continuation_hash:botCanonicalDigest(peer.taskId),state_root:join(f.root,'state'),cwd_identity:peer.cwd});
+    f.store.confirmNative(binding,'fixture-'+peer.taskId);
+    const runId=randomUUID();
+    f.store.insertRun({runId,taskId:peer.taskId,projectId:'project',driverId:'codex-app-server',bindingId:binding,generation:1,owner:{instanceId:f.owner,pid:1,startedAt:null},launchPlanHash:botCanonicalDigest(peer.taskId)});
+    f.store.attachRunProcess(runId,peer.taskId,2345,null);
+    const seen:string[]=[];
+    class Observer extends BotHostWorkRuntime {override reconcile(id:string){seen.push(id);}}
+    const runtime=new Observer({store:f.store} as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+    vi.useFakeTimers({toFake:['Date','setTimeout','clearTimeout']});
+    try{
+      const wake=(task:string)=>f.store.tx(emit=>emit(task,'delegation.changed',{state:'running'}));
+      wake(peer.taskId);wake(other.taskId);await Promise.resolve();
+      expect(seen).toEqual([other.workId]);
+      await vi.advanceTimersByTimeAsync(3000);
+      wake(peer.taskId);await Promise.resolve();
+      expect(seen).toEqual([other.workId]);
+      if(mode==='closed')await runtime.close();
+      if(mode==='started'){
+        f.admissions.beforeNativeIssue(peer.taskId,peer.turnId,runId,{model:'sample',effort:'high',tier:'ask'});
+        f.store.dispatchTurn(peer.turnId,runId);f.store.startTurn(peer.turnId,'fixture-started');
+      }
+      await vi.advanceTimersByTimeAsync(mode==='started'?250:2100);
+      expect(seen).toEqual(mode==='closed'?[other.workId]:[other.workId,peer.workId]);
+    }finally{await runtime.close();vi.useRealTimers();}
+  });
+
+  it('A044: avoids duplicate delivery scans until the original lead requests delivery',async()=>{
+    const f=executionFixture({withReview:false});
+    const delivery=vi.spyOn(f.quality,'deliveryReadiness'),gates=vi.spyOn(f.quality,'refreshNode');
+    const runtime=new BotHostWorkRuntime({store:f.store,plans:f.plans,attempts:f.attempts,quality:f.quality,
+      admissions:{listForWork:()=>[]},memoryAuthority:{captureReady:()=>[]}} as unknown as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+    try{
+      runtime.reconcile(f.work.id);
+      expect(gates).toHaveBeenCalled();
+      expect(delivery).not.toHaveBeenCalled();
+      const run=f.plans.hostRun(f.runId).run;
+      f.db.transaction(()=>workEvent(f.db,run.work_id,run.id,'work-delivery-requested','host',randomUUID(),{},Date.now())).immediate();
+      runtime.reconcile(f.work.id);
+      expect(delivery).toHaveBeenCalledWith(f.runId);
+      expect(f.plans.hostRun(f.runId).run.state).toBe('running');
+    }finally{await runtime.close();}
+  });
+
+  it.each([true,false])('A044: notification startup only skips a redundant Work scan for an already consumed child (%s)',async consumed=>{
+    const f=executionFixture({withReview:false}),a=f.reserve('one'),child=f.childFor(a.id,f.author),art=f.publish(a.id,child);
+    f.validation(a.id,child,art.ref);f.finish(a.id,child);
+    f.db.prepare("UPDATE agent_delegations SET result_revision=1,delivery_state='queued_for_parent',target_json=? WHERE delegation_id=?")
+      .run(JSON.stringify({managed:true}),child.delegationId);
+    f.db.prepare("UPDATE agent_delegation_attempts SET notified_at=? WHERE attempt_id=?").run('2026-12-07',child.agentAttemptId);
+    const key={taskId:child.taskId,attemptId:child.agentAttemptId,resultRevision:1};
+    f.resultState.state='received';f.resultState.complete=true;
+    f.results.observe(a.id,key);
+    if(consumed)f.results.consume(f.runId,key,{key:'exact-consume',kind:'artifact',targetId:art.artifactId,inputDigest:art.ref.digest});
+    f.store.endTurn(f.actor.turnId,'completed');
+    const parent=f.actor.taskId,notice=f.store.acceptTurn({taskId:parent,clientInputId:'result-'+child.agentAttemptId,text:'Result',sourceKind:'notification'}).turn;
+    f.store.dispatchTurn(notice.turn_id,f.actor.runId);
+    const seen:string[]=[];
+    class Observer extends BotHostWorkRuntime {override reconcile(id:string){seen.push(id);}}
+    const runtime=new Observer({store:f.store} as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+    try{
+      f.store.startTurn(notice.turn_id,'notice-'+randomUUID());
+      f.store.tx(emit=>{
+        f.db.prepare("UPDATE agent_delegations SET delivery_state='delivered' WHERE delegation_id=?").run(child.delegationId);
+        emit(parent,'delegation.changed',{delegationId:child.delegationId,childTaskId:child.taskId,state:'delivered'});
+        emit(child.taskId,'delegation.changed',{state:'delivered'});
+      });
+      await Promise.resolve();
+      expect(seen).toEqual(consumed?[]:[f.work.id]);
+      seen.length=0;
+      f.store.endTurn(notice.turn_id,'completed');
+      await Promise.resolve();
+      expect(seen).toEqual([f.work.id]);
+    }finally{await runtime.close();}
+  });
+
   it('reconciles the exact managed Work after the durable result notification, not an unrelated or rolled-back notification',async()=>{
     const f=executionFixture({withReview:false}),attempt=f.reserve('one'),parent=f.actor.taskId;
     expect(f.attempts.beginDispatch({taskId:parent,runId:f.actor.runId,turnId:f.actor.turnId},attempt.id).mayIssueNative).toBe(true);
