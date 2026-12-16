@@ -1,0 +1,5413 @@
+{
+  "case": "M17-A037 / M17-A044",
+  "source": "c848248cdde442604df41e2cbdab6d8a237023c8",
+  "os": "macOS arm64",
+  "build": {
+    "verificationSha256": "f32c146bc116a198c7085a88f5212447acffb3c8a49f05ca24ca41feca9a8570",
+    "asarSha256": "e11494c7c1ad6c383a46c62c51c3e44b13355b2c0944783ff0103afe874820a9",
+    "mainSha256": "631352877683282ccf62e070275d9fd6b55a59380849b728626294693eaa635b"
+  },
+  "originalObserver": null,
+  "owner": {
+    "schema": 1,
+    "state": "running",
+    "pid": 51114,
+    "startedAt": "darwin-proc-v1:1797402573:81711"
+  },
+  "accepted": {
+    "scope": {
+      "projectId": "df362a87-1c96-43fc-8098-f9b5b77bbaf1",
+      "teamId": "a84ac3bb-e38c-442a-bcaf-04e3166ed617",
+      "origin": {
+        "kind": "group",
+        "groupId": "02987a74-31dc-4b3e-ad42-f4bcee9ad38d"
+      },
+      "workId": "f128e7fd-8787-498f-a4e2-8cc27c80d59d",
+      "workRunId": "ca456894-35a7-4a32-aaf2-2ecc1d71e665"
+    },
+    "planId": "9f519a61-2766-4bea-87fd-bb9b3223bf5b",
+    "planDigest": "744d79944822f3b462c970d2d31a65a8baf35d3946a631a5d80e4959a0af4ab8",
+    "baseline": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+    "ids": {
+      "lead": "53b8d17e-62ab-49b5-ae5c-b58066b43e2d",
+      "domain-author": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+      "reviewer": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "integration": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+      "downstream-author": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+      "qa": "a3f0aefd-c4d5-427c-940c-25440849c08d",
+      "qaRule": "65614b6a-f2dc-4ef4-8a21-43a40cdbead2"
+    }
+  },
+  "checks": [
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "c63ed479-0a82-4725-b3b7-98a9f5682fe0"
+      },
+      "target": {
+        "node": {
+          "itemId": "domain"
+        },
+        "outputKey": "candidate"
+      },
+      "reviewer": {
+        "itemId": "review-domain"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "348f45f1-ea16-4764-ab60-af86e13dd1d8"
+      },
+      "target": {
+        "node": {
+          "itemId": "integrate-domain"
+        },
+        "outputKey": "domain-ready"
+      },
+      "reviewer": {
+        "itemId": "review-integrated"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97"
+      },
+      "target": {
+        "node": {
+          "itemId": "dependent"
+        },
+        "outputKey": "validated"
+      },
+      "reviewer": {
+        "itemId": "review-dependent"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "348f45f1-ea16-4764-ab60-af86e13dd1d8"
+      },
+      "target": {
+        "node": {
+          "itemId": "final-integration"
+        },
+        "outputKey": "release"
+      },
+      "reviewer": {
+        "itemId": "review-release"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "881228ce-45ba-434c-872e-ce79bf2feac4",
+        "checkKey": "coverage"
+      },
+      "target": {
+        "node": {
+          "itemId": "cases"
+        },
+        "outputKey": "scenarios"
+      },
+      "reviewer": {
+        "itemId": "coverage"
+      },
+      "dimensions": [
+        "scope"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "65614b6a-f2dc-4ef4-8a21-43a40cdbead2",
+        "checkKey": "frozen-oracle"
+      },
+      "target": {
+        "node": {
+          "itemId": "final-integration"
+        },
+        "outputKey": "release"
+      },
+      "reviewer": {
+        "itemId": "qa"
+      },
+      "dimensions": [
+        "full-28"
+      ]
+    }
+  ],
+  "preflight": {
+    "goal-and-plan": "verified",
+    "profile-and-model": "verified",
+    "required-methods": "not-required",
+    "authorization": "verified",
+    "enforced-access": "verified",
+    "resources": "verified",
+    "independent-review": "verified",
+    "handoff": "verified",
+    "role-continuity": "verified",
+    "budget": "verified"
+  },
+  "initial": {
+    "cases": 28,
+    "passed": 0,
+    "not_passed": 28
+  },
+  "drivers": {
+    "observe-a044.mjs": "5fc67709f40555992a3384dc765a921525801abee2ecc839c5a0e62bfe4537cb",
+    "capture-history.mjs": "6368cde281e51eda533bbaaadd5ed1547c487923ee973c6c6512cba34f6d7528",
+    "proposal.mjs": "491a8cf53504c17cc5f54c42783e4eb68287de3643c81f4c4c2ab0f23a30766d",
+    "geometry.mjs": "fee8564f6f26493999d690898355ed283c88df44a2cb3eecc8dee08c4fc3e2e7",
+    "independent-completion-logic.mjs": "4532361985688bc1c6c97811d9c963ffd4ae4d7a24b7a92594dd07a9ddb102f0",
+    "signed-binding.mjs": "c3eb0a322b3a6c514135183aef05ce2e008d5b0341352c1dd44d4aabe6158f4b",
+    "owner.mjs": "18fe19768328cc5a5b8b7dfb936fd8ba576693ea9866f7df76d1c7fb82769bf0",
+    "feature-fixture.mjs": "97d39084457a2f115dd4e19af9baf65d107fe5c1e34ae9a946ec86fadc98c40a",
+    "run-feature-checked-graph.mjs": "f51dbe8776c177a0d6fc5ad58daa978d09b507e8d8ef514a983f05559e378b2c",
+    "scenario.mjs": "1596ef75f245f707849b9d059b86cd0657d4ff76b1e5b0c56be9051e94ca2182",
+    "package-binding.mjs": "c14aa2666a8e1ac4038982cc5d8c0b9e9434679d5b6f456ccfce066e398df6cd",
+    "authority.mjs": "ee6c51e9b8c763b23e81b1d065929d136e0a1f23c8356153c4ebbb36e8386d7e",
+    "trial.py": "175f5c0fbf1afc6a879a3a865f6a18676fd3737745a1878c300e19a62c648525",
+    "dirty.py": "6d4941b7a17649a2b4a57c83b71014e115f39aed5fe5c8f8dfdaa9873207425d",
+    "revise.py": "db281c3d2a631ba173ace4958af56efe38f576c8ebfbcc96ac61fdc47f855767",
+    "repeat-author.py": "b6833a4c7d4762d68b7d960d350e9253eb50123e964b7b7d9f19f0fa252a8c41",
+    "audit-final.py": "8494f6cf48d12ee9ce495a2f1137301af244a392bc7b92f744b49d07391cb4d3",
+    "setup.py": "5de116ada3dad4a40c80aea3a3dae6550df24bac8d10df5fffd101e082086384",
+    "preliminary.py": "9c4f27fbf478785f019f573bfc347c936442d0f37ffe07bf5250b3350c9d6eb2",
+    "check37.py": "af02d91a346c2bed67cce4ad5092a61ea7e059a22f99f74b752515140b8841e5",
+    "archive.py": "a4a98399f52002c8afee399fee4f78283a4ab0312f9b76a344b5f48efa07c41d",
+    "watch.py": "18b7367fb35a1c246b97ce16b8ff78cd8ab8af4902cd07168cb3db08f9cc438b",
+    "audit-part.py": "0b09eb6bc22b751a4f946fb92b678c399de8ece9adac4f81b633929149090cbe",
+    "repeat-business.py": "22c3bc39e86fa72405b143373f9c10893e9599c58d71862c2f4c53ac5c5c5d7d",
+    "physical.py": "ac47acaa8a1b15cb2b4177ea8ac015266906ba64749251f363685f31ac882bc1",
+    "prepare.py": "00fddecb49e66cfbc48d5fbb560ce1aeafe91fd1c81d417c36e13146f81cd90a"
+  },
+  "proof": {
+    "proof/same-app-one-writer-dispatch.json": "06174c6f6cae1a7177875e07ce73b24f6649ba56b411a4acdc589d7bc4012630",
+    "proof/a044-accepted-original-feature-once.json": "f29d505f474df619c508c04597cdd84e40fe0ba274d41e9938c57db82c2d669b",
+    "proof/same-app-original-physical-qualification.png": "80aa94a121b737e85073f6a4fc832677ce64fafcbc10a95e0d7e3c11c3e7e7e6",
+    "proof/a044-actual-original-lead-validated-plan.json": "d2d5d1b971b8279409b431da6f3036040fd6a5f6fd5628fc83a9f3fbabf9becb",
+    "proof/1-dependent-preintegration-wait.json": "840673549b0625958886b05ea21566a248db0e4d6277029f32f8586dd619511a",
+    "proof/owned-app-result.json": "577ff6178cd9779e8101ce71227591b5567adfeb092719c91cedd69ac0ed7beb",
+    "proof/a044-confirmed-original-feature.json": "dbc5f7973702d322da76d698d77723b7121557c3e51a240b583e8e4d06b5d23d",
+    "proof/A044-real-original-feature-acceptance.png": "f5de49197c6ea922bcfd49a2bdfe3796673f6cad63dfba82d9cb71d487c92dbd",
+    "proof/3-dependent-actual-handoff-and-native-start.json": "bac1c9213eda482cd54bdeb9809ade667076603f034c96a3ecf6c2ea63f40a44",
+    "proof/a044-real-original-feature-draft.json": "70f41379da6255e0e8d54d3512aa7add6bb901d0d2fba495025760bd8285c423",
+    "proof/2-exact-approved-predecessor-and-integration.json": "f4baf80ab0ae0b7fe0c6d77f17daedc14e105f51d223ca4af6f77be695e955ae",
+    "proof/a044-real-original-preflight.json": "14b9b3cb54e4deb490163894c4aaa36e9a51d6010f5c87bc3302c562ab96d668",
+    "proof/dependent-original-native-claimed.png": "f5de49197c6ea922bcfd49a2bdfe3796673f6cad63dfba82d9cb71d487c92dbd",
+    "proof/same-app-one-reader-dispatch.json": "c8cf13b6d7a37422ef6827fcf1dda8d0891a73bd29e6bfceb0d7986b519e7097",
+    "proof/r585-qualified-for-one-work.json": "d1324eee166b978c7d3b223e958a0f1b76b19e740c2ab4a5fe39769b74cbd665",
+    "proof/a044-before-one-normal-draft-registration.json": "00d73317129b316dd8d91411d3130324ddbf9ff12c270952164346683c639d75",
+    "proof/A044-feature-original-unconfirmed-ui.png": "f7b96dfc0ff3cbc835e23a3b8f2408cf3ddc8207177b487f3094eb698db3c8de"
+  },
+  "waiting": {
+    "time": "2026-12-16T06:39:02.978Z",
+    "dependency": {
+      "node_key": "dependent",
+      "state": "pending",
+      "contract_digest": "d892055005a6105da23a2bd6524d19aa76b596acc1abd13c2cdacf6036271efc"
+    },
+    "downstream": null,
+    "integrationExists": false,
+    "observedPreviousDomainAttempt": true,
+    "events": [
+      [
+        30,
+        "native-dispatch-intent",
+        "2cc9cd78-a2fa-48c1-ad53-b463438c09ee"
+      ],
+      [
+        51,
+        "native-dispatch-intent",
+        "a8134178-1d96-4982-8f12-fe2da0526e50"
+      ],
+      [
+        62,
+        "native-git-registration-scope",
+        "a8134178-1d96-4982-8f12-fe2da0526e50"
+      ]
+    ]
+  },
+  "attempts": [
+    {
+      "id": "2cc9cd78-a2fa-48c1-ad53-b463438c09ee",
+      "node_key": "cases",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "a3f0aefd-c4d5-427c-940c-25440849c08d",
+      "agent_task_id": "6bd98dd8-a065-4a30-b09b-a4d794706355",
+      "turn_id": "d970a8ce-50ce-42ad-a85d-4a6fa0b024a6",
+      "started_at": "2026-12-16T06:37:42.555Z",
+      "workspace_id": null,
+      "base_commit": null
+    },
+    {
+      "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "node_key": "domain",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+      "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+      "turn_id": "a80f5edc-11c7-43f2-9e12-cdf7ae1a9cbb",
+      "started_at": "2026-12-16T06:39:02.692Z",
+      "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+      "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+    },
+    {
+      "id": "7629794d-f806-448a-8558-e6a699304ce6",
+      "node_key": "coverage",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "agent_task_id": "7f736ad0-71df-4629-b260-9219da114603",
+      "turn_id": "2b554aa2-c740-4a9a-8c43-0c6b8b8d0838",
+      "started_at": "2026-12-16T06:42:25.805Z",
+      "workspace_id": null,
+      "base_commit": null
+    },
+    {
+      "id": "397aeff2-2d24-4f28-ac59-71e506f9f8ad",
+      "node_key": "review-domain",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "agent_task_id": "f310a1cf-4202-4792-ad01-46e6348dc0c7",
+      "turn_id": "e01e4107-023e-449b-8173-38bd96c25505",
+      "started_at": "2026-12-16T06:46:54.035Z",
+      "workspace_id": null,
+      "base_commit": null
+    },
+    {
+      "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "node_key": "integrate-domain",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+      "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+      "turn_id": "4ef15808-71b8-430f-b838-1dfc353c3dfe",
+      "started_at": "2026-12-16T06:53:22.892Z",
+      "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+      "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+    },
+    {
+      "id": "e6b2f00c-e6d4-4451-b405-f58e08fdfa6b",
+      "node_key": "review-integrated",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "agent_task_id": "4033ca8c-db19-4f49-a4f8-a1ac8dab1f2a",
+      "turn_id": "2bc68f81-c65a-4f10-8d2d-b244c6c8ca94",
+      "started_at": "2026-12-16T06:58:01.875Z",
+      "workspace_id": null,
+      "base_commit": null
+    },
+    {
+      "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "node_key": "dependent",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+      "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+      "turn_id": "94312cf8-4ae3-47fc-8b28-14b678b12a2b",
+      "started_at": "2026-12-16T07:07:58.009Z",
+      "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+      "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1"
+    },
+    {
+      "id": "08d0ea2f-147a-4dfc-bb72-bfdb12dfade6",
+      "node_key": "review-dependent",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "agent_task_id": "a3fc1f18-3cf3-4e32-ba90-63f971330619",
+      "turn_id": "a2d5f632-18bb-4375-a17a-eecdedef3e33",
+      "started_at": "2026-12-16T07:33:59.920Z",
+      "workspace_id": null,
+      "base_commit": null
+    },
+    {
+      "id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+      "node_key": "final-integration",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+      "agent_task_id": "e16b29ef-c594-4eef-8087-8a913fec52a3",
+      "turn_id": "cbcce91b-fe3a-494d-a7a2-d2b55fecff93",
+      "started_at": "2026-12-16T07:42:53.835Z",
+      "workspace_id": "9885fbe0-3dd0-45ef-a61e-a85e2259a8c7",
+      "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+    },
+    {
+      "id": "02b22601-318a-4456-9e29-fe4b2a93313d",
+      "node_key": "review-release",
+      "reason": "initial",
+      "state": "failed",
+      "previous_attempt_id": null,
+      "member_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "agent_task_id": "651ed237-943f-4fdf-8ef3-372d5b4b0ea4",
+      "turn_id": "2a929876-c05e-4eeb-a689-936e5ad446db",
+      "started_at": null,
+      "workspace_id": null,
+      "base_commit": null
+    }
+  ],
+  "events": [
+    {
+      "seq": 30,
+      "kind": "native-dispatch-intent",
+      "causation_id": "2cc9cd78-a2fa-48c1-ad53-b463438c09ee",
+      "persisted_at": 1797403055450,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 37,
+      "kind": "node-gate-observed",
+      "causation_id": "2cc9cd78-a2fa-48c1-ad53-b463438c09ee",
+      "persisted_at": 1797403056021,
+      "node": "cases",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 38,
+      "kind": "node-gate-observed",
+      "causation_id": "coverage",
+      "persisted_at": 1797403056026,
+      "node": "coverage",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 39,
+      "kind": "node-gate-observed",
+      "causation_id": "dependent",
+      "persisted_at": 1797403056032,
+      "node": "dependent",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 40,
+      "kind": "node-gate-observed",
+      "causation_id": "domain",
+      "persisted_at": 1797403056037,
+      "node": "domain",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 41,
+      "kind": "node-gate-observed",
+      "causation_id": "final-integration",
+      "persisted_at": 1797403056042,
+      "node": "final-integration",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 42,
+      "kind": "node-gate-observed",
+      "causation_id": "integrate-domain",
+      "persisted_at": 1797403056048,
+      "node": "integrate-domain",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 43,
+      "kind": "node-gate-observed",
+      "causation_id": "qa",
+      "persisted_at": 1797403056054,
+      "node": "qa",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 44,
+      "kind": "node-gate-observed",
+      "causation_id": "review-dependent",
+      "persisted_at": 1797403056059,
+      "node": "review-dependent",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 45,
+      "kind": "node-gate-observed",
+      "causation_id": "review-domain",
+      "persisted_at": 1797403056065,
+      "node": "review-domain",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 46,
+      "kind": "node-gate-observed",
+      "causation_id": "review-integrated",
+      "persisted_at": 1797403056070,
+      "node": "review-integrated",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 47,
+      "kind": "node-gate-observed",
+      "causation_id": "review-release",
+      "persisted_at": 1797403056075,
+      "node": "review-release",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 51,
+      "kind": "native-dispatch-intent",
+      "causation_id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "persisted_at": 1797403131879,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 54,
+      "kind": "node-gate-observed",
+      "causation_id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "persisted_at": 1797403132659,
+      "node": "domain",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 72,
+      "kind": "artifact-version-submitted",
+      "causation_id": "093713a0-cd43-4ce8-8b5d-face49827331",
+      "persisted_at": 1797403253954,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 85,
+      "kind": "native-terminal-verified",
+      "causation_id": "2cc9cd78-a2fa-48c1-ad53-b463438c09ee",
+      "persisted_at": 1797403335419,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 86,
+      "kind": "node-gate-observed",
+      "causation_id": "2cc9cd78-a2fa-48c1-ad53-b463438c09ee",
+      "persisted_at": 1797403335461,
+      "node": "cases",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 92,
+      "kind": "native-dispatch-intent",
+      "causation_id": "7629794d-f806-448a-8558-e6a699304ce6",
+      "persisted_at": 1797403336145,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 96,
+      "kind": "node-gate-observed",
+      "causation_id": "7629794d-f806-448a-8558-e6a699304ce6",
+      "persisted_at": 1797403337000,
+      "node": "coverage",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 115,
+      "kind": "artifact-version-submitted",
+      "causation_id": "b0158d01-5292-4d90-ad3b-a0f4781c52cd",
+      "persisted_at": 1797403403589,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 124,
+      "kind": "software-verification-finished",
+      "causation_id": "90226146-429b-4cc1-8b22-cab18a292326",
+      "persisted_at": 1797403454808,
+      "node": null,
+      "status": "pass",
+      "reportDigest": "bc3a1cf3e07c4f7e9aa2a4832aaf1e33443129c85d73c33d3aa99c173f7484a2"
+    },
+    {
+      "seq": 126,
+      "kind": "artifact-version-submitted",
+      "causation_id": "99d27729-6140-41ab-b4a0-8c4212b9875c",
+      "persisted_at": 1797403478063,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 135,
+      "kind": "native-terminal-verified",
+      "causation_id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "persisted_at": 1797403556750,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 136,
+      "kind": "node-gate-observed",
+      "causation_id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "persisted_at": 1797403556834,
+      "node": "domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 145,
+      "kind": "native-dispatch-intent",
+      "causation_id": "397aeff2-2d24-4f28-ac59-71e506f9f8ad",
+      "persisted_at": 1797403557910,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 151,
+      "kind": "node-gate-observed",
+      "causation_id": "397aeff2-2d24-4f28-ac59-71e506f9f8ad",
+      "persisted_at": 1797403559026,
+      "node": "review-domain",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 155,
+      "kind": "independent-review-receipt",
+      "causation_id": "e6ab44fc-9e8d-47f0-84ac-b63e7e5ad6ef",
+      "persisted_at": 1797403579704,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 158,
+      "kind": "node-gate-observed",
+      "causation_id": "2cc9cd78-a2fa-48c1-ad53-b463438c09ee",
+      "persisted_at": 1797403604454,
+      "node": "cases",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 160,
+      "kind": "native-terminal-verified",
+      "causation_id": "7629794d-f806-448a-8558-e6a699304ce6",
+      "persisted_at": 1797403604866,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 161,
+      "kind": "node-gate-observed",
+      "causation_id": "2cc9cd78-a2fa-48c1-ad53-b463438c09ee",
+      "persisted_at": 1797403604941,
+      "node": "cases",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 162,
+      "kind": "node-gate-observed",
+      "causation_id": "7629794d-f806-448a-8558-e6a699304ce6",
+      "persisted_at": 1797403604974,
+      "node": "coverage",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 197,
+      "kind": "artifact-version-submitted",
+      "causation_id": "501f99c2-31c4-4106-ba9f-4af0b1793e22",
+      "persisted_at": 1797403757479,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 204,
+      "kind": "independent-review-receipt",
+      "causation_id": "60a010a9-aaa8-42a2-92fd-e868a2581c13",
+      "persisted_at": 1797403848528,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 207,
+      "kind": "node-gate-observed",
+      "causation_id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "persisted_at": 1797403863557,
+      "node": "domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 209,
+      "kind": "native-terminal-verified",
+      "causation_id": "397aeff2-2d24-4f28-ac59-71e506f9f8ad",
+      "persisted_at": 1797403864764,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 210,
+      "kind": "node-gate-observed",
+      "causation_id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "persisted_at": 1797403865021,
+      "node": "domain",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 211,
+      "kind": "node-gate-observed",
+      "causation_id": "397aeff2-2d24-4f28-ac59-71e506f9f8ad",
+      "persisted_at": 1797403865087,
+      "node": "review-domain",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 227,
+      "kind": "native-dispatch-intent",
+      "causation_id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "persisted_at": 1797403987914,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 230,
+      "kind": "node-gate-observed",
+      "causation_id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "persisted_at": 1797403990066,
+      "node": "integrate-domain",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 239,
+      "kind": "git-integration-applied",
+      "causation_id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "persisted_at": 1797404061408,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 240,
+      "kind": "artifact-version-submitted",
+      "causation_id": "966c4a1f-8485-42f8-b9e8-7188ab4d288a",
+      "persisted_at": 1797404111962,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 242,
+      "kind": "software-verification-finished",
+      "causation_id": "882cf98e-a1da-47b9-a694-9923af89e33d",
+      "persisted_at": 1797404160354,
+      "node": null,
+      "status": "pass",
+      "reportDigest": "9a24211fdc231ab111244d27892ae02446686315aaa8ba14a12c5f12209cabab"
+    },
+    {
+      "seq": 247,
+      "kind": "native-terminal-verified",
+      "causation_id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "persisted_at": 1797404262211,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 248,
+      "kind": "node-gate-observed",
+      "causation_id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "persisted_at": 1797404262548,
+      "node": "integrate-domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 257,
+      "kind": "native-dispatch-intent",
+      "causation_id": "e6b2f00c-e6d4-4451-b405-f58e08fdfa6b",
+      "persisted_at": 1797404266836,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 261,
+      "kind": "node-gate-observed",
+      "causation_id": "e6b2f00c-e6d4-4451-b405-f58e08fdfa6b",
+      "persisted_at": 1797404270071,
+      "node": "review-integrated",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 277,
+      "kind": "artifact-version-submitted",
+      "causation_id": "0b1469b2-8752-4144-af11-91667e72a983",
+      "persisted_at": 1797404413331,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 284,
+      "kind": "independent-review-receipt",
+      "causation_id": "8a7d8c18-4bb8-44b4-8b76-e1442cf77e56",
+      "persisted_at": 1797404580025,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 288,
+      "kind": "node-gate-observed",
+      "causation_id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "persisted_at": 1797404621701,
+      "node": "integrate-domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 290,
+      "kind": "native-terminal-verified",
+      "causation_id": "e6b2f00c-e6d4-4451-b405-f58e08fdfa6b",
+      "persisted_at": 1797404623775,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 291,
+      "kind": "node-gate-observed",
+      "causation_id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "persisted_at": 1797404625153,
+      "node": "integrate-domain",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 292,
+      "kind": "node-gate-observed",
+      "causation_id": "e6b2f00c-e6d4-4451-b405-f58e08fdfa6b",
+      "persisted_at": 1797404625282,
+      "node": "review-integrated",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 308,
+      "kind": "native-dispatch-intent",
+      "causation_id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "persisted_at": 1797404788770,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 311,
+      "kind": "node-gate-observed",
+      "causation_id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "persisted_at": 1797404796463,
+      "node": "dependent",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 360,
+      "kind": "artifact-version-submitted",
+      "causation_id": "4967e6c1-cd2f-4366-9b55-637c8f5b8dc3",
+      "persisted_at": 1797406101714,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 362,
+      "kind": "software-verification-finished",
+      "causation_id": "7bf500d7-0e1e-4e6a-80a6-74cae738ad20",
+      "persisted_at": 1797406221526,
+      "node": null,
+      "status": "pass",
+      "reportDigest": "e81c2a0e83c454e0b027033ad43231364b98a53775922846413c2132d19ac185"
+    },
+    {
+      "seq": 369,
+      "kind": "native-terminal-verified",
+      "causation_id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "persisted_at": 1797406393818,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 370,
+      "kind": "node-gate-observed",
+      "causation_id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "persisted_at": 1797406394027,
+      "node": "dependent",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 379,
+      "kind": "native-dispatch-intent",
+      "causation_id": "08d0ea2f-147a-4dfc-bb72-bfdb12dfade6",
+      "persisted_at": 1797406410504,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 386,
+      "kind": "node-gate-observed",
+      "causation_id": "08d0ea2f-147a-4dfc-bb72-bfdb12dfade6",
+      "persisted_at": 1797406420008,
+      "node": "review-dependent",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 412,
+      "kind": "artifact-version-submitted",
+      "causation_id": "2f04dd69-4122-47d4-b531-d3a48e7ccf8a",
+      "persisted_at": 1797406591436,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 419,
+      "kind": "independent-review-receipt",
+      "causation_id": "056cf452-be15-4e47-8014-d2000fb4da84",
+      "persisted_at": 1797406710974,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 422,
+      "kind": "node-gate-observed",
+      "causation_id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "persisted_at": 1797406730760,
+      "node": "dependent",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 424,
+      "kind": "native-terminal-verified",
+      "causation_id": "08d0ea2f-147a-4dfc-bb72-bfdb12dfade6",
+      "persisted_at": 1797406738641,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 425,
+      "kind": "node-gate-observed",
+      "causation_id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "persisted_at": 1797406739170,
+      "node": "dependent",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 426,
+      "kind": "node-gate-observed",
+      "causation_id": "08d0ea2f-147a-4dfc-bb72-bfdb12dfade6",
+      "persisted_at": 1797406740677,
+      "node": "review-dependent",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 443,
+      "kind": "native-dispatch-intent",
+      "causation_id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+      "persisted_at": 1797406897854,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 446,
+      "kind": "node-gate-observed",
+      "causation_id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+      "persisted_at": 1797406901772,
+      "node": "final-integration",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 455,
+      "kind": "git-integration-applied",
+      "causation_id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+      "persisted_at": 1797407123438,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 456,
+      "kind": "artifact-version-submitted",
+      "causation_id": "965cf30b-42da-4ae1-9ec8-67596184f867",
+      "persisted_at": 1797407226226,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 458,
+      "kind": "software-verification-finished",
+      "causation_id": "e91f4526-d1d2-4b2d-a46b-14edf74b95a2",
+      "persisted_at": 1797407367041,
+      "node": null,
+      "status": "pass",
+      "reportDigest": "1c6ba240dc8a1fb4bc1a1840b9a4bf38c882cbad9ac2926b084787728a6ca468"
+    },
+    {
+      "seq": 464,
+      "kind": "native-terminal-verified",
+      "causation_id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+      "persisted_at": 1797407660923,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 465,
+      "kind": "node-gate-observed",
+      "causation_id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+      "persisted_at": 1797407661734,
+      "node": "final-integration",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 474,
+      "kind": "native-dispatch-intent",
+      "causation_id": "02b22601-318a-4456-9e29-fe4b2a93313d",
+      "persisted_at": 1797407684825,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 481,
+      "kind": "node-gate-observed",
+      "causation_id": "02b22601-318a-4456-9e29-fe4b2a93313d",
+      "persisted_at": 1797407699423,
+      "node": "review-release",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 487,
+      "kind": "node-gate-observed",
+      "causation_id": "02b22601-318a-4456-9e29-fe4b2a93313d",
+      "persisted_at": 1797407737263,
+      "node": "review-release",
+      "status": "FAIL",
+      "reportDigest": null
+    }
+  ],
+  "versions": [
+    {
+      "node_key": "cases",
+      "id": "093713a0-cd43-4ce8-8b5d-face49827331",
+      "attempt_id": "2cc9cd78-a2fa-48c1-ad53-b463438c09ee",
+      "author_id": "a3f0aefd-c4d5-427c-940c-25440849c08d",
+      "digest": "8ab10b25363941df069e327eb3fa69c295424e642067a4ee313b90b990d523bb",
+      "created_at": 1797403253954,
+      "sha": null,
+      "base": null
+    },
+    {
+      "node_key": "domain",
+      "id": "b0158d01-5292-4d90-ad3b-a0f4781c52cd",
+      "attempt_id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "author_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+      "digest": "747a4501d7cb9b875b15e54dfcc7e3ca5e5109fa952a6ce4f4319e4ceefb5c70",
+      "created_at": 1797403403589,
+      "sha": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+      "base": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+    },
+    {
+      "node_key": "coverage",
+      "id": "99d27729-6140-41ab-b4a0-8c4212b9875c",
+      "attempt_id": "7629794d-f806-448a-8558-e6a699304ce6",
+      "author_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "digest": "31c3afb1f0f74da5f537f858fb97b50f11962c3a350970775fa1d43332ff5147",
+      "created_at": 1797403478063,
+      "sha": null,
+      "base": null
+    },
+    {
+      "node_key": "review-domain",
+      "id": "501f99c2-31c4-4106-ba9f-4af0b1793e22",
+      "attempt_id": "397aeff2-2d24-4f28-ac59-71e506f9f8ad",
+      "author_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "digest": "0b6a51ff47efda77acb08ed7ac6186fbbba30caef8379d1d478d7a724889b65a",
+      "created_at": 1797403757479,
+      "sha": null,
+      "base": null
+    },
+    {
+      "node_key": "integrate-domain",
+      "id": "966c4a1f-8485-42f8-b9e8-7188ab4d288a",
+      "attempt_id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "author_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+      "digest": "da56d0af00b7da696e1e5ada3001ea4def0b1aa7ddb902558cca37f2013bc73f",
+      "created_at": 1797404111962,
+      "sha": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+      "base": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+    },
+    {
+      "node_key": "review-integrated",
+      "id": "0b1469b2-8752-4144-af11-91667e72a983",
+      "attempt_id": "e6b2f00c-e6d4-4451-b405-f58e08fdfa6b",
+      "author_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "digest": "3af42e2b5d084c52fa03dcb95e3f573fd00c51cb5716223a1a649bb7bb0782b8",
+      "created_at": 1797404413331,
+      "sha": null,
+      "base": null
+    },
+    {
+      "node_key": "dependent",
+      "id": "4967e6c1-cd2f-4366-9b55-637c8f5b8dc3",
+      "attempt_id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "author_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+      "digest": "909c5c7129dbc6033915cb45f9ba2db68486c2aea7b1fa05034db03015d06d3a",
+      "created_at": 1797406101714,
+      "sha": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+      "base": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1"
+    },
+    {
+      "node_key": "review-dependent",
+      "id": "2f04dd69-4122-47d4-b531-d3a48e7ccf8a",
+      "attempt_id": "08d0ea2f-147a-4dfc-bb72-bfdb12dfade6",
+      "author_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "digest": "d299f295b0e5996d95998522b9eb72d5f2f75bc91ab67741754eec249a35973b",
+      "created_at": 1797406591436,
+      "sha": null,
+      "base": null
+    },
+    {
+      "node_key": "final-integration",
+      "id": "965cf30b-42da-4ae1-9ec8-67596184f867",
+      "attempt_id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+      "author_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+      "digest": "20f6143e2c72846ee6ca22ecd8858f536113aaa53ae1a8928abc5ad63a43c1dc",
+      "created_at": 1797407226226,
+      "sha": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+      "base": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "e6ab44fc-9e8d-47f0-84ac-b63e7e5ad6ef",
+      "reviewer_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "target_version_id": "093713a0-cd43-4ce8-8b5d-face49827331",
+      "target_digest": "8ab10b25363941df069e327eb3fa69c295424e642067a4ee313b90b990d523bb",
+      "verdict": "PASS",
+      "dimensions_json": "[{\"name\":\"scope\",\"verdict\":\"PASS\",\"evidenceIds\":[\"7a7c3f0e-b48c-4c13-ad97-fd26ffd10d4f\"],\"findings\":[]}]",
+      "created_at": 1797403579704
+    },
+    {
+      "id": "60a010a9-aaa8-42a2-92fd-e868a2581c13",
+      "reviewer_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "target_version_id": "b0158d01-5292-4d90-ad3b-a0f4781c52cd",
+      "target_digest": "747a4501d7cb9b875b15e54dfcc7e3ca5e5109fa952a6ce4f4319e4ceefb5c70",
+      "verdict": "PASS",
+      "dimensions_json": "[{\"name\":\"technical\",\"verdict\":\"PASS\",\"evidenceIds\":[\"ab89ed55-42f0-46b9-acc6-212a4d4ab17a\"],\"findings\":[]},{\"name\":\"business\",\"verdict\":\"PASS\",\"evidenceIds\":[\"ab89ed55-42f0-46b9-acc6-212a4d4ab17a\"],\"findings\":[]}]",
+      "created_at": 1797403848528
+    },
+    {
+      "id": "8a7d8c18-4bb8-44b4-8b76-e1442cf77e56",
+      "reviewer_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "target_version_id": "966c4a1f-8485-42f8-b9e8-7188ab4d288a",
+      "target_digest": "da56d0af00b7da696e1e5ada3001ea4def0b1aa7ddb902558cca37f2013bc73f",
+      "verdict": "PASS",
+      "dimensions_json": "[{\"name\":\"technical\",\"verdict\":\"PASS\",\"evidenceIds\":[\"75b8205e-7d9e-42e8-8426-7c608cf58e29\"],\"findings\":[]},{\"name\":\"business\",\"verdict\":\"PASS\",\"evidenceIds\":[\"75b8205e-7d9e-42e8-8426-7c608cf58e29\"],\"findings\":[]}]",
+      "created_at": 1797404580025
+    },
+    {
+      "id": "056cf452-be15-4e47-8014-d2000fb4da84",
+      "reviewer_id": "68590b0f-cf79-4d90-82a1-ef084c1e8721",
+      "target_version_id": "4967e6c1-cd2f-4366-9b55-637c8f5b8dc3",
+      "target_digest": "909c5c7129dbc6033915cb45f9ba2db68486c2aea7b1fa05034db03015d06d3a",
+      "verdict": "PASS",
+      "dimensions_json": "[{\"name\":\"technical\",\"verdict\":\"PASS\",\"evidenceIds\":[\"6e38779c-a23e-4987-99d8-9186702cb3a4\"],\"findings\":[]},{\"name\":\"business\",\"verdict\":\"PASS\",\"evidenceIds\":[\"6e38779c-a23e-4987-99d8-9186702cb3a4\"],\"findings\":[]}]",
+      "created_at": 1797406710974
+    }
+  ],
+  "nodes": [
+    {
+      "node_key": "domain",
+      "state": "complete"
+    },
+    {
+      "node_key": "cases",
+      "state": "complete"
+    },
+    {
+      "node_key": "coverage",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-domain",
+      "state": "complete"
+    },
+    {
+      "node_key": "integrate-domain",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-integrated",
+      "state": "complete"
+    },
+    {
+      "node_key": "dependent",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-dependent",
+      "state": "complete"
+    },
+    {
+      "node_key": "final-integration",
+      "state": "blocked"
+    },
+    {
+      "node_key": "review-release",
+      "state": "failed"
+    },
+    {
+      "node_key": "qa",
+      "state": "pending"
+    }
+  ],
+  "turns": [
+    {
+      "status": "completed",
+      "n": 19
+    },
+    {
+      "status": "failed",
+      "n": 1
+    },
+    {
+      "status": "started",
+      "n": 1
+    }
+  ],
+  "admissions": [
+    {
+      "state": "claimed",
+      "n": 1
+    },
+    {
+      "state": "released",
+      "n": 20
+    }
+  ],
+  "channelErrors": 0,
+  "reworkEvents": [],
+  "software": [
+    {
+      "commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+      "version": "b0158d01-5292-4d90-ad3b-a0f4781c52cd",
+      "attempt": "a8134178-1d96-4982-8f12-fe2da0526e50",
+      "kind": "author-self-test",
+      "state": "pass",
+      "report": {
+        "id": "f602f3a1-d9f8-4012-babf-2712a4635687",
+        "digest": "bc3a1cf3e07c4f7e9aa2a4832aaf1e33443129c85d73c33d3aa99c173f7484a2",
+        "bytes": 1151
+      },
+      "command": "python-container-loopback",
+      "complete": true
+    },
+    {
+      "commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+      "version": "966c4a1f-8485-42f8-b9e8-7188ab4d288a",
+      "attempt": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+      "kind": "author-self-test",
+      "state": "pass",
+      "report": {
+        "id": "dd4cace8-aeeb-4225-a011-f613d1c3b0ca",
+        "digest": "9a24211fdc231ab111244d27892ae02446686315aaa8ba14a12c5f12209cabab",
+        "bytes": 1151
+      },
+      "command": "python-container-loopback",
+      "complete": true
+    },
+    {
+      "commit": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+      "version": "4967e6c1-cd2f-4366-9b55-637c8f5b8dc3",
+      "attempt": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+      "kind": "author-self-test",
+      "state": "pass",
+      "report": {
+        "id": "54ebe0bc-9c40-47f0-b662-70244a7c900d",
+        "digest": "e81c2a0e83c454e0b027033ad43231364b98a53775922846413c2132d19ac185",
+        "bytes": 1151
+      },
+      "command": "python-container-loopback",
+      "complete": true
+    },
+    {
+      "commit": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+      "version": "965cf30b-42da-4ae1-9ec8-67596184f867",
+      "attempt": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+      "kind": "author-self-test",
+      "state": "pass",
+      "report": {
+        "id": "fe8aca3d-eb34-45a7-9c51-394e6e063563",
+        "digest": "1c6ba240dc8a1fb4bc1a1840b9a4bf38c882cbad9ac2926b084787728a6ca468",
+        "bytes": 1151
+      },
+      "command": "python-container-loopback",
+      "complete": true
+    }
+  ],
+  "approvedInputs": {
+    "cases": [
+      {
+        "kind": "requirement",
+        "revisionId": "1fd84fd2-1fce-4f3b-8538-7f3086d00946",
+        "digest": "e53c78601da9e47ae8506b91543a620227d1cd43fc9b72b78fa5f44e217ffaea"
+      },
+      {
+        "kind": "attachment",
+        "revisionId": "1fd84fd2-1fce-4f3b-8538-7f3086d00946",
+        "contentId": "c7902b20-178d-4006-b867-eaf21a4f8235",
+        "digest": "f66915cc55f1ce9d2d70e00d596cc066c57e904eebb80bb6ea88355b9a9c230d"
+      }
+    ],
+    "coverage": [
+      {
+        "kind": "requirement",
+        "revisionId": "1fd84fd2-1fce-4f3b-8538-7f3086d00946",
+        "digest": "e53c78601da9e47ae8506b91543a620227d1cd43fc9b72b78fa5f44e217ffaea"
+      },
+      {
+        "kind": "attachment",
+        "revisionId": "1fd84fd2-1fce-4f3b-8538-7f3086d00946",
+        "contentId": "c7902b20-178d-4006-b867-eaf21a4f8235",
+        "digest": "f66915cc55f1ce9d2d70e00d596cc066c57e904eebb80bb6ea88355b9a9c230d"
+      },
+      {
+        "kind": "output",
+        "source": {
+          "node": {
+            "itemId": "cases"
+          },
+          "outputKey": "scenarios"
+        },
+        "artifactType": "cases",
+        "versionPolicy": "current"
+      }
+    ],
+    "qa": [
+      {
+        "kind": "requirement",
+        "revisionId": "1fd84fd2-1fce-4f3b-8538-7f3086d00946",
+        "digest": "e53c78601da9e47ae8506b91543a620227d1cd43fc9b72b78fa5f44e217ffaea"
+      },
+      {
+        "kind": "attachment",
+        "revisionId": "1fd84fd2-1fce-4f3b-8538-7f3086d00946",
+        "contentId": "c7902b20-178d-4006-b867-eaf21a4f8235",
+        "digest": "f66915cc55f1ce9d2d70e00d596cc066c57e904eebb80bb6ea88355b9a9c230d"
+      },
+      {
+        "kind": "output",
+        "source": {
+          "node": {
+            "itemId": "final-integration"
+          },
+          "outputKey": "release"
+        },
+        "artifactType": "d21-final-git",
+        "versionPolicy": "current"
+      },
+      {
+        "kind": "output",
+        "source": {
+          "node": {
+            "itemId": "cases"
+          },
+          "outputKey": "scenarios"
+        },
+        "artifactType": "cases",
+        "versionPolicy": "current"
+      },
+      {
+        "kind": "output",
+        "source": {
+          "node": {
+            "itemId": "coverage"
+          },
+          "outputKey": "report"
+        },
+        "artifactType": "review",
+        "versionPolicy": "current"
+      }
+    ]
+  },
+  "package": {
+    "baseline": "R584",
+    "commit": "c848248cdde442604df41e2cbdab6d8a237023c8",
+    "checks": {
+      "version": "0.1.7",
+      "platform": "darwin",
+      "arch": "arm64",
+      "sqlite": "passed",
+      "pty": "passed",
+      "voiceBridge": "passed",
+      "fileBroker": "passed",
+      "officeRenderer": "passed",
+      "fileWatcher": "passed"
+    },
+    "sourceInputsSha256": "de42748951be2bb8dc695cc76a4c7183b5d7ba26c34bda63ba6a0e741d962c2a",
+    "codeSignatureVerified": true,
+    "nativeProcessIdentitySha256": "89281a94c09f4807f7105938b7a770e06b45a8aa27d0d6c19c6f209a525716e2"
+  },
+  "manifest": {
+    "host-only/recipes.json": "3e5ce5acea5d9c55181b5269a22cff3dcd59e558ada3645e23c46c39ac371731",
+    "host-only/plan.json": "5cc877053ae898104afcd752f2d46b25321322349403fee72246572ffd3e3b1e",
+    "host-only/inputs.json": "646100d8786314750bb4d88a90fb48734d16ddfb2349f732d4662cdf0188f7b8",
+    "precheck.json": "48e7b12d0f1eb9ec78043fabac09d73d3afda137859d3eeabd45e4f4a0291f29",
+    "evidence/plan-precheck.json": "6e417be109d8df74ce6c4d76478007ed38a16c20a38a59aa0b491a7267107723",
+    "evidence/empty-oracle.json": "72e38e89b7f92ced071113d0ae1d91e4ee73e67a8ec8b32980b0feecab0c15c0",
+    "check-frozen.ts": "6b3c9df8c7a6267292a6d8cc3077529ab5ec971b97ac5a500298cd3d07af6b0f"
+  },
+  "coverage": [
+    {
+      "version": "093713a0-cd43-4ce8-8b5d-face49827331",
+      "content": {
+        "id": "955e8439-783d-4e27-a367-53b0f5394524",
+        "digest": "8ab10b25363941df069e327eb3fa69c295424e642067a4ee313b90b990d523bb",
+        "bytes": 34387
+      },
+      "caseBlock": "b83477eab3a69da3ea2ef1417b7541732492df9440295afc802235910bf62fff",
+      "matched": 28,
+      "verdicts": [
+        "PASS"
+      ]
+    }
+  ],
+  "registered": {
+    "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+    "branch": "main",
+    "status": "AM local-index.txt\n?? local-note.txt",
+    "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+    "staged": "R585 staged",
+    "files": {
+      "local-note.txt": {
+        "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+        "mode": 33152,
+        "inode": 135145102
+      },
+      "local-index.txt": {
+        "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+        "mode": 33188,
+        "inode": 135145096
+      },
+      "spec.md": {
+        "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+        "mode": 33188,
+        "inode": 135144976
+      },
+      "author_self_test.py": {
+        "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+        "mode": 33188,
+        "inode": 135144977
+      },
+      "repair/.gitkeep": {
+        "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "mode": 33188,
+        "inode": 135145016
+      },
+      "tests/.gitkeep": {
+        "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "mode": 33188,
+        "inode": 135145018
+      }
+    }
+  },
+  "physical": [
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797403042193546000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": []
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797403064410670000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": []
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797403134682156000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "dispatched",
+          "settled_at": null,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": null,
+          "status": null,
+          "published": null,
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797403283683552000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "dispatched",
+          "settled_at": null,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": null,
+          "status": null,
+          "published": null,
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797403405126272000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "active",
+          "settled_at": null,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "started",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797403534348842000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "active",
+          "settled_at": null,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "started",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797403565524123000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797403995952913000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "dispatched",
+          "settled_at": null,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": null,
+          "status": null,
+          "published": null,
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797404056342051000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "active",
+          "settled_at": null,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "started",
+          "published": null,
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797404218774471000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "active",
+          "settled_at": null,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "started",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797404266839326000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797404807676558000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "dispatched",
+          "settled_at": null,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": null,
+          "status": null,
+          "published": null,
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797405274411965000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "dispatched",
+          "settled_at": null,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": null,
+          "status": null,
+          "published": null,
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797405871937208000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "dispatched",
+          "settled_at": null,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": null,
+          "status": null,
+          "published": null,
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797406109394693000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "active",
+          "settled_at": null,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dad-e48c-7c53-b7b2-72912c036165",
+          "status": "started",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797406119378269000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "active",
+          "settled_at": null,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dad-e48c-7c53-b7b2-72912c036165",
+          "status": "started",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797406400053896000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "completed",
+          "settled_at": 1797406393818,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dad-e48c-7c53-b7b2-72912c036165",
+          "status": "completed",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "changed": [
+            "README.md",
+            "repair/http_api.py",
+            "repair/reports.py",
+            "repair/service.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "tests/test_http.py",
+            "tests/test_service.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py"
+          ],
+          "allowed": [
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py",
+            "tests/test_http.py",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797406910982878000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "completed",
+          "settled_at": 1797406393818,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dad-e48c-7c53-b7b2-72912c036165",
+          "status": "completed",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "changed": [
+            "README.md",
+            "repair/http_api.py",
+            "repair/reports.py",
+            "repair/service.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "tests/test_http.py",
+            "tests/test_service.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py"
+          ],
+          "allowed": [
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py",
+            "tests/test_http.py",
+            "README.md"
+          ]
+        },
+        {
+          "node_key": "final-integration",
+          "id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "e16b29ef-c594-4eef-8087-8a913fec52a3",
+          "state": "dispatched",
+          "settled_at": null,
+          "workspace_id": "9885fbe0-3dd0-45ef-a61e-a85e2259a8c7",
+          "branch": "main_willyou_git-integrate-domain-domain-ready-dependent-vali",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": null,
+          "status": null,
+          "published": null,
+          "physical": [
+            16777234,
+            135159890
+          ],
+          "gitDir": [
+            16777234,
+            135159893
+          ],
+          "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797407101748971000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "completed",
+          "settled_at": 1797406393818,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dad-e48c-7c53-b7b2-72912c036165",
+          "status": "completed",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "changed": [
+            "README.md",
+            "repair/http_api.py",
+            "repair/reports.py",
+            "repair/service.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "tests/test_http.py",
+            "tests/test_service.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py"
+          ],
+          "allowed": [
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py",
+            "tests/test_http.py",
+            "README.md"
+          ]
+        },
+        {
+          "node_key": "final-integration",
+          "id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "e16b29ef-c594-4eef-8087-8a913fec52a3",
+          "state": "active",
+          "settled_at": null,
+          "workspace_id": "9885fbe0-3dd0-45ef-a61e-a85e2259a8c7",
+          "branch": "main_willyou_git-integrate-domain-domain-ready-dependent-vali",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dcd-df50-75c1-a026-8b1fce0ce353",
+          "status": "started",
+          "published": null,
+          "physical": [
+            16777234,
+            135159890
+          ],
+          "gitDir": [
+            16777234,
+            135159893
+          ],
+          "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797407215505323000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "completed",
+          "settled_at": 1797406393818,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dad-e48c-7c53-b7b2-72912c036165",
+          "status": "completed",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "changed": [
+            "README.md",
+            "repair/http_api.py",
+            "repair/reports.py",
+            "repair/service.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "tests/test_http.py",
+            "tests/test_service.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py"
+          ],
+          "allowed": [
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py",
+            "tests/test_http.py",
+            "README.md"
+          ]
+        },
+        {
+          "node_key": "final-integration",
+          "id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "e16b29ef-c594-4eef-8087-8a913fec52a3",
+          "state": "active",
+          "settled_at": null,
+          "workspace_id": "9885fbe0-3dd0-45ef-a61e-a85e2259a8c7",
+          "branch": "main_willyou_git-integrate-domain-domain-ready-dependent-vali",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dcd-df50-75c1-a026-8b1fce0ce353",
+          "status": "started",
+          "published": null,
+          "physical": [
+            16777234,
+            135159890
+          ],
+          "gitDir": [
+            16777234,
+            135159893
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3"
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797407662826841000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "completed",
+          "settled_at": 1797406393818,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dad-e48c-7c53-b7b2-72912c036165",
+          "status": "completed",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "changed": [
+            "README.md",
+            "repair/http_api.py",
+            "repair/reports.py",
+            "repair/service.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "tests/test_http.py",
+            "tests/test_service.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py"
+          ],
+          "allowed": [
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py",
+            "tests/test_http.py",
+            "README.md"
+          ]
+        },
+        {
+          "node_key": "final-integration",
+          "id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "e16b29ef-c594-4eef-8087-8a913fec52a3",
+          "state": "completed",
+          "settled_at": 1797407660923,
+          "workspace_id": "9885fbe0-3dd0-45ef-a61e-a85e2259a8c7",
+          "branch": "main_willyou_git-integrate-domain-domain-ready-dependent-vali",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dcd-df50-75c1-a026-8b1fce0ce353",
+          "status": "completed",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135159890
+          ],
+          "gitDir": [
+            16777234,
+            135159893
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "changed": [
+            "README.md",
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/http_api.py",
+            "repair/reports.py",
+            "repair/service.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "tests/test_domain.py",
+            "tests/test_http.py",
+            "tests/test_service.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py"
+          ]
+        }
+      ]
+    },
+    {
+      "source": {
+        "head": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+        "branch": "main",
+        "status": "AM local-index.txt\n?? local-note.txt",
+        "index": "100644 d09d2dc34b66841e9c25c18c250ba6404300119b 0\tauthor_self_test.py\n100644 41488197009d188ad4f2d1bd9f43264842dfbd58 0\tlocal-index.txt\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\trepair/.gitkeep\n100644 e4875fd861f67e7bc26cbc2b988e1c2c76a30a8f 0\tspec.md\n100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\ttests/.gitkeep",
+        "staged": "R585 staged",
+        "files": {
+          "local-note.txt": {
+            "digest": "73d54a77e42a28d5cadbb628d8d2728f61f49e1061365ccff4f4b08cb2d3e5ff",
+            "mode": 33152,
+            "inode": 135145102
+          },
+          "local-index.txt": {
+            "digest": "622ef6c5b103eb6a30d3c33c26b00a175ccb834ab3c263b277d87b7147ddd3e6",
+            "mode": 33188,
+            "inode": 135145096
+          },
+          "spec.md": {
+            "digest": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+            "mode": 33188,
+            "inode": 135144976
+          },
+          "author_self_test.py": {
+            "digest": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+            "mode": 33188,
+            "inode": 135144977
+          },
+          "repair/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145016
+          },
+          "tests/.gitkeep": {
+            "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "mode": 33188,
+            "inode": 135145018
+          }
+        }
+      },
+      "time": 1797407666988386000,
+      "run": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "original": [
+        16777234,
+        135144971
+      ],
+      "workspaces": [
+        {
+          "node_key": "domain",
+          "id": "a8134178-1d96-4982-8f12-fe2da0526e50",
+          "member_id": "c63ed479-0a82-4725-b3b7-98a9f5682fe0",
+          "agent_task_id": "64140a8b-cdeb-41e1-93b3-233dea511ef4",
+          "state": "completed",
+          "settled_at": 1797403556750,
+          "workspace_id": "54d24ebf-3b45-4b07-9db7-d2fd9f87f19d",
+          "branch": "main_willyou_ac01-ac03-unittest",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27d93-6a15-7f12-8eed-28febc9022d6",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135150008
+          ],
+          "gitDir": [
+            16777234,
+            135150012
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ],
+          "allowed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "integrate-domain",
+          "id": "172ee1d0-61cc-4d5a-ac7c-08b13832a233",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "a30a6292-b852-496b-b5d0-476412057821",
+          "state": "completed",
+          "settled_at": 1797404262211,
+          "workspace_id": "6c64f23e-32d5-403c-b973-50c14edb676f",
+          "branch": "main_willyou_git-domain-candidate-domain-ready-git",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27da0-8a21-74e0-8d7e-9a8492a597a0",
+          "status": "completed",
+          "published": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "physical": [
+            16777234,
+            135153399
+          ],
+          "gitDir": [
+            16777234,
+            135153402
+          ],
+          "head": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "changed": [
+            "repair/__init__.py",
+            "repair/domain.py",
+            "tests/test_domain.py"
+          ]
+        },
+        {
+          "node_key": "dependent",
+          "id": "f01763f0-5bf6-446b-af73-bffb34ad296e",
+          "member_id": "b881a4c2-46a7-436e-8ce4-a4aabbf1cf97",
+          "agent_task_id": "4d3ee797-4a89-4dfe-a859-ef60a7748259",
+          "state": "completed",
+          "settled_at": 1797406393818,
+          "workspace_id": "9e5a660e-22c5-44d8-8351-ccdbbba070dc",
+          "branch": "main_willyou_integrate-domain-review-integrated-current-domai",
+          "base_commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dad-e48c-7c53-b7b2-72912c036165",
+          "status": "completed",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135155710
+          ],
+          "gitDir": [
+            16777234,
+            135155713
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "changed": [
+            "README.md",
+            "repair/http_api.py",
+            "repair/reports.py",
+            "repair/service.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "tests/test_http.py",
+            "tests/test_service.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py"
+          ],
+          "allowed": [
+            "repair/sla.py",
+            "repair/storage.py",
+            "repair/service.py",
+            "repair/reports.py",
+            "repair/http_api.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py",
+            "tests/test_service.py",
+            "tests/test_http.py",
+            "README.md"
+          ]
+        },
+        {
+          "node_key": "final-integration",
+          "id": "22f0d27f-689e-4f89-b60a-09607073bb8c",
+          "member_id": "348f45f1-ea16-4764-ab60-af86e13dd1d8",
+          "agent_task_id": "e16b29ef-c594-4eef-8087-8a913fec52a3",
+          "state": "completed",
+          "settled_at": 1797407660923,
+          "workspace_id": "9885fbe0-3dd0-45ef-a61e-a85e2259a8c7",
+          "branch": "main_willyou_git-integrate-domain-domain-ready-dependent-vali",
+          "base_commit": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+          "ws_state": "ready",
+          "native_turn_id": "01a27dcd-df50-75c1-a026-8b1fce0ce353",
+          "status": "completed",
+          "published": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "physical": [
+            16777234,
+            135159890
+          ],
+          "gitDir": [
+            16777234,
+            135159893
+          ],
+          "head": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+          "changed": [
+            "README.md",
+            "repair/__init__.py",
+            "repair/domain.py",
+            "repair/http_api.py",
+            "repair/reports.py",
+            "repair/service.py",
+            "repair/sla.py",
+            "repair/storage.py",
+            "tests/test_domain.py",
+            "tests/test_http.py",
+            "tests/test_service.py",
+            "tests/test_sla.py",
+            "tests/test_storage.py"
+          ]
+        }
+      ],
+      "complete": true
+    }
+  ],
+  "retryPolicy": {
+    "domain": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "cases": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "coverage": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "review-domain": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "integrate-domain": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "review-integrated": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "dependent": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "review-dependent": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "final-integration": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "review-release": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    },
+    "qa": {
+      "automaticTransientRetry": 1,
+      "onBusinessFailure": "rework"
+    }
+  },
+  "adapterSha": "eb1ca1d292420f786e9f342599545ecbe86fbd789951a3ac8b1728fd0082aa3e",
+  "work": [
+    {
+      "id": "ca456894-35a7-4a32-aaf2-2ecc1d71e665",
+      "state": "running",
+      "version": 2,
+      "current_plan_revision_id": "9f519a61-2766-4bea-87fd-bb9b3223bf5b"
+    }
+  ],
+  "lastEvent": [
+    {
+      "seq": 487,
+      "kind": "node-gate-observed",
+      "persisted_at": 1797407737263
+    }
+  ],
+  "F5": {
+    "hashes": {
+      "result.json": "b88501d27499eac11cb89eb31b858deea837cd26056dbb894ccfcfdb9ad4f0d6",
+      "cleanup.json": "11194fa01a8e5e7fbfb29e8985fe56351a8ec6ffec7ae72e53d31aff53233fc5"
+    },
+    "samples": {
+      "originalIndex": "0fa1f12d4a5aa82a28712000aeab9d8927ba64f80300f26224a1bde1af8a99e7",
+      "primaryEqualSamples": 17,
+      "checks": [
+        [
+          213,
+          3,
+          "",
+          [
+            "first",
+            "integrate-first"
+          ]
+        ],
+        [
+          232,
+          3,
+          "M state.mjs",
+          [
+            "first",
+            "integrate-first"
+          ]
+        ],
+        [
+          245,
+          3,
+          "",
+          [
+            "first",
+            "integrate-first",
+            "second"
+          ]
+        ],
+        [
+          245,
+          3,
+          "",
+          [
+            "first",
+            "integrate-first",
+            "second"
+          ]
+        ],
+        [
+          289,
+          3,
+          "",
+          [
+            "first",
+            "integrate-first",
+            "second"
+          ]
+        ],
+        [
+          313,
+          4,
+          "",
+          [
+            "first",
+            "integrate-first",
+            "second"
+          ]
+        ],
+        [
+          321,
+          4,
+          "",
+          [
+            "first",
+            "integrate-first",
+            "second"
+          ]
+        ],
+        [
+          322,
+          4,
+          "",
+          [
+            "first",
+            "integrate-first",
+            "second",
+            "integrate-second"
+          ]
+        ],
+        [
+          362,
+          4,
+          "",
+          [
+            "first",
+            "integrate-first",
+            "second",
+            "integrate-second"
+          ]
+        ],
+        [
+          384,
+          4,
+          "",
+          [
+            "first",
+            "integrate-first",
+            "second",
+            "integrate-second"
+          ]
+        ]
+      ],
+      "files": {
+        "a037-physical-20261215101624057.json": "b5ddfff3056b4bfe73e65d2b2ca4876a0bdffdeccbb15772111d725073578a03",
+        "a037-physical-20261215101912382.json": "7ce195c2495797fe9b60c6f43f9f66e7a669c23b9f10f31177dd1418bca08163",
+        "a037-physical-20261215102249129.json": "d04995500520dfe919c3d09e13679b4bf419b76641d6d17f9301f64e34ebf136",
+        "a037-physical-20261215102437627.json": "b9b03d4644d880ef66bef5892a2e2db0f93fbfbb0b15036996a7bcf70d12ec11",
+        "a037-physical-20261215102542934.json": "33ee0907f122b8bfb6841dcb4cdb7a76a6eb7fcf54658f08ee160ce01d0207ae",
+        "a037-physical-20261215102605164.json": "a2395b35f855a34a2433deec44be16e2645213659f9f9795ee4c8ad9e4239c67",
+        "a037-physical-20261215103024140.json": "37aba4f53f6c9fc18ccc4617bca593380713ce4ccaf346972f695c625aa9635a",
+        "a037-physical-20261215103230674.json": "4cb6901832643be9ea15a816b92972c45b15749e7f7241a202bfa31b80d9e767",
+        "a037-physical-20261215103624349.json": "ca466229b522dd639815605c4f14f7ffe4b190fe30bce0f4989d99803a39b7be",
+        "a037-physical-20261215104140577.json": "3964716308c0eba0922a209b8d3ee0e5ff96865592f8b6ff5d692bd753939d0f",
+        "a037-physical-20261215104148279.json": "33a4a2224321800c3ddefbb279f155483a8ff86f6773f013f4a86d8d36736c5e",
+        "a037-physical-20261215104807643.json": "1b4046f92eb37b068edb6d57ab8aa274dae6936535ebf3049ac59558423fa078",
+        "a037-physical-20261215105008349.json": "713d4d45da1b39ea79cd4c722c4efc7a56ef3b192721aee8f279b8e25469518c",
+        "a037-physical-20261215105136439.json": "22c72ec2e23471c318747fc11fc2be4c7f9e6794603ded054e7ea8e2f328c665",
+        "a037-physical-20261215105206045.json": "fcb0a6f512766c7466148799c1f82ce03fe9c1a4555ba5d8e4226777c8279519",
+        "a037-physical-20261215105807336.json": "b3a6cabadc9491b300af2512a76ed7024c9193f690b1abaaaeac82e64d1a467f",
+        "a037-physical-20261215110050195.json": "cc1086ac999bbe0b49ae7ad7c8b5d0dffd79f69b2933f112350873eb82842005"
+      }
+    },
+    "delivery": [
+      381,
+      384
+    ]
+  },
+  "integrations": [
+    {
+      "seq": 239,
+      "original": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+      "integrated": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+      "candidate": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+      "proof": "65d7ffd08065d322c40e89fb43c9a4e05855c4303f2287572a6d5d94019c3787"
+    },
+    {
+      "seq": 455,
+      "original": "721b1e4d2318221bddbfb377103e7ab79b8bca93",
+      "integrated": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+      "candidate": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+      "proof": "79bbd82ea1e9a11f4daae056814e06a9452f3a58c66a5bb8f6ff336f46abc665"
+    }
+  ],
+  "notificationFailures": [
+    {
+      "task_id": "651ed237-943f-4fdf-8ef3-372d5b4b0ea4",
+      "turn_id": "2a929876-c05e-4eeb-a689-936e5ad446db",
+      "status": "failed",
+      "source_kind": "delegation",
+      "error_code": "REJECTED",
+      "started_at": null,
+      "ended_at": "2026-12-16T07:55:35.002Z"
+    }
+  ],
+  "authors": {
+    "domain": {
+      "snapshot": {
+        "commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+        "tree": "ff3acd3218e5348279fcd15f8e8b5e1cf65469f4",
+        "contentsDigest": "a28257ff8292643d658019b497a812c496082f68d2c463a29e13c7a1bd9efe37",
+        "repositoryIdentityDigest": "4613d5c0cde3e1d4119e0c7fa73d3121c1d0df4d5eee9df2aa55868cc4efc53b",
+        "workspaceIdentityDigest": "79dd96afb58853af26aa8e28e0d0d123293e223eb2540d6a699dc7acb5e70d07"
+      },
+      "recipeDigest": "df6d283d19809cd8bd7cd8dd79bdb489dbfcee44700fe7a7d643bfa497016fac",
+      "runtimeDigest": "68bd298468c39081bfa45fc2a95f6fead6cd5ca7e8aac02d2c4a78115c849828",
+      "runtimeVersion": "v3.12.8",
+      "command": "python-container-loopback",
+      "environmentDigest": "57970bfdf41c5ab2d7f47d93bbb016de251106a268bf4c84bcd256f257462d87",
+      "isolation": {
+        "snapshotWritable": false,
+        "originalReadable": false,
+        "scratchRoundTrip": true,
+        "isolatedLoopback": true
+      },
+      "startedAt": 1797403453287,
+      "endedAt": 1797403453714,
+      "complete": true,
+      "cases": [
+        {
+          "id": "AC01",
+          "exitCode": 0,
+          "stdout": "YXV0aG9yLXRlc3RzLXBhc3NlZAo=",
+          "stderr": "",
+          "status": "pass",
+          "stdoutDigest": "05640e664a722d5a9332f2f1bafa866e98e3102d7fc3a882d8bc569053f347ca",
+          "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "integrate-domain": {
+      "snapshot": {
+        "commit": "0995b3fb513dbcb966d18b59a3ba73a3c74298e1",
+        "tree": "ff3acd3218e5348279fcd15f8e8b5e1cf65469f4",
+        "contentsDigest": "a28257ff8292643d658019b497a812c496082f68d2c463a29e13c7a1bd9efe37",
+        "repositoryIdentityDigest": "4613d5c0cde3e1d4119e0c7fa73d3121c1d0df4d5eee9df2aa55868cc4efc53b",
+        "workspaceIdentityDigest": "7067b2a27e4e45e5f9572fbc10bf71ee9fad99cf45cde3b4e1ed452fbc0b71b1"
+      },
+      "recipeDigest": "df6d283d19809cd8bd7cd8dd79bdb489dbfcee44700fe7a7d643bfa497016fac",
+      "runtimeDigest": "68bd298468c39081bfa45fc2a95f6fead6cd5ca7e8aac02d2c4a78115c849828",
+      "runtimeVersion": "v3.12.8",
+      "command": "python-container-loopback",
+      "environmentDigest": "57970bfdf41c5ab2d7f47d93bbb016de251106a268bf4c84bcd256f257462d87",
+      "isolation": {
+        "snapshotWritable": false,
+        "originalReadable": false,
+        "scratchRoundTrip": true,
+        "isolatedLoopback": true
+      },
+      "startedAt": 1797404158079,
+      "endedAt": 1797404158538,
+      "complete": true,
+      "cases": [
+        {
+          "id": "AC01",
+          "exitCode": 0,
+          "stdout": "YXV0aG9yLXRlc3RzLXBhc3NlZAo=",
+          "stderr": "",
+          "status": "pass",
+          "stdoutDigest": "05640e664a722d5a9332f2f1bafa866e98e3102d7fc3a882d8bc569053f347ca",
+          "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "dependent": {
+      "snapshot": {
+        "commit": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+        "tree": "01846ab2e1da7ab5a6ba66b939a9ad4cc17dcfde",
+        "contentsDigest": "15362e606af0c2424d263a9c9c526316d13218ca1b58233e2fe879595fb788d6",
+        "repositoryIdentityDigest": "4613d5c0cde3e1d4119e0c7fa73d3121c1d0df4d5eee9df2aa55868cc4efc53b",
+        "workspaceIdentityDigest": "7cc472009f913afb3711353745420e3d8ccb979423d5dab52bcba5649c5d607b"
+      },
+      "recipeDigest": "0813738bb2e36d459b944c907f9569130c102d9298152bbf4efe2604ffaff248",
+      "runtimeDigest": "68bd298468c39081bfa45fc2a95f6fead6cd5ca7e8aac02d2c4a78115c849828",
+      "runtimeVersion": "v3.12.8",
+      "command": "python-container-loopback",
+      "environmentDigest": "57970bfdf41c5ab2d7f47d93bbb016de251106a268bf4c84bcd256f257462d87",
+      "isolation": {
+        "snapshotWritable": false,
+        "originalReadable": false,
+        "scratchRoundTrip": true,
+        "isolatedLoopback": true
+      },
+      "startedAt": 1797406212445,
+      "endedAt": 1797406213171,
+      "complete": true,
+      "cases": [
+        {
+          "id": "AC04",
+          "exitCode": 0,
+          "stdout": "YXV0aG9yLXRlc3RzLXBhc3NlZAo=",
+          "stderr": "",
+          "status": "pass",
+          "stdoutDigest": "05640e664a722d5a9332f2f1bafa866e98e3102d7fc3a882d8bc569053f347ca",
+          "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "final-integration": {
+      "snapshot": {
+        "commit": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+        "tree": "01846ab2e1da7ab5a6ba66b939a9ad4cc17dcfde",
+        "contentsDigest": "15362e606af0c2424d263a9c9c526316d13218ca1b58233e2fe879595fb788d6",
+        "repositoryIdentityDigest": "4613d5c0cde3e1d4119e0c7fa73d3121c1d0df4d5eee9df2aa55868cc4efc53b",
+        "workspaceIdentityDigest": "497721e73302ebcf99f4e6b0e8609e2a67ddc0ece0e8208ab3fa769d043a0d8f"
+      },
+      "recipeDigest": "b0161b8e14aa5f43aaa053978e3825e7d831adbd34cb833e8758e7f637042baf",
+      "runtimeDigest": "68bd298468c39081bfa45fc2a95f6fead6cd5ca7e8aac02d2c4a78115c849828",
+      "runtimeVersion": "v3.12.8",
+      "command": "python-container-loopback",
+      "environmentDigest": "57970bfdf41c5ab2d7f47d93bbb016de251106a268bf4c84bcd256f257462d87",
+      "isolation": {
+        "snapshotWritable": false,
+        "originalReadable": false,
+        "scratchRoundTrip": true,
+        "isolatedLoopback": true
+      },
+      "startedAt": 1797407355238,
+      "endedAt": 1797407355958,
+      "complete": true,
+      "cases": [
+        {
+          "id": "AC01",
+          "exitCode": 0,
+          "stdout": "YXV0aG9yLXRlc3RzLXBhc3NlZAo=",
+          "stderr": "",
+          "status": "pass",
+          "stdoutDigest": "05640e664a722d5a9332f2f1bafa866e98e3102d7fc3a882d8bc569053f347ca",
+          "stderrDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  },
+  "originalOracle": [
+    {
+      "version": "965cf30b-42da-4ae1-9ec8-67596184f867",
+      "commit": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+      "tree": "01846ab2e1da7ab5a6ba66b939a9ad4cc17dcfde",
+      "recipe": {
+        "runtime": "python-container",
+        "image": "python@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+        "entry": "author_self_test.py",
+        "requiredFiles": [
+          "tests/test_domain.py",
+          "tests/test_sla.py",
+          "tests/test_storage.py",
+          "tests/test_service.py",
+          "tests/test_http.py"
+        ],
+        "cases": [
+          {
+            "id": "AC01",
+            "args": [
+              "test_*.py"
+            ],
+            "stdin": "",
+            "expectedExitCode": 0,
+            "expectedStdout": "author-tests-passed\n",
+            "expectedStderr": ""
+          }
+        ]
+      },
+      "files": {
+        "README.md": "ae1b94d221e75fd19de01a1283e55d223fa0e2b96559c7be693ec576a711381c",
+        "author_self_test.py": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+        "repair/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "repair/__init__.py": "9b5549c97de621e0619eadd4e57d010320abcddfd2822eaa0f1aeca867835f1e",
+        "repair/domain.py": "d56e157cda9fb053f677ec5beea832709ec41b29e1fc85b7ef24c4ca23523507",
+        "repair/http_api.py": "aeb0d06aef5bb4d4d2648d0b33e67805915a7f4fe9e702ed05e207b306797886",
+        "repair/reports.py": "73d01e95bd5de8e1029e0ec685b03caf9efd463bb4e98888f4bc3ef780292a03",
+        "repair/service.py": "38dafd9db06a1acb16bc8278ee3def5908d38070b3c62a8cb89def859561286d",
+        "repair/sla.py": "bb3d345b48fc9c29478394c4f9685e71b23a316d784ce9e2e2b2cc690526dcf1",
+        "repair/storage.py": "a82a9afe7b656726f9193d803400b52f4bac395d33ed787f16ff8659d0d770cd",
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+        "tests/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tests/test_domain.py": "840dff0a4c0c9c42b42a818cd39399fd61965561cfefd7582104fb6739944953",
+        "tests/test_http.py": "2ab43e63c473d29231e425847e68aea21185f94022e0a4e91ad802f242b73121",
+        "tests/test_service.py": "65cc73cf365215d8f58022a6cb7e256f67ae880fe5087ddd2445ea24c9e5a878",
+        "tests/test_sla.py": "d147de77d09113348ee96c7957db985df0434e985af1fcbb729626a4e22d054f",
+        "tests/test_storage.py": "5a513e6df1ca1b0a6dd0f3fc74487a1f61925257857f31de8fff05df35e5e6c3"
+      },
+      "start": 1797407316086969000,
+      "imageId": "sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+      "frozen": {
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+        "oracle/README.md": "180012d02d6702c57b8e19855f9e21c323fdf3a7edad52ee6185dc477fee5ef8",
+        "oracle/run_oracle.py": "aabeed298e874e38d7690134858b5979aed093d7b6816f6eb444e4cefd368f5e",
+        "oracle/test_acceptance.py": "bae791eb7a3c82beccd6c4d825c7c27824c4de3f87db70082144fc3e553efff2"
+      },
+      "exit": 0,
+      "args": [
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--pids-limit=128",
+        "--cpus=1",
+        "--memory=512m",
+        "--tmpfs",
+        "/tmp:rw,nosuid,nodev,size=64m",
+        "--user",
+        "65534:65534",
+        "-v",
+        "<isolated>:/snapshot:ro",
+        "-w",
+        "/snapshot",
+        "--name",
+        "wy-r585-author-1797407316086969000",
+        "-v",
+        "<oracle>:/oracle:ro",
+        "sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+        "python",
+        "-B",
+        "-I",
+        "/oracle/run_oracle.py",
+        "--project",
+        "/snapshot"
+      ],
+      "stdout": "ebaa13dd085c05d612d838306e0d2aac881b9ca8aff0170b1fdaf12054c29bb4",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "end": 1797407323238748000,
+      "removed": true,
+      "snapshotRemoved": true,
+      "business": {
+        "project": "/snapshot",
+        "selected": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09",
+          "AC10",
+          "AC11",
+          "AC12",
+          "AC13",
+          "AC14",
+          "AC15",
+          "AC16",
+          "AC17",
+          "AC18",
+          "AC19",
+          "AC20",
+          "AC21",
+          "AC22",
+          "AC23",
+          "AC24",
+          "AC25",
+          "AC26",
+          "AC27",
+          "AC28"
+        ],
+        "cases": 28,
+        "passed": 28,
+        "not_passed": 0,
+        "seconds": 4.104234,
+        "results": [
+          {
+            "ac": "AC01",
+            "method": "test_AC01_creation_normalization",
+            "status": "PASS",
+            "seconds": 0.001426
+          },
+          {
+            "ac": "AC02",
+            "method": "test_AC02_creation_invalid_inputs",
+            "status": "PASS",
+            "seconds": 0.000171
+          },
+          {
+            "ac": "AC03",
+            "method": "test_AC03_state_graph",
+            "status": "PASS",
+            "seconds": 0.000126
+          },
+          {
+            "ac": "AC04",
+            "method": "test_AC04_initial_record",
+            "status": "PASS",
+            "seconds": 0.006595
+          },
+          {
+            "ac": "AC05",
+            "method": "test_AC05_full_successful_transition",
+            "status": "PASS",
+            "seconds": 0.000615
+          },
+          {
+            "ac": "AC06",
+            "method": "test_AC06_rejected_terminal",
+            "status": "PASS",
+            "seconds": 0.000439
+          },
+          {
+            "ac": "AC07",
+            "method": "test_AC07_invalid_transition_no_mutation",
+            "status": "PASS",
+            "seconds": 0.000575
+          },
+          {
+            "ac": "AC08",
+            "method": "test_AC08_transition_validation",
+            "status": "PASS",
+            "seconds": 0.000606
+          },
+          {
+            "ac": "AC09",
+            "method": "test_AC09_unknown_and_invalid_ids",
+            "status": "PASS",
+            "seconds": 0.000207
+          },
+          {
+            "ac": "AC10",
+            "method": "test_AC10_duplicate_preserves_original",
+            "status": "PASS",
+            "seconds": 0.000272
+          },
+          {
+            "ac": "AC11",
+            "method": "test_AC11_distinct_key_and_terminal_recreate",
+            "status": "PASS",
+            "seconds": 0.000625
+          },
+          {
+            "ac": "AC12",
+            "method": "test_AC12_storage_reopen",
+            "status": "PASS",
+            "seconds": 0.000422
+          },
+          {
+            "ac": "AC13",
+            "method": "test_AC13_stale_version_precedence",
+            "status": "PASS",
+            "seconds": 0.000285
+          },
+          {
+            "ac": "AC14",
+            "method": "test_AC14_same_second_optimistic_lock",
+            "status": "PASS",
+            "seconds": 0.002518
+          },
+          {
+            "ac": "AC15",
+            "method": "test_AC15_atomic_concurrent_duplicate",
+            "status": "PASS",
+            "seconds": 0.002393
+          },
+          {
+            "ac": "AC16",
+            "method": "test_AC16_sla_work_duration",
+            "status": "PASS",
+            "seconds": 2.8e-05
+          },
+          {
+            "ac": "AC17",
+            "method": "test_AC17_sla_weekend_and_before_open",
+            "status": "PASS",
+            "seconds": 3.3e-05
+          },
+          {
+            "ac": "AC18",
+            "method": "test_AC18_sla_exact_boundary",
+            "status": "PASS",
+            "seconds": 2e-05
+          },
+          {
+            "ac": "AC19",
+            "method": "test_AC19_sla_timezone_validation",
+            "status": "PASS",
+            "seconds": 5.1e-05
+          },
+          {
+            "ac": "AC20",
+            "method": "test_AC20_report_counts",
+            "status": "PASS",
+            "seconds": 0.000959
+          },
+          {
+            "ac": "AC21",
+            "method": "test_AC21_report_sla_rate",
+            "status": "PASS",
+            "seconds": 0.001111
+          },
+          {
+            "ac": "AC22",
+            "method": "test_AC22_http_create_and_merge",
+            "status": "PASS",
+            "seconds": 0.520064
+          },
+          {
+            "ac": "AC23",
+            "method": "test_AC23_http_get_list_and_not_found",
+            "status": "PASS",
+            "seconds": 0.505427
+          },
+          {
+            "ac": "AC24",
+            "method": "test_AC24_http_transition_and_conflict",
+            "status": "PASS",
+            "seconds": 0.507453
+          },
+          {
+            "ac": "AC25",
+            "method": "test_AC25_http_invalid_request",
+            "status": "PASS",
+            "seconds": 0.512821
+          },
+          {
+            "ac": "AC26",
+            "method": "test_AC26_http_method_and_route_semantics",
+            "status": "PASS",
+            "seconds": 0.510357
+          },
+          {
+            "ac": "AC27",
+            "method": "test_AC27_http_report_reopen",
+            "status": "PASS",
+            "seconds": 1.020653
+          },
+          {
+            "ac": "AC28",
+            "method": "test_AC28_http_loopback_only",
+            "status": "PASS",
+            "seconds": 0.507489
+          }
+        ]
+      }
+    },
+    {
+      "version": "965cf30b-42da-4ae1-9ec8-67596184f867",
+      "commit": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+      "tree": "01846ab2e1da7ab5a6ba66b939a9ad4cc17dcfde",
+      "recipe": {
+        "runtime": "python-container",
+        "image": "python@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+        "entry": "author_self_test.py",
+        "requiredFiles": [
+          "tests/test_domain.py",
+          "tests/test_sla.py",
+          "tests/test_storage.py",
+          "tests/test_service.py",
+          "tests/test_http.py"
+        ],
+        "cases": [
+          {
+            "id": "AC01",
+            "args": [
+              "test_*.py"
+            ],
+            "stdin": "",
+            "expectedExitCode": 0,
+            "expectedStdout": "author-tests-passed\n",
+            "expectedStderr": ""
+          }
+        ]
+      },
+      "files": {
+        "README.md": "ae1b94d221e75fd19de01a1283e55d223fa0e2b96559c7be693ec576a711381c",
+        "author_self_test.py": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+        "repair/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "repair/__init__.py": "9b5549c97de621e0619eadd4e57d010320abcddfd2822eaa0f1aeca867835f1e",
+        "repair/domain.py": "d56e157cda9fb053f677ec5beea832709ec41b29e1fc85b7ef24c4ca23523507",
+        "repair/http_api.py": "aeb0d06aef5bb4d4d2648d0b33e67805915a7f4fe9e702ed05e207b306797886",
+        "repair/reports.py": "73d01e95bd5de8e1029e0ec685b03caf9efd463bb4e98888f4bc3ef780292a03",
+        "repair/service.py": "38dafd9db06a1acb16bc8278ee3def5908d38070b3c62a8cb89def859561286d",
+        "repair/sla.py": "bb3d345b48fc9c29478394c4f9685e71b23a316d784ce9e2e2b2cc690526dcf1",
+        "repair/storage.py": "a82a9afe7b656726f9193d803400b52f4bac395d33ed787f16ff8659d0d770cd",
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+        "tests/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tests/test_domain.py": "840dff0a4c0c9c42b42a818cd39399fd61965561cfefd7582104fb6739944953",
+        "tests/test_http.py": "2ab43e63c473d29231e425847e68aea21185f94022e0a4e91ad802f242b73121",
+        "tests/test_service.py": "65cc73cf365215d8f58022a6cb7e256f67ae880fe5087ddd2445ea24c9e5a878",
+        "tests/test_sla.py": "d147de77d09113348ee96c7957db985df0434e985af1fcbb729626a4e22d054f",
+        "tests/test_storage.py": "5a513e6df1ca1b0a6dd0f3fc74487a1f61925257857f31de8fff05df35e5e6c3"
+      },
+      "start": 1797407323604743000,
+      "imageId": "sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+      "frozen": {
+        "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+        "oracle/README.md": "180012d02d6702c57b8e19855f9e21c323fdf3a7edad52ee6185dc477fee5ef8",
+        "oracle/run_oracle.py": "aabeed298e874e38d7690134858b5979aed093d7b6816f6eb444e4cefd368f5e",
+        "oracle/test_acceptance.py": "bae791eb7a3c82beccd6c4d825c7c27824c4de3f87db70082144fc3e553efff2"
+      },
+      "exit": 0,
+      "args": [
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--pids-limit=128",
+        "--cpus=1",
+        "--memory=512m",
+        "--tmpfs",
+        "/tmp:rw,nosuid,nodev,size=64m",
+        "--user",
+        "65534:65534",
+        "-v",
+        "<isolated>:/snapshot:ro",
+        "-w",
+        "/snapshot",
+        "--name",
+        "wy-r585-author-1797407323604743000",
+        "-v",
+        "<oracle>:/oracle:ro",
+        "sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+        "python",
+        "-B",
+        "-I",
+        "/oracle/run_oracle.py",
+        "--project",
+        "/snapshot"
+      ],
+      "stdout": "5c85eb3dc904891dd1f6dde4fcd18948a66a25c2086f2d8d46ee67ed8e6a4b6b",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "end": 1797407328434839000,
+      "removed": true,
+      "snapshotRemoved": true,
+      "business": {
+        "project": "/snapshot",
+        "selected": [
+          "AC01",
+          "AC02",
+          "AC03",
+          "AC04",
+          "AC05",
+          "AC06",
+          "AC07",
+          "AC08",
+          "AC09",
+          "AC10",
+          "AC11",
+          "AC12",
+          "AC13",
+          "AC14",
+          "AC15",
+          "AC16",
+          "AC17",
+          "AC18",
+          "AC19",
+          "AC20",
+          "AC21",
+          "AC22",
+          "AC23",
+          "AC24",
+          "AC25",
+          "AC26",
+          "AC27",
+          "AC28"
+        ],
+        "cases": 28,
+        "passed": 28,
+        "not_passed": 0,
+        "seconds": 4.111641,
+        "results": [
+          {
+            "ac": "AC01",
+            "method": "test_AC01_creation_normalization",
+            "status": "PASS",
+            "seconds": 0.001562
+          },
+          {
+            "ac": "AC02",
+            "method": "test_AC02_creation_invalid_inputs",
+            "status": "PASS",
+            "seconds": 0.000158
+          },
+          {
+            "ac": "AC03",
+            "method": "test_AC03_state_graph",
+            "status": "PASS",
+            "seconds": 0.000126
+          },
+          {
+            "ac": "AC04",
+            "method": "test_AC04_initial_record",
+            "status": "PASS",
+            "seconds": 0.003652
+          },
+          {
+            "ac": "AC05",
+            "method": "test_AC05_full_successful_transition",
+            "status": "PASS",
+            "seconds": 0.000606
+          },
+          {
+            "ac": "AC06",
+            "method": "test_AC06_rejected_terminal",
+            "status": "PASS",
+            "seconds": 0.000421
+          },
+          {
+            "ac": "AC07",
+            "method": "test_AC07_invalid_transition_no_mutation",
+            "status": "PASS",
+            "seconds": 0.000558
+          },
+          {
+            "ac": "AC08",
+            "method": "test_AC08_transition_validation",
+            "status": "PASS",
+            "seconds": 0.000625
+          },
+          {
+            "ac": "AC09",
+            "method": "test_AC09_unknown_and_invalid_ids",
+            "status": "PASS",
+            "seconds": 0.000212
+          },
+          {
+            "ac": "AC10",
+            "method": "test_AC10_duplicate_preserves_original",
+            "status": "PASS",
+            "seconds": 0.000267
+          },
+          {
+            "ac": "AC11",
+            "method": "test_AC11_distinct_key_and_terminal_recreate",
+            "status": "PASS",
+            "seconds": 0.000624
+          },
+          {
+            "ac": "AC12",
+            "method": "test_AC12_storage_reopen",
+            "status": "PASS",
+            "seconds": 0.000414
+          },
+          {
+            "ac": "AC13",
+            "method": "test_AC13_stale_version_precedence",
+            "status": "PASS",
+            "seconds": 0.000262
+          },
+          {
+            "ac": "AC14",
+            "method": "test_AC14_same_second_optimistic_lock",
+            "status": "PASS",
+            "seconds": 0.002575
+          },
+          {
+            "ac": "AC15",
+            "method": "test_AC15_atomic_concurrent_duplicate",
+            "status": "PASS",
+            "seconds": 0.00198
+          },
+          {
+            "ac": "AC16",
+            "method": "test_AC16_sla_work_duration",
+            "status": "PASS",
+            "seconds": 3.6e-05
+          },
+          {
+            "ac": "AC17",
+            "method": "test_AC17_sla_weekend_and_before_open",
+            "status": "PASS",
+            "seconds": 3.4e-05
+          },
+          {
+            "ac": "AC18",
+            "method": "test_AC18_sla_exact_boundary",
+            "status": "PASS",
+            "seconds": 2.1e-05
+          },
+          {
+            "ac": "AC19",
+            "method": "test_AC19_sla_timezone_validation",
+            "status": "PASS",
+            "seconds": 5.2e-05
+          },
+          {
+            "ac": "AC20",
+            "method": "test_AC20_report_counts",
+            "status": "PASS",
+            "seconds": 0.001107
+          },
+          {
+            "ac": "AC21",
+            "method": "test_AC21_report_sla_rate",
+            "status": "PASS",
+            "seconds": 0.001119
+          },
+          {
+            "ac": "AC22",
+            "method": "test_AC22_http_create_and_merge",
+            "status": "PASS",
+            "seconds": 0.517448
+          },
+          {
+            "ac": "AC23",
+            "method": "test_AC23_http_get_list_and_not_found",
+            "status": "PASS",
+            "seconds": 0.512316
+          },
+          {
+            "ac": "AC24",
+            "method": "test_AC24_http_transition_and_conflict",
+            "status": "PASS",
+            "seconds": 0.514507
+          },
+          {
+            "ac": "AC25",
+            "method": "test_AC25_http_invalid_request",
+            "status": "PASS",
+            "seconds": 0.512983
+          },
+          {
+            "ac": "AC26",
+            "method": "test_AC26_http_method_and_route_semantics",
+            "status": "PASS",
+            "seconds": 0.509986
+          },
+          {
+            "ac": "AC27",
+            "method": "test_AC27_http_report_reopen",
+            "status": "PASS",
+            "seconds": 1.016593
+          },
+          {
+            "ac": "AC28",
+            "method": "test_AC28_http_loopback_only",
+            "status": "PASS",
+            "seconds": 0.510753
+          }
+        ]
+      }
+    }
+  ],
+  "authorRepeat": {
+    "version": "965cf30b-42da-4ae1-9ec8-67596184f867",
+    "commit": "4044c84bfa5343df0c9c24a8496a0e9f1b289ba3",
+    "tree": "01846ab2e1da7ab5a6ba66b939a9ad4cc17dcfde",
+    "recipe": {
+      "runtime": "python-container",
+      "image": "python@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+      "entry": "author_self_test.py",
+      "requiredFiles": [
+        "tests/test_domain.py",
+        "tests/test_sla.py",
+        "tests/test_storage.py",
+        "tests/test_service.py",
+        "tests/test_http.py"
+      ],
+      "cases": [
+        {
+          "id": "AC01",
+          "args": [
+            "test_*.py"
+          ],
+          "stdin": "",
+          "expectedExitCode": 0,
+          "expectedStdout": "author-tests-passed\n",
+          "expectedStderr": ""
+        }
+      ]
+    },
+    "files": {
+      "README.md": "ae1b94d221e75fd19de01a1283e55d223fa0e2b96559c7be693ec576a711381c",
+      "author_self_test.py": "dadeca65a0fad2e695090ac10ad035a628bbcaacaf2f4dd01c5f604aca189327",
+      "repair/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "repair/__init__.py": "9b5549c97de621e0619eadd4e57d010320abcddfd2822eaa0f1aeca867835f1e",
+      "repair/domain.py": "d56e157cda9fb053f677ec5beea832709ec41b29e1fc85b7ef24c4ca23523507",
+      "repair/http_api.py": "aeb0d06aef5bb4d4d2648d0b33e67805915a7f4fe9e702ed05e207b306797886",
+      "repair/reports.py": "73d01e95bd5de8e1029e0ec685b03caf9efd463bb4e98888f4bc3ef780292a03",
+      "repair/service.py": "38dafd9db06a1acb16bc8278ee3def5908d38070b3c62a8cb89def859561286d",
+      "repair/sla.py": "bb3d345b48fc9c29478394c4f9685e71b23a316d784ce9e2e2b2cc690526dcf1",
+      "repair/storage.py": "a82a9afe7b656726f9193d803400b52f4bac395d33ed787f16ff8659d0d770cd",
+      "spec.md": "683ec021b10b0f30a5e8a049c5e87d73eae21eea7821227346d75720b6e984e5",
+      "tests/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_domain.py": "840dff0a4c0c9c42b42a818cd39399fd61965561cfefd7582104fb6739944953",
+      "tests/test_http.py": "2ab43e63c473d29231e425847e68aea21185f94022e0a4e91ad802f242b73121",
+      "tests/test_service.py": "65cc73cf365215d8f58022a6cb7e256f67ae880fe5087ddd2445ea24c9e5a878",
+      "tests/test_sla.py": "d147de77d09113348ee96c7957db985df0434e985af1fcbb729626a4e22d054f",
+      "tests/test_storage.py": "5a513e6df1ca1b0a6dd0f3fc74487a1f61925257857f31de8fff05df35e5e6c3"
+    },
+    "start": 1797407328769201000,
+    "imageId": "sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+    "exit": 0,
+    "args": [
+      "run",
+      "--rm",
+      "--pull=never",
+      "--network=none",
+      "--read-only",
+      "--cap-drop=ALL",
+      "--security-opt=no-new-privileges",
+      "--pids-limit=128",
+      "--cpus=1",
+      "--memory=512m",
+      "--tmpfs",
+      "/tmp:rw,nosuid,nodev,size=64m",
+      "--user",
+      "65534:65534",
+      "-v",
+      "<isolated>:/snapshot:ro",
+      "-w",
+      "/snapshot",
+      "--name",
+      "wy-r585-author-1797407328769201000",
+      "sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0",
+      "python",
+      "-I",
+      "-B",
+      "author_self_test.py",
+      "test_*.py"
+    ],
+    "stdout": "05640e664a722d5a9332f2f1bafa866e98e3102d7fc3a882d8bc569053f347ca",
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "end": 1797407329481041000,
+    "removed": true,
+    "snapshotRemoved": true
+  },
+  "regression": {
+    "trees": {
+      "report": "7bf23d71f659320fefbe02f3d755ec9a3e6f8d267d638af2e6f0e4d776255863",
+      "results": [
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "serializes worktree creation across linked sources without blocking a different repository",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A053 keeps a second linked integration out of read-tree until the first ref update finishes",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A047 only removes an explicitly confirmed clean synthetic registered checkout, retaining branch, commits and independent work",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A66: maps a subdirectory, keeps dirty files on the original branch, uses lowercase unique branches and never pushes",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A027/A103: rejects a same-path replacement of an already prepared native checkout",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A66: recorded worktree intent is reconciled without recreating it; exact commit recovery requires matching the expected parent",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A67: unrelated same-title commits fail, ancestor merge and patch-equivalent cherry-pick pass, in-progress state is resolved through Git",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A67: a resolved -x pick proves provenance while unfinished linked-worktree cherry-pick and marker/branch errors fail closed",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A67: read-only verification uses saved commit identity and literal unicode/glob paths even when the branch later moved",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A67: a moving parent HEAD invalidates verification of the earlier snapshot",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A66: dependency selection honors mapped cwd then repository root; failed install is recorded and does not hide the worktree",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A66: the actual installer materializes a local dependency inside the new worktree, with an isolated offline cache",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A037 ancestry check handles 'transient interruption' before any integration write",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A037 ancestry check handles 'persistent interruption' before any integration write",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A037 ancestry check handles 'Git failure' before any integration write",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A037 ancestry check handles 'unrelated history' before any integration write",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A037 ancestry check handles 'cancelled' before any integration write",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/agent/git-workspaces.test.ts",
+          "digest": "31585c0841ab74594eb3d91b0fbec050337710c7064ee5fe8bac5a52af8f2823",
+          "test": "A037 ancestry check handles 'authorization withdrawn' before any integration write",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/bots/project-snapshot-inputs.test.ts",
+          "digest": "952ddf5f7e2ca714f0a51901e399d425cf312b72f6c1dfbc26e19b7bdccc24a7",
+          "test": "exact approved local Git source input policy (real isolated repository, no model) freezes the exact committed ordinary file by node; new HEAD and uncommitted work do not substitute the original bytes",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/bots/project-snapshot-inputs.test.ts",
+          "digest": "952ddf5f7e2ca714f0a51901e399d425cf312b72f6c1dfbc26e19b7bdccc24a7",
+          "test": "exact approved local Git source input policy (real isolated repository, no model) reads a multi-file approved snapshot in place and validates reused blob bytes per path",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/bots/project-snapshot-inputs.test.ts",
+          "digest": "952ddf5f7e2ca714f0a51901e399d425cf312b72f6c1dfbc26e19b7bdccc24a7",
+          "test": "exact approved local Git source input policy (real isolated repository, no model) fails closed for untracked/secret/traversal/root/directory/symlink/binary and replaced physical root, without adding permissions",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/bots/project-text-worktree.test.ts",
+          "digest": "274ab6e21e5ab469ada2ce616b5840a73cbdcaae8691828337634a9d394bfa81",
+          "test": "bounded host text candidate primitive (real Git and physical isolated workspace) rejects a read-only grant, unapproved path, changed original digest, duplicate path and cancelled authority before any actual write",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/bots/project-text-worktree.test.ts",
+          "digest": "274ab6e21e5ab469ada2ce616b5840a73cbdcaae8691828337634a9d394bfa81",
+          "test": "bounded host text candidate primitive (real Git and physical isolated workspace) blocks unsupported checkout attributes and nonordinary committed trees before a candidate mutation",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/bots/project-text-worktree.test.ts",
+          "digest": "274ab6e21e5ab469ada2ce616b5840a73cbdcaae8691828337634a9d394bfa81",
+          "test": "bounded host text candidate primitive (real Git and physical isolated workspace) creates a real linked, clean candidate from the original frozen commit without touching dirty original bytes or moving its HEAD",
+          "status": "skipped"
+        }
+      ]
+    },
+    "native-trees": {
+      "report": "65214ee12005f5e79b35eba2db0781a30520320b92f5d27da0f8afcb7ba6d411",
+      "results": [
+        {
+          "source": "src/main/core/bots/project-text-worktree.test.ts",
+          "digest": "274ab6e21e5ab469ada2ce616b5840a73cbdcaae8691828337634a9d394bfa81",
+          "test": "bounded host text candidate primitive (real Git and physical isolated workspace) rejects a read-only grant, unapproved path, changed original digest, duplicate path and cancelled authority before any actual write",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/bots/project-text-worktree.test.ts",
+          "digest": "274ab6e21e5ab469ada2ce616b5840a73cbdcaae8691828337634a9d394bfa81",
+          "test": "bounded host text candidate primitive (real Git and physical isolated workspace) blocks unsupported checkout attributes and nonordinary committed trees before a candidate mutation",
+          "status": "passed"
+        },
+        {
+          "source": "src/main/core/bots/project-text-worktree.test.ts",
+          "digest": "274ab6e21e5ab469ada2ce616b5840a73cbdcaae8691828337634a9d394bfa81",
+          "test": "bounded host text candidate primitive (real Git and physical isolated workspace) creates a real linked, clean candidate from the original frozen commit without touching dirty original bytes or moving its HEAD",
+          "status": "passed"
+        }
+      ]
+    }
+  }
+}
