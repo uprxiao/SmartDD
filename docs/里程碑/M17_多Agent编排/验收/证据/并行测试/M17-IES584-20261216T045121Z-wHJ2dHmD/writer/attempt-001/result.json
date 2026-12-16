@@ -1,0 +1,864 @@
+{
+  "case": "M17-A044",
+  "source": "c848248cdde442604df41e2cbdab6d8a237023c8",
+  "os": "macOS arm64",
+  "build": {
+    "verificationSha256": "f32c146bc116a198c7085a88f5212447acffb3c8a49f05ca24ca41feca9a8570",
+    "asarSha256": "e11494c7c1ad6c383a46c62c51c3e44b13355b2c0944783ff0103afe874820a9",
+    "mainSha256": "631352877683282ccf62e070275d9fd6b55a59380849b728626294693eaa635b"
+  },
+  "originalObserver": null,
+  "owner": {
+    "schema": 1,
+    "state": "running",
+    "pid": 18098,
+    "startedAt": "darwin-proc-v1:1797396685:123294"
+  },
+  "accepted": {
+    "scope": {
+      "projectId": "be6edd73-37be-47d0-a8cb-e830af7616e6",
+      "teamId": "52726d01-d150-4bed-883a-e438f9b1f5ff",
+      "origin": {
+        "kind": "group",
+        "groupId": "6b3c3a84-e2ce-4c65-994c-09b46e42cf78"
+      },
+      "workId": "47ac2d07-84d0-49b3-b632-7819a7df2b0d",
+      "workRunId": "f514987f-1099-42fb-9c3c-97a2e26e7939"
+    },
+    "planId": "07915190-8a51-470f-a497-9017a4155ad0",
+    "planDigest": "c2486e7fcd935c56e725b1c658496ae21e0f056ad32183daa563b4341acc6cb3",
+    "baseline": "f7c2488f698d6d8f92ae2c61a595f3a6829cf5c0",
+    "ids": {
+      "lead": "13abbe1f-a278-40e9-85c3-479fc4612a46",
+      "domain-author": "69bcbe69-964e-4959-a1ce-9e40796e974c",
+      "reviewer": "448143dc-6c01-4079-b714-c43a5cf51aeb",
+      "integration": "f15940f9-58fd-407c-8c86-d199d8c9d4f5",
+      "downstream-author": "3262cd4e-032c-43bd-9af3-c2b112325407",
+      "qa": "e5e48257-875f-4b04-8bde-aea899730615",
+      "qaRule": "e9f4d92b-8027-46eb-901c-c26faf8f2a7c"
+    }
+  },
+  "checks": [
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "69bcbe69-964e-4959-a1ce-9e40796e974c"
+      },
+      "target": {
+        "node": {
+          "itemId": "domain"
+        },
+        "outputKey": "candidate"
+      },
+      "reviewer": {
+        "itemId": "review-domain"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "f15940f9-58fd-407c-8c86-d199d8c9d4f5"
+      },
+      "target": {
+        "node": {
+          "itemId": "integrate-domain"
+        },
+        "outputKey": "domain-ready"
+      },
+      "reviewer": {
+        "itemId": "review-integrated"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "3262cd4e-032c-43bd-9af3-c2b112325407"
+      },
+      "target": {
+        "node": {
+          "itemId": "dependent"
+        },
+        "outputKey": "validated"
+      },
+      "reviewer": {
+        "itemId": "review-dependent"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "member-review",
+        "authorInstanceId": "f15940f9-58fd-407c-8c86-d199d8c9d4f5"
+      },
+      "target": {
+        "node": {
+          "itemId": "final-integration"
+        },
+        "outputKey": "release"
+      },
+      "reviewer": {
+        "itemId": "review-release"
+      },
+      "dimensions": [
+        "technical",
+        "business"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "1d359503-02fb-4fa4-8006-572175fa9a3c",
+        "checkKey": "coverage"
+      },
+      "target": {
+        "node": {
+          "itemId": "cases"
+        },
+        "outputKey": "scenarios"
+      },
+      "reviewer": {
+        "itemId": "coverage"
+      },
+      "dimensions": [
+        "scope"
+      ]
+    },
+    {
+      "binding": {
+        "kind": "team-rule",
+        "ruleId": "e9f4d92b-8027-46eb-901c-c26faf8f2a7c",
+        "checkKey": "frozen-oracle"
+      },
+      "target": {
+        "node": {
+          "itemId": "final-integration"
+        },
+        "outputKey": "release"
+      },
+      "reviewer": {
+        "itemId": "qa"
+      },
+      "dimensions": [
+        "full-28"
+      ]
+    }
+  ],
+  "preflight": {
+    "goal-and-plan": "verified",
+    "profile-and-model": "verified",
+    "required-methods": "not-required",
+    "authorization": "verified",
+    "enforced-access": "verified",
+    "resources": "verified",
+    "independent-review": "verified",
+    "handoff": "verified",
+    "role-continuity": "verified",
+    "budget": "verified"
+  },
+  "initial": {
+    "cases": 28,
+    "passed": 0,
+    "not_passed": 28
+  },
+  "drivers": {
+    "observe-a044.mjs": "47c16ed6fe384329d5c4200d8199793b52f01b703523e67938ef5c90bf4c3358",
+    "capture-history.mjs": "6368cde281e51eda533bbaaadd5ed1547c487923ee973c6c6512cba34f6d7528",
+    "proposal.mjs": "491a8cf53504c17cc5f54c42783e4eb68287de3643c81f4c4c2ab0f23a30766d",
+    "geometry.mjs": "fee8564f6f26493999d690898355ed283c88df44a2cb3eecc8dee08c4fc3e2e7",
+    "independent-completion-logic.mjs": "4532361985688bc1c6c97811d9c963ffd4ae4d7a24b7a92594dd07a9ddb102f0",
+    "signed-binding.mjs": "c3eb0a322b3a6c514135183aef05ce2e008d5b0341352c1dd44d4aabe6158f4b",
+    "owner.mjs": "d1587b4b3d2adbc0c45b9bf3e3ad8c04112fb55651e9954e472cba4f4231ca47",
+    "feature-fixture.mjs": "cc8ecaff12da30a43221b7cb932f1cf722aa1bb1f57e9b073db1778d657b173b",
+    "run-feature-checked-graph.mjs": "998528816325536b221ae041ab371639c59f4352b8477d9a107033f19581fd22",
+    "scenario.mjs": "eeb89e3fdbb8ba1a6e65a9caadc764cffe51465d07c0c820416e90db5818b0fe",
+    "package-binding.mjs": "c14aa2666a8e1ac4038982cc5d8c0b9e9434679d5b6f456ccfce066e398df6cd",
+    "authority.mjs": "ee6c51e9b8c763b23e81b1d065929d136e0a1f23c8356153c4ebbb36e8386d7e",
+    "repeat-author.py": "c493437d504f862eeae7783dd9bff731e83aab5ec5cd2c9113b05482718c3b98",
+    "upgrade.py": "e86cf8e90b1590962b20f8ffefe773162b359adffb8d0f46e8659847d35f0034",
+    "archive.py": "aeb2b84975d1d51598c014421a85856b543946536c18afa7bf15c1bc61419098",
+    "repeat-business.py": "bc292213436fecf906679bfd44b7d487c9c2462731bd13061a8b4d9d4866ce3e",
+    "prepare.py": "a6050eba9342b4c15cbfb41c046b44170056eee3717c524e57a3988dce9df9a4"
+  },
+  "proof": {
+    "proof/same-app-one-writer-dispatch.json": "c01f9c11aabd5ab16e64791401b22cb93646b767e8504744371903a9e6c8c0b1",
+    "proof/a044-accepted-original-feature-once.json": "3b4bf0738cda2a270a24ec1a8eea6d11afc61532299a7c006acfb1d993d3d3ad",
+    "proof/same-app-original-physical-qualification.png": "41894baa343171f7f9dea4f2d88f18ea03509720cb2a84e2d7458b3d4d8064f4",
+    "proof/a044-actual-original-lead-validated-plan.json": "fcfd3ebceb7fd3af6da26fcd4dbc57623a07e6b3baab0e3dd64c51ba50dcd897",
+    "proof/1-dependent-preintegration-wait.json": "3c1f41cbeb75f6e831d0ed6de3bd3f17a95bb8770ad5b287471304e88aafd7d9",
+    "proof/owned-app-result.json": "8ef2186ccf80e75f8af42a67b424d933dd9d3d79996cc49221543189db82d0d8",
+    "proof/a044-confirmed-original-feature.json": "00f80ae9bc53be9b143b26889a6221ef85410f4ad365b4de9e02f7ca63702ead",
+    "proof/A044-real-original-feature-acceptance.png": "17aeba9a307f2cf6c2b01341012087d803c64e387a7a864b3def6d483bd0e8a9",
+    "proof/a044-real-original-feature-draft.json": "e178ee7442b88200c45f5f50ba35367019b4bbbd1a4e562b5bcd3b02009c135b",
+    "proof/r584-qualified-for-one-work.json": "9e9ab2c4d5e62806e683c8c02104012fb0a6f0da8ce302c70b8ca6425c1e4e0a",
+    "proof/a044-real-original-preflight.json": "c6f9a5c9a4ad6392e93c577f6535fa8210d98360b15039b200179abf9c356953",
+    "proof/same-app-one-reader-dispatch.json": "33f19bf757457b42be230e6ee1f33df3f0aec7ff48aa2d0e949cd4b9b23fa9f4",
+    "proof/a044-before-one-normal-draft-registration.json": "79d1429b113acc42234bc0779a5cf95edc287ae44e78714669373f5ee51a4b6a",
+    "proof/A044-feature-original-unconfirmed-ui.png": "b574302d1fae9df86de655b523b768649b0ab36594c419c35a44a9a5af3a7e4a"
+  },
+  "waiting": {
+    "time": "2026-12-16T04:59:52.220Z",
+    "dependency": {
+      "node_key": "dependent",
+      "state": "pending",
+      "contract_digest": "9a1a573d218387be8d47b4eb1948fd9d42c2efc884c033a76363c5db4b065a1d"
+    },
+    "downstream": null,
+    "integrationExists": false,
+    "observedPreviousDomainAttempt": true,
+    "events": [
+      [
+        30,
+        "native-dispatch-intent",
+        "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af"
+      ],
+      [
+        51,
+        "native-dispatch-intent",
+        "64aea3c9-e078-4a1e-96d7-b22a34d067a7"
+      ],
+      [
+        62,
+        "native-git-registration-scope",
+        "64aea3c9-e078-4a1e-96d7-b22a34d067a7"
+      ]
+    ]
+  },
+  "attempts": [
+    {
+      "id": "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af",
+      "node_key": "cases",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "e5e48257-875f-4b04-8bde-aea899730615",
+      "agent_task_id": "fb7fcb87-50eb-4647-b844-2ef71c055b8a",
+      "turn_id": "f7d340e9-3683-4272-8969-4c8128ee0274",
+      "started_at": "2026-12-16T04:59:30.156Z",
+      "workspace_id": null,
+      "base_commit": null
+    },
+    {
+      "id": "64aea3c9-e078-4a1e-96d7-b22a34d067a7",
+      "node_key": "domain",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "69bcbe69-964e-4959-a1ce-9e40796e974c",
+      "agent_task_id": "f332afbf-f5c2-4b28-ba2c-41131faf746b",
+      "turn_id": "cf4dce2f-7d45-4a0c-af2e-1fba91e21f5d",
+      "started_at": "2026-12-16T04:59:50.565Z",
+      "workspace_id": "ef5896fd-63f3-4526-a6a6-03dbc2ed348a",
+      "base_commit": "f7c2488f698d6d8f92ae2c61a595f3a6829cf5c0"
+    },
+    {
+      "id": "f195ddb1-5d4b-4c8f-9cd5-b933e406d3e2",
+      "node_key": "coverage",
+      "reason": "initial",
+      "state": "completed",
+      "previous_attempt_id": null,
+      "member_id": "448143dc-6c01-4079-b714-c43a5cf51aeb",
+      "agent_task_id": "6092f7f3-6e94-4337-8149-20abed4b2b4e",
+      "turn_id": "1ccdd949-7908-45f3-9ad4-1489efe78dbc",
+      "started_at": "2026-12-16T05:04:43.351Z",
+      "workspace_id": null,
+      "base_commit": null
+    },
+    {
+      "id": "bb7df238-5bbb-47b3-8ca6-ecab33fc6c63",
+      "node_key": "review-domain",
+      "reason": "initial",
+      "state": "active",
+      "previous_attempt_id": null,
+      "member_id": "448143dc-6c01-4079-b714-c43a5cf51aeb",
+      "agent_task_id": "9c1d4e2f-43da-4828-8256-4bf5fd893869",
+      "turn_id": "eea9adb1-1b18-4a05-83b8-fb4e98dd652b",
+      "started_at": "2026-12-16T05:08:36.544Z",
+      "workspace_id": null,
+      "base_commit": null
+    }
+  ],
+  "events": [
+    {
+      "seq": 30,
+      "kind": "native-dispatch-intent",
+      "causation_id": "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af",
+      "persisted_at": 1797397163630,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 37,
+      "kind": "node-gate-observed",
+      "causation_id": "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af",
+      "persisted_at": 1797397164181,
+      "node": "cases",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 38,
+      "kind": "node-gate-observed",
+      "causation_id": "coverage",
+      "persisted_at": 1797397164187,
+      "node": "coverage",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 39,
+      "kind": "node-gate-observed",
+      "causation_id": "dependent",
+      "persisted_at": 1797397164194,
+      "node": "dependent",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 40,
+      "kind": "node-gate-observed",
+      "causation_id": "domain",
+      "persisted_at": 1797397164199,
+      "node": "domain",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 41,
+      "kind": "node-gate-observed",
+      "causation_id": "final-integration",
+      "persisted_at": 1797397164204,
+      "node": "final-integration",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 42,
+      "kind": "node-gate-observed",
+      "causation_id": "integrate-domain",
+      "persisted_at": 1797397164209,
+      "node": "integrate-domain",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 43,
+      "kind": "node-gate-observed",
+      "causation_id": "qa",
+      "persisted_at": 1797397164214,
+      "node": "qa",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 44,
+      "kind": "node-gate-observed",
+      "causation_id": "review-dependent",
+      "persisted_at": 1797397164219,
+      "node": "review-dependent",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 45,
+      "kind": "node-gate-observed",
+      "causation_id": "review-domain",
+      "persisted_at": 1797397164225,
+      "node": "review-domain",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 46,
+      "kind": "node-gate-observed",
+      "causation_id": "review-integrated",
+      "persisted_at": 1797397164230,
+      "node": "review-integrated",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 47,
+      "kind": "node-gate-observed",
+      "causation_id": "review-release",
+      "persisted_at": 1797397164240,
+      "node": "review-release",
+      "status": "NOT_EXECUTED",
+      "reportDigest": null
+    },
+    {
+      "seq": 51,
+      "kind": "native-dispatch-intent",
+      "causation_id": "64aea3c9-e078-4a1e-96d7-b22a34d067a7",
+      "persisted_at": 1797397180166,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 54,
+      "kind": "node-gate-observed",
+      "causation_id": "64aea3c9-e078-4a1e-96d7-b22a34d067a7",
+      "persisted_at": 1797397180936,
+      "node": "domain",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 80,
+      "kind": "artifact-version-submitted",
+      "causation_id": "b74306c6-c550-443c-9121-b7d9f5ac3329",
+      "persisted_at": 1797397355541,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 83,
+      "kind": "artifact-version-submitted",
+      "causation_id": "04ad8912-dd0f-4afe-8d4e-8a486f005af2",
+      "persisted_at": 1797397385188,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 87,
+      "kind": "software-verification-finished",
+      "causation_id": "e70e3858-ad25-49af-a115-bc4b235c7762",
+      "persisted_at": 1797397437835,
+      "node": null,
+      "status": "pass",
+      "reportDigest": "2eb4eaa5249febebf7ea486c666b5e5e200a5b68a01ee31d19874bef2a7ab6f3"
+    },
+    {
+      "seq": 93,
+      "kind": "native-terminal-verified",
+      "causation_id": "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af",
+      "persisted_at": 1797397473183,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 94,
+      "kind": "node-gate-observed",
+      "causation_id": "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af",
+      "persisted_at": 1797397473210,
+      "node": "cases",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 100,
+      "kind": "native-dispatch-intent",
+      "causation_id": "f195ddb1-5d4b-4c8f-9cd5-b933e406d3e2",
+      "persisted_at": 1797397473903,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 107,
+      "kind": "node-gate-observed",
+      "causation_id": "f195ddb1-5d4b-4c8f-9cd5-b933e406d3e2",
+      "persisted_at": 1797397474826,
+      "node": "coverage",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 114,
+      "kind": "native-terminal-verified",
+      "causation_id": "64aea3c9-e078-4a1e-96d7-b22a34d067a7",
+      "persisted_at": 1797397490206,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 115,
+      "kind": "node-gate-observed",
+      "causation_id": "64aea3c9-e078-4a1e-96d7-b22a34d067a7",
+      "persisted_at": 1797397490295,
+      "node": "domain",
+      "status": "BLOCKED",
+      "reportDigest": null
+    },
+    {
+      "seq": 121,
+      "kind": "native-dispatch-intent",
+      "causation_id": "bb7df238-5bbb-47b3-8ca6-ecab33fc6c63",
+      "persisted_at": 1797397491582,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 127,
+      "kind": "node-gate-observed",
+      "causation_id": "bb7df238-5bbb-47b3-8ca6-ecab33fc6c63",
+      "persisted_at": 1797397492640,
+      "node": "review-domain",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 139,
+      "kind": "artifact-version-submitted",
+      "causation_id": "d1119435-3e21-486e-9caa-e368aadc30a3",
+      "persisted_at": 1797397585910,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 144,
+      "kind": "independent-review-receipt",
+      "causation_id": "37af8717-3cbe-4531-8060-bbdb70c792d8",
+      "persisted_at": 1797397684875,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 147,
+      "kind": "node-gate-observed",
+      "causation_id": "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af",
+      "persisted_at": 1797397707704,
+      "node": "cases",
+      "status": "WAITING",
+      "reportDigest": null
+    },
+    {
+      "seq": 149,
+      "kind": "native-terminal-verified",
+      "causation_id": "f195ddb1-5d4b-4c8f-9cd5-b933e406d3e2",
+      "persisted_at": 1797397708088,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 150,
+      "kind": "node-gate-observed",
+      "causation_id": "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af",
+      "persisted_at": 1797397708156,
+      "node": "cases",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 151,
+      "kind": "node-gate-observed",
+      "causation_id": "f195ddb1-5d4b-4c8f-9cd5-b933e406d3e2",
+      "persisted_at": 1797397708188,
+      "node": "coverage",
+      "status": "PASS",
+      "reportDigest": null
+    },
+    {
+      "seq": 163,
+      "kind": "artifact-version-submitted",
+      "causation_id": "6fc4f72c-b3e1-43b4-b156-a241a6df6835",
+      "persisted_at": 1797397834472,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    },
+    {
+      "seq": 166,
+      "kind": "independent-review-receipt",
+      "causation_id": "753ffdc8-4731-41f3-ac73-5632e9af4afb",
+      "persisted_at": 1797397922182,
+      "node": null,
+      "status": null,
+      "reportDigest": null
+    }
+  ],
+  "versions": [
+    {
+      "node_key": "cases",
+      "id": "b74306c6-c550-443c-9121-b7d9f5ac3329",
+      "attempt_id": "869d7d77-4c8c-4d36-8f18-a2e2a7aa12af",
+      "author_id": "e5e48257-875f-4b04-8bde-aea899730615",
+      "digest": "092e42858424e8db5c64562edf0765c9e92c61ee5e60b17be4f286b3f0bd6099",
+      "created_at": 1797397355541,
+      "sha": null,
+      "base": null
+    },
+    {
+      "node_key": "domain",
+      "id": "04ad8912-dd0f-4afe-8d4e-8a486f005af2",
+      "attempt_id": "64aea3c9-e078-4a1e-96d7-b22a34d067a7",
+      "author_id": "69bcbe69-964e-4959-a1ce-9e40796e974c",
+      "digest": "47f733a395a90b6129f5dea962d7f290b63cf88af8f07dece56cbac94ef88c50",
+      "created_at": 1797397385188,
+      "sha": "d6896886f3f31555e050b7f0bf7d4fd80b8f5113",
+      "base": "f7c2488f698d6d8f92ae2c61a595f3a6829cf5c0"
+    },
+    {
+      "node_key": "coverage",
+      "id": "d1119435-3e21-486e-9caa-e368aadc30a3",
+      "attempt_id": "f195ddb1-5d4b-4c8f-9cd5-b933e406d3e2",
+      "author_id": "448143dc-6c01-4079-b714-c43a5cf51aeb",
+      "digest": "27fcbe6ff03433ea87de178a55c09c35663ebe56c53a211f266024034ebd31ae",
+      "created_at": 1797397585910,
+      "sha": null,
+      "base": null
+    },
+    {
+      "node_key": "review-domain",
+      "id": "6fc4f72c-b3e1-43b4-b156-a241a6df6835",
+      "attempt_id": "bb7df238-5bbb-47b3-8ca6-ecab33fc6c63",
+      "author_id": "448143dc-6c01-4079-b714-c43a5cf51aeb",
+      "digest": "32a461293fc91005568199f66b46192bc0cb80cde4636a2555c7d9fbd089bc0f",
+      "created_at": 1797397834472,
+      "sha": null,
+      "base": null
+    }
+  ],
+  "reviews": [
+    {
+      "id": "37af8717-3cbe-4531-8060-bbdb70c792d8",
+      "reviewer_id": "448143dc-6c01-4079-b714-c43a5cf51aeb",
+      "target_version_id": "b74306c6-c550-443c-9121-b7d9f5ac3329",
+      "target_digest": "092e42858424e8db5c64562edf0765c9e92c61ee5e60b17be4f286b3f0bd6099",
+      "verdict": "PASS",
+      "dimensions_json": "[{\"name\":\"scope\",\"verdict\":\"PASS\",\"evidenceIds\":[\"2c57c631-947e-4969-bf48-c470dcadd8ba\"],\"findings\":[]}]",
+      "created_at": 1797397684875
+    },
+    {
+      "id": "753ffdc8-4731-41f3-ac73-5632e9af4afb",
+      "reviewer_id": "448143dc-6c01-4079-b714-c43a5cf51aeb",
+      "target_version_id": "04ad8912-dd0f-4afe-8d4e-8a486f005af2",
+      "target_digest": "47f733a395a90b6129f5dea962d7f290b63cf88af8f07dece56cbac94ef88c50",
+      "verdict": "PASS",
+      "dimensions_json": "[{\"name\":\"technical\",\"verdict\":\"PASS\",\"evidenceIds\":[\"ee671673-3e9d-4f5b-8280-075fe6cfa946\"],\"findings\":[]},{\"name\":\"business\",\"verdict\":\"PASS\",\"evidenceIds\":[\"ee671673-3e9d-4f5b-8280-075fe6cfa946\"],\"findings\":[]}]",
+      "created_at": 1797397922182
+    }
+  ],
+  "nodes": [
+    {
+      "node_key": "domain",
+      "state": "blocked"
+    },
+    {
+      "node_key": "cases",
+      "state": "complete"
+    },
+    {
+      "node_key": "coverage",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-domain",
+      "state": "in-flight"
+    },
+    {
+      "node_key": "integrate-domain",
+      "state": "pending"
+    },
+    {
+      "node_key": "review-integrated",
+      "state": "pending"
+    },
+    {
+      "node_key": "dependent",
+      "state": "pending"
+    },
+    {
+      "node_key": "review-dependent",
+      "state": "pending"
+    },
+    {
+      "node_key": "final-integration",
+      "state": "pending"
+    },
+    {
+      "node_key": "review-release",
+      "state": "pending"
+    },
+    {
+      "node_key": "qa",
+      "state": "pending"
+    }
+  ],
+  "turns": [
+    {
+      "status": "accepted",
+      "n": 3
+    },
+    {
+      "status": "completed",
+      "n": 4
+    },
+    {
+      "status": "started",
+      "n": 2
+    }
+  ],
+  "admissions": [
+    {
+      "state": "claimed",
+      "n": 2
+    },
+    {
+      "state": "released",
+      "n": 4
+    }
+  ],
+  "channelErrors": 0,
+  "reworkEvents": [],
+  "software": [
+    {
+      "commit": "d6896886f3f31555e050b7f0bf7d4fd80b8f5113",
+      "version": "04ad8912-dd0f-4afe-8d4e-8a486f005af2",
+      "attempt": "64aea3c9-e078-4a1e-96d7-b22a34d067a7",
+      "kind": "author-self-test",
+      "state": "pass",
+      "report": {
+        "id": "a8c3c375-7888-4dc3-be38-bc23da2d37f9",
+        "digest": "2eb4eaa5249febebf7ea486c666b5e5e200a5b68a01ee31d19874bef2a7ab6f3",
+        "bytes": 1151
+      },
+      "command": "python-container-loopback",
+      "complete": true
+    }
+  ],
+  "approvedInputs": {
+    "cases": [
+      {
+        "kind": "requirement",
+        "revisionId": "62e90712-e0f5-42fc-820f-efca0115eee1",
+        "digest": "f1b34348680b2abe640c8ec079f002077aa7d7d4f027d9c886d846d5a304ffb4"
+      }
+    ],
+    "coverage": [
+      {
+        "kind": "requirement",
+        "revisionId": "62e90712-e0f5-42fc-820f-efca0115eee1",
+        "digest": "f1b34348680b2abe640c8ec079f002077aa7d7d4f027d9c886d846d5a304ffb4"
+      },
+      {
+        "kind": "output",
+        "source": {
+          "node": {
+            "itemId": "cases"
+          },
+          "outputKey": "scenarios"
+        },
+        "artifactType": "cases",
+        "versionPolicy": "current"
+      }
+    ],
+    "qa": [
+      {
+        "kind": "requirement",
+        "revisionId": "62e90712-e0f5-42fc-820f-efca0115eee1",
+        "digest": "f1b34348680b2abe640c8ec079f002077aa7d7d4f027d9c886d846d5a304ffb4"
+      },
+      {
+        "kind": "output",
+        "source": {
+          "node": {
+            "itemId": "final-integration"
+          },
+          "outputKey": "release"
+        },
+        "artifactType": "d21-final-git",
+        "versionPolicy": "current"
+      },
+      {
+        "kind": "output",
+        "source": {
+          "node": {
+            "itemId": "cases"
+          },
+          "outputKey": "scenarios"
+        },
+        "artifactType": "cases",
+        "versionPolicy": "current"
+      },
+      {
+        "kind": "output",
+        "source": {
+          "node": {
+            "itemId": "coverage"
+          },
+          "outputKey": "report"
+        },
+        "artifactType": "coverage-review",
+        "versionPolicy": "current"
+      }
+    ]
+  },
+  "package": {
+    "baseline": "R584",
+    "commit": "c848248cdde442604df41e2cbdab6d8a237023c8",
+    "checks": {
+      "version": "0.1.7",
+      "platform": "darwin",
+      "arch": "arm64",
+      "sqlite": "passed",
+      "pty": "passed",
+      "voiceBridge": "passed",
+      "fileBroker": "passed",
+      "officeRenderer": "passed",
+      "fileWatcher": "passed"
+    },
+    "sourceInputsSha256": "de42748951be2bb8dc695cc76a4c7183b5d7ba26c34bda63ba6a0e741d962c2a",
+    "codeSignatureVerified": true,
+    "nativeProcessIdentitySha256": "89281a94c09f4807f7105938b7a770e06b45a8aa27d0d6c19c6f209a525716e2"
+  },
+  "manifest": {
+    "host-only/recipes.json": "ed13e02c2ed64b4e20240ba9040e83ec57ea0e96cead1db1ce0795d596a31499",
+    "host-only/plan.json": "0d23eb08e3fd34765ba49e8a701c4e98e1bafda47b4ba28f10680c4e43541081",
+    "host-only/inputs.json": "e5e1f524553fb2ca83ade597ff250398f96e980cf361e5c2139aacabf5d752cc",
+    "precheck.json": "0e57482d2f9758401b871a236f210bd68d1c4741c9d63704fe52f8de3647b65a",
+    "evidence/plan-precheck.json": "0eaf4f7a59547799a91a1b4f308e17486d316369cbde98fc9175c1c9a9cd5418",
+    "evidence/empty-oracle.json": "7bbbc6a633478e6d7e25fd96e569d2a28f28647df09933e1eee3fc10697f0e92",
+    "check-frozen.ts": "6b3c9df8c7a6267292a6d8cc3077529ab5ec971b97ac5a500298cd3d07af6b0f"
+  },
+  "coverage": [
+    {
+      "version": "b74306c6-c550-443c-9121-b7d9f5ac3329",
+      "content": {
+        "id": "14d6c6c2-4758-4a6a-93ea-68bb712ed8dd",
+        "digest": "092e42858424e8db5c64562edf0765c9e92c61ee5e60b17be4f286b3f0bd6099",
+        "bytes": 31946
+      },
+      "caseBlock": "b83477eab3a69da3ea2ef1417b7541732492df9440295afc802235910bf62fff",
+      "matched": 28,
+      "verdicts": [
+        "PASS"
+      ]
+    }
+  ],
+  "work": [
+    {
+      "id": "f514987f-1099-42fb-9c3c-97a2e26e7939",
+      "state": "running",
+      "version": 2,
+      "current_plan_revision_id": "07915190-8a51-470f-a497-9017a4155ad0"
+    }
+  ],
+  "lastEvent": [
+    {
+      "seq": 171,
+      "kind": "member-handoff-proposed",
+      "persisted_at": 1797397980696
+    }
+  ]
+}
