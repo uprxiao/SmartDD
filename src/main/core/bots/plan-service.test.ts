@@ -6248,6 +6248,12 @@ describe('DEV33 deterministic document Work facts (real host storage; controlled
     const positive=f.documentEvidence.verify(f.source(sameReviewer),{...check,attemptId:reviewNext.id,target:v2.ref,clientRequestId:'new-v2'});
     expect(positive.proof.observations).toMatchObject([{kind:'review-observation',target:v2.ref,status:'pass'}]);
     const evidence2=f.evidence.register(f.source(sameReviewer),{attemptId:reviewNext.id,operationRef:positive.operationRef});authorValidation(reviewNext.id,sameReviewer);
+    // A098: matching text is not evidence that a required experiment was blocked.
+    expect(()=>f.quality.submitReview(f.source(sameReviewer),{...reviewBase,attemptId:reviewNext.id,clientRequestId:'unsupported-blocker',target:v2.ref,report:report2.ref,
+      dimensions:[{name:'准确事实',verdict:'BLOCKED',evidenceIds:[evidence2.id],findings:[]}]}))
+      .toThrow('受阻维度缺真实受阻原因：准确事实。当前观察为 pass，需同一目标和维度的 blocked 或 unknown 证据');
+    expect(f.quality.recordedReviewsForArtifact(f.runId,v2.ref)).toHaveLength(0);
+    expect(f.quality.deliveryReadiness(f.runId).ready).toBe(false);
     const pass=f.quality.submitReview(f.source(sameReviewer),{...reviewBase,attemptId:reviewNext.id,clientRequestId:'second-review',target:v2.ref,report:report2.ref,
       dimensions:[{name:'准确事实',verdict:'PASS',evidenceIds:[evidence2.id],findings:[]}]});
     expect(pass.verdict).toBe('PASS');f.finish(reviewNext.id,sameReviewer);

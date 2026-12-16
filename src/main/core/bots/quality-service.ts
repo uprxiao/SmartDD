@@ -273,7 +273,10 @@ export class BotQualityService {
       if(dimension.verdict==='FAIL'&&(!dimension.findings.length||!observations.some(o=>o.status==='fail')))throw new Error('明确失败缺实际负证与问题定位');
       if(dimension.verdict==='BLOCKED'){
         const blockers=observations.filter(o=>o.status==='blocked'||o.status==='unknown');
-        if(!blockers.length)throw new Error('受阻维度缺真实受阻原因');
+        if(!blockers.length){
+          const statuses=[...new Set(observations.map(o=>o.status))].join('、');
+          throw new Error(`受阻维度缺真实受阻原因：${dimension.name}。当前观察为 ${statuses}，需同一目标和维度的 blocked 或 unknown 证据`);
+        }
         for(const blocker of blockers){
           const detail=blocker.detail.trim();
           if(detail)blockedReasons.add(detail);

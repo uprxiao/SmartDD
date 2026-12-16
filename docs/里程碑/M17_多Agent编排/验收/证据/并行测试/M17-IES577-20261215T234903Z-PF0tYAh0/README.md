@@ -7,3 +7,11 @@
 - 启动后只新增团队服务集成测试。主架自审、选研发代独架、停用独架均拒绝，原版本与绑定保留。Node 26.5.0，vitest run 的 team-service、plan-service、native-profile-probe 和 native-profile-qualification 四文件通过 233 项。另设 WILLYOU_PROJECT_TEXT_NATIVE=1，按 DEV37 durable project text candidate 过滤 plan-service，通过 13 项，包含默认跳过的 11 项及两项重复。tsc --noEmit -p tsconfig.node.json 退出 0。
 
 [回执与摘要](writer/attempt-001/result.json)
+
+## 08:09 实包后续与受阻原因
+
+产品复核用例的业务覆盖和验收预期均 PASS。主架报告无法亲自执行 Node 实验，仅有确认稿中的外部对照数据。该设计任务的验证合同是文档检查，软件配方只绑定实现产物，Docker 就绪不能补齐这项能力。独架报告工程受阻、业务通过。宿主对设计文本 NFKC 和 urgent 的检查均为 pass，不能充当受阻证据。提交 BLOCKED 被拒，未生成设计判决。报告节点完成不等于评审通过。仅有产品复核一份判决，研发与实际 QA 均未派发。
+
+待补主架可实际调用的获准实验及其原始回执，复核设计前置、同一独架实现双维与独立 QA。原 Work 保留 running，未交付。全部 10 回合结束、10 准入已释放，确认无在途请求后精确正常退出。宿主应答，原进程、闲置执行器与两监听均已退出。外部观察与关闭脚本闭库后普通只读打开均报 SQLite 14，脚本退出 1，未取原 App 子进程退出码。确认无 WAL/SHM 后以 immutable 只读核对，完整性 ok。
+
+基于 ae5b8c44b 补充诊断，明确判决维度、已有状态和所缺证据，不放宽门槛。原错误红测 1 项，修正后该项通过，DEV33 / DEV-03B / A098–A100 过滤回归 35 项通过，主进程类型检查通过。实包运行早于诊断改动，重建后待验。[闭库和测试摘要](writer/attempt-001/outcome.json)
