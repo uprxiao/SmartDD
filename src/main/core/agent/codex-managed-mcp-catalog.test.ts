@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from 'vitest';
-import {codexManagedMcpExpectation,observeCodexManagedMcpCatalog,type CodexManagedMcpExpectation} from './codex-managed-mcp-catalog';
+import {codexHostOnlyBridgeConfig,codexManagedMcpExpectation,observeCodexManagedMcpCatalog,type CodexManagedMcpExpectation} from './codex-managed-mcp-catalog';
 import {compileManagedContext} from './managed-context';
 import type {DriverOpenOptions} from './driver';
 
@@ -80,4 +80,9 @@ describe('strict managed Codex native catalogue contract (scripted protocol only
   it('waiting is not actual readiness, even if a cached exact tool map exists',async()=>{
     expect(await observeCodexManagedMcpCatalog('thread-fixture',expectation,async()=>read([server({runtimeStatus:'starting'})]))).toEqual({state:'waiting'});
   });
+});
+
+it('reserves host validation time around the 180s independent software observer',()=>{
+  const config=codexHostOnlyBridgeConfig('wy_fixture_bridge','/fixture',[]);
+  expect(config).toContain('startup_timeout_sec=30,tool_timeout_sec=270}');
 });

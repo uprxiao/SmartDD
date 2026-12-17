@@ -3,7 +3,7 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, rea
 import { dirname, basename, join } from 'node:path';
 import { connect, type Socket } from 'node:net';
 import { ApplicationError } from '@shared/applications';
-import { BRIDGE_LIMITS, boundedJson, bridgeBootstrapSchema, type BridgeBootstrap, type BridgeResponse, type BridgeRequest } from '@shared/application-bridge';
+import { SOFTWARE_VERIFICATION_TIMEOUT_SECONDS, BRIDGE_LIMITS, boundedJson, bridgeBootstrapSchema, type BridgeBootstrap, type BridgeResponse, type BridgeRequest } from '@shared/application-bridge';
 /** Consume only an explicitly named, private, single-use file issued in this uid's broker root. */
 export function consumeBridgeBootstrap(path: string): BridgeBootstrap {
   const uid = process.getuid?.(); if (uid === undefined) throw new ApplicationError('HOST_INCOMPATIBLE','当前平台启动票据尚未验证');
@@ -59,7 +59,9 @@ export class ApplicationBridgeClient {
     if (signal?.aborted) return Promise.reject(new ApplicationError('CANCELED','调用已取消'));
     signal?.addEventListener('abort',cancel,{ once: true });
     const request: BridgeRequest = method === 'tools/call' ? { schema: 1,id,method,token: this.token,call: call! } : { schema: 1,id,method,token: this.token };
-    return this.raw(request,method === 'tools/list' ? 30000 : 125000).finally(() => signal?.removeEventListener('abort',cancel));
+    const timeoutMs = method === 'tools/list' ? 30_000 : call?.operation === 'wy_work_verify_software'
+      ? SOFTWARE_VERIFICATION_TIMEOUT_SECONDS * 1000 + 5000 : 125_000;
+    return this.raw(request,timeoutMs).finally(() => signal?.removeEventListener('abort',cancel));
   }
   private raw(request: BridgeRequest,timeoutMs: number): Promise<BridgeResponse> {
     const socket = this.socket, data = JSON.stringify(request); if (!socket || socket.destroyed) return Promise.reject(new ApplicationError('CAPABILITY_UNAVAILABLE','本次应用通道已关闭'));

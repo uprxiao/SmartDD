@@ -1,4 +1,7 @@
 import { z } from 'zod';
+// Two independent observer rounds have a 180s deadline. Reserve time for
+// host-side Git and approval checks before and after the actual verification.
+export const SOFTWARE_VERIFICATION_TIMEOUT_SECONDS = 180 + 90;
 export const BRIDGE_LIMITS = { requestBytes: 256 * 1024,responseBytes: 1024 * 1024,resourceChunkBytes: 256 * 1024,maxDepth: 32,maxNodes: 20000 } as const;
 const id = z.uuid(), secret = z.string().regex(/^[a-f0-9]{64}$/);
 export const bridgeCallSchema = z.object({ operation: z.string().regex(/^smartdd_[a-z0-9_]+_v[1-9][0-9]*$/).max(128),contractMajor: z.number().int().positive(),connectionId: z.uuid().nullable(),arguments: z.record(z.string(),z.unknown()) }).strict();

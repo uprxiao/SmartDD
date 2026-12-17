@@ -352,6 +352,24 @@ describe.skipIf(process.platform !== 'darwin')('private Unix broker credentials,
     const prepared = await ticket(); time += 30001; const a = await peer(broker.endpoint); expect(await a.send(exchange(prepared.data))).toMatchObject({ status: 'error',error: { code: 'AUTH_REQUIRED' } });
     const unarmed = await broker.prepare(run,f.snapshot.mcp[0].serverName), data = JSON.parse(readFileSync(unarmed.bootstrapPath,'utf8')) as BridgeBootstrap, b = await peer(broker.endpoint); expect(await b.send(exchange(data))).toMatchObject({ status: 'error',error: { code: 'SCOPE_DENIED' } }); expect(count).toBe(0);
   });
+  it('waits for two observation rounds plus host checks only for software verification', async () => {
+    const client = new ApplicationBridgeClient(consumeBridgeBootstrap((await ticket()).bootstrapPath));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    try {
+      await client.start();
+      const call = (operation: string) => client.request('tools/call', {
+        operation, contractMajor: 1, connectionId: null, arguments: {},
+      });
+      const ordinary = call('wy_work_context'), verification = call('wy_work_verify_software');
+      vi.advanceTimersByTime(240_000);
+      // The fixture denies Work operations. A broker denial proves the reply arrived before the timer.
+      await expect(ordinary).rejects.toMatchObject({ code: 'TIMEOUT' });
+      await expect(verification).resolves.toMatchObject({ status: 'error' });
+    } finally {
+      client.close();
+      vi.useRealTimers();
+    }
+  });
   it('keeps a queued tool call alive when a busy host spans the five-minute renewal', async () => {
     const client = new ApplicationBridgeClient(consumeBridgeBootstrap((await ticket()).bootstrapPath));
     // Advance timers synchronously, keeping real socket replies queued until the next I/O turn.

@@ -1,3 +1,4 @@
+import {SOFTWARE_VERIFICATION_TIMEOUT_SECONDS} from '@shared/application-bridge';
 import {z} from 'zod';
 import {isAbsolute} from 'node:path';
 import {canonicalJson,digest} from '../applications/manifest';
@@ -16,7 +17,7 @@ export const codexHostOnlyBridgeEnvironment=Object.freeze({
 });
 export function codexHostOnlyBridgeConfig(name:string,command:string,args:readonly string[]){
   const environment=Object.entries(codexHostOnlyBridgeEnvironment).map(([key,value])=>key+'='+JSON.stringify(value)).join(',');
-  return `mcp_servers.${name}={command=${JSON.stringify(command)},args=${JSON.stringify(args)},env={${environment}},enabled=true,required=true,default_tools_approval_mode="approve",startup_timeout_sec=30,tool_timeout_sec=120}`;
+  return `mcp_servers.${name}={command=${JSON.stringify(command)},args=${JSON.stringify(args)},env={${environment}},enabled=true,required=true,default_tools_approval_mode="approve",startup_timeout_sec=30,tool_timeout_sec=${SOFTWARE_VERIFICATION_TIMEOUT_SECONDS}}`;
 }
 const toolName=z.string().regex(/^wy_[a-z0-9_]+$/).max(128);
 const serverName=z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
