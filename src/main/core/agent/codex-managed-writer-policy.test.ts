@@ -99,7 +99,7 @@ it('rejects a substituted default native environment when opening or issuing a w
   expect(()=>codexManagedWriterPolicy(options)).toThrow('配置文件摘要不符');
 });
 
-function writerInstance(ambient: {start?: unknown; read?: () => unknown; clear?: () => void; readAccount?: () => unknown; suppressAccountReply?:boolean; onWriterConfig?: (peer:FakeAppServer)=>void} = {}){
+function writerInstance(ambient: {start?: unknown; read?: () => unknown; clear?: () => void; readAccount?: () => unknown; suppressAccountReply?:boolean; startupConfigDelayMs?:number; onWriterConfig?: (peer:FakeAppServer)=>void} = {}){
   const {options,config,thread}=fixture();
   const child=new FakeChild(),driver=new CodexAppServerInstance(()=>child.asChild());
   const events:DriverEvent[]=[];
@@ -109,6 +109,10 @@ function writerInstance(ambient: {start?: unknown; read?: () => unknown; clear?:
       case 'initialize': peer.reply(msg.id,{});break;
       case 'config/read':
         if(msg.params.includeLayers===false)ambient.onWriterConfig?.(peer);
+        if(msg.params.includeLayers===false&&ambient.startupConfigDelayMs&&peer.calls('thread/start').length===0){
+          setTimeout(()=>peer.reply(msg.id,{config:{...config,developer_instructions:'native base'}}),ambient.startupConfigDelayMs);
+          break;
+        }
         peer.reply(msg.id,{config:{...config,developer_instructions:'native base'}});break;
       case 'account/read': if(!ambient.suppressAccountReply)peer.reply(msg.id,ambient.readAccount?.());break;
       case 'thread/start': peer.reply(msg.id,{...thread,thread:{id:'author-thread',environments:ambient.start??[]},model:options.model,
@@ -311,6 +315,26 @@ it.each(['thread/start','thread/resume'])('leaves %s unissued if the bound accou
     expect(server.calls('environment/add')).toHaveLength(0);
     expect(server.calls('turn/start')).toHaveLength(0);
   }finally{await driver.close();}
+});
+
+it.each([8_014,28_234,35_001])('A053 startup requires the original writer configuration within the bounded read (%i ms)',async delay=>{
+  const {driver,server,options}=writerInstance({readAccount:()=>writerAccount,startupConfigDelayMs:delay});
+  bindWriterSubscription(options);
+  vi.useFakeTimers({toFake:['setTimeout','clearTimeout']});
+  try{
+    const opening=driver.open(options);
+    const settled=vi.fn();
+    void opening.then(settled,settled);
+    await vi.advanceTimersByTimeAsync(Math.min(delay,35_000)-1);
+    expect(settled).not.toHaveBeenCalled();
+    expect(server.calls('thread/start')).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1);
+    if(delay<35_000)await expect(opening).resolves.toBeDefined();
+    else await expect(opening).rejects.toThrow('config/read 超时');
+    expect(server.calls('config/read').filter(m=>m.params.includeLayers===false)).toHaveLength(1);
+    expect(server.calls('thread/start')).toHaveLength(delay<35_000?1:0);
+    expect(server.calls('turn/start')).toHaveLength(0);
+  }finally{vi.useRealTimers();await driver.close();}
 });
 
 it('reports a repeated account read timeout before opening a subscription writer thread',async()=>{

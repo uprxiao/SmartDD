@@ -29,6 +29,7 @@ const REQUEST_KIND: Record<string, DriverRequestKind> = {
 // 宿主不代办的服务端请求：明确拒绝，不让原生侧一直挂起（认证刷新、动态工具等不属于本期）。
 const REFUSED = new Set(['account/chatgptAuthTokens/refresh', 'attestation/generate', 'item/tool/call']);
 const writerApprovalFailure='Codex 作者出现未获准的原生审批请求，原运行权限已失效';
+const managedStartupTimeoutMs=35_000;
 const codexManualCompactionTimeoutMs=90_000;
 const codexManualCompactionReceiptGraceMs=10_000;
 export const codexManualCompactionMaxMs=codexManualCompactionTimeoutMs+codexManualCompactionReceiptGraceMs;
@@ -305,7 +306,7 @@ export class CodexAppServerInstance implements DriverInstance {
         await this.verifySubscriptionAccount(true);o.assertStarting?.();this.assertSubscriptionCurrent();
       }
       if(writer){
-        await this.verifyWriterConfig();
+        await this.verifyWriterConfig('open');
         o.assertStarting?.();
         if(this.subscription)this.assertSubscriptionCurrent();
       }
@@ -496,14 +497,16 @@ export class CodexAppServerInstance implements DriverInstance {
     }
   }
 
-  private async verifyWriterConfig(){
+  private async verifyWriterConfig(phase:'open'|'active'='active'){
     const writer=this.writer,expected=this.managedMcpExpectation,peer=this.rpc;
     if(!writer)return;
     this.assertWriterApprovalCurrent();
     if(!expected||!peer||this.exited)throw new DriverError('STATE','Codex 作者会话不可核');
     const original=this.threadId;
     writer.policy.assertConfigFile();
-    const actual=await peer.call<unknown>('config/read',{cwd:this.cwd,includeLayers:false},5000);
+    // Initial merged config can compete with other Work I/O. Use the same
+    // bound as catalogue startup, without retrying or changing active turns.
+    const actual=await peer.call<unknown>('config/read',{cwd:this.cwd,includeLayers:false},phase==='open'?managedStartupTimeoutMs:5_000);
     this.assertWriterApprovalCurrent();
     if(this.exited||this.rpc!==peer||this.threadId!==original)throw new DriverError('STATE','Codex 作者会话已变化');
     writer.policy.assertConfigFile();
@@ -511,7 +514,7 @@ export class CodexAppServerInstance implements DriverInstance {
   }
 
   private async requireManagedMcpCatalog(threadId:string,expected:CodexManagedMcpExpectation,waitForStartup:boolean,assertCurrent?:()=>void){
-    const deadline=Date.now()+(waitForStartup?35_000:10_000);
+    const deadline=Date.now()+(waitForStartup?managedStartupTimeoutMs:10_000);
     while(true){
       const revision=this.managedMcpObservationRevision,hardRevision=this.managedMcpHardRevision;
       if(waitForStartup&&hardRevision!==0)throw new DriverError('REJECTED','Codex 原专用目录发生未确认的启动失败或注册变化；不进入原生回合');
