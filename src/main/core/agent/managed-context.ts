@@ -148,7 +148,15 @@ export class ManagedContextController {
       this.retained.set(identity.runId,{binding,contract,role,capability:proof,
         effectScope:retained?.binding===binding?retained.effectScope:Symbol(),complete:new Map()});
     this.reads.set(identity.runId,{binding,contract,role,capability:proof,inputs:new Map(),physicalOffsets:new Map(),readReceipts:new Map(),contextReceiptId});
-    return {...doc,contextReceiptId};
+    // Project the hint only after contract comparison. It is neither part of the
+    // frozen document nor evidence of a read in this cycle.
+    const candidates=this.retained.get(identity.runId)?.complete;
+    const inputs=doc.inputs.map(input=>{
+      const prior=candidates?.get(input.ref);
+      const reuseCandidate=!input.fullReadRequired&&!!prior&&prior.digest===input.digest&&prior.mime===input.mime;
+      return {...input,reuseCandidate};
+    });
+    return {...doc,inputs,contextReceiptId};
   }
   private matching(state:ReturnType<ManagedContextController['inspect']>){
     const read=this.reads.get(state.identity.runId);

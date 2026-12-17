@@ -268,6 +268,25 @@ describe('DEV-04B common role-context contract (actual SQLite receipts, syntheti
     });
     expect(f.c.withEffect(f.identity,'dispatch',()=>f.c.hasEffect(f.identity,'dispatch'))).toBe(true);
   });
+  it('A104: lists only retained full-read candidates and drops them when the contract changes without changing the file',()=>{
+    const f=fixture();
+    const current=()=>f.c.readCurrent(f.identity).inputs[0];
+    expect(current()).toMatchObject({reuseCandidate:false});
+    f.c.readInput(f.identity,'frozen-input');
+    expect(current()).toMatchObject({reuseCandidate:false});
+    f.readAll();
+    const prior=f.receipts().at(-1);
+    expect(current()).toMatchObject({reuseCandidate:true});
+    expect(()=>f.c.beforeEffect(f.identity,'submit')).toThrow('尚未实际读取');
+    expect(f.c.reuseInput(f.identity,'frozen-input',prior.receiptId,prior.inputDigest)).toMatchObject({deliveredBytes:0});
+    f.setDoc();
+    expect(current()).toMatchObject({reuseCandidate:false,digest:prior.inputDigest});
+    expect(()=>f.c.reuseInput(f.identity,'frozen-input',prior.receiptId,prior.inputDigest)).toThrow('原全文');
+    f.requireFull();
+    f.readAll();
+    expect(current()).toMatchObject({reuseCandidate:false,fullReadRequired:true});
+    expect(f.receipts().at(-1).requiredInputs[0]).not.toHaveProperty('reuseCandidate');
+  });
   it('A104: actual contiguous full-read receipt is reusable only by explicit same-binding hash verification; this delivery is zero bytes',()=>{
     const f=fixture();const current=f.c.readCurrent(f.identity),first=f.c.readInput(f.identity,'frozen-input'),last=f.c.readInput(f.identity,'frozen-input',first.nextOffset!);
     expect(first.mode).toBe('partial-read');expect(last.mode).toBe('full-read');
