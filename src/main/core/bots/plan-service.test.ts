@@ -4680,6 +4680,9 @@ exec git "$@"
     expect(runtime.current(author).inputs).toContainEqual(expect.objectContaining({ref:authorGuide.ref,fullReadRequired:true}));
     expect(authorGuide.instruction).toMatch(/fullReadRequired=true.*git-author:.*禁止复用.*wy_work_input/);
     expect(authorGuide.instruction).toContain('未读齐前不得执行命令或写入');
+    expect(authorGuide.instruction).toMatch(/here-document.*临时文件.*截断/);
+    expect(authorGuide.instruction).toMatch(/空回执.*wy_work_operation_receipts.*不得重发/);
+    expect(authorGuide.instruction).toMatch(/最后一条命令.*退出码.*写入成功/);
     nativeGit.authorInput.mockReturnValue({...gitInput,softwareRuntime:{command:'node',digest:'3'.repeat(64)}});
     expect(authorMaterial().selfTestEvidence).toMatchObject({
       list:'wy_work_operation_receipts',section:'selftest',register:'wy_work_register_evidence',
