@@ -467,7 +467,9 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
       return this.reportPage(row,input.operationRef,end.report,input.offset??0);
     }
     const target=this.d.artifacts.exact(row.work_run_id,input.target,true);
-    const finalKeys=this.d.quality.assertSoftwareReportAccess(row,target);
+    const access=this.d.quality.assertSoftwareReportAccess(row,target,actor);
+    const finalKeys=Array.isArray(access)?access:undefined;
+    const rework=!Array.isArray(access)?access?.failedAuthorOperations:undefined;
     if(target.template.kind==='design'){
       // A design reviewer reads only the registered experiment behind the
       // current design. The baselineTarget API remains author-only.
@@ -502,6 +504,8 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
     }
     const ownedReport=(id:string)=>{
       const {intent,end}=this.operation(row,id),origin=this.d.attempts.row(intent.input.attemptId),check=intent.input.check;
+      if(rework&&(!rework.has(prefix+id)||origin.id!==target.attemptId||check.kind!=='author-self-test'||end?.status!=='fail'))
+        throw Error('本次返工仅可核对原作者已登记的当版失败自测');
       const allowed=finalKeys
         ?origin.id===row.id&&same(intent.source,this.source(actor))&&check.kind==='final-integration-test'&&finalKeys.includes(check.key)
         :origin.id===row.id||check.kind==='author-self-test'&&origin.id===target.attemptId;
@@ -519,7 +523,7 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
         try{
           const {operationRef,proof,report,repair,intent,origin}=ownedReport(id);
           let observations:ReturnType<SoftwareEvidenceAuthority['authorReportObservations']>={};
-          if(!finalKeys&&row.id!==target.attemptId){
+          if(!rework&&!finalKeys&&row.id!==target.attemptId){
             try{observations=this.authorReportObservations(target,origin,intent);}catch{/* The original host report remains authoritative. */}
           }
           return [{operationRef,status:proof.observations[0].status,observedAt:proof.observedAt,bytes:report.bytes,digest:report.digest,

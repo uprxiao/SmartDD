@@ -348,7 +348,7 @@ export class BotQualityService {
         botPlanOutputKey(input.source)===botPlanOutputKey(final.integrated)&&sameRef(input.artifact,target.ref)))
       throw Error('最终软件验证缺当前正式集成版本、原独立验证契约或实际领取');
   }
-  assertSoftwareReportAccess(row:ExecutionAttemptRow,target:BotArtifactView){
+  assertSoftwareReportAccess(row:ExecutionAttemptRow,target:BotArtifactView,actor?:ActualBotActor){
     if(target.template.kind==='design'){
       const {reviewer,check,run}=this.checkContract(row.work_run_id,target,{kind:'member-review',authorInstanceId:target.authorId});
       // Experiment approvals identify a producing node, not one of several designs.
@@ -364,6 +364,28 @@ export class BotQualityService {
       return;
     }
     if(target.attemptId===row.id&&target.authorId===row.member_id)return;
+    // A new turn cannot query the old attempt's receipt. Only its own registered
+    // failed self-test can follow a direct rework of the same current Git output.
+    if(actor&&row.reason==='business-rework'&&row.previous_attempt_id===target.attemptId&&target.gitProof&&
+      target.current&&target.authorId===row.member_id&&target.actorBindingId===actor.bindingId&&
+      target.workId===row.work_id&&target.workRunId===row.work_run_id&&target.nodeKey===row.node_key){
+      const previous=this.reworkPrevious(actor,row);
+      if(previous.plan_revision_id!==row.plan_revision_id||previous.contract_digest!==row.contract_digest||
+        previous.input_digest!==row.input_digest||previous.agent_turn_id!==target.source.turnId||
+        previous.agent_task_id!==target.source.taskId||previous.agent_run_id!==target.source.runId)
+        throw Error('返工自测与原版本合同或来源不符');
+      assertArtifactReadable(this.db,target,actor.projectId,actor.teamId);
+      this.artifacts.assertInputsCurrent(row.work_run_id,target.inputs);
+      const failedAuthorOperations=new Set<string>();
+      for(const evidence of this.evidence.forAttempt(row.work_run_id,previous.id)){
+        if(!evidence.proof.observations.some(o=>o.kind==='author-self-test'&&o.status==='fail'&&sameRef(o.target,target.ref)))continue;
+        const original=this.evidence.currentEvidence(row.work_run_id,evidence.id);
+        if(original.source.taskId===target.source.taskId&&original.source.turnId===target.source.turnId&&original.source.runId===target.source.runId)
+          failedAuthorOperations.add(original.operationRef);
+      }
+      if(!failedAuthorOperations.size)throw Error('原作者返工缺有效的当版失败自测证据');
+      return {failedAuthorOperations};
+    }
     const {node,plan}=this.plans.hostNode(row.work_run_id,row.node_key);
     const check=node.contract.checks.find(c=>botPlanNodeKey(c.reviewer)===row.node_key&&botPlanNodeKey(c.target.node)===target.nodeKey&&c.target.outputKey===target.outputKey);
     if(check&&target.authorId!==row.member_id&&target.source.taskId!==row.agent_task_id&&

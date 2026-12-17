@@ -96,7 +96,7 @@ import { verifyChangeKind,ordinaryBugReviewApplicability,consecutiveReviewFailur
 import { botArtifactRefSchema,botEvidenceProofSchema,type BotArtifactRef,type BotEvidenceProof,type BotActualResultProof } from '@shared/bot-execution';
 import type { BotPlanActor } from '@shared/bot-plan';
 import { botLaunchCheckKeys,botPlanRevisionIdSchema,botWorkRunIdSchema } from '@shared/bot-work';
-import type { BotConfigInput } from '@shared/bot-config';
+import { botInstanceRevisionIdSchema,type BotConfigInput } from '@shared/bot-config';
 import { botPlanDocumentSchema } from '@shared/bot-plan';
 import type { z } from 'zod';
 
@@ -6042,7 +6042,7 @@ describe('DEV13 original operation authority (real retained M14 rows/bytes; cont
     expect(policy()).toMatchObject(blocked);
     projected.mockRestore();
   });
-  it('A041/A085: authorized independent reviewer sees sealed author command observations beside the frozen software report',()=>{
+  function sealedAuthorReport(status:'pass'|'fail'){
     const f=executionFixture({gitFlow:true,gitPaths:['value.mjs','validate.mjs']});
     const author=f.reserve('one'),child=f.childFor(author.id,f.author),source=f.source(child);
     const checkout=join(f.root,'software-evidence-author');
@@ -6096,7 +6096,7 @@ describe('DEV13 original operation authority (real retained M14 rows/bytes; cont
     evidenceTime=artifact.createdAt+1;
     for(const ref of [red,green,badCwd,badCommand,badLiteral,incomplete,unrelated,late,wrongDirectory])
       expect(evidence.register(source,{attemptId:author.id,operationRef:ref}).createdAt).toBe(evidenceTime);
-    f.record(author.id,child,[{kind:'author-self-test',key:'check',target:artifact.ref,status:'pass',changeFact:null,detail:'controlled existing author gate'}]);
+
     const recipe={node:'/private/controlled/node',executableDigest:'a'.repeat(64),libraries:[],entry:'validate.mjs',requiredFiles:['value.mjs'],
       cases:[{id:'AC1',stdin:'',args:[],expectedStdout:'after\n',expectedStderr:'',expectedExitCode:0}]};
     const approvalId=randomUUID(),approvalDigest=botCanonicalDigest(recipe),check={kind:'author-self-test' as const,key:'check'};
@@ -6110,10 +6110,11 @@ describe('DEV13 original operation authority (real retained M14 rows/bytes; cont
     const intent={input:softwareInput,source,bindingId:actor.bindingId,nativeBindingId:actor.nativeBindingId,generation:actor.generation,
       contractDigest:authorRow.contract_digest,approvalId,approvalDigest,checkId:botCanonicalDigest(softwareInput),
       commit,tree,gitSourceDigest:'b'.repeat(64)};
+    const actual=status==='pass'?'after\n':'';
     const bytes=Buffer.from(JSON.stringify({snapshot:{commit,tree,contentsDigest:empty,repositoryIdentityDigest:empty,workspaceIdentityDigest:empty},
       recipeDigest:botCanonicalDigest(recipe),runtimeDigest:empty,runtimeVersion:'v24.24.0',command:'node-permission-macos-seatbelt',
       isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true},startedAt:1,endedAt:2,complete:true,
-      cases:[{id:'AC1',status:'pass',exitCode:0,stdout:Buffer.from('after\n').toString('base64'),stderr:'',stdoutDigest:sha('after\n'),stderrDigest:empty}]}));
+      cases:[{id:'AC1',status,exitCode:0,stdout:Buffer.from(actual).toString('base64'),stderr:'',stdoutDigest:sha(actual),stderrDigest:empty}]}));
     const object=f.content.prepare(f.repo.owner(f.work.id),[{kind:'evidence',bytes}]);
     const operationRef=f.db.transaction(()=>{
       f.content.register(object);
@@ -6132,9 +6133,43 @@ describe('DEV13 original operation authority (real retained M14 rows/bytes; cont
       retainedWrite('after sealing',value,artifact.createdAt+100);
       workEvent(f.db,f.work.id,authorRow.work_run_id,'software-verification-started','host','sealed-fixture-software-check',intent,1);
       const id=String(f.db.prepare("SELECT id FROM bot_work_events WHERE work_run_id=? AND kind='software-verification-started'").pluck().get(f.runId));
-      workEvent(f.db,f.work.id,authorRow.work_run_id,'software-verification-finished','host',id,{intentDigest:botCanonicalDigest(intent),status:'pass',report:object.objects[0].ref},2);
+      workEvent(f.db,f.work.id,authorRow.work_run_id,'software-verification-finished','host',id,{intentDigest:botCanonicalDigest(intent),status,report:object.objects[0].ref},2);
       return 'software-check:'+id;
     }).immediate();
+    f.record(author.id,child,[{kind:'author-self-test',key:'check',target:artifact.ref,status,changeFact:null,detail:'controlled existing author gate'}],operationRef);
+    return {f,author,child,source,reportReader,artifact,operationRef,red,green,sha,program,value,checkout,bytes};
+  }
+
+  it('A053 rework reads its own registered failure on the same current Git version without rerunning it',()=>{
+    const {f,author,child,source,reportReader,artifact,operationRef,bytes}=sealedAuthorReport('fail');
+    expect(f.finish(author.id,child).status).toBe('FAIL');
+    const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
+    const next=f.attempts.reserveReattempt(lead,f.input('one','Diagnose original self-test'),author.id,'business-rework');
+    const current=f.source(f.childFor(next.id,f.author,child));
+    const request={attemptId:next.id,target:artifact.ref};
+    const count=()=>f.db.prepare('SELECT COUNT(*) FROM bot_work_events').pluck().get(),before=count();
+    expect(reportReader.readReport(current,request)).toEqual({reports:[expect.objectContaining({operationRef,status:'fail'})]});
+    expect(reportReader.readReport(current,{...request,operationRef})).toMatchObject({base64:bytes.toString('base64'),nextOffset:null});
+    expect(()=>reportReader.readReport(source,request)).toThrow();
+    expect(()=>reportReader.readReport(current,{...request,attemptId:author.id})).toThrow();
+    expect(()=>reportReader.readReport(current,{...request,target:{...artifact.ref,digest:'c'.repeat(64)}})).toThrow();
+    expect(()=>reportReader.readReport(current,{...request,operationRef:'software-check:'+randomUUID()})).toThrow();
+    const actor=f.actors.resolve(current),row=f.attempts.row(next.id);
+    const target=f.repo.exact(f.runId,artifact.ref,true);
+    for(const changed of [{contract_digest:'c'.repeat(64)},{input_digest:'0'.repeat(64)},{member_revision_id:botInstanceRevisionIdSchema.parse(randomUUID())},
+      {previous_attempt_id:botAttemptIdSchema.parse(randomUUID())},{delegation_id:randomUUID()},{plan_revision_id:botPlanRevisionIdSchema.parse(randomUUID())}])
+      expect(()=>f.quality.assertSoftwareReportAccess({...row,...changed},target,actor)).toThrow();
+    expect(()=>f.quality.assertSoftwareReportAccess(row,{...target,current:false},actor)).toThrow();
+    const otherBinding=f.actors.resolve(lead).bindingId;
+    expect(otherBinding).not.toBe(actor.bindingId);
+    expect(()=>f.quality.assertSoftwareReportAccess(row,target,{...actor,bindingId:otherBinding})).toThrow();
+    f.authority.retained=false;
+    expect(()=>reportReader.readReport(current,{...request,operationRef})).toThrow('原实际证据');
+    expect(count()).toBe(before);
+  });
+
+  it('A041/A085: authorized independent reviewer sees sealed author command observations beside the frozen software report',()=>{
+    const {f,author,child,source,reportReader,artifact,operationRef,red,green,sha,program,value,checkout,bytes}=sealedAuthorReport('pass');
     expect(reportReader.readReport(source,{attemptId:author.id,target:artifact.ref})).toMatchObject({reports:[{operationRef,status:'pass'}]});
     f.finish(author.id,child);
     const audit=f.reserve('review'),reviewer=f.childFor(audit.id,f.reviewer),reviewSource=f.source(reviewer);
