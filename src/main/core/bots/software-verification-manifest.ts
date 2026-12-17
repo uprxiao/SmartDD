@@ -87,10 +87,10 @@ export class SoftwareVerificationManifest{
         const validation=node.validation.find(v=>v.key===check.key&&!v.defer&&!v.documentCheck);
         if(nodeKey!==targetKey||!validation||!sameSet(criterionIds,validation.criterionIds))
           throw Error('作者配方未覆盖本实施任务的原验证项');
-      }else if(check.kind==='ordinary-bug-baseline'){
+      }else if(check.kind==='ordinary-bug-baseline'||check.kind==='design-experiment'){
         const validation=node.validation.find(v=>v.key===check.key&&!v.defer&&!v.documentCheck);
         if(!criterionIds.length||!validation||!sameSet(criterionIds,validation.criterionIds)||!sameSet(criterionIds,recipe.cases.map(c=>c.id)))
-          throw Error('普通 Bug 原版复现配方未覆盖冻结的实际复现验收编号');
+          throw Error(check.kind==='design-experiment'?'设计实验配方未覆盖冻结的验收编号':'普通 Bug 原版复现配方未覆盖冻结的实际复现验收编号');
       }else{
         if(!criterionIds.length)throw Error('独立验收配方缺原验收编号');
         const final=finals.find(v=>botPlanNodeKey(v.validator)===nodeKey&&botPlanOutputKey(v.integrated)===botPlanOutputKey(target)&&

@@ -26,7 +26,7 @@ type Control = 'pass'|'fail'|'incomplete'|'blocked';
 type Reproduction = 'valid'|'wrong-base'|'wrong-role'|'wrong-output'|'wrong-run'|'unregistered'|'replaced-defect'|'unverified-source';
 type Restoration = 'pass'|'fail'|'detector-changed'|'runner-unavailable';
 
-function fixture(problem: Stage | Control, dependency?:'missing'|'present', ordinaryBugSelfTest=false,baseline=false,linked?:Reproduction,restore?:Restoration) {
+function fixture(problem: Stage | Control, dependency?:'missing'|'present', ordinaryBugSelfTest=false,baseline:boolean|'design'=false,linked?:Reproduction,restore?:Restoration) {
   const root = mkdtempSync(join(realpathSync(tmpdir()), 'software-receipt-'));
   const verificationRoot = join(root,'verify');
   if(problem==='root-ready')writeFileSync(verificationRoot, failure);
@@ -69,7 +69,7 @@ function fixture(problem: Stage | Control, dependency?:'missing'|'present', ordi
     inputs:linked?[{kind:'artifact',source:{node:{itemId:'reproduce'},outputKey:'defect'},artifact:defectRef,template:defect.template}]:[],
     template:{kind:'implementation',version:1},gitProof:{workspaceId,commitSha:commit}};
   const planTarget={node:{itemId:'author'},outputKey:'impl'};
-  const baselineCheck={kind:'ordinary-bug-baseline',key:'reproduce'};
+  const baselineCheck={kind:baseline==='design'?'design-experiment':'ordinary-bug-baseline',key:'reproduce'};
   const input = {attemptId:row.id,clientRequestId:'original-software-check',
     ...(baseline?{baselineTarget:planTarget,check:baselineCheck}:{target,check})};
   const recipe = {node:'/private/synthetic/node',executableDigest:'1'.repeat(64),libraries:[],entry:'verify.mjs',
@@ -246,28 +246,32 @@ it.each(['pass','fail','detector-changed','runner-unavailable'] as const)('R28 c
   }finally{f.dispose();}
 });
 
-it.each(['pass','fail','incomplete','blocked'] as const)('R28 records independent original Git reproduction without a candidate (%s)',async control=>{
-  const f=fixture(control,undefined,false,true);
-  try{
-    await expect(f.perform({...f.input,baselineTarget:{node:{itemId:'other'},outputKey:'impl'}})).rejects.toThrow('唯一获准');
-    expect(f.rows()).toHaveLength(0);
-    const receipt=await f.perform(),proof=f.resolve(receipt.operationRef);
-    const expected=control==='incomplete'?'unknown':control;
-    expect(receipt).toMatchObject({status:expected,settled:true,duplicate:false});
-    expect(proof.observations).toEqual([expect.objectContaining({kind:'ordinary-bug-baseline',key:'reproduce',
-      target:null,status:expected,changeFact:null})]);
-    expect(await f.perform()).toMatchObject({duplicate:true,operationRef:receipt.operationRef});
-    expect(f.runner).toHaveBeenCalledTimes(1);
-    if(control==='pass'||control==='fail'){
-      const page=f.readReport(receipt.operationRef);
-      expect(page).toMatchObject({operationRef:receipt.operationRef,nextOffset:null});
-      if(!('base64' in page)||!page.base64)throw Error('missing original report bytes');
-      expect(JSON.parse(Buffer.from(page.base64,'base64').toString()).snapshot).toMatchObject({commit,tree});
-    }
-    f.changeRetainedTree();
-    expect(()=>f.resolve(receipt.operationRef)).toThrow('基线');
-  }finally{f.dispose();}
-});
+for(const kind of ['ordinary-bug-baseline','design-experiment'] as const){
+  it.each(['pass','fail','incomplete','blocked'] as const)(kind==='design-experiment'?'A098 records an independent design experiment on the frozen tree (%s)':'R28 records independent original Git reproduction without a candidate (%s)',async control=>{
+    const f=fixture(control,undefined,false,kind==='design-experiment'?'design':true);
+    try{
+      await expect(f.perform({...f.input,baselineTarget:{node:{itemId:'other'},outputKey:'impl'}})).rejects.toThrow('唯一获准');
+      const other=kind==='design-experiment'?'ordinary-bug-baseline':'design-experiment';
+      await expect(f.perform({...f.input,check:{kind:other,key:'reproduce'}})).rejects.toThrow('唯一获准');
+      expect(f.rows()).toHaveLength(0);
+      const receipt=await f.perform(),proof=f.resolve(receipt.operationRef);
+      const expected=control==='incomplete'?'unknown':control;
+      expect(receipt).toMatchObject({status:expected,settled:true,duplicate:false});
+      expect(proof.observations).toEqual([expect.objectContaining({kind,key:'reproduce',
+        target:null,status:expected,changeFact:null})]);
+      expect(await f.perform()).toMatchObject({duplicate:true,operationRef:receipt.operationRef});
+      expect(f.runner).toHaveBeenCalledTimes(1);
+      if(control==='pass'||control==='fail'){
+        const page=f.readReport(receipt.operationRef);
+        expect(page).toMatchObject({operationRef:receipt.operationRef,nextOffset:null});
+        if(!('base64' in page)||!page.base64)throw Error('missing original report bytes');
+        expect(JSON.parse(Buffer.from(page.base64,'base64').toString()).snapshot).toMatchObject({commit,tree});
+      }
+      f.changeRetainedTree();
+      expect(()=>f.resolve(receipt.operationRef)).toThrow('基线');
+    }finally{f.dispose();}
+  });
+}
 
 it.each([
   ['pass',true,'pass'],['fail',true,'fail'],['incomplete',true,null],['blocked',true,null],['pass',false,null],

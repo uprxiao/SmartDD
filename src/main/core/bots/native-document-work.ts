@@ -324,7 +324,7 @@ export class NativeDocumentWorkRuntime implements QualifiedNativeRuntime{
     const approvals=writers.length&&this.d.nativeAuthor?this.d.nativeAuthor.approvals.checkPlanContract(context,plan.document,confirmedSoftware??[]):[];
     if(writers.length&&!approvals.length)throw Error('当前软件 Work 缺与原确认稿一致的验证配方');
     const methods=this.supportedPlan(plan.document,context.configuration.team.ruleRevision.rules,false,nodeKey=>
-      approvals.flatMap(approval=>approval.nodeKey===nodeKey&&approval.check.kind==='ordinary-bug-baseline'?[approval.check.key]:[]));
+      approvals.flatMap(approval=>approval.nodeKey===nodeKey&&(approval.check.kind==='ordinary-bug-baseline'||approval.check.kind==='design-experiment')?[approval.check.key]:[]));
     const budget=this.budget(context.input.workId);
     const originalGit=writers.length?this.d.nativeAuthor?.inputs.sourceBeforeLaunch(context.directory.actual.path):undefined;
     const projectReads=this.captureProjectReads(plan.document,context.directory.actual);

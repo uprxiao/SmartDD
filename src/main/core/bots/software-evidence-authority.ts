@@ -209,7 +209,7 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
     const approved=this.d.approvals.forAttempt(row).filter(({approval})=>same(approval.check,input.check)&&same(approval.target,input.baselineTarget));
     const grant=approved[0];
     if(approved.length!==1||!grant||!('cases' in grant.approval.recipe)||!this.d.baselineSource)
-      throw Error('当前独立 QA 尝试缺唯一获准的原 Git 基线复现配方');
+      throw Error('当前尝试缺唯一获准的原 Git 基线验证配方');
     this.d.artifacts.assertInputsCurrent(row.work_run_id,this.d.attempts.inputs(row));
     return {approval:{...grant,recipe:grant.approval.recipe,caseCoverage:[]},original:this.d.baselineSource(row,grant.repository)};
   }
@@ -462,7 +462,7 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
       if(!this.owns(input.operationRef))throw Error('原软件验证引用不符');
       const {intent,end}=this.operation(row,z.uuid().parse(input.operationRef.slice(prefix.length)));
       if(!('baselineTarget' in intent.input)||!same(input.baselineTarget,intent.input.baselineTarget)||!end?.report)
-        throw Error('原软件报告不属于当前获准的原版复现');
+        throw Error('原软件报告不属于当前获准的原版验证');
       this.proof(this.source(actor),row,input.operationRef);
       return this.reportPage(row,input.operationRef,end.report,input.offset??0);
     }
@@ -526,8 +526,9 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
       }else if(end.status==='pass'||end.status==='fail')throw Error('原版复现缺原始报告');
       return botEvidenceProofSchema.parse({originalOperationId:ref,originalDigest:botCanonicalDigest({ref,intent,end}),observedAt:close.persisted_at,
         fullOutput:end.report?{ref:end.report.id,digest:end.report.digest,complete:end.status==='pass'||end.status==='fail'}:null,
-        observations:[{kind:'ordinary-bug-baseline',key:intent.input.check.key,target:null,status:end.status,changeFact:null,
-          detail:end.status==='pass'?'当前 Work 冻结原版完整复现了已确认缺陷输出':'原版复现未证实已确认缺陷输出'}]});
+        observations:[{kind:intent.input.check.kind,key:intent.input.check.key,target:null,status:end.status,changeFact:null,
+          detail:intent.input.check.kind==='design-experiment'?(end.status==='pass'?'冻结原版设计实验符合预期':'设计实验未证实预期'):
+            end.status==='pass'?'当前 Work 冻结原版完整复现了已确认缺陷输出':'原版复现未证实已确认缺陷输出'}]});
     }
     const target=this.d.artifacts.exact(row.work_run_id,intent.input.target,true),approval=this.approval(row,intent.input,target);
     if(target.gitProof?.commitSha!==intent.commit||approval.id!==intent.approvalId||approval.digest!==intent.approvalDigest||

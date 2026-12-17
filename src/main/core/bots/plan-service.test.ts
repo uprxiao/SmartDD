@@ -79,7 +79,7 @@ import {BotProjectTextWorktree,projectTextWorktreePolicyId,type ProjectTextWrite
 import {BotProjectSnapshotInputs} from './project-snapshot-inputs';
 import {BotProjectTextCandidateLedger} from './project-text-candidate-ledger';
 import {BotProjectTextWriteApprovals,projectTextWriteApprovalEvidence} from './project-text-write-approvals';
-import {SoftwareVerificationApprovals,softwareVerificationApprovalEvidence} from './software-verification-approvals';
+import {SoftwareVerificationApprovals,softwareVerificationApprovalEvidence,softwareBaselineChecks} from './software-verification-approvals';
 import {SoftwareEvidenceAuthority} from './software-evidence-authority';
 import type {botSoftwareVerificationCheckSchema} from '@shared/bot-execution';
 import {SoftwareVerificationManifest,verificationManifestPlanKeys} from './software-verification-manifest';
@@ -95,7 +95,7 @@ import { markdownTemplate,renderArtifact } from './work-markdown';
 import { verifyChangeKind,ordinaryBugReviewApplicability,consecutiveReviewFailures } from './quality-engine';
 import { botArtifactRefSchema,botEvidenceProofSchema,type BotArtifactRef,type BotEvidenceProof,type BotActualResultProof } from '@shared/bot-execution';
 import type { BotPlanActor } from '@shared/bot-plan';
-import { botLaunchCheckKeys } from '@shared/bot-work';
+import { botLaunchCheckKeys,botWorkRunIdSchema } from '@shared/bot-work';
 import type { BotConfigInput } from '@shared/bot-config';
 import { botPlanDocumentSchema } from '@shared/bot-plan';
 import type { z } from 'zod';
@@ -670,6 +670,75 @@ describe('DEV-03 dynamic plan and actual M14 actor association',()=>{
     expect(validateRuntime).not.toHaveBeenCalled();
     expect(probeEnvironment).not.toHaveBeenCalled();
     expect(registerAdmission).not.toHaveBeenCalled();
+  });
+  it('A098 frozen design experiment is distinct from defect reproduction and author tests',()=>{
+    const target={node:{itemId:'one'},outputKey:'out'},design={node:{itemId:'design'},outputKey:'out'};
+    const criterionIds=['AC1','AC2'];
+    const recipe={runtime:'bundled-node',entry:'compare.mjs',cases:criterionIds.map(id=>({
+      id,stdin:'',args:[id],expectedStdout:id,expectedExitCode:0,
+    }))};
+    const f=fixture({recipeManifest:{schema:1,recipes:[
+      {node:design.node,roleKey:'tester',target,criterionIds,check:{kind:'design-experiment',key:'check'},recipe},
+      {node:target.node,roleKey:'author',target,criterionIds,check:{kind:'author-self-test',key:'check'},recipe:{...recipe,entry:'test.mjs'}},
+    ]}});
+    f.teams.updateMember({projectId:f.scope.projectId,teamId:f.scope.teamId,instanceId:f.tester.id,
+      expectedRevisionId:f.tester.revision.id,config:f.tester.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
+    const access={mode:'enforced-read-only',workspace:'private-work-documents',policyRef:'willyou-host-private-documents-v1',paths:[]} as const;
+    const proposal=f.task('design',f.tester,{access:{...access,paths:[]},outputs:[output('out','design-document',{kind:'design',version:1})]});
+    const input={kind:'output',source:design,artifactType:'design-document',versionPolicy:'current'} as const;
+    const review=f.task('independent',f.reviewer,{access:{...access,paths:[]},dependsOn:[design.node],inputs:[input],
+      outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')]});
+    const writer=f.task('one',f.author,{dependsOn:[design.node,{itemId:'independent'}],inputs:[input],
+      outputs:[output('out','implementation',{kind:'implementation',version:1})],
+      access:{mode:'write',workspace:'isolated-worktree',policyRef:'fixture-git-scope',paths:[{path:'value.mjs',operation:'write'}]}});
+    const document=botPlanDocumentSchema.parse(f.doc([proposal,review,writer],{checks:[
+      {binding:{kind:'member-review',authorInstanceId:f.tester.id},target:design,reviewer:{itemId:'independent'},dimensions:['技术','业务']},
+    ]}));
+    const plan=f.submit(document);
+    expect(plan.diagnostics).toEqual([]);
+    const manifest=new SoftwareVerificationManifest(f.works,()=>({node:'/fixed-fixture/node',executableDigest:'a'.repeat(64),libraries:[]}));
+    const approvals=new SoftwareVerificationApprovals({db:f.db,actors:f.actors,plans:f.plans,probeEnvironment:()=>({
+      version:'v24.24.0',policyDigest:'a'.repeat(64),isolation:{snapshotWritable:false,originalReadable:false,scratchRoundTrip:true},
+    })});
+    const inspect=(context:Parameters<SoftwareVerificationManifest['bind']>[0])=>{
+      const recipes=manifest.bind(context,document)!.approvals;
+      expect(approvals.checkPlanContract(context,document,recipes)).toHaveLength(2);
+      const [experiment,author]=recipes;
+      expect(()=>approvals.checkPlanContract(context,document,[experiment])).toThrow('原作者');
+      expect(()=>approvals.checkPlanContract(context,document,[{...experiment,check:{kind:'ordinary-bug-baseline',key:'check'}},author])).toThrow('普通 Bug');
+      for(const changed of [
+        {...document,checks:[]},
+        {...document,entries:[proposal,review,{...writer,inputs:proposal.inputs}]},
+        {...document,entries:[proposal,review,{...writer,dependsOn:[design.node]}]},
+        {...document,entries:[{...proposal,access:{...access,mode:'write'}},review,writer]},
+      ])expect(()=>approvals.checkPlanContract(context,botPlanDocumentSchema.parse(changed),recipes)).toThrow('设计实验');
+      const evidence=recipes.map(softwareVerificationApprovalEvidence);
+      const proof={executionFactsDigest:botCanonicalDigest(recipes),checks:botLaunchCheckKeys.map(key=>({key,state:'verified' as const,expected:'fixture',actual:'fixture',
+        evidence:['authorization','enforced-access'].includes(key)?evidence:[{id:key,digest:botCanonicalDigest(key)}]}))};
+      const registration=approvals.preflight(context,document,proof,recipes);
+      return {recipes,proof:{...proof,softwareEnvironment:registration.environment}};
+    };
+    let failure:unknown;
+    const launch=new BotLaunchService(f.works,f.teams,{inspect:context=>{
+      try{return inspect(context).proof;}catch(error){failure=error;throw error;}
+    },accept:(context,runId,snapshotId)=>{
+      const {recipes,proof}=inspect(context);
+      f.plans.sealForRun(context,runId);
+      for(const recipe of recipes)approvals.registerAccepted(runId,snapshotId,recipe,
+        proof.softwareEnvironment.find(receipt=>receipt.id===softwareVerificationRuntimeId(recipe.recipe)));
+    }});
+    const prepared=launch.prepareWork(f.launchInput(plan));
+    if(failure)throw failure;
+    expect(prepared.state).toBe('prepared');
+    const accepted=launch.acceptWork({...f.originScope,clientRequestId:prepared.clientRequestId,prepareId:prepared.prepareId,intentDigest:prepared.intentDigest});
+    expect(accepted.state).toBe('accepted');
+    const originals=f.db.prepare("SELECT payload_json FROM bot_work_events WHERE work_run_id=? AND kind='software-verification-approved'").pluck().all(accepted.run!.id);
+    expect(originals).toHaveLength(2);
+    const experiment=originals.map(row=>JSON.parse(String(row)).approval).find(a=>a.nodeKey==='design');
+    const identity={work_id:f.work.id,work_run_id:botWorkRunIdSchema.parse(accepted.run!.id),node_key:'design',member_id:f.tester.id,
+      plan_revision_id:plan.id,member_revision_id:experiment.memberRevisionId};
+    expect(softwareBaselineChecks(f.db,identity)).toEqual([{baselineTarget:target,check:{kind:'design-experiment',key:'check'}}]);
+    expect(()=>softwareBaselineChecks(f.db,{...identity,member_id:f.author.id})).toThrow('合同不符');
   });
   it('R28 freezes an independent baseline defect before the author and pairs it with the same QA detector',()=>{
     const target={node:{itemId:'one'},outputKey:'out'},baselineNode={itemId:'baseline'},qaNode={itemId:'fixed'},ruleId=randomUUID();

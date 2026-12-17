@@ -51,7 +51,7 @@ export const botSubmitArtifactSchema=z.object({
 }).strict();
 export const botEvidenceStatusSchema=z.enum(['pass','fail','blocked','unknown']);
 export const botEvidenceKindSchema=z.enum([
-  'validation','validation-deferred','review-observation','author-self-test','actual-test','final-integration-test','ordinary-bug-baseline','change-fact','input-read','git-state','runtime-terminal','other',
+  'validation','validation-deferred','review-observation','author-self-test','actual-test','final-integration-test','ordinary-bug-baseline','design-experiment','change-fact','input-read','git-state','runtime-terminal','other',
 ]);
 export const botEvidenceObservationSchema=z.object({
   kind:botEvidenceKindSchema,key:botReferenceIdSchema,target:botArtifactRefSchema.nullable(),status:botEvidenceStatusSchema,
@@ -105,8 +105,10 @@ export const botSoftwareVerificationCheckSchema=z.discriminatedUnion('kind',[
 ]);
 export const botVerifySoftwareSchema=z.object({...documentVerificationSource,target:botArtifactRefSchema,check:botSoftwareVerificationCheckSchema}).strict();
 export const botBugBaselineCheckSchema=z.object({kind:z.literal('ordinary-bug-baseline'),key:botContractKeySchema}).strict();
-export const botSoftwareApprovalCheckSchema=z.union([botSoftwareVerificationCheckSchema,botBugBaselineCheckSchema]);
-export const botVerifySoftwareBaselineSchema=z.object({...documentVerificationSource,baselineTarget:botPlanOutputRefSchema,check:botBugBaselineCheckSchema}).strict();
+const baselineCheckSchema=z.union([botBugBaselineCheckSchema,
+  z.object({kind:z.literal('design-experiment'),key:botContractKeySchema}).strict()]);
+export const botSoftwareApprovalCheckSchema=z.union([botSoftwareVerificationCheckSchema,baselineCheckSchema]);
+export const botVerifySoftwareBaselineSchema=z.object({...documentVerificationSource,baselineTarget:botPlanOutputRefSchema,check:baselineCheckSchema}).strict();
 export const botRunSoftwareCheckSchema=z.union([botVerifySoftwareSchema,botVerifySoftwareBaselineSchema]);
 export const botReadSoftwareReportSchema=z.object({attemptId:botAttemptIdSchema,target:botArtifactRefSchema,
   operationRef:botReferenceIdSchema.optional(),offset:z.number().int().nonnegative().max(2*1024*1024).optional(),reportKind:z.literal('restoration').optional(),

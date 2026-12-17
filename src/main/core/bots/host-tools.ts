@@ -94,7 +94,7 @@ const managedTools=[
   tool('wy_work_operation_receipts','以空对象或 before 分页列出本实际尝试的 M14 原生操作及回执状态。文档、软件和专业观察验证返回的 operationRef 可直接登记。',operationList,true),
   tool('wy_work_verify_document','执行当前冻结的确定性文档文本核对（作者验证或独立复核），只读实际现有封存字节；不接受期望/结果/判决覆盖，也不等于业务或软件测试。返回原操作引用供登记。',botVerifyDocumentSchema,false),
   tool('wy_work_document_receipt','只查询并校验本实际当前尝试的原确定性文档核对请求键和保留证据；不发行新动作。',documentReceipt,true),
-  tool('wy_work_verify_software','执行当前尝试已获准的固定软件测试。验证交付候选提交 target 和冻结 check；独立复现提交已确认的 baselineTarget 和 ordinary-bug-baseline 验证键，由宿主读取受理时的原 Git 版本。结果未知时只查询原收据。',botRunSoftwareCheckSchema,false),
+  tool('wy_work_verify_software','执行当前尝试已获准的固定软件测试。验证交付候选提交 target 和冻结 check；原版验证提交已确认的 baselineTarget 和相应 ordinary-bug-baseline 或 design-experiment 验证键，由宿主读取受理时的原 Git 版本。结果未知时只查询原收据。',botRunSoftwareCheckSchema,false),
   tool('wy_work_software_receipt','按原请求键查询本实际尝试的软件验证收据。查询不启动测试。',documentReceipt,true),
   tool('wy_work_software_report','查看本人及当前获准复核范围内的实际软件报告。原版复现按 baselineTarget 和原 operationRef 读取。按候选目标查看报告列表，使用原 operationRef 与 reportKind=restoration 读取同候选的修复验证原件。',botReadSoftwareCheckReportSchema,true),
   tool('wy_work_register_evidence','以本次 attemptId 和宿主操作返回的 operationRef 登记实际证据。提交审核判决时使用登记响应的 id。',botRegisterEvidenceSchema,false),

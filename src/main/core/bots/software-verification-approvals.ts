@@ -53,12 +53,12 @@ type SoftwareApprovalIdentity=Pick<ExecutionAttemptRow,
 export function softwareBaselineChecks(db:Database.Database,row:SoftwareApprovalIdentity){
   const approvals=z.array(event).parse(db.prepare(`SELECT id,payload_json FROM bot_work_events WHERE work_id=? AND work_run_id=?
     AND kind=? AND authority='host' AND json_extract(payload_json,'$.approval.nodeKey')=?
-    AND json_extract(payload_json,'$.approval.check.kind')='ordinary-bug-baseline'`).all(row.work_id,row.work_run_id,kind,row.node_key));
+    AND json_extract(payload_json,'$.approval.check.kind') IN ('ordinary-bug-baseline','design-experiment')`).all(row.work_id,row.work_run_id,kind,row.node_key));
   return approvals.map(({payload_json})=>{
     const {approval,digest}=retained.parse(JSON.parse(payload_json));
-    if(approval.check.kind!=='ordinary-bug-baseline'||approval.planId!==row.plan_revision_id||approval.memberId!==row.member_id||
+    if((approval.check.kind!=='ordinary-bug-baseline'&&approval.check.kind!=='design-experiment')||approval.planId!==row.plan_revision_id||approval.memberId!==row.member_id||
       approval.memberRevisionId!==row.member_revision_id||softwareVerificationApprovalEvidence(approval).digest!==digest)
-      throw Error('原版复现约定与当前 QA 合同不符');
+      throw Error('冻结原版验证约定与当前成员合同不符');
     return {baselineTarget:approval.target,check:approval.check};
   });
 }
@@ -199,7 +199,7 @@ export class SoftwareVerificationApprovals{
 
     const approvals=z.array(approvalSchema).max(256).parse(raw);
     const missing=new Set(required);
-    const registered=new Set<string>();
+    const registered=new Set<string>(),baselineValidations=new Set<string>();
     for(const approval of approvals){
       const member=configuration.bindings.find(item=>item.id===approval.memberId);
       const node=nodes.get(approval.nodeKey);
@@ -209,8 +209,29 @@ export class SoftwareVerificationApprovals{
         member?.state!=='active'||member.revisionId!==approval.memberRevisionId||
         node?.ownerInstanceId!==approval.memberId||outputAt(approval.target)?.template.kind!=='implementation'||
         (approval.check.kind==='author-self-test'&&approval.nodeKey!==botPlanNodeKey(approval.target.node))||
-        (approval.check.kind!=='ordinary-bug-baseline'&&!required.has(requiredKey))||registered.has(registration)){
+        (approval.check.kind!=='ordinary-bug-baseline'&&approval.check.kind!=='design-experiment'&&!required.has(requiredKey))||registered.has(registration)){
         throw Error('当前计划的软件验证配方、具体成员或目标不符');
+      }
+      if(approval.check.kind==='ordinary-bug-baseline'||approval.check.kind==='design-experiment'){
+        const validationId=botCanonicalDigest([approval.nodeKey,approval.check.key]);
+        if(baselineValidations.has(validationId))throw Error('同一原版验证键不可绑定多个目标');
+        baselineValidations.add(validationId);
+      }
+      if(approval.check.kind==='design-experiment'){
+        const checkKey=approval.check.key,writer=nodes.get(botPlanNodeKey(approval.target.node));
+        const validation=node.validation.find(v=>v.key===checkKey&&!v.defer&&!v.documentCheck);
+        const gate=document.checks.find(c=>c.binding.kind==='member-review'&&c.binding.authorInstanceId===approval.memberId&&
+          botPlanNodeKey(c.target.node)===approval.nodeKey&&outputAt(c.target)?.template.kind==='design'&&
+          writer?.inputs.some(i=>i.kind==='output'&&botPlanOutputKey(i.source)===botPlanOutputKey(c.target)));
+        const reviewer=gate&&nodes.get(botPlanNodeKey(gate.reviewer));
+        if(!writer||writer.ownerInstanceId===approval.memberId||!gate||!reviewer||
+          approvals.some(other=>other.nodeKey===approval.nodeKey&&other.check.kind==='ordinary-bug-baseline')||
+          reviewer.ownerInstanceId===approval.memberId||reviewer.ownerInstanceId===writer.ownerInstanceId||
+          !writer.dependsOn.some(dep=>botPlanNodeKey(dep)===botPlanNodeKey(gate.reviewer))||
+          node.access.mode!=='enforced-read-only'||node.access.workspace!=='private-work-documents'||node.access.paths.length||
+          !validation?.criterionIds.length||'runtime' in approval.recipe||!('cases' in approval.recipe)||
+          !same([...validation.criterionIds].sort(),approval.recipe.cases.map(c=>c.id).sort()))
+          throw Error('设计实验须绑定只读原版、完整验收项及独立设计复核，研发须消费该方案并等待复核');
       }
       if(approval.check.kind==='ordinary-bug-baseline'){
         const checkKey=approval.check.key,author=nodes.get(botPlanNodeKey(approval.target.node));
@@ -300,10 +321,10 @@ export class SoftwareVerificationApprovals{
     }else if(check.kind==='final-integration-test'){
       if(!plan.document||!isDeferredFinalTest(plan.document,approval.nodeKey,check.key,approval.target))
         throw Error('原软件验证与冻结延期的最终集成目标或独立验证键不符');
-    }else if(check.kind==='ordinary-bug-baseline'){
+    }else if(check.kind==='ordinary-bug-baseline'||check.kind==='design-experiment'){
       const validation=node.contract.task.validation.find(v=>v.key===check.key);
       if(!validation||validation.defer||validation.documentCheck||node.contract.task.access.mode!=='enforced-read-only'||
-        node.contract.task.access.workspace!=='private-work-documents')throw Error('原版复现缺冻结的独立 QA 验证与只读资格');
+        node.contract.task.access.workspace!=='private-work-documents')throw Error('原版验证缺冻结的验证键与只读资格');
     }else{
       const rule=frozen.team.ruleRevision.rules.rules.find(r=>r.id===check.binding.ruleId&&r.enabled),policy=rule?.checks.find(c=>c.key===check.binding.checkKey);
       if(policy?.kind!=='test'||policy.memberId!==approval.memberId||!node.contract.checks.some(c=>same(c.binding,check.binding)&&

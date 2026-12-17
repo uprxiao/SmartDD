@@ -437,7 +437,9 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
         planRevisionId:attempt.current.run.current_plan_revision_id,nodeKey:actor.nodeKey,handoff:ref,outputs:outgoing,validation:task.validation,reviewChecks:checks,
         ...(task.validation.some(item=>item.documentCheck)?{documentValidationInstruction:'提交本轮成果后，按 validation 中的 documentCheck 和对应 key 调用 wy_work_verify_document。将返回的 operationRef 原样传给 wy_work_register_evidence，绑定本次 attemptId。查询未知结果时用同一请求键调用 wy_work_document_receipt。'}:{}),
         ...(checks.length?{reviewSubmissionInstruction:'按照 reviewChecks 的当前准确目标和绑定，分别取得各维判断所需的观察。软件实际复测用 wy_work_verify_software，使用冻结的 actual-test 绑定和维度。将验证或专业观察返回的 operationRef 原样登记。用登记响应的 id 填各维 evidenceIds，再以本人本轮报告、当前目标和冻结绑定显式调用 wy_work_submit_review。本人报告的文档核对另行登记。'}:{}),
-        ...(baselineChecks.length?{softwareBaseline:{checks:baselineChecks,instruction:'用原 attemptId、baselineTarget 和 check 调用 wy_work_verify_software 复现受理时的缺陷。用 wy_work_software_report 按原 operationRef 读取真实输出，登记证据并提交缺陷报告。结果未知时只查询同一请求键。'}}:{}),
+        ...(baselineChecks.length?{softwareBaseline:{checks:baselineChecks,instruction:baselineChecks.some(v=>v.check.kind==='design-experiment')?
+          '用本人 attemptId、指定 baselineTarget 与 design-experiment 检查调用 wy_work_verify_software，按 operationRef 读取 wy_work_software_report 并登记原始证据，将逐例实测与限制写入设计方案。只验证受理时的原版，不代替后续实现评审或 QA。':
+          '用原 attemptId、baselineTarget 和 check 调用 wy_work_verify_software 复现受理时的缺陷。用 wy_work_software_report 按原 operationRef 读取真实输出，登记证据并提交缺陷报告。结果未知时只查询同一请求键。'}}:{}),
         ...(codeReviews.length?{gitReview:codeReviews.map(({ref})=>({target:ref,ref:reviewInputRef(ref.versionId)})),
           reviewEvidence:'需要核对同版自验时，报告独立于必读输入。先用本次 attemptId 和 gitReview 中的准确 target 调用 wy_work_software_report 查询列表。'
             +'保留这两个参数，带上对应报告的 operationRef 从 offset=0 读取，按 nextOffset 续读至 nextOffset 为 null，核对完整输出。缺少所需证据时如实报告受阻。'
@@ -593,7 +595,7 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
             integrationInstruction:'实际 Git 集成的输出也使用 implementation 模板。任务的 integration 填写 outputKey 和 sources，列出所有实际读取的前置实现引用，并在 inputs 领取当前版本、dependsOn 声明依赖。integration 文档模板只记录说明，不能提交集成代码。',
             outputSections:markdownTemplate('implementation').sections,
             instruction:'确认稿要求代码实现时，用 implementation 产物安排实际作者，将 outputTemplate 填入产出的 template。outputSections 是提交成果正文时使用的模板段落。在独立 Git 工作树申请确认范围内所需的明确相对路径，分别安排作者自测及适用的独立复核和实际验收。宿主在启动预检核对原权限、实际执行资格和验证环境。',
-            ...(verificationSelectors?{verificationSelectors,verificationInstruction:'读取已确认验证配方中的节点、职责、目标、检查键和验收编号。若包含 ordinary-bug-baseline，由同一独立 QA 在私有只读任务复现并提交缺陷，研发依赖该输出。由原独立业务覆盖责任者领取当前实现和 QA 用例，核实际影响。已核且适用的用例覆盖可沿用。原 QA 随后复测修复版。'}:{}),
+            ...(verificationSelectors?{verificationSelectors,verificationInstruction:'读取已确认验证配方中的节点、职责、目标、检查键和验收编号。若包含 design-experiment，设计者在只读私有文档任务中按原键验证基线，研发领取设计并依赖独立设计复核。若包含 ordinary-bug-baseline，由同一独立 QA 在私有只读任务复现并提交缺陷，研发依赖该输出。由原独立业务覆盖责任者领取当前实现和 QA 用例，核实际影响。已核且适用的用例覆盖可沿用。原 QA 随后复测修复版。'}:{}),
           },
         }:{tool:null,instruction:'当前版本尚未确认。先澄清业务目标并请用户确认需求，再提交本版计划。'}}:{}),
         ...(privateLead?{methods,availableAccessPolicies:[{id:documentWorkPolicyId,workspace:'private-work-documents',paths:[],scope:'仅宿主当前输入与准确文档提交，无原生文件/命令/项目路径；其他资源须实际核证',

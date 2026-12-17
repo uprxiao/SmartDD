@@ -661,9 +661,9 @@ export class BotQualityService {
       });
     }catch(error){return {...empty,status:'BLOCKED',reason:error instanceof Error?error.message:'当前产物不可核'};}
     const receipts=this.evidence.forAttempt(runId,attempt.id),inputs=this.attempts.inputs(attempt);
-    let baselineKeys:Set<string>;
-    try{baselineKeys=new Set(softwareBaselineChecks(this.db,attempt).map(({check})=>check.key));}
-    catch{return {...empty,status:'BLOCKED',reason:'当前独立 QA 的冻结原版复现约定不可核'};}
+    let baselineKeys:Map<string,string>;
+    try{baselineKeys=new Map(softwareBaselineChecks(this.db,attempt).map(({check})=>[check.key,check.kind]));}
+    catch{return {...empty,status:'BLOCKED',reason:'当前成员的冻结原版验证约定不可核'};}
     const finalTargets=nodes.flatMap(n=>n.contract.task.validation.flatMap(v=>v.defer&&botPlanNodeKey(v.defer.final.validator)===nodeKey?[v.defer.final]:[]));
     const validation=node.contract.task.validation.map(contract=>{
       const results:{id:string;status:BotGateStatus}[]=[];
@@ -680,7 +680,7 @@ export class BotQualityService {
       }
       for(const receipt of receipts){
         const observations=receipt.proof.observations.filter(o=>o.key===contract.key&&(baselineKeys.has(contract.key)?
-          o.kind==='ordinary-bug-baseline'&&o.target===null:finalTarget?
+          o.kind===baselineKeys.get(contract.key)&&o.target===null:finalTarget?
           (o.kind==='actual-test'||o.kind==='final-integration-test')&&integrated!==null&&sameRef(o.target,integrated.ref):
           ['validation','author-self-test','actual-test'].includes(o.kind)&&(o.target===null||artifacts.some(a=>sameRef(o.target,a.ref)))));
         if(!observations.length)continue;
@@ -805,7 +805,7 @@ export class BotQualityService {
       work_id:run.work_id,work_run_id:run.id,node_key:node.row.node_key,plan_revision_id:run.current_plan_revision_id,
       member_id:author.id,member_revision_id:author.revisionId,
     },target.outputKey)||
-      !softwareBaselineChecks(this.db,attempt).some(({baselineTarget,check})=>botPlanOutputKey(baselineTarget)===botPlanOutputKey(target)&&
+      !softwareBaselineChecks(this.db,attempt).some(({baselineTarget,check})=>check.kind==='ordinary-bug-baseline'&&botPlanOutputKey(baselineTarget)===botPlanOutputKey(target)&&
         parent.validation.some(result=>result.key===check.key&&result.status==='PASS'&&result.evidenceIds.length)))return false;
 
     // Only the scoped repair can proceed while its own output is still needed by the frozen coverage step.
