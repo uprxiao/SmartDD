@@ -20,6 +20,41 @@ async function fixture() {
   const create = (title = 'child', cwd = root, childTaskId = child) => service.create({ parentTaskId: parent, childTaskId, cwd, title, projectName: '中文 Project name', projectId: 'abcdef-project' });
   return { base, root, home, db, store, parent, child, task, service, g, create };
 }
+it.each(['status','head','moved','repeated','git-error'] as const)('A053 rechecks only interrupted managed Git snapshot reads (%s)',async mode=>{
+  const f=await fixture();
+  const repo=(await f.service.detect(f.root))!;
+  const head=await f.g('rev-parse','HEAD');
+  writeFileSync(join(f.root,'pending.txt'),'uncommitted');
+  const calls:string[]=[];
+  const service=new GitWorkspaces({store:f.store,home:f.home,command:async(cwd,command,args,timeout,options)=>{
+    expect(options?.strictLocalGit).toBe(true);
+    const kind=args.includes('status')?'status':'head';
+    if(kind==='status')expect(args).toContain('--no-optional-locks');
+    else expect(args.slice(-2)).toEqual(['rev-parse','HEAD']);
+    calls.push(kind);
+    if(mode==='moved'&&calls.length===3)await f.g('commit','--allow-empty','-qm','changed');
+    if((mode==='head'&&calls.length===1)||(mode!=='head'&&kind==='status'&&(calls.length===2||mode==='repeated')))
+      return {code:mode==='git-error'?128:-1,stdout:'partial',stderr:''};
+    return runWorkspaceCommand(cwd,command,args,timeout,options);
+  }});
+  const snapshot=service.sourceSnapshot(repo,true);
+  if(mode==='head'||mode==='status')await expect(snapshot).resolves.toEqual({baseCommit:head,uncommittedFiles:1});
+  else await expect(snapshot).rejects.toThrow(mode==='moved'?'当前 Git 提交已变化':mode==='git-error'?'返回码 128':'返回码 -1');
+  expect(calls).toEqual(mode==='head'?['head','head','status']:mode==='git-error'?['head','status']:mode==='moved'?['head','status','head']:['head','status','head','status']);
+});
+it.each([true,false])('A053 refuses a replaced root and leaves ordinary reads single-shot (managed=%s)',async managed=>{
+  const f=await fixture();
+  const repo=(await f.service.detect(f.root))!;
+  let calls=0;
+  const service=new GitWorkspaces({store:f.store,home:f.home,command:async()=>{
+    calls++;
+    renameSync(f.root,join(f.base,'previous-root'));
+    mkdirSync(f.root);
+    return {code:-1,stdout:'',stderr:''};
+  }});
+  await expect(service.sourceSnapshot(repo,managed)).rejects.toThrow(managed?'主目录已变化':'返回码 -1');
+  expect(calls).toBe(1);
+});
 it('serializes worktree creation across linked sources without blocking a different repository',async()=>{
   const f=await fixture(),other=await fixture(),linked=join(f.base,'linked');
   await f.g('worktree','add','-qb','linked',linked,'main');

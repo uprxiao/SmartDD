@@ -92,12 +92,27 @@ export class GitWorkspaces {
     const read=(args:readonly string[])=>strictLocalGit
       ?(this.d.command??runWorkspaceCommand)(repo.root,'git',[...cleanupGitArgs,...args],undefined,{strictLocalGit})
       :this.call(repo.root,args);
-    const head=await read(['rev-parse','HEAD']);
-    if(head.code!==0)throw new DriverError('STATE','无法核对主目录当前 Git 提交');
-    const baseCommit=head.stdout.trim();
-    const status = await read(['--no-optional-locks', 'status', '--porcelain=v1', '-z', '-uall', '--no-renames']);
-    if (status.code !== 0) throw new DriverError('STATE', '无法核对主目录尚未提交的文件');
-    return { baseCommit, uncommittedFiles: status.stdout.split('\0').filter(Boolean).length };
+    const original=strictLocalGit?lstatSync(repo.root):null;
+    let firstHead:string|undefined;
+    // Only a managed read without a reliable exit code gets one fresh snapshot.
+    // Never combine a previous HEAD with a later status or repeat a write.
+    for(let pass=0;;pass++){
+      if(pass && original){
+        const current=lstatSync(repo.root);
+        if(!current.isDirectory()||current.dev!==original.dev||current.ino!==original.ino)
+          throw new DriverError('STATE','复核前主目录已变化');
+      }
+      const head=await read(['rev-parse','HEAD']);
+      if(strictLocalGit&&pass===0&&head.code===-1)continue;
+      if(head.code!==0)throw new DriverError('STATE',`无法核对主目录当前 Git 提交（命令返回码 ${head.code}）`);
+      const baseCommit=head.stdout.trim();
+      if(firstHead!==undefined&&baseCommit!==firstHead)throw new DriverError('STATE','复核前主目录当前 Git 提交已变化');
+      firstHead=baseCommit;
+      const status=await read(['--no-optional-locks','status','--porcelain=v1','-z','-uall','--no-renames']);
+      if(strictLocalGit&&pass===0&&status.code===-1)continue;
+      if(status.code!==0)throw new DriverError('STATE',`无法核对主目录尚未提交的文件（命令返回码 ${status.code}）`);
+      return {baseCommit,uncommittedFiles:status.stdout.split('\0').filter(Boolean).length};
+    }
   }
   private registeredWorkspaces(childTaskId:string){return this.d.store.sqlite.prepare("SELECT * FROM agent_workspaces WHERE child_task_id=? AND kind='git_worktree' AND state<>'archived' ORDER BY rowid DESC").all(childTaskId) as WorkspaceRow[];}
   hasHostTextArtifactClaim(childTaskId:string){return this.registeredWorkspaces(childTaskId).some(w=>isProjectTextCandidateRegistration(this.d.store.sqlite,w.workspace_id));}
