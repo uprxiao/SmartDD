@@ -468,6 +468,38 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
     }
     const target=this.d.artifacts.exact(row.work_run_id,input.target,true);
     const finalKeys=this.d.quality.assertSoftwareReportAccess(row,target);
+    if(target.template.kind==='design'){
+      // A design reviewer reads only the registered experiment behind the
+      // current design. The baselineTarget API remains author-only.
+      const origin=this.d.attempts.row(target.attemptId);
+      if(origin.work_id!==row.work_id||origin.work_run_id!==row.work_run_id||origin.plan_revision_id!==row.plan_revision_id||
+        origin.member_id!==target.authorId||origin.member_id===row.member_id||origin.node_key!==target.nodeKey||
+        !this.d.attempts.terminalVerified(origin)||input.reportKind)
+        throw Error('当前设计缺原实验任务终态或绑定');
+      const receipts=this.d.evidence?.forAttempt(row.work_run_id,origin.id)??[];
+      const experiment=(operationRef:string)=>{
+        const receipt=receipts.find(r=>r.operationRef===operationRef);
+        if(!receipt||!this.owns(operationRef)||receipt.workRunId!==row.work_run_id||receipt.attemptId!==origin.id||
+          receipt.createdAt>target.createdAt||!same(receipt.source,target.source)||
+          !receipt.proof.observations.some(o=>o.kind==='design-experiment'&&o.target===null))
+          throw Error('当前设计缺已登记的原实验收据');
+        const proof=this.proof(receipt.source,origin,operationRef);
+        const {end}=this.operation(origin,z.uuid().parse(operationRef.slice(prefix.length)));
+        if(!same(proof,receipt.proof)||!end?.report||!proof.fullOutput?.complete)
+          throw Error('原实验报告缺失或与登记不符');
+        return {operationRef,status:end.status,observedAt:proof.observedAt,report:end.report};
+      };
+      if(input.operationRef){
+        const {report}=experiment(input.operationRef);
+        return this.reportPage(row,input.operationRef,report,input.offset??0);
+      }
+      return {reports:receipts.flatMap(r=>{
+        try{
+          const {operationRef,status,observedAt,report}=experiment(r.operationRef);
+          return [{operationRef,status,observedAt,bytes:report.bytes,digest:report.digest}];
+        }catch{return [];}
+      })};
+    }
     const ownedReport=(id:string)=>{
       const {intent,end}=this.operation(row,id),origin=this.d.attempts.row(intent.input.attemptId),check=intent.input.check;
       const allowed=finalKeys

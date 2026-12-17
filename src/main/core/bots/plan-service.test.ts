@@ -95,7 +95,7 @@ import { markdownTemplate,renderArtifact } from './work-markdown';
 import { verifyChangeKind,ordinaryBugReviewApplicability,consecutiveReviewFailures } from './quality-engine';
 import { botArtifactRefSchema,botEvidenceProofSchema,type BotArtifactRef,type BotEvidenceProof,type BotActualResultProof } from '@shared/bot-execution';
 import type { BotPlanActor } from '@shared/bot-plan';
-import { botLaunchCheckKeys,botWorkRunIdSchema } from '@shared/bot-work';
+import { botLaunchCheckKeys,botPlanRevisionIdSchema,botWorkRunIdSchema } from '@shared/bot-work';
 import type { BotConfigInput } from '@shared/bot-config';
 import { botPlanDocumentSchema } from '@shared/bot-plan';
 import type { z } from 'zod';
@@ -1327,7 +1327,7 @@ function deferredPlan(f:Pick<ReturnType<typeof fixture>,'task'|'doc'|'author'|'r
   const binding={kind:'member-review' as const,authorInstanceId:f.author.id},target=ref('one');
   return {document:f.doc([author,review,future,integration,validator],{delivery:[ref('integrate')],checks:[{binding,target,reviewer:{itemId:'review'},dimensions:['技术','业务']}]}),missing,final};
 }
-function executionFixture({withReview=true,afterWithoutReview=false,bugImpactFlow=false,ordinaryBugReview=false,newChangeReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{withReview?:boolean;afterWithoutReview?:boolean;bugImpactFlow?:boolean|'with-baseline';ordinaryBugReview?:boolean;newChangeReview?:boolean|'non-ordinary-bug';officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
+function executionFixture({designFlow=false,withReview=true,afterWithoutReview=false,bugImpactFlow=false,ordinaryBugReview=false,newChangeReview=false,officialMethod=false,gitFlow=false,gitPaths=['local.txt'],gitAfterPath,gitMiddlePath,deferredFlow=false,documentFlow=false,textCandidateFlow=false,approveTextCandidate=true,independentDocumentFlow=false,singleLead=false,singleLeadPolicy=true,singleLeadArtifactType='document',singleLeadAccessMode='write',upstreamReworkFlow=false,privateLead=false}:{designFlow?:boolean;withReview?:boolean;afterWithoutReview?:boolean;bugImpactFlow?:boolean|'with-baseline';ordinaryBugReview?:boolean;newChangeReview?:boolean|'non-ordinary-bug';officialMethod?:boolean;gitFlow?:boolean;gitPaths?:string[];gitAfterPath?:string;gitMiddlePath?:string;deferredFlow?:boolean;documentFlow?:boolean;textCandidateFlow?:boolean;approveTextCandidate?:boolean;independentDocumentFlow?:boolean;singleLead?:boolean;singleLeadPolicy?:boolean;singleLeadArtifactType?:string;singleLeadAccessMode?:TaskInput['access']['mode'];upstreamReworkFlow?:boolean;privateLead?:boolean}={}){
   const f=fixture({officialMethod,singleLead,singleLeadPolicy,singleLeadArtifactType,singleLeadAccessMode,privateLead:privateLead||textCandidateFlow});
   const newChangeRuleId=newChangeReview?randomUUID():null;
   const coverageBinding={kind:'team-rule' as const,ruleId:randomUUID(),checkKey:'cover'};
@@ -1353,10 +1353,10 @@ function executionFixture({withReview=true,afterWithoutReview=false,bugImpactFlo
   const documentValidation=(criteria:string[],outputKey='out',section='result')=>[{key:'check',criterionIds:criteria,expected:'精确段落核对',documentCheck:{kind:'section-text' as const,outputKey,section,match:'equals' as const,text:'Actual fixture text for '+section}}];
   const methodId=f.methodStore?.officialId('grilling'),method=methodId&&f.methodStore?.status(methodId);
   const gitAccess={mode:'write' as const,policyRef:textCandidateFlow?projectTextWorktreePolicyId:'fixture-git-scope',workspace:'isolated-worktree' as const,paths:gitPaths.map(path=>({path,operation:'write' as const}))};
-  const author=f.task('one',f.author,{...(documentFlow?{validation:documentValidation(['AC1','AC2'],'out',independentDocumentFlow?'goal':'result')}:{}),...(methodId&&method?{methods:[{capabilityId:methodId,packageDigest:method.packageDigest,reason:'Exact selected method'}]}:{}),...(gitFlow?{access:gitAccess,outputs:[output('out','document',{kind:'implementation',version:1})]}:{})}),review=f.task('review',f.reviewer,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],
-    inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}],
+  const author=f.task('one',f.author,{...(designFlow?{outputs:[output('out','design-document',{kind:'design',version:1})]}:{}),...(documentFlow?{validation:documentValidation(['AC1','AC2'],'out',independentDocumentFlow?'goal':'result')}:{}),...(methodId&&method?{methods:[{capabilityId:methodId,packageDigest:method.packageDigest,reason:'Exact selected method'}]}:{}),...(gitFlow?{access:gitAccess,outputs:[output('out','document',{kind:'implementation',version:1})]}:{})}),review=f.task('review',f.reviewer,{dependsOn:[{itemId:'one'}],acceptanceCriteriaIds:[],
+    inputs:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:designFlow?'design-document':'document',versionPolicy:'current'}],
     outputs:[output('report','review-report',{kind:'review',version:1},'review-evidence')],validation:documentFlow?documentValidation([],'report','verdict'):[{key:'check',criterionIds:[],expected:'actual review report evidence'}]});
-  const after=f.task('after',f.tester,{...(documentFlow?{validation:documentValidation(['AC1','AC2'])}:{}),dependsOn:gitFlow?[{itemId:'one'},{itemId:'review'}]:[{itemId:'one'}],inputs:gitFlow?[{kind:'output',source:{node:{itemId:'review'},outputKey:'report'},artifactType:'review-report',versionPolicy:'current'}]:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}],...(gitFlow?{access:gitAccess}: {}),...(gitFlow&&gitAfterPath?{access:{...gitAccess,paths:[{path:gitAfterPath,operation:'write' as const}]},outputs:[output('out','document',{kind:'implementation',version:1})]}:{})});
+  const after=f.task('after',f.tester,{...(documentFlow?{validation:documentValidation(['AC1','AC2'])}:{}),dependsOn:gitFlow?[{itemId:'one'},{itemId:'review'}]:[{itemId:'one'}],inputs:gitFlow?[{kind:'output',source:{node:{itemId:'review'},outputKey:'report'},artifactType:'review-report',versionPolicy:'current'}]:[{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:designFlow?'design-document':'document',versionPolicy:'current'}],...(gitFlow?{access:gitAccess}: {}),...(gitFlow&&gitAfterPath?{access:{...gitAccess,paths:[{path:gitAfterPath,operation:'write' as const}]},outputs:[output('out','document',{kind:'implementation',version:1})]}:{})});
   const middle=gitFlow&&gitMiddlePath?f.task('middle',f.reviewer,{dependsOn:[{itemId:'one'},{itemId:'review'}],inputs:[{kind:'output',source:{node:{itemId:'review'},outputKey:'report'},artifactType:'review-report',versionPolicy:'current'}],
     access:{...gitAccess,paths:[{path:gitMiddlePath,operation:'write'}]},outputs:[output('out','document',{kind:'implementation',version:1})]}):null;
   if(middle){after.dependsOn=[{itemId:'middle'}];after.inputs=[{kind:'output',source:{node:{itemId:'middle'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}];}
@@ -2199,6 +2199,23 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     const oldTarget={...target,versionId:botArtifactRefSchema.shape.versionId.parse(randomUUID())};
     expect(verifyChangeKind(target,[passedFact,{...failedFact,proof:{...contrary,
       observations:contrary.observations.map(fact=>({...fact,target:oldTarget}))}}])).toEqual(known);
+  });
+  it('A098 restricts design experiment inspection to the current designated member and exact received version',()=>{
+    const f=executionFixture({designFlow:true});
+    const a=f.reserve('one'),author=f.childFor(a.id,f.author);
+    const submitted=f.artifacts.submit(f.source(author),{attemptId:a.id,clientRequestId:'actual-design',outputKey:'out',
+      sections:f.sections('design'),gitCandidate:null});
+    f.validation(a.id,author,submitted.ref);
+    f.finish(a.id,author);
+    const review=f.reserve('review');
+    f.childFor(review.id,f.reviewer);
+    const row=f.attempts.row(review.id),target=f.repo.exact(f.runId,submitted.ref,true);
+    expect(()=>f.quality.assertSoftwareReportAccess(row,target)).not.toThrow();
+    for(const other of [f.attempts.row(a.id),{...row,member_id:f.tester.id},{...row,agent_task_id:target.source.taskId},
+      {...row,contract_digest:'0'.repeat(64)},{...row,plan_revision_id:botPlanRevisionIdSchema.parse(randomUUID())}])
+      expect(()=>f.quality.assertSoftwareReportAccess(other,target)).toThrow();
+    expect(()=>f.quality.assertSoftwareReportAccess(row,{...target,current:false})).toThrow();
+    expect(()=>f.quality.assertSoftwareReportAccess(row,{...target,ref:{...target.ref,digest:'0'.repeat(64)}})).toThrow();
   });
   function implementationReviewFixture(newChangeReview:boolean|'non-ordinary-bug',unclassifiedRepair:boolean){
     const f=executionFixture({gitFlow:true,ordinaryBugReview:!newChangeReview,newChangeReview});

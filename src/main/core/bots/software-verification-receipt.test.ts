@@ -52,7 +52,7 @@ function fixture(problem: Stage | Control, dependency?:'missing'|'present', ordi
     }})};
   const source = {taskId:randomUUID(),runId:randomUUID(),turnId:randomUUID()};
   const actor = {...source,bindingId:randomUUID(),nativeBindingId:randomUUID(),generation:1};
-  const row = {id:randomUUID(),work_id:randomUUID(),work_run_id:randomUUID(),member_id:randomUUID(),
+  const row = {node_key:'author',id:randomUUID(),work_id:randomUUID(),work_run_id:randomUUID(),member_id:randomUUID(),
     plan_revision_id:randomUUID(),agent_task_id:source.taskId,agent_run_id:source.runId,agent_turn_id:source.turnId,contract_digest:'d'.repeat(64)};
   const qa={taskId:randomUUID(),runId:randomUUID(),turnId:randomUUID(),bindingId:randomUUID(),nativeBindingId:randomUUID(),generation:1};
   const qaSource={taskId:qa.taskId,runId:qa.runId,turnId:qa.turnId};
@@ -139,18 +139,24 @@ function fixture(problem: Stage | Control, dependency?:'missing'|'present', ordi
   };
   let sourceTree=tree;
   let baselineTree=original.tree;
+  const design={...artifact,template:{kind:'design',version:1},workId:row.work_id,workRunId:row.work_run_id,
+    current:true,createdAt:Number.MAX_SAFE_INTEGER};
+  const reviewAccess=vi.fn(()=>undefined);
+  let experiment:ReturnType<SoftwareEvidenceAuthority['resolve']>|undefined;
   const authority = new SoftwareEvidenceAuthority({
     verifyMissing:dependency?verifyMissing:undefined,
     baselineSource:()=>linked?{...original,tree:baselineTree}:{commit,tree:sourceTree},
     root:verificationRoot,attempts:{activate:(request:typeof source)=>request.taskId===qa.taskId?{actor:qa,row:qaRow}:{actor,row},
       verifyActor:current,inputs:()=>[],row:(id:string)=>id===qaRow.id?qaRow:row,terminalVerified:()=>true},
     artifacts:{db:sqlite,exact:(_runId:string,ref:{artifactId:string})=>{
+      if(baseline==='design'&&ref.artifactId===target.artifactId)return design;
       if(ref.artifactId!==defectRef.artifactId)return artifact;
       if(linked==='replaced-defect')throw Error('旧产物');
       return defect;
     },assertInputsCurrent:vi.fn(),owner:()=>({id:row.work_id}),content},
-    evidence:{forAttempt:()=>registered()?[registered()]:[],get:()=>registered()},
-    quality:{assertSoftwareReportAccess:()=>null},
+    evidence:{forAttempt:()=>experiment?[{attemptId:row.id,workRunId:row.work_run_id,source,createdAt:1,
+      operationRef:experiment.originalOperationId,proof:experiment}]:registered()?[registered()]:[],get:()=>registered()},
+    quality:{assertSoftwareReportAccess:reviewAccess},
     approvals:{forAttempt:(attempt:{id:string})=>attempt.id===qaRow.id?[baselineApproval]:[approval],repairForBaseline:()=>restore?fixedApproval:undefined},
     git:{historicalSource:()=>({before:linked==='wrong-base'?{...original,tree:'6'.repeat(40)}:original,after:{commit,tree:sourceTree}})},
   } as never);
@@ -174,6 +180,9 @@ function fixture(problem: Stage | Control, dependency?:'missing'|'present', ordi
     return receipt;
   };
   return {db,perform,rows,closed,runner,content,proofId,resolve,verifyMissing,missing,row,artifact,input,gitTrees,
+    design,reviewAccess,registerExperiment:(ref:string)=>{experiment=resolve(ref);},
+    reviewerReport:(operationRef?:string)=>authority.readReport(qa,{attemptId:qaRow.id,target,operationRef}),
+    reviewerBaseline:(operationRef:string)=>authority.readReport(qa,{attemptId:qaRow.id,baselineTarget:planTarget,operationRef}),
     reproduce,dropRegistration:()=>{qaRegistered=false;},changeBaselineTree:()=>{baselineTree='e'.repeat(40);},
     changeRepairApproval:()=>{fixedApproval={...fixedApproval,digest:'0'.repeat(64)};},
     readReport:(operationRef:string)=>authority.readReport(source,{attemptId:row.id,baselineTarget:planTarget,operationRef}),
@@ -361,4 +370,30 @@ it('reads a legacy unknown from the original key without starting another verifi
     expect(f.closed()).not.toHaveProperty('failureStage');
     expect(f.runner).toHaveBeenCalledTimes(1);
   } finally {f.dispose();}
+});
+
+
+it('A098 binds read-only experiment pages to the reviewed design and its original registered evidence',async()=>{
+  const f=fixture('pass',undefined,false,'design');
+  try{
+    const {operationRef}=await f.perform();
+    expect(()=>f.reviewerBaseline(operationRef)).toThrow();
+    expect(()=>f.reviewerReport(operationRef)).toThrow();
+    f.registerExperiment(operationRef);
+    expect(f.reviewerReport(operationRef)).toEqual(f.readReport(operationRef));
+    expect(f.reviewerReport()).toMatchObject({reports:[{operationRef,status:'pass'}]});
+    f.reviewAccess.mockImplementationOnce(()=>{throw Error('not the designated reviewer');});
+    expect(()=>f.reviewerReport(operationRef)).toThrow('not the designated reviewer');
+    expect(()=>f.reviewerReport('software-check:'+randomUUID())).toThrow('原实验收据');
+    f.design.source={...f.design.source,turnId:randomUUID()};
+    expect(()=>f.reviewerReport(operationRef)).toThrow('原实验收据');
+    f.design.source=f.artifact.source;
+    f.design.createdAt=0;
+    expect(()=>f.reviewerReport(operationRef)).toThrow();
+    f.design.createdAt=Number.MAX_SAFE_INTEGER;
+    f.changeRetainedTree();
+    expect(()=>f.reviewerReport(operationRef)).toThrow('基线');
+    expect(f.reviewerReport()).toEqual({reports:[]});
+    expect(f.runner).toHaveBeenCalledTimes(1);
+  }finally{f.dispose();}
 });

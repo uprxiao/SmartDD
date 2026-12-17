@@ -349,6 +349,20 @@ export class BotQualityService {
       throw Error('最终软件验证缺当前正式集成版本、原独立验证契约或实际领取');
   }
   assertSoftwareReportAccess(row:ExecutionAttemptRow,target:BotArtifactView){
+    if(target.template.kind==='design'){
+      const {reviewer,check,run}=this.checkContract(row.work_run_id,target,{kind:'member-review',authorInstanceId:target.authorId});
+      // Experiment approvals identify a producing node, not one of several designs.
+      const designs=run.nodes.find(n=>n.row.node_key===target.nodeKey)?.contract.task.outputs.filter(o=>o.template.kind==='design');
+      if(designs?.length!==1||designs[0].key!==target.outputKey||!target.current||target.workId!==row.work_id||target.workRunId!==row.work_run_id||
+        reviewer.row.node_key!==row.node_key||reviewer.row.instance_id!==row.member_id||
+        reviewer.row.contract_digest!==row.contract_digest||run.run.current_plan_revision_id!==row.plan_revision_id||
+        target.source.taskId===row.agent_task_id||!this.attempts.inputs(row).some(i=>i.kind==='artifact'&&
+          sameRef(i.artifact,target.ref)&&botPlanOutputKey(i.source)===botPlanOutputKey(check.target)))
+        throw Error('仅当前设计的指定独立复核者可核对原实验');
+      this.artifacts.assertInputsCurrent(row.work_run_id,this.attempts.inputs(row));
+      this.artifacts.assertInputsCurrent(row.work_run_id,target.inputs);
+      return;
+    }
     if(target.attemptId===row.id&&target.authorId===row.member_id)return;
     const {node,plan}=this.plans.hostNode(row.work_run_id,row.node_key);
     const check=node.contract.checks.find(c=>botPlanNodeKey(c.reviewer)===row.node_key&&botPlanNodeKey(c.target.node)===target.nodeKey&&c.target.outputKey===target.outputKey);
