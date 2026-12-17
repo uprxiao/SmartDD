@@ -25,7 +25,8 @@ export interface BotPreparationAuthority{
   inspect(work:ReturnType<BotWorkService['getWork']>,lead:Lead,cwd:string):{ready:true;driverId:DriverId;tier:Tier;proof:{id:string;digest:string};privateDocuments?:{methods:readonly LeadMethodVersion[];source?:ManagedTaskWorkDirectory['source']}}|{ready:false;reason:string};
 }
 export interface PreparationHost{store:AgentStore;tasks:AgentTaskService;works:BotWorkService;teams:BotTeamService;actors:BotActorService;privateLeads?:BotPrivateLeadWorkspace;
-    ordinaryTaskBusy?:(taskId:string)=>boolean
+    ordinaryTaskBusy?:(taskId:string)=>boolean;
+    refreshLead?:(model:import('@shared/bot-native-profile').BotNativeProfileTarget)=>Promise<void>|undefined;
 }
 export class BotPreparationService{
   private readonly specialist:BotPreparationMaterials;
@@ -110,7 +111,22 @@ export class BotPreparationService{
       proof:proof?.ready?proof.proof:null,privateDocuments:proof?.ready?proof.privateDocuments??null:null});
   }
   async startByUser(input:unknown){
-    const scope=botWorkOriginScopeSchema.parse(input),evaluated=this.evaluate(scope),{work,checks,proof}=evaluated;
+    const scope=botWorkOriginScopeSchema.parse(input);
+    let evaluated=this.evaluate(scope);
+    const model=evaluated.lead?.revision.config.model;
+    if(model?.kind==='profile'&&evaluated.checks.every(c=>c.state==='verified'||c.key==='role-and-access'||c.key==='methods')){
+      // Cold sessions have durable probe evidence but no live subscription binding.
+      // A refresh may restore proof, never change the user's planning target.
+      const pending=this.host.refreshLead?.(model);
+      if(pending){
+        const original=this.intent({...evaluated,proof:undefined}),state=evaluated.work.state;
+        await pending;
+        evaluated=this.evaluate(scope);
+        if(state!==evaluated.work.state||original!==this.intent({...evaluated,proof:undefined}))
+          throw Error('核验期间，准备合同或实际目录已变化');
+      }
+    }
+    const {work,checks,proof}=evaluated;
     if(work.origin.kind==='task'&&proof?.ready&&proof.privateDocuments?.source&&checks.every(c=>c.state==='verified')&&
       !this.host.actors.hostBindingForTask(work.origin.taskId)){
       this.host.works.authorized(scope,true);

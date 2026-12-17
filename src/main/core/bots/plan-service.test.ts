@@ -6559,6 +6559,28 @@ describe('M17 A036 original committed delegation result wake',()=>{
     }finally{await runtime.close();vi.useRealTimers();}
   });
 
+  it('A043: coalesces the admission released during reconciliation while still waking queued peers and later releases',async()=>{
+    const f=admissionFixture(),work=f.makeWork(),active=f.pending(work,f.leader),peer=f.pending(f.makeWork(),f.leader);
+    expect(f.claim(active).granted).toBe(true);
+    expect(f.claim(peer).granted).toBe(false);
+    const run=f.issue(active);
+    f.store.endTurn(active.turnId,'completed');f.store.finishRun(run,active.taskId,'stopped',null);
+    const kick=vi.fn(),reconcile=vi.fn();
+    const runtime=new BotHostWorkRuntime({store:f.store,tasks:{kick},admissions:f.admissions,budget:f.budget,
+      preparation:{reconcile}} as unknown as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+    try{
+      runtime.reconcile(work.id);
+      await Promise.resolve();
+      const [released]=f.admissions.listForWork(work.id);
+      expect(released.state).toBe('released');
+      expect(kick).toHaveBeenCalledWith(peer.taskId);
+      expect(reconcile.mock.calls).toEqual([[work.id]]);
+      f.store.tx(emit=>emit(active.taskId,'bot.admission.released',{admissionId:released.id}));
+      await Promise.resolve();
+      expect(reconcile.mock.calls).toEqual([[work.id],[work.id]]);
+    }finally{await runtime.close();}
+  });
+
   it('A044: avoids duplicate delivery scans until the original lead requests delivery',async()=>{
     const f=executionFixture({withReview:false});
     const delivery=vi.spyOn(f.quality,'deliveryReadiness'),gates=vi.spyOn(f.quality,'refreshNode');

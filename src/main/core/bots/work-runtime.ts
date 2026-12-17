@@ -55,7 +55,11 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       }
       for(const b of bindings){
         if(e.type==='delegation.changed'&&this.isConsumedNotificationStart(e,b.work_id))continue;
-        this.queue(b.work_id);
+        // A synchronous release inside reconcile is already covered by its
+        // remaining scan. Peers still need to be woken, even for that release.
+        const releasing=this.releasing;
+        if(!(e.type==='bot.admission.released'&&releasing?.workId===b.work_id&&releasing.taskId===e.taskId&&
+          z.object({admissionId:z.literal(releasing.admissionId)}).safeParse(e.payload).success))this.queue(b.work_id);
         if(e.type==='bot.admission.released'){
           const queued=z.array(z.string()).parse(this.db.prepare("SELECT DISTINCT task_id FROM bot_admissions WHERE member_id=? AND state='queued'").pluck().all(b.instance_id));
           for(const taskId of queued)this.d.tasks.kick(taskId);
@@ -587,6 +591,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     `).pluck().all()))this.queue(id);
     for(const row of this.lateCancelledResultNotices())this.queue(row.workId);
   }
+  private releasing?:{workId:string;taskId:string;admissionId:string};
   reconcile(workId:string){
     const admissions=this.d.admissions.listForWork(workId);
     for(const a of admissions.filter(a=>['claimed','unknown'].includes(a.state))){
@@ -600,7 +605,10 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
           try{this.d.attempts.settleTerminal(a.input.attemptId);}catch{continue;}
         }
       }
+      const previous=this.releasing;
+      this.releasing={workId,taskId:a.input.taskId,admissionId:a.id};
       try{this.d.admissions.release(a.input.taskId,a.input.turnId,actual.receiptId);}catch{/* Hold original owner until actual provider/physical drain. */}
+      finally{this.releasing=previous;}
     }
     const runId=z.string().optional().parse(this.db.prepare('SELECT id FROM bot_work_runs WHERE work_id=?').pluck().get(workId));
     if(!runId){this.d.preparation?.reconcile(workId);return;}

@@ -359,6 +359,7 @@ async function main(): Promise<void> {
     subscriptionBinding:agentWorkspace.currentSubscriptionBinding,softwareApprovals:botSoftwareApprovals,
     softwareManifest:new SoftwareVerificationManifest(botWorks,()=>bundledSoftwareNodeIdentity(softwareNodeResources))},botDocumentNative,botNativeProfiles.group);
   const botPreparation=new BotPreparationService({store:agentWorkspace.store,tasks:agentWorkspace.tasks,works:botWorks,teams:botTeams,actors:botActors,privateLeads:botPrivateLeads,
+    refreshLead:model=>botNativeProfiles.refreshOriginalSubscription(model),
     ordinaryTaskBusy:id=>!!agentWorkspace.terminals?.activePty(id)||agentWorkspace.delegations.businessBusy(id)},botNative.preparation);
   const botResourceAuthority=new M14BotResourceAuthority(agentWorkspace.store,agentWorkspace.delegations.queue,botNative.resources,()=>agentWorkspace.terminals?.activeDirectories()??[],input=>botGitInputs.admission(input),botProjectTextCandidates,
     attemptId=>botNativeGit.supplementCandidate(botAttempts.row(attemptId)).workspaceId);

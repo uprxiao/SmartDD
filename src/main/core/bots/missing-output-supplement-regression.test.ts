@@ -126,7 +126,7 @@ class ControlledClaude implements DriverInstance{
  async close(){this.exit();}
  exit(){if(!this.exited){this.exited=true;this.events.emit({type:'exit',code:0,signal:null});}}
 }
-function fixture({allowOrdinary=false,startingTools,refreshWorkProfile,requiredAuthorMethod=false}:{allowOrdinary?:boolean;startingTools?:readonly string[];refreshWorkProfile?:(taskId:string)=>Promise<void>|undefined;requiredAuthorMethod?:boolean}={}){
+function fixture({allowOrdinary=false,refreshLead,startingTools,refreshWorkProfile,requiredAuthorMethod=false}:{refreshLead?:import('./preparation-service').PreparationHost['refreshLead'];allowOrdinary?:boolean;startingTools?:readonly string[];refreshWorkProfile?:(taskId:string)=>Promise<void>|undefined;requiredAuthorMethod?:boolean}={}){
  const root=tmp(),projectDir=join(root,'project-A'),otherDir=join(root,'project-B'),state=join(root,'native-state'),syntheticBinary=join(root,'synthetic-native-identity');
  {
  for(const path of [projectDir,otherDir,state])mkdirSync(path,{mode:0o700});
@@ -218,7 +218,7 @@ function fixture({allowOrdinary=false,startingTools,refreshWorkProfile,requiredA
   businessBusy:id=>businessBusy.has(id)||delegations.businessBusy(id)});
  if(startingTools)vi.spyOn(native.context,'managedToolsForLaunch').mockReturnValue(startingTools);
  const qualification=new BotNativeQualification({agents,registry:{list:()=>({items:[],skillAgents:[],autoManage:false,newCount:0})},methods,plans,budget},native);
- const preparation=new BotPreparationService({store,tasks,works,teams,actors,privateLeads},qualification.preparation);
+ const preparation=new BotPreparationService({store,tasks,works,teams,actors,privateLeads,refreshLead},qualification.preparation);
  const resource=new M14BotResourceAuthority(store,delegations.queue,qualification.resources,()=>[],input=>gitInputs.admission(input));
  const admissions=new BotAdmissionService(store,delegations.queue,actors,plans,attempts,quality,budget,epoch,resource);
  const lifecycle=new M14AttemptLifecycleAuthority(store,delegations.queue,admissions);
@@ -520,6 +520,34 @@ function sameOriginal(f:F,o:Awaited<ReturnType<typeof ordinary>>){
  const rows=f.db.prepare('SELECT item_id,turn_id,task_id,type,payload_ref,revision,ordinal FROM agent_items WHERE task_id=? AND turn_id=? ORDER BY ordinal').all(o.taskId,o.live.turnId);
  expect(rows).toEqual(o.items);
 }
+
+it('A053 cold planning rechecks the original lead before issuing once and never treats a refresh as permission',async()=>{
+ const seen:unknown[]=[];
+ let refresh:()=>Promise<void>=async()=>{};
+ const f=fixture({refreshLead:async model=>{seen.push(model);await refresh();}});
+ const scope=f.scope(f.draft({confirmed:true}));
+ const before=counts(f);
+ expect(f.preparation.status(scope).state).toBe('blocked');
+ expect(seen).toEqual([]);
+ expect((await f.preparation.startByUser(scope)).state).toBe('blocked');
+ expect(counts(f)).toEqual(before);
+ expect(seen).toEqual([selected]);
+ refresh=async()=>{await f.qualify();};
+ const start=await f.preparation.startByUser(scope);
+ expect(seen).toEqual([selected,selected]);
+ expect(start.state).toBe('queued');
+ expect(counts(f).tasks).toBe(before.tasks+1);
+});
+
+it('A053 cold planning refuses to switch from draft preparation to confirmed planning during refresh',async()=>{
+ let duringRefresh:()=>void;
+ const f=fixture({refreshLead:async()=>{duringRefresh();await f.qualify();}});
+ const draft=f.draft(),before=counts(f);
+ duringRefresh=()=>{f.confirm(draft);};
+ await expect(f.preparation.startByUser(f.scope(draft))).rejects.toThrow('核验期间');
+ expect(counts(f).tasks).toBe(before.tasks);
+ expect(f.preparation.status(f.scope(draft)).originalTurn).toBeNull();
+});
 
 it('A004 host-only Task-origin refuses busy ordinary work and reuses the same Task once idle',async()=>{
  const f=fixture({allowOrdinary:true});
