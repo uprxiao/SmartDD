@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from 'vitest';
-import {inspectPythonImage} from './software-python-container';
+import {inspectPythonImage,pythonAuthorCase} from './software-python-container';
 
 const digest='sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0';
 const image='python@'+digest;
@@ -31,5 +31,30 @@ describe('F2 pinned Python image inspection',()=>{
       expect(()=>inspectPythonImage(inspect)).toThrow('无法确认已锁定的 Python 容器镜像');
       expect(inspect).toHaveBeenCalledTimes(1);
     }
+  });
+});
+
+describe('A053 Python author self-test transport',()=>{
+  const marker='willyou-start:sample';
+  const finish=marker+':finished\n';
+  const test={id:'AC04',expectedExitCode:0,expectedStdout:'author-tests-passed\n',expectedStderr:''};
+  const run=(out:string,err:string,exitCode=0,Running=false,ExitCode=exitCode,complete=true)=>
+    pythonAuthorCase(test,marker,{stdout:Buffer.from(out),stderr:Buffer.from(marker+'\n'+err),exitCode,complete},{Running,ExitCode});
+  it('does not turn a start-only receipt and CLI zero into a business failure or a pass',()=>{
+    expect(run('','')).toMatchObject({status:'unknown',exitCode:null});
+    expect(run(test.expectedStdout,'')).toMatchObject({status:'unknown',exitCode:null});
+    expect(run('',finish)).toMatchObject({status:'unknown',exitCode:null});
+  });
+  it('binds the two completed streams to the actual stopped container and CLI status',()=>{
+    const out=test.expectedStdout+finish;
+    expect(run(out,finish)).toMatchObject({status:'pass',stdout:Buffer.from(test.expectedStdout).toString('base64'),stderr:'',exitCode:0});
+    expect(run(out,finish,0,true)).toMatchObject({status:'unknown',exitCode:null});
+    expect(run(out,finish,0,false,1)).toMatchObject({status:'unknown',exitCode:null});
+    expect(run(out,finish,0,false,0,false).status).toBe('unknown');
+  });
+  it('preserves an actual wrong output, empty output or business failure',()=>{
+    expect(run('wrong'+finish,finish).status).toBe('fail');
+    expect(run(finish,finish)).toMatchObject({status:'fail',exitCode:0,stdout:''});
+    expect(run(finish,'failed\n'+finish,1)).toMatchObject({status:'fail',exitCode:1,stderr:Buffer.from('failed\n').toString('base64')});
   });
 });

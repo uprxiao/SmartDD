@@ -71,10 +71,16 @@ with socket.socket() as server:
         assert peer.recv(2) == b"ok"
 print("v" + ".".join(str(part) for part in sys.version_info[:3]))
 `;
-const bootstrap=`import runpy, sys
+const bootstrap=`import atexit, runpy, sys
 entry, marker, *args = sys.argv[1:]
 sys.stderr.write(marker + "\\n")
 sys.stderr.flush()
+# The CLI can finish without delivering all attached bytes. Frame both pipes.
+@atexit.register
+def complete():
+    for stream in (sys.__stdout__, sys.__stderr__):
+        stream.write(marker + ":finished\\n")
+        stream.flush()
 sys.path.insert(0, "/candidate")
 sys.argv = [entry, *args]
 runpy.run_path(entry, run_name="__main__")
@@ -186,7 +192,7 @@ function makeContainer(rt:Transport,mounts:ContainerMount[],cwd:ContainerMount['
   }
 }
 
-function probe(root:string,rt:Transport){
+function probe(root:string,rt:Transport,mode:'author'|'observer'='author'){
   const candidate=join(root,'probe-files');
   mkdirSync(candidate,{mode:0o755});
   writeFileSync(join(candidate,'guard-input'),'frozen candidate',{mode:0o444,flag:'wx'});
@@ -195,7 +201,7 @@ function probe(root:string,rt:Transport){
     const result=rt.command(['container','start','--attach',container.id],8_000);
     if(result.status!==0||result.stdout.toString('utf8')!==version+'\n')
       throw new SoftwareVerificationBlocked('isolation-not-proven');
-    return {version,policyDigest:botCanonicalDigest({guard,containerOptions,image,runtime:rt.runtimeDigest}),isolation};
+    return {version,policyDigest:botCanonicalDigest({guard,...(mode==='author'?{bootstrap}:{}),containerOptions,image,runtime:rt.runtimeDigest}),isolation};
   }finally{container.remove();}
 }
 
@@ -228,6 +234,23 @@ function runCase(rt:Transport,id:string,stdin:string,signal:AbortSignal){
   });
 }
 
+export function pythonAuthorCase(
+  test:{id:string;expectedExitCode:number;expectedStdout:string;expectedStderr:string},nonce:string,
+  result:Awaited<ReturnType<typeof runCase>>,exit:ReturnType<typeof inspectExit>,
+){
+  const marker=Buffer.from(nonce+'\n'),finish=Buffer.from(nonce+':finished\n');
+  const launched=result.stderr.subarray(0,marker.length).equals(marker);
+  const errors=launched?result.stderr.subarray(marker.length):result.stderr;
+  const ended=(bytes:Buffer)=>bytes.subarray(-finish.length).equals(finish);
+  const stdout=ended(result.stdout)?result.stdout.subarray(0,-finish.length):result.stdout;
+  const stderr=ended(errors)?errors.subarray(0,-finish.length):errors;
+  const complete=result.complete&&launched&&ended(result.stdout)&&ended(errors)&&!exit.Running&&exit.ExitCode===result.exitCode;
+  const exitCode=complete?result.exitCode:null;
+  const matches=exitCode===test.expectedExitCode&&stdout.equals(Buffer.from(test.expectedStdout))&&stderr.equals(Buffer.from(test.expectedStderr));
+  return {id:test.id,exitCode,stdout:stdout.toString('base64'),stderr:stderr.toString('base64'),
+    status:exitCode===null?'unknown':matches?'pass':'fail',stdoutDigest:hash(stdout),stderrDigest:hash(stderr)} as const;
+}
+
 export async function runApprovedPythonVerification(root:string,ref:TreeRef,rawRecipe:unknown,signal:AbortSignal,expectedEnvironment:string){
   const recipe=pythonContainerRecipeSchema.parse(rawRecipe);
   return withSoftwareVerificationSnapshot(root,ref,recipe,signal,true,async ({run,snapshot,identity})=>{
@@ -237,16 +260,12 @@ export async function runApprovedPythonVerification(root:string,ref:TreeRef,rawR
     const deadline=AbortSignal.any([signal,AbortSignal.timeout(45_000)]);
     for(const test of recipe.cases){
       if(deadline.aborted)break;
-      const nonce='willyou-start:'+randomUUID(),marker=Buffer.from(nonce+'\n');
+      const nonce='willyou-start:'+randomUUID();
       const container=makeContainer(rt,[{host:snapshot,target:candidatePath}],candidatePath,
         ['-I','-S','-B','-c',bootstrap,join(candidatePath,recipe.entry),nonce,...test.args]);
       try{
         const result=await runCase(rt,container.id,test.stdin,deadline);
-        const launched=result.stderr.subarray(0,marker.length).equals(marker);
-        const stderr=launched?result.stderr.subarray(marker.length):result.stderr;
-        const matches=result.exitCode===test.expectedExitCode&&result.stdout.equals(Buffer.from(test.expectedStdout))&&stderr.equals(Buffer.from(test.expectedStderr));
-        cases.push({id:test.id,exitCode:launched?result.exitCode:null,stdout:result.stdout.toString('base64'),stderr:stderr.toString('base64'),
-          status:!result.complete||!launched?'unknown':matches?'pass':'fail',stdoutDigest:hash(result.stdout),stderrDigest:hash(stderr)});
+        cases.push(pythonAuthorCase(test,nonce,result,inspectExit(rt,container.id)));
       }finally{container.remove();}
     }
     rt.assertCurrent();
@@ -328,7 +347,7 @@ function startPeer(rt:Transport,id:string,signal?:AbortSignal){
 }
 
 function probeObserver(root:string,rt:Transport){
-  const author=probe(root,rt),peerFiles=join(root,'peer-probe'),oracleFiles=join(root,'oracle-probe');
+  const author=probe(root,rt,'observer'),peerFiles=join(root,'peer-probe'),oracleFiles=join(root,'oracle-probe');
   mkdirSync(peerFiles,{mode:0o755});mkdirSync(oracleFiles,{mode:0o755});
   const peer=makeContainer(rt,[{host:peerFiles,target:'/launcher'}],'/launcher',['-I','-S','-B','-c',probePeer]);
   try{
