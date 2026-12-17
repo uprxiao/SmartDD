@@ -1,0 +1,268 @@
+{
+  "case": "M17-A043",
+  "round": 591,
+  "status": "partial",
+  "head": "529faef4a",
+  "start": "2026-12-17T08:41:31Z",
+  "exit": {
+    "identity": {
+      "schema": 1,
+      "state": "running",
+      "pid": 29873,
+      "startedAt": "darwin-proc-v1:1797496891:67665"
+    },
+    "ports": [
+      64752,
+      64750
+    ],
+    "dataIdentity": {
+      "device": 16777234,
+      "inode": 135970691
+    },
+    "databaseSha256": "b39ad24f209d2d93a07935e6bc02fa1afd6e55f3d741df79f1d54f95e014d3c2",
+    "nativeProcesses": [
+      {
+        "pid": 29602,
+        "birth": "darwin-proc-v1:1797500407:431138"
+      }
+    ],
+    "stopped": true
+  },
+  "registered": "e326af5b6a53f8cef10215d11eda3e4e74236377",
+  "build": {
+    "verificationSha256": "4e5cfeaf1ee1a91aba39a41859bb7a4fb17c78678b9d6c58e36fd3a1f869f81d",
+    "asarSha256": "a990ec7a0879ce627a9cac057413d2c692d370b4de0d1c6473b870e16ab5ab56",
+    "mainSha256": "e0bb4f39ab424f7b516be4ea436dcc8bef9e5fb55aff1622c5ba874ba7b8d46c"
+  },
+  "work": [
+    {
+      "id": "3c2cc578-d267-4b26-9b3e-d30785a850c3",
+      "state": "running",
+      "current_plan_revision_id": "602e482a-3ba9-4f80-8c15-bfb85a42e4ff"
+    }
+  ],
+  "nodes": [
+    {
+      "node_key": "base",
+      "state": "complete"
+    },
+    {
+      "node_key": "cases",
+      "state": "complete"
+    },
+    {
+      "node_key": "coverage",
+      "state": "complete"
+    },
+    {
+      "node_key": "dependent",
+      "state": "pending"
+    },
+    {
+      "node_key": "domain",
+      "state": "complete"
+    },
+    {
+      "node_key": "final-integration",
+      "state": "pending"
+    },
+    {
+      "node_key": "integrate-domain",
+      "state": "blocked"
+    },
+    {
+      "node_key": "prepare-base",
+      "state": "complete"
+    },
+    {
+      "node_key": "qa",
+      "state": "pending"
+    },
+    {
+      "node_key": "review-base",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-dependent",
+      "state": "pending"
+    },
+    {
+      "node_key": "review-domain",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-integrated",
+      "state": "pending"
+    },
+    {
+      "node_key": "review-prepared",
+      "state": "complete"
+    },
+    {
+      "node_key": "review-release",
+      "state": "pending"
+    }
+  ],
+  "gates": [
+    {
+      "seq": 395,
+      "node": "domain",
+      "status": "DEFERRED"
+    },
+    {
+      "seq": 396,
+      "node": "review-domain",
+      "status": "PASS"
+    },
+    {
+      "seq": 439,
+      "node": "integrate-domain",
+      "status": "BLOCKED"
+    }
+  ],
+  "reads": [
+    {
+      "deniedReuse": 9,
+      "laterSameTaskTurnAndRef": 9
+    }
+  ],
+  "denials": [
+    {
+      "code": "INVALID_INPUT",
+      "message": "缺原尝试明确安全终态及受权续接凭据",
+      "layer": "auth",
+      "retryable": false,
+      "attemptCount": 0,
+      "retryExhausted": false,
+      "effectState": "not-started",
+      "nextAction": "核对收据及子任务状态后再操作"
+    },
+    {
+      "code": "INVALID_INPUT",
+      "message": "软件原始报告仅对当前目标的原作者及获准独立复核者开放",
+      "layer": "auth",
+      "retryable": false,
+      "attemptCount": 0,
+      "retryExhausted": false,
+      "effectState": "not-started",
+      "nextAction": "核对收据及子任务状态后再操作"
+    },
+    {
+      "code": "INVALID_INPUT",
+      "message": "不是该尝试获准的实际执行者",
+      "layer": "auth",
+      "retryable": false,
+      "attemptCount": 0,
+      "retryExhausted": false,
+      "effectState": "not-started",
+      "nextAction": "核对收据及子任务状态后再操作"
+    }
+  ],
+  "intentAfterStorage": 0,
+  "released": 20,
+  "defer": {
+    "run": "3c2cc578-d267-4b26-9b3e-d30785a850c3",
+    "evidence": "10308124-da90-45c7-92cd-ed2f4a558cd5",
+    "digest": "cec38e83188db269bd7ab089ee2ba289d13f67339afa5c376e45e40a4c628228",
+    "version": "526d1077-c335-4219-b085-e017066757c1",
+    "git": "dc77443e6db0aeb5f92acea1cb53329995958b78",
+    "files": [
+      "author_self_test.py",
+      "repair/.gitkeep",
+      "repair/__init__.py",
+      "repair/domain.py",
+      "repair/sla.py",
+      "repair/storage.py",
+      "spec.md",
+      "tests/.gitkeep",
+      "tests/test_domain.py",
+      "tests/test_sla.py",
+      "tests/test_storage.py"
+    ],
+    "observation": {
+      "kind": "validation-deferred",
+      "key": "storage-service",
+      "target": {
+        "artifactId": "440c3e02-4e7c-4fde-8969-af01eb53ef4d",
+        "versionId": "526d1077-c335-4219-b085-e017066757c1",
+        "ordinal": 1,
+        "digest": "5f06a77a2af182ea7ced19ddaa9be047db948dc7b183a9a3d9fd800773673f08"
+      },
+      "status": "blocked",
+      "changeFact": null,
+      "deferredMissing": [
+        {
+          "path": "repair/service.py",
+          "producer": {
+            "node": {
+              "itemId": "dependent"
+            },
+            "outputKey": "validated"
+          }
+        }
+      ],
+      "detail": "原作者自测已通过，Git 提交和工作副本均缺冻结后票文件，等待独立集成终验"
+    },
+    "contract": {
+      "key": "storage-service",
+      "criterionIds": [
+        "AC12",
+        "AC13",
+        "AC14",
+        "AC15"
+      ],
+      "expected": "Storage reopens service-created records",
+      "defer": {
+        "authoredOutputKey": "candidate",
+        "missing": [
+          {
+            "path": "repair/service.py",
+            "producer": {
+              "node": {
+                "itemId": "dependent"
+              },
+              "outputKey": "validated"
+            }
+          }
+        ],
+        "final": {
+          "integrated": {
+            "node": {
+              "itemId": "final-integration"
+            },
+            "outputKey": "release"
+          },
+          "validator": {
+            "itemId": "qa"
+          },
+          "validationKey": "full-28"
+        }
+      }
+    }
+  },
+  "storageBase": {
+    "attempt": "251d712f-a422-4420-8cfe-0647f031987f",
+    "base": "c90fc64bf8f5d0ab1667f5aed30edf4d6da0b396",
+    "files": [
+      "author_self_test.py",
+      "repair/.gitkeep",
+      "repair/__init__.py",
+      "repair/domain.py",
+      "repair/sla.py",
+      "spec.md",
+      "tests/.gitkeep",
+      "tests/test_domain.py",
+      "tests/test_sla.py"
+    ],
+    "serviceAbsent": true,
+    "domainAndSlaExact": true
+  },
+  "hashes": {
+    "owner.mjs": "edca08e1da2c7e7bd7cf504fa74fdd1cfb012588e71db83a2ace5d44d910eb79",
+    "live-scenario.mjs": "869d2a1c3316132d440463531c16a33ccadb278b0254cb957a24583e75798bf9",
+    "close591.mjs": "f4700983e5f72d597861c6bb10739ff6f70c4dd12956a0ebbe3150d9cbbedb59",
+    "proof/a043-actual-original-lead-validated-plan.json": "3d669a1b3a59b875aea9f3351ce5866840ea3288d96f4e858133a4613552d2f6",
+    "proof/A043-real-original-feature-acceptance.png": "ae83e98035270dbf7284b34372bec5fe6544c80add92c093d5ed554fada5254d",
+    "live591.log": "a8fc91e261f559b91345d805fda6f14d6a133f631a9ca35d3a36fb2331dad75d"
+  }
+}
