@@ -56,7 +56,7 @@ export function browserDefinition(runtime, resultEnvelope) {
   return {
     schema: 'smartdd-app-package-v2',
     appId: 'browser',
-    version: '0.1.7',
+    version: '0.1.8',
     displayName: '浏览器',
     description: '通过宿主工具使用本任务的内置浏览器。',
     hostApi: { min: 1, max: 1 },

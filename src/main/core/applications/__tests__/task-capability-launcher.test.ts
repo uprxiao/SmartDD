@@ -420,7 +420,7 @@ describe('M11 S4 data-only Mail v2 through the production task composition',()=>
 
  it('maps all fourteen legacy tools without package executables and preserves the bridge runtime identity',async()=>{
   const old=applications.builtin.packages.get(applications.builtin.packages.active('mail')!.packageHash),v2=await installV2();
-  expect(v2.version).toBe('1.1.2');expect(v2.manifest.schema).toBe('smartdd-app-package-v2');
+  expect(v2.version).toBe('1.1.3');expect(v2.manifest.schema).toBe('smartdd-app-package-v2');
   if(v2.manifest.schema!=='smartdd-app-package-v2')throw Error('v2 required');
   expect(v2.manifest.capabilities).toHaveLength(14);expect(v2.manifest.capabilities.map(c=>c.legacyTool!.name).sort()).toEqual(applicationToolDeclarations(old.manifest).map(t=>t.name).sort());
   expect(v2.manifest.runtime).toEqual(old.manifest.runtime);expect(v2.manifest.files.some(f=>f.executable||/\.(?:c?js|mjs|sh|py)$/.test(f.path))).toBe(false);

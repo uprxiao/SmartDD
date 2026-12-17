@@ -3,7 +3,7 @@ import {sampleKvDefinition} from './sample-kv/definition.mjs';
 import moduleCatalog from '../../src/shared/application-module-catalog.json' with {type: 'json'};
 // Trusted built-in package sources. Package versions are independent from the App version.
 // A change to the pinned runtime or any released file requires a new application version.
-const runtime = { id: 'applications', hash: 'e59ef49e84c092b57c779484cbaab812eefd4dc569493855db3ceab81a86d762', protocolMajor: 1 };
+const runtime = { id: 'applications', hash: '932aa629791d9dfd3c90ebdf4f000e0fea4eee75ce589320c5374225cb0813ad', protocolMajor: 1 };
 const str = (maxLength = 4096) => ({ type: 'string', maxLength });
 const integer = (minimum = 0, maximum = Number.MAX_SAFE_INTEGER) => ({ type: 'integer', minimum, maximum });
 const uuid = { type: 'string', pattern: '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$' };
@@ -123,8 +123,8 @@ const applicationResultV2 = (appId, capability, data) => object({
   operation: object({ id: uuid, requestId: nullable(uuid), origin: enumeration('ui','mcp','cli','internal'), effectState: enumeration('read-only','completed','unknown') }),
 });
 const { tools: oldMailTools, adapter: _oldMailAdapter, ...mailData } = structuredClone(mailV104Definition);
-const mailV112Definition = {
-  ...mailData, schema: 'smartdd-app-package-v2', version: '1.1.2', module: { id: 'mail', contractMajor: 1 }, entry: 'mcp',
+const mailV113Definition = {
+  ...mailData, schema: 'smartdd-app-package-v2', version: '1.1.3', module: { id: 'mail', contractMajor: 1 }, entry: 'mcp',
   connectionSlots: [{ slot: 'foxmail', required: false }, { slot: 'smtp', required: false }],
   skills: mailData.skills.map(skill => ({ ...skill, template: true })),
   capabilities: oldMailTools.map(tool => {
@@ -135,13 +135,13 @@ const mailV112Definition = {
       binding: { mcp: { tool: tool.name.replace(/_v1$/, '_v2') } }, input: tool.input, output: applicationResultV2('mail',policy,tool.output), description: tool.description };
   }),
 };
-definitions[definitions.findIndex(definition => definition.appId === 'mail')] = mailV112Definition;
+definitions[definitions.findIndex(definition => definition.appId === 'mail')] = mailV113Definition;
 
 // Additive ZenTao v2: stable business/reference rules, CLI primary, read-only MCP fallback.
 const zentaoModulePolicies = compiledModules.find(module => module.appId === 'zentao');
 const { tools: oldZentaoTools, adapter: _oldZentaoAdapter, ...zentaoData } = structuredClone(retainedV1Definitions.find(definition => definition.appId === 'zentao'));
-const zentaoV112Definition = {
-  ...zentaoData, schema: 'smartdd-app-package-v2', version: '1.1.2', module: { id: 'zentao', contractMajor: 1 }, entry: 'cli',
+const zentaoV113Definition = {
+  ...zentaoData, schema: 'smartdd-app-package-v2', version: '1.1.3', module: { id: 'zentao', contractMajor: 1 }, entry: 'cli',
   connectionSlots: [{ slot: 'zentao', required: true }],
   skills: zentaoData.skills.map(skill => ({ ...skill, template: true })),
   capabilities: oldZentaoTools.map(tool => {
@@ -156,7 +156,7 @@ const zentaoV112Definition = {
       }), description: tool.description };
   }),
 };
-definitions[definitions.findIndex(definition => definition.appId === 'zentao')] = zentaoV112Definition;
+definitions[definitions.findIndex(definition => definition.appId === 'zentao')] = zentaoV113Definition;
 
 definitions.push(sampleKvDefinition(runtime,applicationResultV2));
 
