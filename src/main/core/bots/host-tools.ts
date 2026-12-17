@@ -66,6 +66,7 @@ function tool<T extends z.ZodType>(name:string,description:string,schema:T,readO
   return {name,description,inputSchema:{...json,type:'object'},outputSchema:{type:'object'},contractMajor:1,
     annotations:{readOnlyHint,destructiveHint:!readOnlyHint,idempotentHint:readOnlyHint,openWorldHint:false}};
 }
+const observerRounds='Python 独立观察器按冻结配方在一次操作内执行各轮。按同一原报告的 observation.runs 逐轮核对全量结果与进程回执，不为每轮另发请求或要求不同 operationRef。';
 const managedTools=[
   tool('wy_work_memory_catalog','列出本实际成员获准且仍生效的本人私有及团队记忆摘要；不是权限或业务依据。',z.object({}).strict(),true),
   tool('wy_work_memory_read','读取获准当前确切记忆版本，不读取其他成员或旧的停止使用条目。',memoryLookup,true),
@@ -81,7 +82,7 @@ const managedTools=[
   tool('wy_work_submit_materials','仅交接单指定的准备成员提交本版需求或原型建议稿。使用原交接请求键和全部模板段落，交给负责人汇总。',submitMaterialsSchema,false),
   tool('wy_work_submit_plan','实际负责人提交完整候选计划供宿主核验；不是自动受理或用户确认。',planToolSchema,false),
   tool('wy_work_apply_plan','仅原正式负责人申请应用已核当前候选修订的准确引用；宿主重新检查原合同、实际权限、冻结执行版本和已发行节点。',botPlanRefSchema,false),
-  tool('wy_work_prepare_attempt','在当前封存计划内准备准确任务交接和原派发键，不启动原生任务。首选只传已读取的 node 和 instruction，宿主绑定当前实际 WorkRun 与节点合同摘要，不要手工猜测；若主动传 workRunId/contractDigest，必须与当前原值完全一致。',currentReserveSchema,false),
+  tool('wy_work_prepare_attempt','在当前封存计划内准备准确任务交接和原派发键，不启动原生任务。首选只传已读取的 node 和 instruction，宿主绑定当前实际 WorkRun 与节点合同摘要，不要手工猜测；若主动传 workRunId/contractDigest，必须与当前原值完全一致。'+observerRounds,currentReserveSchema,false),
   tool('wy_work_prepare_reattempt','仅为原已核尝试创建受权返工或补证意图。负责人选择实际下游失败的上游返工目标时，提供当前资料中精确的 upstreamRework 证据和上游原 previousId。missing-output-supplement 仅使用宿主已授权的原尝试、原合同和固定 instruction。提供原 previousId、reason、node、instruction；宿主核对当前 WorkRun 和节点合同。',reattemptSchema,false),
   tool('wy_work_dispatch','按照现有准确尝试的原派发键，核验并派发；未知只能查询原收据。',attemptLookup,false),
   tool('wy_work_dispatch_receipt','查询本实际派发来源的原受理回执；不重复发行。',attemptLookup,true),
@@ -94,8 +95,8 @@ const managedTools=[
   tool('wy_work_operation_receipts','以空对象或 before 分页列出本实际尝试的 M14 原生操作及回执状态。文档、软件和专业观察验证返回的 operationRef 可直接登记。',operationList,true),
   tool('wy_work_verify_document','执行当前冻结的确定性文档文本核对（作者验证或独立复核），只读实际现有封存字节；不接受期望/结果/判决覆盖，也不等于业务或软件测试。返回原操作引用供登记。',botVerifyDocumentSchema,false),
   tool('wy_work_document_receipt','只查询并校验本实际当前尝试的原确定性文档核对请求键和保留证据；不发行新动作。',documentReceipt,true),
-  tool('wy_work_verify_software','执行当前尝试已获准的固定软件测试。验证交付候选提交 target 和冻结 check；原版验证提交已确认的 baselineTarget 和相应 ordinary-bug-baseline 或 design-experiment 验证键，由宿主读取受理时的原 Git 版本。结果未知时只查询原收据。',botRunSoftwareCheckSchema,false),
-  tool('wy_work_software_receipt','按原请求键查询本实际尝试的软件验证收据。查询不启动测试。',documentReceipt,true),
+  tool('wy_work_verify_software','执行当前尝试已获准的固定软件测试。验证交付候选提交 target 和冻结 check；原版验证提交已确认的 baselineTarget 和相应 ordinary-bug-baseline 或 design-experiment 验证键，由宿主读取受理时的原 Git 版本。结果未知时只查询原收据。'+observerRounds,botRunSoftwareCheckSchema,false),
+  tool('wy_work_software_receipt','按原请求键查询本实际尝试的软件验证收据。found=false 仅表示此键无收据，不能推断其他请求未执行。同一检查已有原请求时查询原键，不换键重发。查询不启动测试。',documentReceipt,true),
   tool('wy_work_software_report','查看本人及当前获准复核范围内的实际软件报告。原版复现按 baselineTarget 和原 operationRef 读取。按候选目标查看报告列表，使用原 operationRef 与 reportKind=restoration 读取同候选的修复验证原件。',botReadSoftwareCheckReportSchema,true),
   tool('wy_work_register_evidence','以本次 attemptId 和宿主操作返回的 operationRef 登记实际证据。提交审核判决时使用登记响应的 id。',botRegisterEvidenceSchema,false),
   tool('wy_work_observe_code_review','记录本轮已全文读取的 Git 差异及独立专业判断。实现审提交原 binding。普通 Bug 的业务覆盖成员使用 kind=ordinary-bug-impact 核验范围与影响。提交本轮报告后给出各维判决，问题填 FAIL，材料不足填 BLOCKED。'+gitReviewExcerptInstruction+'返回原操作引用供登记。',botObserveCodeChangeSchema,false),
@@ -362,7 +363,10 @@ export class BotHostTools implements AgentHostTools{
       case 'wy_work_software_receipt':{
         const v=documentReceipt.parse(args);
         if(!this.d.softwareEvidence||!this.d.runtime.authorize(identity,'read-current'))throw Error('原软件验证收据授权不可核');
-        return this.d.softwareEvidence.receipt(source,v.attemptId,v.clientRequestId);
+        // MCP structured results must be objects. A missing key says nothing
+        // about a different request for the same frozen software check.
+        return this.d.softwareEvidence.receipt(source,v.attemptId,v.clientRequestId)??
+          {found:false,clientRequestId:v.clientRequestId};
       }
       case 'wy_work_software_report':{
         if(!this.d.softwareEvidence||!this.d.runtime.authorize(identity,'read-current'))throw Error('原软件报告读取授权不可核');

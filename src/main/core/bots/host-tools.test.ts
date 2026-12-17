@@ -94,3 +94,34 @@ describe('A021 dedicated Git base recheck at the actual host dispatch boundary',
     expect(reconcileDelegation).toHaveBeenCalledExactlyOnceWith(attemptId);
   });
 });
+
+describe('A053 software receipt lookup',()=>{
+  it('returns an explicit missing record for a rejected key and preserves the original receipt without issuing work',async()=>{
+    const name='wy_work_software_receipt',signal=new AbortController().signal;
+    const run={taskId:randomUUID(),runId:randomUUID(),turnId:randomUUID(),managedContext:{managedMcpTools:[name]}};
+    const context={run,signal} as unknown as Parameters<BotHostTools['call']>[0];
+    const attemptId=randomUUID(),original={operationRef:randomUUID(),status:'pass'};
+    const receipt=vi.fn().mockReturnValueOnce(null).mockReturnValueOnce(original),verify=vi.fn();
+    const authorize=vi.fn().mockReturnValue(true);
+    const tools=new BotHostTools({
+      runs:{active:()=>run},actors:{isManagedTask:()=>true,resolve:()=>run},
+      runtime:{authorize},softwareEvidence:{receipt,verify},
+    } as unknown as ConstructorParameters<typeof BotHostTools>[0]);
+    const read=(clientRequestId:string)=>tools.call(context,name,{attemptId,clientRequestId},signal);
+    await expect(read('qa-full28-round2')).resolves.toMatchObject({found:false,clientRequestId:'qa-full28-round2'});
+    await expect(read('qa-full28-round1')).resolves.toEqual(original);
+    authorize.mockReturnValue(false);
+    await expect(read('qa-full28-round1')).rejects.toThrow('授权不可核');
+    expect(receipt).toHaveBeenCalledTimes(2);
+    expect(verify).not.toHaveBeenCalled();
+  });
+});
+
+it('A053 exposes the same observer round contract to the assigning lead and the QA member',()=>{
+  for(const name of ['wy_work_prepare_attempt','wy_work_verify_software']){
+    const run={taskId:randomUUID(),runId:randomUUID(),turnId:randomUUID(),managedContext:{managedMcpTools:[name]}};
+    const tools=new BotHostTools({runs:{active:()=>run},actors:{isManagedTask:()=>true}} as unknown as ConstructorParameters<typeof BotHostTools>[0]);
+    const catalogue=tools.list({run,signal:new AbortController().signal} as unknown as Parameters<BotHostTools['list']>[0]);
+    expect(catalogue).toEqual([expect.objectContaining({name,description:expect.stringContaining('observation.runs')})]);
+  }
+});
