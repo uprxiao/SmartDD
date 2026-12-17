@@ -4084,6 +4084,15 @@ exec git "$@"
       const test=f.reserve('after');
       expect(test.inputs).toEqual(expect.arrayContaining([expect.objectContaining({artifact:target.ref}),expect.objectContaining({artifact:cases.ref})]));
       const tester=f.childFor(test.id,f.tester),row=f.attempts.row(test.id);
+      const qaContext=await runtime.readCurrent(runtime.identity(f.source(tester)),new AbortController().signal);
+      const qaChecks=JSON.parse(qaContext.markdown.split('\n\n')[1]).metadata.reviewChecks;
+      expect(qaChecks).toContainEqual(expect.objectContaining({currentTarget:target.ref,
+        prerequisites:{authorTerminalVerified:true,authorAttemptId:target.attemptId,implementationReviews:[]}}));
+      expect(f.quality.softwareTestPrerequisites({...row,contract_digest:'0'.repeat(64)},target,f.qaBinding)).toBeUndefined();
+      expect(f.quality.softwareTestPrerequisites(row,{...target,current:false},f.qaBinding)).toBeUndefined();
+      const terminal=vi.spyOn(f.attempts,'terminalVerified').mockReturnValueOnce(false);
+      try{expect(f.quality.softwareTestPrerequisites(row,target,f.qaBinding)?.authorTerminalVerified).toBe(false);}
+      finally{terminal.mockRestore();}
       const approvedCases=()=>f.quality.assertSoftwareTestAllowed(row,target,f.qaBinding,'实际验收');
       const original=f.attempts.inputs(row);
       const stale=original.map(input=>input.kind==='artifact'&&input.artifact.versionId===cases.ref.versionId?
@@ -4404,6 +4413,7 @@ exec git "$@"
     expect(reviewed.verdict).toBe('FAIL');
     runtime.forgetRun(reviewer.runId);
     f.finish(review.id,reviewer);
+    expect(f.quality.verifiedImplementationReviews(v1.artifact)).toEqual([]);
     expect(f.quality.refreshNode(f.runId,'one').status).toBe('FAIL');
     const lead={taskId:f.actor.taskId,runId:f.actor.runId,turnId:f.actor.turnId};
     const second=f.attempts.reserveReattempt(lead,f.input('one','reviewed exact V2 fixture'),first.id,'business-rework');
@@ -4420,6 +4430,7 @@ exec git "$@"
       failure:{receiptId:reviewed.id,dimensions:[dimensions[0]]}}]);
     const v2=version(second.id,again,2);
     expect(v1.artifact.ref.artifactId).toBe(v2.artifact.ref.artifactId);
+    expect(f.quality.verifiedImplementationReviews(f.repo.exact(f.runId,v1.artifact.ref))).toEqual([]);
     expect(f.repo.exact(f.runId,v1.artifact.ref).current).toBe(false);
     expect(()=>f.evidence.currentEvidence(f.runId,evidence.id)).toThrow('原实际证据');
     f.record(second.id,again,[{kind:'author-self-test',key:'check',target:v2.artifact.ref,status:'pass',changeFact:null,detail:'controlled V2 author check'}]);
@@ -4809,7 +4820,13 @@ exec git "$@"
     expect(git(candidate.root,'show','HEAD:local.txt')).toBe('first reviewed result');
     f.record(first.id,author,[{kind:'author-self-test',key:'check',target:artifact.ref,status:'pass',changeFact:null,detail:'actual fixture git show exact output'},{kind:'change-fact',key:'update',target:artifact.ref,status:'pass',changeFact:'update',detail:'exact private fixture change'}]);
     expect(f.finish(first.id,author).status).toBe('WAITING');
-    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),report=f.publish(review.id,reviewer,'report','review');f.validation(review.id,reviewer,report.ref);f.reviewOutcome(review.id,reviewer,artifact.ref,report.ref,'PASS');f.finish(review.id,reviewer);
+    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),report=f.publish(review.id,reviewer,'report','review');
+    f.validation(review.id,reviewer,report.ref);
+    const {receipt}=f.reviewOutcome(review.id,reviewer,artifact.ref,report.ref,'PASS');
+    expect(f.quality.verifiedImplementationReviews(artifact)).toEqual([]);
+    f.finish(review.id,reviewer);
+    expect(f.quality.verifiedImplementationReviews(artifact)).toEqual([{nodeKey:'review',receiptId:receipt.id,
+      targetVersionId:artifact.ref.versionId,dimensions:[{name:'技术',verdict:'PASS'},{name:'业务',verdict:'PASS'}]}]);
     expect(f.quality.nodeGate(f.runId,'one').status).toBe('PASS');
     const downstream=f.reserve('after'),before=f.count('agent_tasks');expect(downstream.inputs.some(i=>i.kind==='artifact'&&i.artifact.versionId===report.ref.versionId)).toBe(true);
     expect(git(f.dir,'rev-parse','HEAD')).toBe(originalBase);

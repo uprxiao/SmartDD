@@ -428,8 +428,11 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
         return {...output,sections:markdownTemplate(output.template.kind).sections,
           current:published?.attemptId===attempt.row.id?published.ref:null};
       });
-      const checks=attempt.current.node.contract.checks.filter(c=>botPlanNodeKey(c.reviewer)===attempt.row.node_key).map(c=>({...c,
-        currentTarget:this.host.artifacts.current(attempt.row.work_run_id,c.target)?.ref??null}));
+      const checks=attempt.current.node.contract.checks.filter(c=>botPlanNodeKey(c.reviewer)===attempt.row.node_key).map(c=>{
+        const target=this.host.artifacts.current(attempt.row.work_run_id,c.target);
+        const prerequisites=target&&this.host.quality?.softwareTestPrerequisites(attempt.row,target,c.binding);
+        return {...c,currentTarget:target?.ref??null,...(prerequisites?{prerequisites}:{})};
+      });
       const baselineChecks=softwareBaselineChecks(this.host.artifacts.db,attempt.row);
       const codeReviews=review?.targets.filter(item=>item.review)??[];
       const bugImpact=review?.targets.filter(item=>item.impact!==undefined)??[];

@@ -323,6 +323,34 @@ export class BotQualityService {
     return covered;
   }
   private coverageReady(runId:string,check:BotPlanQualityCheck){return this.coveredInputs(runId,check)!==null;}
+  softwareTestPrerequisites(row:ExecutionAttemptRow,target:BotArtifactView,binding:BotReviewBindingRef){
+    if(target.template.kind!=='implementation'||!target.current||target.workRunId!==row.work_run_id||
+      !this.attempts.inputs(row).some(i=>i.kind==='artifact'&&sameRef(i.artifact,target.ref)))return;
+    const {checkKind,reviewer}=this.checkContract(row.work_run_id,target,binding);
+    if(checkKind!=='test'||reviewer.row.node_key!==row.node_key||reviewer.row.instance_id!==row.member_id||
+      reviewer.row.contract_digest!==row.contract_digest||target.authorId===row.member_id||
+      target.source.taskId===row.agent_task_id)return;
+    const author=this.attempts.row(target.attemptId);
+    const authorTerminalVerified=author.work_run_id===row.work_run_id&&author.agent_task_id===target.source.taskId&&
+      author.agent_run_id===target.source.runId&&author.agent_turn_id===target.source.turnId&&this.attempts.terminalVerified(author);
+    return {authorTerminalVerified,authorAttemptId:author.id,implementationReviews:this.verifiedImplementationReviews(target)};
+  }
+  verifiedImplementationReviews(target:BotArtifactView){
+    if(!target.current||target.template.kind!=='implementation')return [];
+    const run=this.plans.hostRun(target.workRunId);
+    // Project only current, independently verified verdicts. Findings and other
+    // members' private reports are not part of the tester's handoff.
+    const gates=this.artifactGates(target.workRunId,target.ref);
+    return (run.plan.document?.checks??[]).flatMap(c=>{
+      if(botPlanNodeKey(c.target.node)!==target.nodeKey||c.target.outputKey!==target.outputKey)return [];
+      const contract=this.checkContract(target.workRunId,target,c.binding);
+      if(contract.checkKind!=='review'||!contract.independent)return [];
+      const gate=gates.find(g=>g.key===contract.key);
+      if(!gate?.receiptId||gate.targetVersionId!==target.ref.versionId||!gate.dimensions||gate.status!=='PASS')return [];
+      return [{nodeKey:contract.reviewer.row.node_key,receiptId:gate.receiptId,targetVersionId:gate.targetVersionId,
+        dimensions:gate.dimensions.map(({name,verdict})=>({name,verdict}))}];
+    });
+  }
   assertSoftwareTestAllowed(row:ExecutionAttemptRow,target:BotArtifactView,binding:BotReviewBindingRef,dimension:string){
     const {check,checkKind,reviewer}=this.checkContract(row.work_run_id,target,binding);
     const inputs=this.attempts.inputs(row);
