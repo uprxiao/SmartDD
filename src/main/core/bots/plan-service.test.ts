@@ -4749,7 +4749,7 @@ exec git "$@"
     f.db.prepare('UPDATE bot_artifact_versions SET git_proof_json=? WHERE id=?').run(JSON.stringify(proof),artifact.ref.versionId);expect(guard.admission(input)).toBe(ready);
     expect(git(f.dir,'rev-parse','HEAD')).toBe(verifiedSha);expect(git(candidate.root,'rev-parse','HEAD')).toBe(verifiedSha);
   },30000);
-  it('A043: frozen deferral cannot hide own/predecessor/unowned or ambiguous missing files, skipped local review, or incomplete/nonindependent integration criteria',()=>{
+  it.each([false,true])('A043: frozen deferral cannot hide own/predecessor/unowned or ambiguous missing files, skipped local review, or incomplete/nonindependent integration criteria (transitive base: %s)',transitive=>{
     const f=fixture();
     f.teams.updateMember({projectId:f.scope.projectId,teamId:f.team.id,instanceId:f.author.id,expectedRevisionId:f.author.revision.id,
       config:f.author.revision.config,review:{kind:'required',reviewerInstanceId:f.reviewer.id}});
@@ -4775,10 +4775,29 @@ exec git "$@"
     reject(d=>{task(d,3).integration=undefined;},'defer-integration');
     reject(d=>{task(d,3).integration!.sources=[{node:{itemId:'review'},outputKey:'report'}];},'git-integration-contract');
     reject(d=>{task(d,3).access.paths=task(d,3).access.paths.filter(p=>p.path!=='service.txt');},'git-integration-scope');
+    // A043: the Storage author starts on a previous integrated version.
+    // The next integration starts on the registered HEAD, so its diff also
+    // includes the base files, even though Storage only reads them.
+    function withBase(d:ReturnType<typeof candidate>){
+      const storage=task(d,0),integration=task(d,3);
+      const base={...structuredClone(task(d,2)),id:'base',inputs:structuredClone(storage.inputs),dependsOn:[],
+        access:{...storage.access,paths:[{path:'domain.txt',operation:'write' as const}]}};
+      d.entries.push(base);
+      storage.dependsOn.push({itemId:'base'});
+      storage.inputs.push({kind:'output',source:{node:{itemId:'base'},outputKey:'out'},artifactType:'document',versionPolicy:'current'});
+      storage.access.paths.push({path:'domain.txt',operation:'read'});
+      integration.access.paths.push({path:'domain.txt',operation:'read'});
+    }
+    if(transitive)reject(withBase,'git-integration-scope');
     reject(d=>{task(d,4).validation[0].criterionIds=['AC1'];},'defer-final');
     reject(d=>{task(d,4).ownerInstanceId=f.reviewer.id;task(d,4).roleKey=f.reviewer.revision.config.roleKeys[0];},'defer-final');
     reject(d=>{task(d,4).inputs=[...task(d,3).inputs];},'defer-final');
-    expect(f.submit(candidate()).state).toBe('validated');expect(f.count('bot_work_runs')).toBe(0);
+    const corrected=candidate();
+    if(transitive){
+      withBase(corrected);
+      task(corrected,3).access.paths.find(p=>p.path==='domain.txt')!.operation='write';
+    }
+    expect(f.submit(corrected).state).toBe('validated');expect(f.count('bot_work_runs')).toBe(0);
   });
   it.each(['local-fail','wrong-final','full-final','dedicated-final'] as const)('A043: actual isolated Git missing dependency and complete final target proof, %s (controlled semantic authority)',async mode=>{
     const f=executionFixture({deferredFlow:true});

@@ -193,9 +193,28 @@ export function validateBotPlan(document:BotPlanDocument,context:PlanValidationC
         !sameSet(actual,contract.sources.map(botPlanOutputKey))||contract.sources.some(s=>botPlanNodeKey(s.node)===id||!isBefore(botPlanNodeKey(s.node),id)||outputAt(s)?.output.template.kind!=='implementation'))
         issue('git-integration-contract',path+'.integration','实际集成须是明确独立 Git 写入任务，准确前置实现源与自身集成实现产物齐备；不得以复核报告或任意标签豁免前置基线');
       const write=task.access.paths.filter(p=>p.operation==='write').map(p=>p.path);
-      const sourcePaths=contract.sources.flatMap(s=>outputAt(s)?.contract.task.access.paths.filter(p=>p.operation==='write').map(p=>p.path)??[]);
-      if(sourcePaths.some(p=>!write.some(root=>root==='.'||root===p||p.startsWith(root+'/'))))
-        issue('git-integration-scope',path+'.access.paths','集成会实际涉及前置已声明写入范围，必须有明确当前访问请求；不会因集成标签自动扩大权限');
+      // A dedicated integration starts from the registered HEAD. As in
+      // M14GitInputAuthority.required, follow artifact inputs (including
+      // review reports), not unrelated ordering dependencies.
+      const pending=task.inputs.flatMap(i=>i.kind==='output'?[i.source]:[]);
+      const visited=new Set<string>();
+      while(pending.length){
+        const ref=pending.pop()!,key=botPlanOutputKey(ref);
+        if(visited.has(key))continue;
+        visited.add(key);
+        const upstream=outputAt(ref);
+        if(!upstream)continue;
+        const producer=upstream.contract.task;
+        if(upstream.output.template.kind==='implementation'){
+          const missing=producer.access.paths.find(p=>p.operation==='write'&&
+            !write.some(root=>root==='.'||root===p.path||p.path.startsWith(root+'/')));
+          if(missing){
+            issue('git-integration-scope',path+'.access.paths','集成缺少前置实现 '+key+' 的写入范围：'+missing.path+'。请明确申请完整集成范围，不会自动扩大权限。');
+            break;
+          }
+        }
+        for(const input of producer.inputs)if(input.kind==='output')pending.push(input.source);
+      }
     }
     for(const [n,method] of task.methods.entries()){
       if(!member?.revision.config.skills.some(s=>s.kind==='catalog'&&s.capabilityId===method.capabilityId))

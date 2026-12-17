@@ -1,0 +1,254 @@
+{
+  "case": "M17-A043",
+  "status": "partial",
+  "build": {
+    "verificationSha256": "078d05ce1c8509eb058349177b7b349bf3c095a44efe8ccd620eb6d3aacfde24",
+    "asarSha256": "a9f1e01e8d048e85532a231dc19ab54f8c497bba551aed904054320b81959409",
+    "mainSha256": "db5820455632c5a85681ee452fa7621f8d975fb03f7aaaf09d4df1b02a28cdc4"
+  },
+  "source": "af700a1b1",
+  "branch": "feature/0.1.8",
+  "platform": "darwin arm64",
+  "started": "2026-12-17T07:32:18Z",
+  "run": "33d5508f-9e0e-486e-8441-2cf7c60e98a7",
+  "complete": [
+    "base",
+    "review-base",
+    "prepare-base",
+    "review-prepared",
+    "domain",
+    "review-domain",
+    "cases",
+    "coverage"
+  ],
+  "original": "19fd6a3cbb25784269e01543b1f20733087da024",
+  "storageBase": {
+    "attempt": "012e832b-64b3-4382-bc38-b5bd239c1bf1",
+    "base": "009d6bd15c93932ed7ac72a40c70518bbcc7f8f3",
+    "files": [
+      "author_self_test.py",
+      "repair/.gitkeep",
+      "repair/__init__.py",
+      "repair/domain.py",
+      "repair/sla.py",
+      "spec.md",
+      "tests/.gitkeep",
+      "tests/test_domain.py",
+      "tests/test_sla.py"
+    ],
+    "serviceAbsent": true,
+    "domainAndSlaExact": true
+  },
+  "deferred": {
+    "run": "33d5508f-9e0e-486e-8441-2cf7c60e98a7",
+    "evidence": "faacc09a-cac6-4ed7-9b7b-07ccfbd277fe",
+    "digest": "9bfaaae68727c0e7c3125715301ded327076445cbf5719e575fb3caee88b80b1",
+    "version": "3385e3cd-2375-4d40-92e1-fe1db72ba444",
+    "git": "d5b6a9b716690dba901a333ce0c9827f9be6fffb",
+    "files": [
+      "author_self_test.py",
+      "repair/.gitkeep",
+      "repair/__init__.py",
+      "repair/domain.py",
+      "repair/sla.py",
+      "repair/storage.py",
+      "spec.md",
+      "tests/.gitkeep",
+      "tests/test_domain.py",
+      "tests/test_sla.py",
+      "tests/test_storage.py"
+    ],
+    "observation": {
+      "kind": "validation-deferred",
+      "key": "storage-service",
+      "target": {
+        "artifactId": "13b1197b-31b5-4646-8a93-86d08e46ae73",
+        "versionId": "3385e3cd-2375-4d40-92e1-fe1db72ba444",
+        "ordinal": 1,
+        "digest": "4590f90af879ef1c4431e16bc84516150f1ecd47188cad6489808138ba1e0ad6"
+      },
+      "status": "blocked",
+      "changeFact": null,
+      "deferredMissing": [
+        {
+          "path": "repair/service.py",
+          "producer": {
+            "node": {
+              "itemId": "dependent"
+            },
+            "outputKey": "validated"
+          }
+        }
+      ],
+      "detail": "原作者自测已通过，Git 提交和工作副本均缺冻结后票文件，等待独立集成终验"
+    },
+    "contract": {
+      "key": "storage-service",
+      "criterionIds": [
+        "AC12",
+        "AC13",
+        "AC14",
+        "AC15"
+      ],
+      "expected": "Storage reopens service-created records",
+      "defer": {
+        "authoredOutputKey": "candidate",
+        "missing": [
+          {
+            "path": "repair/service.py",
+            "producer": {
+              "node": {
+                "itemId": "dependent"
+              },
+              "outputKey": "validated"
+            }
+          }
+        ],
+        "final": {
+          "integrated": {
+            "node": {
+              "itemId": "final-integration"
+            },
+            "outputKey": "release"
+          },
+          "validator": {
+            "itemId": "qa"
+          },
+          "validationKey": "full-28"
+        }
+      }
+    }
+  },
+  "selfTest": {
+    "id": "404926e7-871c-48f1-85f2-9df51c667b96",
+    "digest": "e462664d5296db37232a2d0d30d8e80f38ffce474dcad27d1412bd95655e2629",
+    "bytes": 1151
+  },
+  "review": {
+    "id": "d3a8a33c-d45e-4f14-9f83-19fce67ecdb1",
+    "dimensions": [
+      [
+        "technical",
+        "PASS"
+      ],
+      [
+        "business",
+        "PASS"
+      ]
+    ]
+  },
+  "gate": "DEFERRED",
+  "changedFromRegistered": [
+    "repair/__init__.py",
+    "repair/domain.py",
+    "repair/sla.py",
+    "repair/storage.py",
+    "tests/test_domain.py",
+    "tests/test_sla.py",
+    "tests/test_storage.py"
+  ],
+  "storageOnly": [
+    "repair/storage.py",
+    "tests/test_storage.py"
+  ],
+  "error": {
+    "code": "INVALID_INPUT",
+    "message": "实际 Git 候选改动不属于当前冻结写入范围，且无可核的精确前置继承",
+    "layer": "auth",
+    "retryable": false,
+    "attemptCount": 0,
+    "retryExhausted": false,
+    "effectState": "not-started",
+    "nextAction": "核对收据及子任务状态后再操作"
+  },
+  "laterIntegrationIntents": 0,
+  "closed": {
+    "identity": {
+      "schema": 1,
+      "state": "running",
+      "pid": 41928,
+      "startedAt": "darwin-proc-v1:1797492732:873945"
+    },
+    "ports": [
+      56877,
+      56875
+    ],
+    "dataIdentity": {
+      "device": 16777234,
+      "inode": 135657986
+    },
+    "databaseSha256": "989ed3f62507e046f65f47e4b4bce0b073a8105a07ab944aab52755f11c5543a",
+    "nativeProcesses": [
+      {
+        "pid": 6236,
+        "birth": "darwin-proc-v1:1797496286:290407"
+      }
+    ],
+    "stopped": true
+  },
+  "turnsCompleted": 20,
+  "admissionsReleased": 20,
+  "comparison": {
+    "old": [
+      {
+        "code": "git-integration-scope",
+        "path": "entries.6.access.paths",
+        "message": "集成缺少前置实现 prepare-base:base-ready 的写入范围：repair/__init__.py。请明确申请完整集成范围，不会自动扩大权限。"
+      }
+    ],
+    "observed": [
+      {
+        "code": "git-integration-scope",
+        "path": "entries.6.access.paths",
+        "message": "集成缺少前置实现 prepare-base:base-ready 的写入范围：repair/__init__.py。请明确申请完整集成范围，不会自动扩大权限。"
+      }
+    ],
+    "correctedScope": [],
+    "individualReadOnlyRejected": 5
+  },
+  "hashes": {
+    "owner.mjs": "ecb5607614565bfc13016208afa05f276386563e4b1771d2cd9dacc19fdee089",
+    "live-scenario.mjs": "05a69c397669eddd3747fa8c0d3f9b1fa165f48091144458ddf10e61cc16919b",
+    "monitor590.py": "1c49f2aa4b217387238475d79e59f47c044bb6f7cc777abe8e70a022ce98a74e",
+    "proof/a043-actual-original-lead-validated-plan.json": "a8441f6be110ae1278f4588e35420f88dafffe284ead857ffcce7a7c6332fdbf",
+    "proof/A043-real-original-feature-acceptance.png": "d3c826d7fa4be2d99b1a5d014916c3c152375e0d0809b214f69cecb23f4db386",
+    "red590b.log": "d3248170a16381b4fab64eabc871bfc6e0028c211bac6c25f5eade7fd699ca09",
+    "green590.log": "a260db898d81da37fd3e86b12c6aa299a1ab53567c9008171506be2020995e63",
+    "compare590.log": "4edc40080114671b8236722a07d45429f96d251774e974fbf7f2afbc08633538",
+    "post590.log": "352ba29519ee296fb2f8814fabd80cc4b7ef1403dfd2df97cdfce17e57a0cc45",
+    "ts590d.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check590.ts": "1678e6814be928db69983428356b84469ace83e05892a41b3961856a9e4af02a",
+    "reg.config.ts": "0d2fbadc99fa44affb8d7cd86f9c923a70d660bc25357c1e1e91cdf58cfad895",
+    "close590.mjs": "1f24a6959bf471b0ba829a298df0c78c147fc63ad25606f6de39d4377fb56682",
+    "live590.log": "3e49ca7a2a3ac78e8f7515067b5d182a82f0db8d6bdbdf58411e25949330ec9e",
+    "all590b.log": "9cf6a68fdfa7dd9b6139ef814da5b8ce5832970b9d9a6f91ccea056f5386105d",
+    "native590b.log": "aecaec0f702fceea192452bdee603569f71d2c14aba446cfa392828b941486bb"
+  },
+  "productionChanges": {
+    "src/main/core/bots/plan-validation.ts": "52b0d6315043dad48d4aa9b9abf0a7289c6317d83ac28e1961a34dc0faadc539",
+    "src/main/core/bots/plan-service.test.ts": "2b69fe993a53c0af1b46fc99fbf8e0b5aba6eab5bb9ed1c794ab563a452f1031"
+  },
+  "fix": {
+    "regression": {
+      "files": [
+        "plan-service",
+        "work-launch",
+        "software-verification-receipt"
+      ],
+      "passed": 300,
+      "skipped": 0
+    },
+    "native": {
+      "version": "0.1.7",
+      "platform": "darwin",
+      "arch": "arm64",
+      "sqlite": "passed",
+      "pty": "passed",
+      "voiceBridge": "passed",
+      "fileBroker": "passed",
+      "officeRenderer": "passed",
+      "fileWatcher": "passed"
+    },
+    "asar": "a990ec7a0879ce627a9cac057413d2c692d370b4de0d1c6473b870e16ab5ab56"
+  }
+}
