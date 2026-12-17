@@ -70,7 +70,7 @@ import {BotHostWorkRuntime} from './work-runtime';
 import {BotMemoryService} from './memory-service';
 import {BotMemoryRuntimeAuthority} from './memory-runtime-authority';
 import type {BotConfigInput} from '@shared/bot-config';
-import type {botPlanDocumentSchema,botPlanTaskSchema,BotPlanActor} from '@shared/bot-plan';
+import {type botPlanDocumentSchema,botPlanTaskSchema,type BotPlanActor} from '@shared/bot-plan';
 import {missingOutputSupplementInstruction} from '@shared/bot-execution';
 
 // Same fixture on base where this module is genuinely absent.
@@ -843,6 +843,13 @@ it('A097 exposes the confirmed software contract and recipe selectors to the ori
  expect(planning.fieldContract.outputs).toContain('purpose 只能取 deliverable、support、review-evidence、test-evidence');
  expect(planning.fieldContract.outputs).toContain('中间成果用 support');
  expect(planning.fieldContract.stages).toMatch(/id.*title.*goal/);
+ const methods=botPlanTaskSchema.shape.methods;
+ const catalog={key:'architect',version:'1.0.0',packageDigest:'a'.repeat(64)};
+ expect(methods.safeParse([catalog]).success).toBe(false);
+ expect(planning.fieldContract.methods).toContain(Object.keys(methods.element.shape).join('、'));
+ expect(planning.fieldContract.methods).toMatch(/role-directory.*availableOfficialMethods.*key.*version/);
+ expect(planning.fieldContract.methods).toContain('未选方法时填空数组');
+ expect(methods.safeParse([{capabilityId:'official-architect',packageDigest:catalog.packageDigest,reason:'核对设计的边界'}]).success).toBe(true);
  expect(planning.nodeReferences.instruction).toMatch(/dependsOn.*对象/);
  expect(planning.fieldContract.access).toContain('非空字符串');
  expect(planning.fieldContract.validation).toMatch(/expected.*automaticTransientRetry.*onBusinessFailure/);

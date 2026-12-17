@@ -9,7 +9,7 @@ import type { AgentStore } from '../agent/agent-store';
 import type { AgentRunService } from '../agent/agent-run-service';
 import type {botPlanRefSchema} from '@shared/bot-work';
 import {botReferenceIdSchema} from '@shared/bot-config';
-import {botMarkdownTemplateKinds,botOutputContractSchema,botPlanNodeKey,botPlanOutputKey,type BotPlanActor} from '@shared/bot-plan';
+import {botMarkdownTemplateKinds,botOutputContractSchema,botPlanTaskSchema,botPlanNodeKey,botPlanOutputKey,type BotPlanActor} from '@shared/bot-plan';
 import type { BotActorService,ActualBotActor } from './actor-service';
 import type { BotTeamService } from './team-service';
 import type { BotWorkService } from './work-service';
@@ -575,6 +575,7 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
           fieldContract:{
             stages:'stages 每个阶段只填 id 和 title。goal 填在任务上，不填在阶段上。',
             task:'顶层任务使用 kind=task，填写 id、stageId、ownerInstanceId、roleKey、goal、dependsOn、acceptanceCriteriaIds、inputs、outputs、access、methods、validation 和 failurePolicy。ownerInstanceId 和 roleKey 使用当前团队材料中选中的成员和角色。',
+            methods:`每个已选方法只填 ${Object.keys(botPlanTaskSchema.shape.methods.element.shape).join('、')}。从 role-directory 中该成员的 availableOfficialMethods 读取可用官方方法的 capabilityId 和 packageDigest，填写任务选用理由 reason。目录的 key、version 不写入计划。未选方法时填空数组，必要方法缺失须报告阻塞。`,
             inputs:'输入 kind 使用 requirement、attachment 或 output。requirement 使用当前需求的 revisionId 和 digest。附件从 attachmentInputs 选取并原样引用，digest 是附件自身摘要。output 使用 source 的准确节点和产出键，并填 artifactType 与 versionPolicy=current。',
             outputs:`每项只填 key、artifactType、template 和 purpose。template 填写 kind 和 version=1。不要加 title。purpose 只能取 ${botOutputContractSchema.shape.purpose.options.join('、')}。最终交付用 deliverable，中间成果用 support，审核和测试证据分别用 review-evidence 和 test-evidence。`,
             access:'填写 mode、workspace、policyRef 和 paths。policyRef 必须是非空字符串，实际权限由宿主核验。paths 每项填写相对 path 及 operation，operation 取 read 或 write。',
