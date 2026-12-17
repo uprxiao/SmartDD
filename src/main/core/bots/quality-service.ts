@@ -500,15 +500,15 @@ export class BotQualityService {
       }catch{return [];}
     });
   }
-  private checkOnArtifact(target:BotArtifactView,check:BotPlanQualityCheck,applicability:Applicability,applicabilityEvidence:string[]):GateEntry{
+  private checkOnArtifact(target:BotArtifactView,check:BotPlanQualityCheck,applicability:Applicability,applicabilityEvidence:string[],requireFullReview=false):GateEntry{
     const key=reviewBindingKey(check.binding);
     const base={key,applicability,receiptId:null,evidenceIds:applicabilityEvidence};
-    // Missing change facts cannot grant a pass or exemption. A verified
-    // independent failure on this exact implementation still requires rework.
+    // Missing facts never grant an exemption. A strict review must still
+    // prove its exact receipt, independent dimensions and terminal state.
     const pending={...base,status:checkGate(applicability,null),reason:applicability==='unknown'?'实际适用事实待核':'冻结规则与实际事实不适用'};
     if(applicability==='not-required'||(applicability==='unknown'&&target.template.kind!=='implementation'))return pending;
     const history=this.reviewHistory(target.artifactId,key),row=history.filter(r=>r.target_version_id===target.ref.versionId).at(-1);
-    if(applicability==='unknown'&&row?.verdict!=='FAIL')return pending;
+    if(applicability==='unknown'&&row?.verdict!=='FAIL'&&!(requireFullReview&&row?.verdict==='PASS'))return pending;
     if(!row)return {...base,status:'NOT_EXECUTED',reason:'当前目标缺独立检查原收据'};
     try{
       const contract=this.checkContract(target.workRunId,target,check.binding),review=this.viewReview(row),attempt=this.attempts.row(row.attempt_id),report=this.reportFor(target.workRunId,row.report_version_id);
@@ -559,6 +559,7 @@ export class BotQualityService {
       reviewerInstanceId:failure.reviewer_id,reason:'原独立 FAIL 缺当前版本的同一复核合同或原评审者',
     });
     const result:GateEntry[]=[];
+    const strictTeamReviews:{key:string;reviewerId:string}[]=[];
     for(const check of checks){
       const key=reviewBindingKey(check.binding),failure=outstandingFailures.get(key);
       if(failure){
@@ -570,16 +571,31 @@ export class BotQualityService {
         }
       }
       let applies:Applicability='applicable',ids:string[]=[];
+      let requireFullReview=false;
       if(check.binding.kind==='team-rule'){
         const binding=check.binding,rule=rules.rules.find(r=>r.id===binding.ruleId);
         if(!rule){result.push({key,status:'BLOCKED',applicability:'unknown',receiptId:null,evidenceIds:[],reason:'冻结规则缺失'});continue;}
         applies=ruleApplicability(rule,facts);if(rule.when.some(c=>c.kind==='change-kind'))ids=changeIds;
+        // With no classification at all, enforce the full non-Bug path
+        // even on a first submission. Narrower or deferred rules stay pending.
+        if(!failure&&applies==='unknown'&&bugReview.kind==='default-skip'&&target.template.kind==='implementation'&&
+          rule.enabled&&rule.deferForWorkTypeId!==facts.workTypeId&&rule.when.length===2&&
+          rule.when.some(c=>c.kind==='template-kind'&&c.value==='implementation')&&
+          rule.when.some(c=>c.kind==='change-kind'&&c.value==='non-ordinary-bug')){
+          const required=rule.checks.find(c=>c.key===binding.checkKey);
+          if(required?.kind==='review'&&required.memberId&&new Set(required.dimensions).size>=2&&
+            !this.evidence.list(runId).some(row=>changeFactsForTarget(target.ref,row.proof).length)&&
+            this.hasImplementationProof(target,producer.contract.task.integration?.outputKey)){
+            requireFullReview=true;
+            strictTeamReviews.push({key,reviewerId:required.memberId});
+          }
+        }
       }else if(check.binding.kind==='ordinary-bug-review'){
         applies=ordinaryBugReviewApplicability(bugReview,policyChange);
         ids=changeIds;
       }
       const applicability=failure?'applicable':applies;
-      const decision=this.checkOnArtifact(target,check,applicability,ids);
+      const decision=this.checkOnArtifact(target,check,applicability,ids,requireFullReview);
       if(applicability!=='not-required'&&!this.coverageReady(runId,check)&&decision.status!=='FAIL')
         result.push({...decision,status:'BLOCKED',reason:'当前实际测试必须取得所读用例版本的独立业务覆盖通过；缺失或待核'});
       else result.push(decision);
@@ -625,7 +641,7 @@ export class BotQualityService {
           reviewBindingKey({kind:'team-rule',ruleId:rule.id,checkKey:check.key})===priorFailure.binding_key))
           ?{key:priorFailure.binding_key,reviewerId:priorFailure.reviewer_id}:undefined;
         const fullReview=bugReview.kind==='default-skip'?result.find(gate=>
-          [requiredReview,retainedReview].some(review=>review&&gate.key===review.key&&gate.reviewerInstanceId===review.reviewerId&&
+          [requiredReview,retainedReview,...strictTeamReviews].some(review=>review&&gate.key===review.key&&gate.reviewerInstanceId===review.reviewerId&&
             failedReviews.every(old=>old.binding_key===review.key&&old.reviewer_id===review.reviewerId))&&
           gate.status==='PASS'&&gate.targetVersionId===target.ref.versionId&&(gate.dimensions?.length??0)>=2):undefined;
         result.push(fullReview&&this.hasImplementationProof(target,producer.contract.task.integration?.outputKey)

@@ -2200,12 +2200,7 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
     expect(verifyChangeKind(target,[passedFact,{...failedFact,proof:{...contrary,
       observations:contrary.observations.map(fact=>({...fact,target:oldTarget}))}}])).toEqual(known);
   });
-  it.each([
-    ['ordinary Bug review',false,false],
-    ['new change team review',true,false],
-    ['new change team review with unclassified repair',true,true],
-    ['A099 unclassified implementation with an explicit independent failure','non-ordinary-bug',true],
-  ] as const)('A102: a failed %s still needs the same reviewer on the next repair',(_reviewKind,newChangeReview,unclassifiedRepair)=>{
+  function implementationReviewFixture(newChangeReview:boolean|'non-ordinary-bug',unclassifiedRepair:boolean){
     const f=executionFixture({gitFlow:true,ordinaryBugReview:!newChangeReview,newChangeReview});
     const git=(cwd:string,...args:string[])=>execFileSync('/usr/bin/git',['-C',cwd,...args],{encoding:'utf8',
       env:{PATH:'/usr/bin:/bin',HOME:f.root,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0'}}).trim();
@@ -2245,6 +2240,37 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
       f.finish(id,actor);
       return artifact.ref;
     };
+    return {f,first,author,publish,facts};
+  }
+  it.each([
+    ['full team review','non-ordinary-bug',true,true],
+    ['new-only condition',true,true,false],
+    ['missing native proof','non-ordinary-bug',false,false],
+  ] as const)('A098: unclassified first implementation with %s',(_name,condition,native,ready)=>{
+    const {f,first,author,publish}=implementationReviewFixture(condition,native);
+    const v1=publish(first.id,author,'GOOD\n',[]);
+    const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),report=f.publish(review.id,reviewer,'report','review');
+    f.validation(review.id,reviewer,report.ref);
+    expect(()=>f.reserve('after')).toThrow('前置');
+    const receipt=f.reviewOutcome(review.id,reviewer,v1,report.ref,'PASS').receipt;
+    expect(()=>f.reserve('after')).toThrow('前置');
+    f.finish(review.id,reviewer);
+    const gates=f.quality.artifactGates(f.runId,v1);
+    for(const key of [reviewBindingKey(f.binding),'ordinary-bug-policy']){
+      expect(gates.find(g=>g.key===key)).toMatchObject(ready
+        ?{status:'PASS',applicability:'unknown',receiptId:receipt.id,targetVersionId:v1.versionId}
+        :{status:'BLOCKED',applicability:'unknown'});
+    }
+    if(ready)expect(f.reserve('after').inputs).toContainEqual(expect.objectContaining({artifact:report.ref}));
+    else expect(()=>f.reserve('after')).toThrow('前置');
+  });
+  it.each([
+    ['ordinary Bug review',false,false],
+    ['new change team review',true,false],
+    ['new change team review with unclassified repair',true,true],
+    ['A099 unclassified implementation with an explicit independent failure','non-ordinary-bug',true],
+  ] as const)('A102: a failed %s still needs the same reviewer on the next repair',(_reviewKind,newChangeReview,unclassifiedRepair)=>{
+    const {f,first,author,publish,facts}=implementationReviewFixture(newChangeReview,unclassifiedRepair);
     const v1=publish(first.id,author,'GOOD \n',newChangeReview==='non-ordinary-bug'?[]:newChangeReview?['new']:facts);
     const review=f.reserve('review'),reviewer=f.childFor(review.id,f.reviewer),oldReport=f.publish(review.id,reviewer,'report','review');
     f.validation(review.id,reviewer,oldReport.ref);
