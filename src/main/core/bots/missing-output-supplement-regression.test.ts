@@ -842,6 +842,12 @@ it('A097 exposes the confirmed software contract and recipe selectors to the ori
  expect(planning.fieldContract.outputs).toMatch(/key.*artifactType.*template.*purpose/);
  expect(planning.fieldContract.outputs).toContain('purpose 只能取 deliverable、support、review-evidence、test-evidence');
  expect(planning.fieldContract.outputs).toContain('中间成果用 support');
+ const template=botPlanTaskSchema.shape.outputs.element.shape.template;
+ expect(planning.fieldContract.outputs).toContain('template.kind 只能取 '+template.shape.kind.options.join('、'));
+ for(const [invalid,valid] of [['design-document','design'],['review-report','review']]){
+  expect(template.safeParse({kind:invalid,version:1}).success).toBe(false);
+  expect(template.safeParse({kind:valid,version:1}).success).toBe(true);
+ }
  expect(planning.fieldContract.stages).toMatch(/id.*title.*goal/);
  const methods=botPlanTaskSchema.shape.methods;
  const catalog={key:'architect',version:'1.0.0',packageDigest:'a'.repeat(64)};
