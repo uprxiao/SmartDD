@@ -1187,6 +1187,47 @@ it('A092 withdraws original host-tool authority before stop callbacks and the na
  }finally{await business.close();}
 });
 
+it.each([true,false])('A098 notifies the lead once after its own intermediate document drains only with a passing gate (%s)',async valid=>{
+ const f=fixture();await f.qualify();
+ const draft=f.draft({title:'A098 lead specification and downstream document'}),lead=await f.start(draft),work=f.confirm(draft);
+ const owner=f.actors.hostBindingForTask(lead)!;
+ const direct=f.task(work,f.team.members.find(member=>member.id===owner.binding.instance_id)!,{
+  access:{mode:'enforced-read-only',policyRef:documentWorkPolicyId,workspace:'private-work-documents',paths:[]},
+  outputs:[{key:'out',artifactType:'document',template:{kind:'generic',version:1},purpose:'support'}]});
+ const downstream=f.task(work,f.author,{id:'two',dependsOn:[{itemId:'one'}],inputs:[
+  ...direct.inputs,{kind:'output',source:{node:{itemId:'one'},outputKey:'out'},artifactType:'document',versionPolicy:'current'}]});
+ const plan=await f.submit(work,lead,f.doc(work,[direct,downstream],{delivery:[{node:{itemId:'two'},outputKey:'out'}]}));
+ const {runId}=await f.accepted(work,lead,plan);
+ await f.actualStarted(lead);
+ await f.readAll(lead);
+ const a=await f.call(lead,'wy_work_prepare_attempt',reserveInput(f,runId,'one'));
+ await f.readAll(lead);
+ expect(await f.call(lead,'wy_work_dispatch',{attemptId:a.id})).toMatchObject({direct:true,mayIssueNative:false});
+ const ctx=metadata((await f.readAll(lead)).current);
+ expect(ctx.handoffTargets).toBeUndefined();
+ expect(ctx.directDocumentInstruction).toContain('不调用 wy_work_propose_handoff');
+ await submittedDocument(f,lead,a.id,valid?'Count: 17':'Count: 19');
+ const check=await checkedDocument(f,lead,a.id);
+ await f.readAll(lead);
+ await f.call(lead,'wy_work_register_evidence',{attemptId:a.id,operationRef:check.receipt.operationRef});
+ const notice=()=>f.store.turnByClientInput(lead,'bot-direct-document-downstream:'+a.id);
+ expect(notice()).toBeFalsy();
+ await f.finish(lead,'Lead submitted the intermediate specification.','completed');
+ await wait(()=>expect(f.attempts.row(a.id).settled_at).not.toBeNull());
+ expect(f.quality.nodeGate(runId,'one').status==='PASS').toBe(valid);
+ expect(f.quality.deliveryReadiness(runId).ready).toBe(false);
+ expect(f.count('agent_delegations')).toBe(0);
+ f.hostRuntime.reconcile(work.id);
+ f.hostRuntime.reconcile(work.id);
+ if(!valid){expect(notice()).toBeFalsy();return;}
+ expect(notice()).toMatchObject({source_kind:'notification'});
+ const next=await f.actualStarted(lead);
+ expect(next.turnId).toBe(notice()!.turn_id);
+ expect(f.count('bot_execution_attempts')).toBe(1);
+ await childFor(f,lead,runId,'two');
+ expect(f.count('agent_delegations')).toBe(1);
+},30000);
+
 it('A092 refuses the fully read direct submission while its original private directory is inaccessible',async()=>{
  const f=fixture();await f.qualify();
  const draft=f.draft({title:'A092 direct private workspace permission'}),lead=await f.start(draft),work=f.confirm(draft);

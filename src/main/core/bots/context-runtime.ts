@@ -456,7 +456,9 @@ export class BotContextRuntime implements ManagedContextAuthority,AttemptAuthori
           instruction:'全文读取原成果、原独立审核报告和明确失败判据，再修订并提交新版本。原审核收据保留为历史。'}}:{}),
         ...(reviewerRework?.length?{reviewerRework:{checks:reviewerRework,
           instruction:'全文读取自己在原审核中的失败报告及判据，对照当前准确版本重新审核。历史收据只提供复审背景，各维结论必须登记当前版本的独立证据。'}}:{}),
-        ...(actor.nodeKey!==null?{handoffTargets:this.host.attempts.handoffTargets(actor)}:{}),
+        ...(actor.nodeKey!==null?{handoffTargets:this.host.attempts.handoffTargets(actor)}:privateDocument?{
+          directDocumentInstruction:'本节点由负责人本人执行，不调用 wy_work_propose_handoff。提交文档、完成本轮验证并登记证据后结束当前回合，待宿主核对终态。后续回合按当前计划与门禁安排下游或申请交付。'
+        }:{}),
         ...(task.integration?{integration:{...task.integration,instruction:'全文读取本回合所需前置成果，再用 wy_work_integrate_git 请求集成。开启新读取周期，把返回的 gitCandidate 传给 wy_work_submit_artifact 提交集成成果。实际验证另行执行并登记。'}}:{}),
         ...(authorRef?{authorGit:{ref:authorRef,
           instruction:'全文读取本轮 Git 作者资料。终端命令即使只读，也消耗当前读取回执。每条命令或直接文件写入前，开启一次新的 wy_work_context 读取周期，完成当前 required 输入。'+

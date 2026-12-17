@@ -541,14 +541,18 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     const signals=[...this.liveDirectCompletions].filter(([,owner])=>owner===runId).map(([id])=>id);
     if(!signals.length)return;
     const discard=()=>this.discardDirectCompletions(runId),current=this.d.plans.hostRun(runId);
-    const {run,plan,work,nodes}=current,node=nodes[0],task=node?.contract.task;
-    // This notification is limited to a completed, single-owner private text document.
+    const {run,plan,work,nodes}=current;
+    const single=nodes.length===1;
+    const completed=new Set(signals.map(id=>this.d.attempts.row(id).node_key));
+    const node=nodes.find(n=>completed.has(n.row.node_key)),task=node?.contract.task;
+    // A direct intermediate document has no delegated child to notify its parent.
+    // Wake the original lead only. This does not reserve or dispatch a successor.
     // Frozen Markdown and document checks define this scope. An enforced read-only
     // native session can still publish the document through the authorized host.
     // A recovery scan has no live signal and must not start another turn.
     if(run.state!=='running'||run.ended_at!==null||work.row.state!=='accepted'||!work.confirmation||
       work.confirmation.revisionId!==work.requirement.id||work.confirmation.requirementDigest!==work.requirement.digest||
-      plan.requirementRevisionId!==work.requirement.id||nodes.length!==1||!plan.document||plan.document.checks.length||!task||
+      plan.requirementRevisionId!==work.requirement.id||!plan.document||(single&&plan.document.checks.length)||!node||!task||
       task.access.workspace!=='private-work-documents'||task.access.policyRef!==documentWorkPolicyId||
       (task.access.mode!=='write'&&task.access.mode!=='enforced-read-only')||task.access.paths.length||task.integration||
       task.outputs.some(o=>o.template.kind==='implementation')||task.validation.some(v=>!v.documentCheck||v.defer)){
@@ -561,13 +565,28 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     if(row.state==='unknown'||['failed','cancelled','blocked'].includes(row.state)){discard();return;}
     if(row.settled_at===null)return; // Await the actual original drain, not just turn.ended.
     const {taskId}=this.lead(runId),terminal=originalM14TurnTerminal(this.d.store,row.source_task_id,row.source_turn_id);
-    const ready=this.d.quality.deliveryReadiness(runId);
     if(taskId!==row.source_task_id||!this.d.attempts.terminalVerified(row)||!terminal||terminal.turn.status!=='completed'||terminal.turn.run_id!==row.source_run_id||
-      !ready.ready||ready.nodes.length!==1||ready.nodes[0].status!=='PASS'||ready.nodes[0].attempt?.id!==row.id||ready.deferrals.length||
       !this.db.prepare("SELECT 1 FROM bot_work_actor_bindings WHERE id=? AND task_id=? AND instance_id=? AND instance_revision_id=? AND work_run_id=? AND node_key IS NULL AND state='active'")
         .get(row.source_actor_id,taskId,row.member_id,row.member_revision_id,runId)||
       this.d.admissions.activeForRun(runId).length||!this.canContinue(runId).ready||this.d.store.queuedTurns(taskId).length||
       this.db.prepare("SELECT 1 FROM bot_work_events WHERE work_run_id=? AND kind='work-delivery-requested'").get(runId)){
+      discard();return;
+    }
+    if(!single){
+      const gate=this.d.quality.nodeGate(runId,row.node_key);
+      const pending=gate.status==='PASS'&&gate.attempt?.id===row.id&&nodes.some(next=>
+        next.row.state==='pending'&&next.contract.dependencies.includes(row.node_key)&&
+        !next.contract.task.outputs.every(o=>o.purpose==='review-evidence')&&
+        !this.d.attempts.latestForNode(runId,next.row.node_key)&&
+        next.contract.dependencies.every(dep=>this.d.quality.dependencyReady(runId,next.row.node_key,dep)));
+      const key='bot-direct-document-downstream:'+row.id;
+      if(pending&&!this.d.store.turnByClientInput(taskId,key))this.d.tasks.enqueueHost(taskId,key,
+        `原负责人文档尝试 ${row.id} 已通过并结束，存在待处理的直接下游。请通过 wy_work_context 核对原计划、当前输入和门禁，按职责继续安排工作。此通知不代表交付或下游受理。`,
+        'notification',false,row.source_turn_id);
+      discard();return;
+    }
+    const ready=this.d.quality.deliveryReadiness(runId);
+    if(!ready.ready||ready.nodes.length!==1||ready.nodes[0].status!=='PASS'||ready.nodes[0].attempt?.id!==row.id||ready.deferrals.length){
       discard();return;
     }
     const key=directDocumentCompletionKey+row.id;
