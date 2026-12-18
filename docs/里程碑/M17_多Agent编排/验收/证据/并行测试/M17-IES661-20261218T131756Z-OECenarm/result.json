@@ -1,0 +1,232 @@
+{
+  "previous": {
+    "pid": 7951,
+    "seq": 1057,
+    "released": 44,
+    "exited": 187,
+    "quickCheck": "ok",
+    "driverReadAfterExitFailed": true
+  },
+  "new": {
+    "build": {
+      "verificationSha256": "48da4d9cb2f9b7c07de01dbafb04b24db24097daf92614b6fadf0672b0e4be6f",
+      "asarSha256": "ce9f8e3581c52171c7a53c52b3bbcffd14661d6ec7810cc5a29c8e955d71fdaf",
+      "mainSha256": "0f2b94168afa496319369fe40240df77996d5f17c7fcbdaaff781d7c80c340a0"
+    },
+    "pid": 55162,
+    "probes": {
+      "reader": {
+        "requestId": "662fb3e9-1a20-424d-8f8f-b1798789e8aa",
+        "model": "gpt-6.1-sol",
+        "effort": "high",
+        "state": "verified",
+        "proof": "02e43be1be833fd417cbabfba9f5d86e40f9066f385d609a0f35b54f720bca7f",
+        "ms": 187981
+      },
+      "writer": {
+        "requestId": "2464654d-0a52-48bc-a823-54ef445c9453",
+        "model": "gpt-6.1-sol",
+        "effort": "high",
+        "state": "verified",
+        "proof": "91ae57715163b99d48cad982bc512cf8fab813acb85c70623bf0d78c9f9aea33",
+        "ms": 43138
+      }
+    }
+  },
+  "plans": [
+    {
+      "lane": "P1",
+      "launch": 51,
+      "run": "d09540f4-a5c0-4e48-a185-c8a2a55614db",
+      "digest": "e204d1988271710c6a0dad5cbdd91bc8eb55ccd2e850af71ea2b7b8628ef014e",
+      "leadTurn": "b15e3d5d-7696-4af7-9869-24febd723f1a",
+      "qaDependencies": [
+        {
+          "itemId": "final-integration"
+        },
+        {
+          "itemId": "cases"
+        },
+        {
+          "itemId": "coverage"
+        },
+        {
+          "itemId": "review-release"
+        }
+      ],
+      "wait": [
+        "review",
+        "coverage"
+      ],
+      "nodeCount": 11,
+      "checks": 6,
+      "ordinal": 2
+    },
+    {
+      "lane": "P2",
+      "launch": 35,
+      "run": "eae82efe-2ebf-41b0-b098-5dbb626c1b13",
+      "digest": "21d0b97c4f105f08fa5598e1c31292069eb2d535cb8340b123935f941f041757",
+      "leadTurn": "4125b817-ef17-48c7-ac64-88f8b03b52ce",
+      "qaDependencies": [
+        {
+          "itemId": "final-integration"
+        },
+        {
+          "itemId": "cases"
+        },
+        {
+          "itemId": "coverage"
+        },
+        {
+          "itemId": "review-release"
+        }
+      ],
+      "wait": [
+        "review",
+        "coverage"
+      ],
+      "nodeCount": 11,
+      "checks": 6,
+      "ordinal": 1
+    }
+  ],
+  "guards": {
+    "owner.mjs": "4d039a2ba0072a05da0b141258b1a7e41c6fedfc7d82f5301b40d39311dbda06",
+    "watch.mjs": "983527fed606171e638d12f0389471cad2e69013ed8082f0ebc7048a9357ea35",
+    "verify660.py": "9b0c5ceaed7bce2d688632c9e72df14e025ecc0ac30c907dc413bb6662ef694a",
+    "plans660.py": "52d9a251b3381c5df83d551f2aeafbbf1f0038208f1911643973eb8f26e9dd8e",
+    "armed660.py": "563b522f3bdd056ebecfc7b1e4103485229068dc8cb1779bb97ee7f4ede14ec7",
+    "replay643.mjs": "18c351995532f8159235213d6093efa62aa4087b3a83f9c41eda651791965675"
+  },
+  "domain": {
+    "overlapMs": 357744,
+    "witness": 1797599265965,
+    "authors": [
+      {
+        "run": "eae82efe-2ebf-41b0-b098-5dbb626c1b13",
+        "attempt": "271caa04-02b1-4f0f-b09b-4360dd0a29bd",
+        "version": "38856639-c56e-4087-8442-efca7c76d37c",
+        "head": "9e66a4f729cb736dc3b0c623cf6893c3ceb6eb12",
+        "base": "81603caa6bac211a006894aa629dfc5cb5875b33",
+        "selfCheck": "pass",
+        "files": [
+          "repair/__init__.py",
+          "repair/domain.py",
+          "tests/test_domain.py"
+        ],
+        "started": "2026-12-18T13:07:45.895Z",
+        "ended": "2026-12-18T13:13:49.826Z",
+        "released": 1797599631290
+      },
+      {
+        "run": "d09540f4-a5c0-4e48-a185-c8a2a55614db",
+        "attempt": "bda2d0cc-f5bd-4f47-bc40-95dbc5bc5356",
+        "version": "b6dc6552-b479-448e-a2f3-547764b6425a",
+        "head": "8b0bc4c8f6864425c97b8f082ea163e266803182",
+        "base": "81603caa6bac211a006894aa629dfc5cb5875b33",
+        "selfCheck": "pass",
+        "files": [
+          "repair/__init__.py",
+          "repair/domain.py",
+          "tests/test_domain.py"
+        ],
+        "started": "2026-12-18T13:07:18.100Z",
+        "ended": "2026-12-18T13:13:43.639Z",
+        "released": 1797599624588
+      }
+    ]
+  },
+  "coverage": {
+    "P1": {
+      "cases": {
+        "member": "efc85125-a257-4717-8584-7f2a38cb4934",
+        "attempt": "5236c823-42cf-455b-8f67-1f15140730f6",
+        "task": "6ff707fa-a7b0-4c9e-b6fd-caacb4843f6e",
+        "turn": "5b2e8a9a-0ce0-4568-af5b-8be91b1fe3c8",
+        "start": "2026-12-18T13:07:34.705Z",
+        "end": "2026-12-18T13:11:28.870Z",
+        "version": "44d3a043-05ce-4ce3-86ed-1b7fefed1e6e",
+        "digest": "8b5323d88e60bebd37490955c62b72c7d0437b175b81fb16debf8c880d6265fd",
+        "created": 1797599411082,
+        "settled": 1797599489883,
+        "requirement": "a82a24dcce2ba0133fe3cb757d6c436a187d4eaccbb047a7a00be2bfb6d227aa",
+        "caseCount": 28,
+        "caseDigest": "be8dfa2225c8dc2989a533fec0750cec8fe5460dabc51d01ec88f6755d04cbe0"
+      },
+      "domain": {
+        "member": "8835e31d-5cad-48cb-a646-be06ebe9465b",
+        "attempt": "bda2d0cc-f5bd-4f47-bc40-95dbc5bc5356",
+        "task": "364335fd-00d8-4200-a4e5-558baf8d27e6",
+        "turn": "059afd14-b099-49b6-94b2-615b5143e639",
+        "start": "2026-12-18T13:07:18.100Z",
+        "end": "2026-12-18T13:13:43.639Z",
+        "version": "b6dc6552-b479-448e-a2f3-547764b6425a",
+        "digest": "6dc8730c585d798d8fa5d2ef9bb03449214f739ca1906ec43676d96a79ffcc9e",
+        "created": 1797599474429,
+        "settled": 1797599624597
+      },
+      "coverage": {
+        "member": "a90b3f11-eb22-404c-b9ad-1d9c7dc2faad",
+        "attempt": "65db61f4-1f87-4591-88a2-b0c142133f03",
+        "task": "77d4eb00-02eb-44c2-a66c-f989efb412bd",
+        "turn": "c65184f6-1414-4766-8228-8fae089ad427",
+        "start": "2026-12-18T13:11:47.576Z",
+        "end": "2026-12-18T13:15:18.220Z",
+        "version": "f95841c6-4a11-4673-baf4-f825b7546e10",
+        "digest": "e88717e566404331f5f07e3ca8b93f92718a9e2b01e8e4cbf51bab320e248744",
+        "created": 1797599614391,
+        "settled": 1797599719017,
+        "target": "44d3a043-05ce-4ce3-86ed-1b7fefed1e6e",
+        "dimensions": [
+          "scope"
+        ]
+      }
+    },
+    "P2": {
+      "cases": {
+        "member": "3bcc3474-22bb-46f8-b207-53e00d07dd03",
+        "attempt": "64da5a3f-10b6-4ac1-b7ea-8ddf2434a3cf",
+        "task": "6d87466a-205c-42eb-8e9d-a182628c95aa",
+        "turn": "c6ca48e0-518e-4126-8345-0866b084e8ce",
+        "start": "2026-12-18T13:07:35.097Z",
+        "end": "2026-12-18T13:11:04.035Z",
+        "version": "bcd41ca9-a52b-49d9-beb4-9c94f03e9e3e",
+        "digest": "eb3390ea842ea0cd0f91577c537d526f464a21987e5c8c545068dd10674b4502",
+        "created": 1797599412026,
+        "settled": 1797599464797,
+        "requirement": "cba690e53c0ce84aa5bd5f9574c21f80cb56dde1e0ae7efdd82ee497efa04547",
+        "caseCount": 28,
+        "caseDigest": "be8dfa2225c8dc2989a533fec0750cec8fe5460dabc51d01ec88f6755d04cbe0"
+      },
+      "domain": {
+        "member": "30b02597-d147-4f44-b8d5-f2e127d64e0a",
+        "attempt": "271caa04-02b1-4f0f-b09b-4360dd0a29bd",
+        "task": "abe0436a-0940-4dd3-b55c-2c0ee5277d49",
+        "turn": "2679cce6-f409-4966-99f8-47384071b6f8",
+        "start": "2026-12-18T13:07:45.895Z",
+        "end": "2026-12-18T13:13:49.826Z",
+        "version": "38856639-c56e-4087-8442-efca7c76d37c",
+        "digest": "a8f187efc5c72dcf66439a82ef46fde8b29bf0c9c0b9528ce41fec3ef7e56c1f",
+        "created": 1797599548207,
+        "settled": 1797599631295
+      },
+      "coverage": {
+        "member": "39e5c3bc-47b1-4acd-8a48-51269c41a612",
+        "attempt": "87cb2b9d-6e25-473c-8512-48185a2e484f",
+        "task": "4e18f591-7d3a-4a77-983b-5cca905776bf",
+        "turn": "efa09f9a-adb9-4762-b28e-d4e2fe13e0a2",
+        "start": "2026-12-18T13:11:21.251Z",
+        "end": "2026-12-18T13:14:35.218Z",
+        "version": "292185ae-4268-4b34-86a9-fbc3ee7e0397",
+        "digest": "764997da52bc1fd93f4e67fe21af2c44723f7e9d583043f8d2e4fb424b98a08e",
+        "created": 1797599578105,
+        "settled": 1797599675709,
+        "target": "bcd41ca9-a52b-49d9-beb4-9c94f03e9e3e",
+        "dimensions": [
+          "scope"
+        ]
+      }
+    }
+  }
+}
