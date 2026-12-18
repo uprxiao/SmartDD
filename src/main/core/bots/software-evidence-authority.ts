@@ -46,7 +46,8 @@ const intentSchema=z.object({input:botRunSoftwareCheckSchema,source:sourceSchema
 type Intent=z.infer<typeof intentSchema>;
 // Keep exception text out of durable events. This optional stage only
 // differentiates unknown outcomes that have no committed report.
-const failureStage=z.enum(['before-run-check','root-ready','runner','report-validation','after-run-check',
+const failureStage=z.enum(['before-run-check','preflight-candidate','preflight-mismatch','root-ready',
+  'ready-actor','ready-candidate','ready-mismatch','preflight-owner','runner','report-validation','after-run-check',
   'content-prepare','final-check','content-register','receipt-write']);
 const repairReasonSchema=z.union([softwareVerificationBlockedReasonSchema,z.enum(['detector-changed','verification-unavailable'])]);
 const repairReportSchema=z.object({status:z.enum(['pass','fail','unknown','blocked']),report:botContentRefSchema.nullable(),reason:repairReasonSchema.optional()}).strict()
@@ -323,22 +324,29 @@ export class SoftwareEvidenceAuthority implements EvidenceAuthority{
     }).immediate();
     if(reservation.duplicate)return {...reservation.view,duplicate:true};
     const {row,approval,original,intent,repair,before,id}=reservation;
+    let stage:z.infer<typeof failureStage>='before-run-check',failedAt:End['failureStage'];
     const assertCurrent=()=>{
+      const beforeRoot=stage==='before-run-check',afterRoot=stage==='ready-actor';
       const fresh=this.d.attempts.verifyActor(source,row.id,'verify-software');
-      if(!same(this.checkIntent(fresh.actor,fresh.row,input).intent,intent))throw Error('当前软件验证的原角色、权限或候选已经变化');
+      if(beforeRoot)stage='preflight-candidate';
+      if(afterRoot)stage='ready-candidate';
+      const current=this.checkIntent(fresh.actor,fresh.row,input).intent;
+      if(beforeRoot)stage='preflight-mismatch';
+      if(afterRoot)stage='ready-mismatch';
+      if(!same(current,intent))throw Error('当前软件验证的原角色、权限或候选已经变化');
       return fresh;
     };
     let report:PreparedBotContent|undefined,repairContent:PreparedBotContent|undefined,outcome:End['status']='unknown',blockedReason:End['blockedReason'];
     let restored:Awaited<ReturnType<SoftwareEvidenceAuthority['checkRepair']>>|undefined;
-    let stage:z.infer<typeof failureStage>='before-run-check',failedAt:End['failureStage'];
     try{
       assertCurrent();
       stage='root-ready';
       await mkdir(this.d.root,{recursive:true,mode:0o700});
       if(!(await lstat(this.d.root)).isDirectory())throw Error('软件验证私有根目录身份不符');
       const root=await realpath(this.d.root);
-      stage='before-run-check';
+      stage='ready-actor';
       assertCurrent();
+      stage='preflight-owner';
       if(!intent.environmentDigest)throw new SoftwareVerificationBlocked('isolation-not-proven');
       const owner=this.d.artifacts.owner(row.work_id);
       stage='runner';

@@ -20,7 +20,7 @@ const failure = 'private synthetic error detail must never be persisted';
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const commit = 'a'.repeat(40), tree = 'b'.repeat(40), environmentDigest = 'c'.repeat(64);
 const check = {kind:'author-self-test',key:'self'};
-type Stage = 'before-run-check'|'root-ready'|'runner'|'report-validation'|'after-run-check'
+type Stage = 'before-run-check'|'preflight-candidate'|'preflight-mismatch'|'ready-actor'|'ready-candidate'|'ready-mismatch'|'preflight-owner'|'root-ready'|'runner'|'report-validation'|'after-run-check'
   |'content-prepare'|'final-check'|'content-register'|'receipt-write';
 type Control = 'pass'|'fail'|'incomplete'|'blocked';
 type Reproduction = 'valid'|'wrong-base'|'wrong-role'|'wrong-output'|'wrong-run'|'unregistered'|'replaced-defect'|'unverified-source';
@@ -101,6 +101,7 @@ function fixture(problem: Stage | Control, dependency?:'missing'|'present', ordi
   let checks=0;
   const current = (request:typeof source) => {
     checks++;
+    if(problem==='ready-actor'&&checks===2)throw Error(failure);
     if((problem==='before-run-check'&&checks===1)||(problem==='after-run-check'&&checks===3)||
        (problem==='final-check'&&checks===4))throw Error(failure);
     return {...(request.taskId===qa.taskId?{actor:qa,row:qaRow}:{actor,row}),current:{node:{contract:{task:{validation}}}}};
@@ -153,12 +154,19 @@ function fixture(problem: Stage | Control, dependency?:'missing'|'present', ordi
       if(ref.artifactId!==defectRef.artifactId)return artifact;
       if(linked==='replaced-defect')throw Error('旧产物');
       return defect;
-    },assertInputsCurrent:vi.fn(),owner:()=>({id:row.work_id}),content},
+    },assertInputsCurrent:vi.fn(),owner:()=>{
+      if(problem==='preflight-owner')throw Error(failure);
+      return {id:row.work_id};
+    },content},
     evidence:{forAttempt:()=>experiment?[{attemptId:row.id,workRunId:row.work_run_id,source,createdAt:1,
       operationRef:experiment.originalOperationId,proof:experiment}]:registered()?[registered()]:[],get:()=>registered()},
     quality:{assertSoftwareReportAccess:reviewAccess},
     approvals:{forAttempt:(attempt:{id:string})=>attempt.id===qaRow.id?[baselineApproval]:[approval],repairForBaseline:()=>restore?fixedApproval:undefined},
-    git:{historicalSource:()=>({before:linked==='wrong-base'?{...original,tree:'6'.repeat(40)}:original,after:{commit,tree:sourceTree}})},
+    git:{historicalSource:()=>{
+      if((problem==='preflight-candidate'&&checks===1)||(problem==='ready-candidate'&&checks===2))throw Error(failure);
+      const changed=(problem==='preflight-mismatch'&&checks===1)||(problem==='ready-mismatch'&&checks===2);
+      return {before:linked==='wrong-base'?{...original,tree:'6'.repeat(40)}:original,after:{commit,tree:changed?'e'.repeat(40):sourceTree}};
+    }},
   } as never);
   const perform=(raw:unknown=input)=>authority.verify(source,raw,new AbortController().signal);
   const rows=()=>db.prepare('SELECT id,kind,causation_id,payload_json FROM bot_work_events ORDER BY seq').all();
@@ -319,7 +327,9 @@ it.each([['pass','missing'],['pass','present'],['fail','missing'],['incomplete',
     } finally {f.dispose();}
   });
 
-const stages: Stage[]=['before-run-check','root-ready','runner','report-validation','after-run-check',
+const preflight: Stage[]=['before-run-check','preflight-candidate','preflight-mismatch','root-ready',
+  'ready-actor','ready-candidate','ready-mismatch','preflight-owner'];
+const stages: Stage[]=[...preflight,'runner','report-validation','after-run-check',
   'content-prepare','final-check','content-register','receipt-write'];
 it.each(stages)('retains only a bounded %s stage on an original unknown without a report',async stage=>{
   const f=fixture(stage);
@@ -328,7 +338,7 @@ it.each(stages)('retains only a bounded %s stage on an original unknown without 
     expect(first).toMatchObject({status:'unknown',settled:true,duplicate:false});
     const end=f.closed();
     expect(JSON.stringify(f.rows())).not.toContain(failure);
-    const calls=['before-run-check','root-ready'].includes(stage)?0:1;
+    const calls=preflight.includes(stage)?0:1;
     expect(f.runner).toHaveBeenCalledTimes(calls);
     if(['final-check','content-register','receipt-write'].includes(stage)){
       expect(f.content.abort).toHaveBeenCalledExactlyOnceWith(f.proofId);
