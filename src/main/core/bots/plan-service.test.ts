@@ -1647,6 +1647,21 @@ describe('DEV-03B governed handoff, artifact, evidence and quality ledgers (actu
       expect(()=>f.reserve('after')).toThrow('前置');
     }
   });
+  it('A053 skips supplement rechecks for a completed attempt that already published an artifact',()=>{
+    const f=executionFixture({withReview:false});
+    f.quality.attachMissingOutputResults(f.results);
+    const attempt=f.reserve('one'),author=f.childFor(attempt.id,f.author),artifact=f.publish(attempt.id,author);
+    f.validation(attempt.id,author,artifact.ref);
+    expect(f.finish(attempt.id,author).status).toBe('PASS');
+    const permission=vi.spyOn(f.attempts,'canSupplementMissingOutput');
+    const terminal=vi.spyOn(f.attempts,'terminalVerified');
+    try{
+      expect(f.quality.safeMissingOutputSupplementInput(attempt.id)).toBeNull();
+      expect(f.quality.missingOutputSupplements(f.runId)).toEqual([]);
+      expect(permission).not.toHaveBeenCalled();
+      expect(terminal).not.toHaveBeenCalled();
+    }finally{permission.mockRestore();terminal.mockRestore();}
+  });
   it('A075: renderer receipts retain exact artifact history without returning withdrawn body text',()=>{
     const target=executionFixture({withReview:false}),independent=executionFixture({withReview:false});
     const prepared=[target,independent].map(f=>{

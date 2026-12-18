@@ -80,7 +80,11 @@ export class BotQualityService {
   private missingOutputFact(previous:ExecutionAttemptRow,requireCurrentPermission=true):MissingOutputFact|null{
     try{
       if(!this.results||!previous.delegation_id||!previous.agent_task_id||!previous.agent_attempt_id||!previous.agent_run_id||!previous.agent_turn_id||!previous.terminal_json||
-        previous.state!=='completed'||previous.settled_at===null||this.attempts.latestForNode(previous.work_run_id,previous.node_key)?.id!==previous.id||
+        previous.state!=='completed'||previous.settled_at===null)return null;
+      // Any published version rules out a missing-output supplement. Reject it
+      // before repeating native Git checks on every lead context/input read.
+      if(this.db.prepare('SELECT 1 FROM bot_artifact_versions WHERE attempt_id=?').get(previous.id))return null;
+      if(this.attempts.latestForNode(previous.work_run_id,previous.node_key)?.id!==previous.id||
         !(requireCurrentPermission?this.attempts.canSupplementMissingOutput(previous):this.attempts.terminalVerified(previous)))return null;
       const cur=this.plans.hostNode(previous.work_run_id,previous.node_key),task=cur.node.contract.task;
       if(cur.run.ended_at!==null||['unknown','cancelled','failed','delivered'].includes(cur.run.state)||cur.run.current_plan_revision_id!==previous.plan_revision_id||
@@ -89,7 +93,6 @@ export class BotQualityService {
       // A partly submitted, stale, or ambiguous version has a different
       // recovery contract. Never overwrite an existing current version.
       if(task.outputs.some(o=>this.artifacts.current(previous.work_run_id,{node:cur.node.contract.ref,outputKey:o.key})!==null)||
-        this.db.prepare('SELECT 1 FROM bot_artifact_versions WHERE attempt_id=?').get(previous.id)||
         this.evidence.forAttempt(previous.work_run_id,previous.id).length||this.recordedReviewsForAttempt(previous.work_run_id,previous.id).length)return null;
       this.artifacts.assertInputsCurrent(previous.work_run_id,this.attempts.inputs(previous));
       const actual=this.results.list(previous.work_run_id).filter(x=>x.attemptId===previous.id);
