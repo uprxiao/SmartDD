@@ -49,7 +49,7 @@ function setup() {
   const service = new AgentRunService({ store, drivers: new Map([['claude-sdk', driver('claude-sdk')], ['codex-app-server', driver('codex-app-server')]]), processes, host: { instanceId: 'host-1', pid: process.pid, startedAt: 'darwin-proc-v1:1:1' } });
   const taskId = store.createTask({ projectId: 'p1', dirId: null, cwd: '/w', title: '新任务', selection: { driverId: 'codex-app-server', profileId: 'cx', tier: 'ask' } });
   const base: OpenRunInput = { taskId, driverId: 'codex-app-server', profileId: 'cx', executable: { path: '/opt/codex', version: '0.169.0' }, cwd: '/w', env: { PATH: '/bin' }, stateRoot: '/h/.codex', compatibility: { extensions: true }, tier: 'ask' };
-  return { db, store, service, instances, taskId, base };
+  return { db, store, service, instances, taskId, base, processes };
 }
 
 function codexMeteringFixture(){
@@ -365,6 +365,35 @@ describe('运行服务', () => {
       expect(f.service.runForTask(f.taskId)?.runId).toBe(run.runId);
       await f.service.close(run.runId);
     }
+  });
+
+  it('A053 retains a slow bridge until its original drain and retires the owner exactly once', async () => {
+    const f = setup();
+    f.processes.ownedGroup = () => ({state:'stopped', processes:[]});
+    const exited = vi.fn(async () => { await new Promise<void>(resolve => setTimeout(resolve, 33_000)); });
+    const release = vi.fn();
+    const run = await f.service.open({...f.base, integrate:async () => ({
+      beforeFork:async () => {}, attached:async () => {}, exited, cancelBeforeFork:async () => {},
+      projectRuntime:{release},
+    })});
+    vi.useFakeTimers();
+    try {
+      const ended = () => f.db.prepare("SELECT count(*) FROM agent_events WHERE task_id=? AND event_type='run.ended'").pluck().get(f.taskId);
+      let returned = false;
+      const close = f.service.close(run.runId).then(() => { returned = true; });
+      await vi.advanceTimersByTimeAsync(20_001);
+      expect(returned).toBe(true);
+      expect(f.service.closingForTask(f.taskId)?.runId).toBe(run.runId);
+      expect(ended()).toBe(0);
+      expect(release).not.toHaveBeenCalled();
+      await f.service.close(run.runId);
+      await vi.advanceTimersByTimeAsync(13_000);
+      await close;
+      expect(f.service.closingForTask(f.taskId)).toBeUndefined();
+      expect(ended()).toBe(1);
+      expect(exited).toHaveBeenCalledTimes(1);
+      expect(release).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
   });
 
   it('A05 closes only old native nodes confirmed gone by their precise launch-group identity', async () => {

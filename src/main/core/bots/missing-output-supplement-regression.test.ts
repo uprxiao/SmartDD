@@ -1659,7 +1659,7 @@ it('A059 retains one actual M14 delegation when the response is lost after accep
  expect(f.count('bot_execution_attempts')).toBe(1);
 });
 
-it.each(['active','finished','unverified','revoked','read-only'])('A029 enforces the frozen review after actual author drain (%s)',async scenario=>{
+it.each(['active','finished','unverified','revoked','read-only','late-parent-drain'])('A029 enforces the frozen review after actual author drain (%s)',async scenario=>{
  const f=fixture(),scope={projectId:'project',teamId:f.team.id};
  const member=(role:string)=>f.team.members.find(m=>m.revision.config.roleKeys.includes(role))!;
  const reviewer=member('reviewer'),consumer=member('consumer');
@@ -1684,7 +1684,7 @@ it.each(['active','finished','unverified','revoked','read-only'])('A029 enforces
  const {runId}=await f.accepted(work,lead,plan);
  await f.actualStarted(lead);
  const original=f.source(lead),author=await childFor(f,lead,runId);
- if(scenario==='finished')await f.finish(lead);
+ if(scenario==='finished'||scenario==='late-parent-drain')await f.finish(lead);
  const candidate=await submittedDocument(f,author.childId,author.a.id,'Count: 17');
  if(scenario!=='unverified'){
   const check=await checkedDocument(f,author.childId,author.a.id);
@@ -1694,11 +1694,26 @@ it.each(['active','finished','unverified','revoked','read-only'])('A029 enforces
  const pending=()=>f.attempts.latestForNode(runId,'review');
  f.hostRuntime.reconcile(work.id);
  expect(pending()).toBeNull();
+ const blocked=DelegationService.prototype.blocked;
+ let draining=scenario==='late-parent-drain';
+ const hold=draining?vi.spyOn(DelegationService.prototype,'blocked').mockImplementation(function(this:DelegationService,id){
+  return (draining&&id===lead)||blocked.call(this,id);
+ }):undefined;
  if(scenario==='revoked')f.profileState.providerRevision++;
  await f.finish(author.childId);
  await waitSettled(f,work,author.a.id,'completed');
  f.hostRuntime.reconcile(work.id);
  f.hostRuntime.reconcile(work.id);
+ if(draining){
+  expect(pending()).toBeNull();
+  expect(events(f,runId,'native-dispatch-unknown')).toHaveLength(0);
+  expect(f.count('agent_delegations')).toBe(1);
+  draining=false;
+  const endedAt=f.store.run(original.runId)?.ended_at;
+  expect(endedAt).toEqual(expect.any(String));
+  f.store.tx(emit=>emit(lead,'delegation.drain.reconciled',{runId:original.runId,endedAt}));
+ }
+ hold?.mockRestore();
  if(scenario==='revoked'||scenario==='unverified'){
   expect(pending()).toBeNull();
   expect(f.count('agent_delegations')).toBe(1);

@@ -41,7 +41,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     private readonly native?:WorkControlAuthority){
     this.unsubscribe=d.store.subscribe(e=>{
       if(e.type==='turn.accepted'){this.queueCommittedDelegationResult(e);return;}
-      if(e.type==='delegation.drain.reconciled'){this.queueCancelledWorkDrain(e);return;}
+      if(e.type==='delegation.drain.reconciled'){this.queueWorkAfterDrain(e);return;}
       if(!['turn.ended','run.ended','run.native_git_worker_closed','delegation.changed','directory.released','bot.admission.released'].includes(e.type))return;
       const bindings=z.array(z.object({work_id:z.string(),instance_id:z.string()})).parse(this.db.prepare('SELECT work_id,instance_id FROM bot_work_actor_bindings WHERE task_id=?').all(e.taskId));
       if(e.type==='turn.ended'&&bindings.length){
@@ -68,7 +68,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     });
   }
   private get db(){return this.d.store.sqlite;}
-  private queueCancelledWorkDrain(e:StoredEvent){
+  private queueWorkAfterDrain(e:StoredEvent){
     const parsed=z.object({runId:z.string(),endedAt:z.string()}).safeParse(e.payload);
     if(!parsed.success)return;
     const original=this.d.store.run(parsed.data.runId);
@@ -76,8 +76,9 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     const works=z.array(z.string()).parse(this.db.prepare(`
       SELECT DISTINCT r.work_id FROM bot_work_actor_bindings b
       JOIN bot_work_runs r ON r.id=b.work_run_id AND r.work_id=b.work_id
-      WHERE b.task_id=? AND b.phase='accepted' AND r.ended_at IS NULL AND r.state='paused'
-      AND EXISTS (SELECT 1 FROM bot_work_decisions d WHERE d.work_run_id=r.id AND d.action='cancel')
+      WHERE b.task_id=? AND b.phase='accepted' AND r.ended_at IS NULL
+      AND ((r.state='running' AND b.node_key IS NULL) OR (r.state='paused'
+        AND EXISTS (SELECT 1 FROM bot_work_decisions d WHERE d.work_run_id=r.id AND d.action='cancel')))
     `).pluck().all(e.taskId));
     for(const workId of works)this.queue(workId);
   }
@@ -668,8 +669,12 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     if(cancel){this.discardDirectCompletions(runId);try{this.control?.finalizeCancellation(runId,cancel);}catch{/* Keep pending original drain. */}}
     else{
       if(!this.closed&&this.reviewDispatcher&&actual.run.state==='running'){
+        // delegateHostReview rejects a draining parent. Wait for its verified
+        // drain event before reserving an attempt and consuming its request key.
+        const leadTask=this.db.prepare("SELECT task_id FROM bot_work_actor_bindings WHERE work_run_id=? AND phase='accepted' AND node_key IS NULL").pluck().get(runId);
+        const leadBlocked=typeof leadTask==='string'&&this.d.delegations.blocked(leadTask);
         for(const {row,contract} of actual.nodes){
-          if(row.state!=='pending'||!contract.checks.length||!contract.task.outputs.every(o=>o.purpose==='review-evidence'))continue;
+          if(leadBlocked||row.state!=='pending'||!contract.checks.length||!contract.task.outputs.every(o=>o.purpose==='review-evidence'))continue;
           const op=this.reviewDispatcher(runId,row.node_key);
           this.operations.add(op);
           void op.finally(()=>this.operations.delete(op)).catch(()=>{/* Unverified authority never advances the gate. */});

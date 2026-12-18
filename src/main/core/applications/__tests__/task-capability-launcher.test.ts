@@ -1141,6 +1141,38 @@ it('M14: a new agent run uses its own frozen capability source without requiring
   });
 });
 
+it('A053 keeps observing the original capability run after a late business drain',async()=>{
+  writeFileSync(profiles.resolve(codexId).command,'#!/bin/sh\ncase "$1" in --version) echo "codex-cli 0.169.0";; *) exit 70;; esac\n',{mode:0o700});
+  const store=new AgentStore(sqlite),taskId=store.createTask({projectId,dirId:null,cwd,title:'A053 late activity',selection:{driverId:'codex-app-server',profileId:'fixture',tier:'ask'}}),bindingId=store.createBinding({task_id:taskId,driver_id:'codex-app-server',profile_id:'fixture',continuation_hash:digest('durable-source'),cwd_identity:cwd,state_root:join(home,'.codex')}),runId=randomUUID();store.insertRun({runId,taskId,projectId,bindingId,generation:1,driverId:'codex-app-server',owner:{instanceId:randomUUID(),pid:process.pid,startedAt:reader.read(process.pid)?.startedAt??null},launchPlanHash:digest('durable-launch')});
+  const integration=await managed.prepareAgent({runId,bindingId,generation:1,version:'0.169.0',assertCurrent:()=>{},task:{projectId,taskId,profile:profiles.resolve(codexId),cwd,home,stateRoot:join(home,'.codex'),claudeConfigExplicit:false,mode:'new',sessionId:null,previous:null,newTask:true,signal:new AbortController().signal,environment:{HOME:home,PATH:'/usr/bin:/bin'}}});
+  await integration.beforeFork();reader.identities.set(59002,'darwin-proc-v1:900:59002');await integration.attached(59002);
+  let begin!:()=>void,release!:()=>void;
+  const started=new Promise<void>(resolve=>{begin=resolve;});
+  const drained=new Promise<void>(resolve=>{release=resolve;});
+  const activity=managed.runs.withActivity(runId,async()=>{begin();await drained;});
+  await started;
+  reader.identities.delete(59002);
+  const originalNow=Date.now;
+  let elapsed=0,finished=false;
+  const clock=vi.spyOn(Date,'now').mockImplementation(()=>originalNow()+elapsed);
+  const exit=integration.exited().then(()=>{finished=true;},error=>{finished=true;throw error;});
+  void exit.catch(()=>{});
+  try{
+    await vi.waitFor(()=>expect(managed.runs.get(runId).state).toBe('stopping'));
+    // Advance wall time only after CLI exit. The activity still owns its slot.
+    elapsed=33_000;
+    await new Promise(resolve=>setTimeout(resolve,150));
+    expect(finished).toBe(false);
+    expect(managed.runs.get(runId).state).toBe('stopping');
+  }finally{
+    clock.mockRestore();
+    release();
+    await activity;
+  }
+  await exit;
+  expect(managed.runs.get(runId).state).toBe('stopped');
+});
+
 it('M14 E12: production builtin draft write waits durably, then uses its retained task scope after the original owner exits',async()=>{
   const {HostBusinessRequests}=await import('../../agent/host-business-requests'),{AgentBusinessTools}=await import('../agent-business-tools');
   await applications.selections.setAdded('mail',true,0);await applications.selections.select({projectId,appId:'mail',enabled:true,expectedRevision:0,connections:{foxmail:null,smtp:null}});

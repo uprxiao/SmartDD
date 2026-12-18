@@ -400,7 +400,16 @@ export class ManagedTaskCapabilities {
           catch (error) { await bridge!.bridge.releaseUnclaimed?.(); throw error; }
         } } : {}),
         attached: async pid => {await run.cli.attach(pid);nativeStarted=true;if(!managedAcp)this.applications.nativeMessages.register(run.runId,input.version,run.signal);},
-        exited: async () => { await run.cli.exited(); const deadline = Date.now() + 20_000; while (!['stopped', 'failed'].includes(this.runs.get(run.runId).state)) { if (Date.now() >= deadline) throw new ApplicationError('RESOURCE_BUSY', '业务或桥进程尚未排空'); await new Promise(r => setTimeout(r, 50)); } },
+        exited: async () => {
+          await run.cli.exited();
+          // A busy bridge can outlive close()'s wait. Keep observing the same
+          // registry entry without issuing another close or freeing its slot.
+          const slowAfter = Date.now() + 20_000;
+          while (!['stopped', 'failed'].includes(this.runs.get(run.runId).state)) {
+            if (this.closed && Date.now() >= slowAfter) throw new ApplicationError('RESOURCE_BUSY', '业务或桥进程尚未排空');
+            await new Promise<void>(resolve => setTimeout(resolve, Date.now() < slowAfter ? 50 : 500).unref());
+          }
+        },
         cancelBeforeFork: async () => { this.broker.revokeRun(run.runId); await run.cli.cancelUnforked!(); await bridge?.bridge.releaseUnclaimed?.(); await run.stop('agent-unforked'); },
       };
     } catch (e) {

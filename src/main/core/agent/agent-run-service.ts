@@ -895,7 +895,7 @@ export class AgentRunService {
           const integration = run.integration;
           if (!integration?.exited && !integration?.projectRuntime) finish();
           else if (!run.exitFinishing) {
-            run.exitFinishing = Promise.resolve(run.registration).catch(() => {}).then(async () => {
+            const cleanup = Promise.resolve(run.registration).catch(() => {}).then(async () => {
               // Hosts without process-group inspection can retire a standalone session
               // after the native exit event, while leaving its files for verified cleanup.
               if (!integration.exited && process.platform !== 'darwin') { finish(); return; }
@@ -904,10 +904,15 @@ export class AgentRunService {
               integration.projectRuntime?.release();
               finish();
             });
-            void run.exitFinishing.catch(error => {
+            // Bound the caller's wait, never the original exit proof. Late bridge
+            // completion must still retire this exact run and publish run.ended.
+            let timer: ReturnType<typeof setTimeout>;
+            const deadline = new Promise<void>(resolve => { timer = setTimeout(resolve, 20_000); });
+            const observed = cleanup.catch(error => {
               store.markRunStopping(run.runId, run.taskId);
               store.addHostItem(run.taskId, run.turnId, 'error', { message: `进程已退出，业务或后代尚未排空，保留占用：${(error as Error).message}` });
             });
+            run.exitFinishing = Promise.race([observed, deadline]).finally(() => clearTimeout(timer));
           }
           break;
         }
