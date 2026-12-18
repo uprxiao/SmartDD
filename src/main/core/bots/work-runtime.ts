@@ -29,6 +29,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
   private readonly liveDirectCompletions=new Map<string,string>();
   private readonly launchWaits=new Map<string,ReturnType<typeof setTimeout>>();
   private readonly operations=new Set<Promise<void>>();
+  private readonly reviewsWaitingForLead=new Set<string>();
   private readonly unsubscribe:()=>void;
   private reviewDispatcher?:(runId:string,key:string)=>Promise<void>;
   attachReviewDispatcher(dispatch:(runId:string,key:string)=>Promise<void>){
@@ -73,14 +74,16 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
     if(!parsed.success)return;
     const original=this.d.store.run(parsed.data.runId);
     if(!original||original.task_id!==e.taskId||original.ended_at!==parsed.data.endedAt||!['stopped','failed'].includes(original.state))return;
-    const works=z.array(z.string()).parse(this.db.prepare(`
-      SELECT DISTINCT r.work_id FROM bot_work_actor_bindings b
+    const works=z.array(z.object({id:z.string(),work_id:z.string(),state:z.enum(['running','paused'])})).parse(this.db.prepare(`
+      SELECT DISTINCT r.id,r.work_id,r.state FROM bot_work_actor_bindings b
       JOIN bot_work_runs r ON r.id=b.work_run_id AND r.work_id=b.work_id
       WHERE b.task_id=? AND b.phase='accepted' AND r.ended_at IS NULL
       AND ((r.state='running' AND b.node_key IS NULL) OR (r.state='paused'
         AND EXISTS (SELECT 1 FROM bot_work_decisions d WHERE d.work_run_id=r.id AND d.action='cancel')))
-    `).pluck().all(e.taskId));
-    for(const workId of works)this.queue(workId);
+    `).all(e.taskId));
+    for(const run of works){
+      if(run.state==='paused'||this.reviewsWaitingForLead.has(run.id))this.queue(run.work_id);
+    }
   }
   // M14 publishes both ends of a delivered delegation synchronously at
   // notification startup. A committed, consumed result needs no second
@@ -182,6 +185,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
   attachControl(control:BotWorkControl){if(this.control)throw new Error('实际工作处置已经接线');this.control=control;}
   async close(){
     this.closed=true;this.unsubscribe();this.liveDirectCompletions.clear();
+    this.reviewsWaitingForLead.clear();
     for(const timer of this.launchWaits.values())clearTimeout(timer);
     this.launchWaits.clear();
     await Promise.allSettled([...this.operations]);
@@ -659,6 +663,7 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
       }catch{/* Do not substitute an original receipt. */}
     }
     const actual=this.d.plans.hostRun(runId);
+    this.reviewsWaitingForLead.delete(runId);
     if(actual.run.ended_at!==null){
       this.discardDirectCompletions(runId);
       if(actual.run.state==='cancelled')this.retireLateCancelledResultNotices(runId);
@@ -674,7 +679,8 @@ export class BotHostWorkRuntime implements WorkControlAuthority{
         const leadTask=this.db.prepare("SELECT task_id FROM bot_work_actor_bindings WHERE work_run_id=? AND phase='accepted' AND node_key IS NULL").pluck().get(runId);
         const leadBlocked=typeof leadTask==='string'&&this.d.delegations.blocked(leadTask);
         for(const {row,contract} of actual.nodes){
-          if(leadBlocked||row.state!=='pending'||!contract.checks.length||!contract.task.outputs.every(o=>o.purpose==='review-evidence'))continue;
+          if(row.state!=='pending'||!contract.checks.length||!contract.task.outputs.every(o=>o.purpose==='review-evidence'))continue;
+          if(leadBlocked){this.reviewsWaitingForLead.add(runId);break;}
           const op=this.reviewDispatcher(runId,row.node_key);
           this.operations.add(op);
           void op.finally(()=>this.operations.delete(op)).catch(()=>{/* Unverified authority never advances the gate. */});

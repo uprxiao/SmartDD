@@ -6931,7 +6931,12 @@ describe('M17 A056 original cancellation drain wake',()=>{
     expect(original.state).toBe('stopped');expect(original.ended_at).toBeTruthy();
     const seen:string[]=[];
     class WakeObserver extends BotHostWorkRuntime { override reconcile(workId:string){seen.push(workId);} }
-    const makeRuntime=()=>new WakeObserver({store:f.store} as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+    const makeRuntime=()=>{
+      const observer=new WakeObserver({store:f.store} as ConstructorParameters<typeof BotHostWorkRuntime>[0]);
+      // A wired dispatcher alone is not proof that a review waited on this lead.
+      observer.attachReviewDispatcher(async()=>{throw Error('Unexpected review dispatch');});
+      return observer;
+    };
     let runtime=makeRuntime();
     const wake=()=>f.store.tx(emit=>emit(f.actor.taskId,'delegation.drain.reconciled',{runId:f.actor.runId,endedAt:original.ended_at}));
     try{
