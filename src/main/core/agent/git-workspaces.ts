@@ -146,21 +146,25 @@ export class GitWorkspaces {
         signal?.throwIfAborted();
         return (this.d.command??runWorkspaceCommand)(workspace.path,'git',[...cleanupGitArgs,...args],5000,{taskId,signal,strictLocalGit:true});
       };
-      const checkAncestry=()=>read(['merge-base','--is-ancestor',before,after]);
-      let ancestry=await checkAncestry();
-      signal?.throwIfAborted();
-      // -1 means no reliable command result. Only repeat this read, never an integration write.
-      if(ancestry.code===-1){
-        authorize();
-        if(JSON.stringify(inspect())!==JSON.stringify(original))throw Error('实际集成复核前原工作副本已变化');
-        ancestry=await checkAncestry();
+      // Retry only inconclusive pre-write reads, with fresh authority and checkout checks.
+      const verifiedRead=async(args:string[])=>{
+        let result=await read(args);
         signal?.throwIfAborted();
-      }
+        if(result.code===-1){
+          authorize();
+          if(JSON.stringify(inspect())!==JSON.stringify(original))throw Error('实际集成复核前原工作副本已变化');
+          result=await read(args);
+          signal?.throwIfAborted();
+        }
+        return result;
+      };
+      const ancestry=await verifiedRead(['merge-base','--is-ancestor',before,after]);
       if(ancestry.code===1)throw Error('实际 Git 集成输入无法从原基线快进');
       if(ancestry.code!==0)throw Error(`实际 Git 集成祖先关系未核实（命令返回码 ${ancestry.code}）`);
-      const tree=await read(['ls-tree','-r','-z',after]);
-      if(tree.code!==0||(tree.stdout!==''&&!tree.stdout.endsWith('\0'))||tree.stdout.split('\0').some(entry=>entry.startsWith('160000 ')))
-        throw Error('实际集成候选快照或子模块边界不可核');
+      const tree=await verifiedRead(['ls-tree','-r','-z',after]);
+      if(tree.code!==0)throw Error(`实际集成候选快照未核实（命令返回码 ${tree.code}）`);
+      if(tree.stdout!==''&&!tree.stdout.endsWith('\0'))throw Error('实际集成候选快照输出不完整');
+      if(tree.stdout.split('\0').some(entry=>entry.startsWith('160000 ')))throw Error('实际集成候选快照包含子模块');
       authorize();
       if(JSON.stringify(inspect())!==JSON.stringify(original))throw Error('实际集成动作前原工作副本已变化');
       if(before!==after){

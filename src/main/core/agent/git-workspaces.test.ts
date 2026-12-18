@@ -348,3 +348,47 @@ it.each([
   expect(await f.g('-C',workspace.path,'rev-parse','HEAD')).toBe(error?before:after);
   expect(readFileSync(join(workspace.path,'a.txt'),'utf8')).toBe(error?'base\n':'second');
 });
+
+it.each([
+  {scenario:'interrupted once',reads:2,error:null},
+  {scenario:'interrupted twice',reads:2,error:/候选快照.*-1/},
+  {scenario:'Git failure',reads:1,error:/候选快照.*128/},
+  {scenario:'truncated',reads:1,error:/候选快照/},
+  {scenario:'gitlink',reads:1,error:/子模块/},
+  {scenario:'cancelled',reads:1,error:/cancelled/},
+  {scenario:'withdrawn',reads:1,error:/withdrawn/},
+  {scenario:'changed checkout',reads:1,error:/工作副本|未提交/},
+])('A053 snapshot read handles $scenario before integration writes',async({scenario,reads,error})=>{
+  const f=await fixture(),before=await f.g('rev-parse','HEAD'),{workspace}=(await f.create())!;
+  f.db.prepare(`INSERT INTO agent_delegations(delegation_id,parent_task_id,child_task_id,target_json,access,request_key,delivery_state,created_at,updated_at)
+    VALUES(?,?,?,?,'write',?,'running',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`).run(randomUUID(),f.parent,f.child,JSON.stringify({managed:true}),randomUUID());
+  writeFileSync(join(f.root,'a.txt'),'updated');
+  await f.g('commit','-qam','candidate');
+  const after=await f.g('rev-parse','HEAD'),controller=new AbortController(),writes:string[]=[];
+  let count=0,authorized=0;
+  const service=new GitWorkspaces({store:f.store,home:f.home,command:async(cwd,command,args,timeout,options)=>{
+    if(args.includes('ls-tree')){
+      expect(args.slice(-4)).toEqual(['ls-tree','-r','-z',after]);
+      expect(options?.strictLocalGit).toBe(true);
+      if(++count===1||scenario==='interrupted twice'){
+        if(scenario==='cancelled')controller.abort(Error('cancelled'));
+        if(scenario==='changed checkout')writeFileSync(join(workspace.path,'a.txt'),'local');
+        if(scenario==='Git failure')return {code:128,stdout:'',stderr:'failed'};
+        if(scenario==='truncated')return {code:0,stdout:'100644 blob '+after+'\ta.txt',stderr:''};
+        if(scenario==='gitlink')return {code:0,stdout:'160000 commit '+after+'\tmodule\0',stderr:''};
+        return {code:-1,stdout:'partial',stderr:'interrupted'};
+      }
+      expect(authorized).toBe(1);
+    }
+    for(const op of ['read-tree','update-ref'])if(args.includes(op))writes.push(op);
+    return runWorkspaceCommand(cwd,command,args,timeout,options);
+  }});
+  const result=service.applyManagedFastForward({taskId:f.child,workspaceId:workspace.workspace_id,before,after,
+    operationId:randomUUID(),signal:controller.signal,authorize:()=>{authorized++;if(scenario==='withdrawn')throw Error('withdrawn');}});
+  if(error)await expect(result).rejects.toThrow(error);
+  else await expect(result).resolves.toMatchObject({before,after});
+  expect(count).toBe(reads);
+  expect(writes).toEqual(error?[]:['read-tree','update-ref']);
+  expect(await f.g('-C',workspace.path,'rev-parse','HEAD')).toBe(error?before:after);
+  expect(readFileSync(join(workspace.path,'a.txt'),'utf8')).toBe(scenario==='changed checkout'?'local':error?'base\n':'updated');
+});
